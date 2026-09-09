@@ -21,7 +21,7 @@ define('MFE_VERSION', '1.0.0');
 // --- GLOBAL METAFORGE CONFIGURATION ---
 // 1. GitHub Repository for Auto-Updates
 if (!defined('MFE_GITHUB_REPO')) {
-    define('MFE_GITHUB_REPO', 'BoobathiSNS/metaforge_engine');
+    define('MFE_GITHUB_REPO', 'BoobathiSNS/metaforge-engine');
 }
 
 // 2. GitHub Personal Access Token (Only needed if the repository is PRIVATE)
