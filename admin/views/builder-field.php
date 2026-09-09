@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) exit;
 ?>
 <div class="<?php echo esc_attr($row_class); ?>" data-field-index="<?php echo $is_template ? 'MFE_INDEX' : esc_attr($index); ?>" data-mfe-field="<?php echo esc_attr($field_json); ?>">
 
-    <div class="<?php echo esc_attr($header_class); ?>">
+    <div class="<?php echo esc_attr($header_class . ' mfe-toggle'); ?>">
         <!-- Drag handle -->
         <div class="mfe-cell-drag">
             <span class="mfe-drag-handle" title="Drag to reorder" style="display:inline-flex; align-items:center; justify-content:center; color:#9ca3af; cursor:grab; width:20px; height:20px;">
@@ -99,6 +99,9 @@ if (!defined('ABSPATH')) exit;
             <div class="mfe-setting-row">
                 <div class="mfe-setting-label">Field Type</div>
                 <div class="mfe-setting-input">
+                    <?php 
+                    $registered_types = MFE_Field_Registry::get_all();
+                    ?>
                     <select name="<?php echo esc_attr($name_prefix . '[type]'); ?>" class="mfe-type-input">
                         <optgroup label="Basic">
                             <option value="text" <?php selected($type, 'text'); ?>>Text</option>
@@ -110,12 +113,20 @@ if (!defined('ABSPATH')) exit;
                         </optgroup>
                         <optgroup label="Content & Media">
                             <option value="image" <?php selected($type, 'image'); ?>>Image</option>
-                            <option value="gallery" <?php selected($type, 'gallery'); ?>>Gallery</option>
+                            <?php if (isset($registered_types['gallery'])) : ?>
+                                <option value="gallery" <?php selected($type, 'gallery'); ?>>Gallery</option>
+                            <?php endif; ?>
                             <option value="file" <?php selected($type, 'file'); ?>>File</option>
                             <option value="wysiwyg" <?php selected($type, 'wysiwyg'); ?>>Wysiwyg Editor</option>
-                            <option value="icon_picker" <?php selected($type, 'icon_picker'); ?>>Icon Picker</option>
-                            <option value="code_editor" <?php selected($type, 'code_editor'); ?>>Code Editor</option>
-                            <option value="oembed" <?php selected($type, 'oembed'); ?>>oEmbed Field</option>
+                            <?php if (isset($registered_types['icon_picker'])) : ?>
+                                <option value="icon_picker" <?php selected($type, 'icon_picker'); ?>>Icon Picker</option>
+                            <?php endif; ?>
+                            <?php if (isset($registered_types['code_editor'])) : ?>
+                                <option value="code_editor" <?php selected($type, 'code_editor'); ?>>Code Editor</option>
+                            <?php endif; ?>
+                            <?php if (isset($registered_types['oembed'])) : ?>
+                                <option value="oembed" <?php selected($type, 'oembed'); ?>>oEmbed Field</option>
+                            <?php endif; ?>
                         </optgroup>
                         <optgroup label="Choice">
                             <option value="select" <?php selected($type, 'select'); ?>>Select</option>
@@ -128,15 +139,23 @@ if (!defined('ABSPATH')) exit;
                             <option value="button" <?php selected($type, 'button'); ?>>Button / CTA</option>
                             <option value="post_type_selector" <?php selected($type, 'post_type_selector'); ?>>Post Type Selector</option>
                             <option value="taxonomy" <?php selected($type, 'taxonomy'); ?>>Taxonomy</option>
-                            <option value="relationship" <?php selected($type, 'relationship'); ?>>Relationship Field</option>
+                            <?php if (isset($registered_types['relationship'])) : ?>
+                                <option value="relationship" <?php selected($type, 'relationship'); ?>>Relationship Field</option>
+                            <?php endif; ?>
                             <option value="user" <?php selected($type, 'user'); ?>>User Selector</option>
                         </optgroup>
                         <optgroup label="Layout">
                             <option value="group" <?php selected($type, 'group'); ?>>Group</option>
-                            <option value="repeater" <?php selected($type, 'repeater'); ?>>Repeater</option>
-                            <option value="flexible_content" <?php selected($type, 'flexible_content'); ?>>Flexible Content</option>
+                            <?php if (isset($registered_types['repeater'])) : ?>
+                                <option value="repeater" <?php selected($type, 'repeater'); ?>>Repeater</option>
+                            <?php endif; ?>
+                            <?php if (isset($registered_types['flexible_content'])) : ?>
+                                <option value="flexible_content" <?php selected($type, 'flexible_content'); ?>>Flexible Content</option>
+                            <?php endif; ?>
                             <option value="tab" <?php selected($type, 'tab'); ?>>Tab</option>
-                            <option value="accordion" <?php selected($type, 'accordion'); ?>>Accordion</option>
+                            <?php if (isset($registered_types['accordion'])) : ?>
+                                <option value="accordion" <?php selected($type, 'accordion'); ?>>Accordion</option>
+                            <?php endif; ?>
                         </optgroup>
                     </select>
                 </div>

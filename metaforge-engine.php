@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MetaForge Engine
  * Description: AI-powered custom fields, simplified.
- * Version: 0.5.5
+ * Version: 1.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: SearchNScore Solutions Pvt Ltd
@@ -16,7 +16,7 @@ if (!defined('ABSPATH'))
 
 define('MFE_PATH', plugin_dir_path(__FILE__));
 define('MFE_URL', plugin_dir_url(__FILE__));
-define('MFE_VERSION', '0.5.5');
+define('MFE_VERSION', '1.0.0');
 
 // --- GLOBAL METAFORGE CONFIGURATION ---
 // 1. GitHub Repository for Auto-Updates
@@ -38,6 +38,25 @@ if (!defined('MFE_TELEMETRY_URL')) {
     define('MFE_TELEMETRY_URL', ''); // Empty = disabled
 }
 // --------------------------------------
+
+// --- AUTO-DEACTIVATE PRO WHEN ENGINE IS DEACTIVATED ---
+// WordPress-compliant: warn the user, then auto-deactivate Pro if Engine is turned off
+register_deactivation_hook( __FILE__, 'mfe_on_engine_deactivation' );
+function mfe_on_engine_deactivation() {
+    if ( is_plugin_active( 'metaforge-pro/metaforge-pro.php' ) ) {
+        deactivate_plugins( 'metaforge-pro/metaforge-pro.php' );
+        set_transient( 'mfe_pro_auto_deactivated', true, 30 );
+    }
+}
+
+// Show notice after auto-deactivation
+function mfe_pro_deactivated_notice() {
+    if ( get_transient( 'mfe_pro_auto_deactivated' ) ) {
+        delete_transient( 'mfe_pro_auto_deactivated' );
+        echo '<div class="notice notice-warning is-dismissible"><p><strong>MetaForge Pro</strong> was automatically deactivated because it requires <strong>MetaForge Engine</strong> to function.</p></div>';
+    }
+}
+add_action( 'admin_notices', 'mfe_pro_deactivated_notice' );
 
 // --- CLASS AUTOLOADER ---
 spl_autoload_register(function ($class) {

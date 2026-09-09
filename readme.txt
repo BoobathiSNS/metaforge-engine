@@ -4,7 +4,7 @@ Tags: custom fields, custom post types, ai, metadata, gutenberg
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.5.5
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -155,10 +155,30 @@ No. MetaForge Engine does not track site users or transmit telemetry without exp
 
 == Upgrade Notice ==
 
-= 0.5.5 =
-Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, Button CTA), audit logs, and security updates.
+= 1.0.0 =
+First stable public release on WordPress.org. Includes 20+ field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 1.0.0 — 2026-09-09 =
+
+**First Stable Public Release**
+* Official WordPress.org directory submission.
+* 20+ Core field types including Text, Textarea, WYSIWYG, Image, File, Gallery, Select, Checkbox, Radio, True/False, Link, Color Picker, Date/Time, Post Type Selector, Taxonomy, User, Group, Repeater, Flexible Content, Tab, Accordion, Icon Picker, Code Editor, Range Slider, and Button/CTA.
+* Multi-Provider AI Core Engine with OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter support.
+* AI Layout Assistant for generating field groups from natural language prompts.
+* Visual Custom Post Type & Taxonomy builders with drag-and-drop ordering.
+* Gutenberg Block Bridge for rendering field groups as native editor blocks.
+* Global Options Pages with unlimited sub-pages.
+* Full REST API endpoints for all registered fields and field groups.
+* WP-CLI `wp metaforge sync` command for CI/CD workflows.
+* Zero Lock-In architecture with JSON sync and MU-plugin fallback stub.
+* WordPress.org Plugin Check (PCP) compliance verified.
+
+**Performance**
+* Instant field toggle in builder UI — eliminated jQuery animation layout thrashing.
+* Removed redundant page-load event loop that caused 10-second browser freezes on complex field groups.
+* Batch database operations for post/taxonomy reordering.
 
 = 0.5.5 — 2026-08-27 =
 
@@ -256,3 +276,27 @@ Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, 
 * Visual Custom Post Type (`MFE_PostTypeManager`) and Taxonomy (`MFE_TaxonomyManager`) managers.
 * Basic field types (Text, Textarea, Checkbox, Radio, True/False, Link, Image, File, WYSIWYG, Repeater, Group).
 * Meta box rendering, location rules, and WP_List_Table field group management interface.
+
+== Third-Party Services ==
+
+MetaForge Engine integrates with third-party Large Language Model (LLM) API providers for optional, user-initiated AI field schema generation and content layout assistance. No data is sent to external services automatically or without explicit user action in the AI Assistant interface.
+
+**Services & Data Sent:**
+* **OpenAI API** (https://api.openai.com): User-submitted text prompts are sent when initiating AI field layout assistance using an OpenAI API Key.
+  * Privacy Policy: https://openai.com/policies/privacy-policy/
+  * Terms of Service: https://openai.com/policies/terms-of-use/
+* **Anthropic Claude API** (https://api.anthropic.com): User-submitted text prompts are sent when initiating AI field layout assistance using an Anthropic API Key.
+  * Privacy Policy: https://www.anthropic.com/legal/privacy
+  * Terms of Service: https://www.anthropic.com/legal/terms-of-service
+* **Google Gemini API** (https://generativelanguage.googleapis.com): User-submitted text prompts are sent when initiating AI field layout assistance using a Google Gemini API Key.
+  * Privacy Policy: https://policies.google.com/privacy
+  * Terms of Service: https://policies.google.com/terms
+* **Groq API** (https://api.groq.com): User-submitted text prompts are sent when initiating AI field layout assistance using a Groq API Key.
+  * Privacy Policy: https://groq.com/privacy-policy/
+  * Terms of Service: https://groq.com/terms-of-service/
+* **DeepSeek API** (https://api.deepseek.com): User-submitted text prompts are sent when initiating AI field layout assistance using a DeepSeek API Key.
+  * Privacy Policy: https://www.deepseek.com/privacy
+  * Terms of Service: https://www.deepseek.com/terms
+* **OpenRouter API** (https://openrouter.ai/api): User-submitted text prompts are sent when initiating AI field layout assistance using an OpenRouter API Key.
+  * Privacy Policy: https://openrouter.ai/privacy
+  * Terms of Service: https://openrouter.ai/terms

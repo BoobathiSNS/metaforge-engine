@@ -702,13 +702,13 @@ jQuery(document).ready(function ($) {
         body.find('.mfe-tab-' + tab).show();
     });
 
-    $(document).on('click', '.mfe-toggle', function (e) {
-        if ($(e.target).closest('.mfe-field-tabs,.mfe-drag-handle,.mfe-duplicate-field,.mfe-copy-name-btn,button,input,select,textarea').length) return;
-        var wrap = $(this).closest('.mfe-field-wrap');
+    $(document).on('click', '.mfe-toggle, .mfe-field-header, .mfe-sf-row-header', function (e) {
+        if ($(e.target).closest('.mfe-field-tabs,.mfe-drag-handle,.mfe-duplicate-field,.mfe-copy-name-btn,.mfe-code-btn,.mfe-remove-field-header,button,input,select,textarea').length) return;
+        var wrap = $(this).closest('.mfe-field-wrap, .mfe-field-row, .mfe-sub-field-row');
         var body = wrap.children('.mfe-field-body');
 
-        // Prevent animation queue buildup on rapid clicks or post-load toggles
-        body.stop(true, true).slideToggle(120, function () {
+        // Instant toggle to avoid browser layout thrashing on complex nested DOM trees
+        body.stop(true, true).toggle(0, function () {
             $(document).trigger('mfe:field-toggled', [wrap]);
         });
         wrap.toggleClass('is-open');
@@ -843,8 +843,7 @@ jQuery(document).ready(function ($) {
         mfe_refresh_condition_fields();
         $('.mfe-rule-row').each(function () { mfe_refresh_condition_values(this); });
         $('.mfe-choices-textarea').trigger('input');
-        $('.mfe-type-input').trigger('change');
-    }, 500);
+    }, 200);
 
     // Refresh on tab click
     $(document).on('click', '.mfe-field-tabs li[data-tab="conditional-logic"]', function () {
@@ -2269,13 +2268,13 @@ jQuery(document).ready(function ($) {
                     code += "            <h3 class=\"mfe-tab-panel-title\" style=\"margin: 0 0 16px 0; font-size: 18px; font-weight: 700; color: #1e293b;\">\n";
                     code += "                <?php echo esc_html($tabs['" + tab.slug + "'] ?? '" + tab.label.replace(/'/g, "\\'") + "'); ?>\n";
                     code += "            </h3>\n\n";
-                    
+
                     if (tab.fields.length > 0) {
                         tab.fields.forEach(function (field) {
                             var htmlSnippet = mfeBuildPHPVarExtraction(field, null, 0, null, false, true, 'html', allFields, context);
                             if (htmlSnippet && htmlSnippet.trim()) {
                                 code += "            <!-- Output for " + (field.label || field.name) + " -->\n";
-                                var indented = htmlSnippet.split('\n').map(function(line) { return line ? '            ' + line : line; }).join('\n');
+                                var indented = htmlSnippet.split('\n').map(function (line) { return line ? '            ' + line : line; }).join('\n');
                                 code += indented + "\n\n";
                             }
                         });
@@ -3555,385 +3554,386 @@ jQuery(document).ready(function ($) {
         if (typeof mfeRenumberAllFields === 'function') {
             mfeRenumberAllFields();
         }
-    // --- GLOBAL DELETION & MANAGEMENT HANDLERS ---
-    window.mfeDeleteCpt = function (e, slug, nonce) {
-        if (e) e.preventDefault();
-        if (!confirm('Are you sure you want to delete this custom post type?')) return;
-        jQuery.post(ajaxurl, {
-            action: 'mfe_delete_post_type',
-            slug: slug,
-            nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '')
-        }, function (response) {
-            if (response && response.success) {
-                jQuery('#mfe-cpt-row-' + slug).fadeOut(300);
-            } else {
-                alert(response && response.data && response.data.message ? response.data.message : 'Error deleting post type.');
-            }
-        });
-    };
-
-    window.mfeDeleteTax = function (e, slug, nonce) {
-        if (e) e.preventDefault();
-        if (!confirm('Are you sure you want to delete this taxonomy?')) return;
-        jQuery.post(ajaxurl, {
-            action: 'mfe_delete_taxonomy',
-            slug: slug,
-            nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '')
-        }, function (response) {
-            if (response && response.success) {
-                jQuery('#mfe-tax-row-' + slug).fadeOut(300);
-            } else {
-                alert(response && response.data && response.data.message ? response.data.message : 'Error deleting taxonomy.');
-            }
-        });
-    };
-
-    window.mfeConfirmDuplicateGroup = function (e, index, title) {
-        if (e) e.preventDefault();
-        var slugified = title ? title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '') : 'field_group';
-        var defaultTitle = slugified + '_copy';
-        if (typeof window.mfeConfirm === 'function') {
-            window.mfeConfirm(
-                'Duplicate Field Group',
-                'Enter a unique name for the duplicated field group:',
-                'Duplicate',
-                false,
-                function (newName) {
-                    if (newName === null || newName === undefined) return;
-                    var finalName = newName.trim();
-                    if (!finalName) {
-                        window.mfeConfirm('Error', 'Field group title cannot be empty.', 'OK', true, function () {});
-                        return;
-                    }
-                    jQuery.post(ajaxurl, {
-                        action: 'mfe_duplicate_group',
-                        index: index,
-                        new_name: finalName,
-                        nonce: (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '')
-                    }, function (response) {
-                        if (response && response.success) {
-                            window.location.href = 'admin.php?page=metaforge&duplicated=true';
-                        } else {
-                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
-                            window.mfeConfirm('Error', msg, 'OK', true, function () {});
-                        }
-                    });
-                },
-                defaultTitle
-            );
-        }
-    };
-
-    // --- REGISTER AS BLOCK TOGGLE ---
-    $(document).on('change', '#mfe-register-as-block', function () {
-        var wrap = $('.mfe-block-settings-fields');
-        if (wrap.length) wrap.toggle(this.checked);
-    });
-
-    // --- IMPORT & EXPORT DROPZONE ---
-    $(document).on('change', '#mfe_import_file', function () {
-        if (this.files && this.files[0]) {
-            $('#mfe-file-name').text('Selected: ' + this.files[0].name).show();
-            $('#mfe-drop-zone').css('border-color', '#059669');
-        }
-    });
-
-    $(document).on('dragover dragenter', '#mfe-drop-zone', function (e) {
-        e.preventDefault();
-        $(this).css({ 'border-color': '#6366f1', 'background': '#f0f0ff' });
-    });
-
-    $(document).on('dragleave drop', '#mfe-drop-zone', function (e) {
-        $(this).css({ 'border-color': '#cbd5e1', 'background': '#f8fafc' });
-    });
-
-    // --- ROLE MANAGER HANDLERS ---
-    $(document).on('input', '#mfe-new-role-name', function () {
-        var val = $(this).val().toLowerCase()
-            .replace(/[^a-z0-9\s-_]/g, '')
-            .trim()
-            .replace(/[\s-]+/g, '_');
-        $('#mfe-new-role-slug').val(val);
-    });
-
-    $(document).on('click', '#mfe-delete-role-trigger', function (e) {
-        e.preventDefault();
-        if (confirm('Are you sure you want to delete this custom role? This action cannot be undone.')) {
-            $('#mfe-delete-role-form').submit();
-        }
-        // --- TAXONOMY & CPT AUTO-SLUG / AI GENERATOR ---
-    $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="plural_label"]', function () {
-        var $form = $(this).closest('form');
-        var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
-        if (!isEdit) {
-            var pluralVal = $(this).val();
-            var singularVal = getSingular(pluralVal);
-            $form.find('input[name="singular_label"]').val(singularVal);
-            updateSlug($form.find('input[name="slug"]'), singularVal);
-        }
-        // --- OPTIONS PAGE SLUG CHECKER ---
-    $(document).on('input', '#mfe_opts_title', function () {
-        var $title = $(this);
-        var $slug = $('#mfe_opts_slug');
-        var $form = $title.closest('form');
-        var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
-        if (!isEdit || $slug.val() === '') {
-            var val = $title.val().toLowerCase()
-                .replace(/[^a-z0-9\s_-]/g, '')
-                .replace(/[\s_-]+/g, '_')
-                .replace(/^_+|_+$/g, '');
-            $slug.val(val);
-        }
-    });
-
-});
-
-    $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="singular_label"]', function () {
-        var $form = $(this).closest('form');
-        var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
-        if (!isEdit) {
-            updateSlug($form.find('input[name="slug"]'), $(this).val());
-        }
-    });
-
-    function getSingular(plural) {
-        var lower = plural.toLowerCase();
-        if (lower.endsWith('movies') || lower.endsWith('cookies') || lower.endsWith('zombies')) {
-            return plural.substring(0, plural.length - 1);
-        }
-        if (plural.endsWith('ies') || plural.endsWith('IES')) {
-            return plural.substring(0, plural.length - 3) + 'y';
-        }
-        if (plural.endsWith('s') || plural.endsWith('S')) {
-            if (!plural.endsWith('ss') && !plural.endsWith('SS')) {
-                return plural.substring(0, plural.length - 1);
-            }
-        }
-        return plural;
-    }
-
-    function updateSlug($slugInput, text) {
-        var val = text.toLowerCase()
-            .replace(/[^a-z0-9\s-_]/g, '')
-            .trim()
-            .replace(/[\s_]+/g, '-')
-            .substring(0, 20);
-        $slugInput.val(val);
-    }
-
-    // AI Taxonomy Generator handler
-    $(document).on('click', '#mfe-ai-tax-generate-btn', function (e) {
-        e.preventDefault();
-        var prompt = $('#mfe-ai-tax-prompt').val().trim();
-        if (!prompt) {
-            alert('Please enter a description for the taxonomy.');
-            return;
-        }
-
-        var $btn = $(this);
-        var $status = $('#mfe-ai-tax-status');
-
-        $btn.attr('disabled', true).text('Generating...');
-        $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating fields...</span>');
-
-        $.ajax({
-            url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'mfe_ai_generate_taxonomy',
-                nonce: window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '',
-                prompt: prompt
-            },
-            success: function (res) {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
-                if (res.success && res.data) {
-                    var data = res.data;
-                    $('input[name="plural_label"]').val(data.plural_label || '');
-                    $('input[name="singular_label"]').val(data.singular_label || '');
-                    $('input[name="slug"]').val(data.slug || '');
-                    $('input[name="public"]').prop('checked', data.public == 1);
-                    $('input[name="hierarchical"]').prop('checked', data.hierarchical == 1);
-                    $('input[name="show_admin_column"]').prop('checked', data.show_admin_column == 1);
-                    $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
-                    $('input[name="post_types[]"]').prop('checked', false);
-                    if (Array.isArray(data.post_types)) {
-                        data.post_types.forEach(function (pt) {
-                            $('input[name="post_types[]"][value="' + pt + '"]').prop('checked', true);
-                        });
-                    }
-                    $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Configuration generated successfully! Review the options below.</span>');
+        // --- GLOBAL DELETION & MANAGEMENT HANDLERS ---
+        window.mfeDeleteCpt = function (e, slug, nonce) {
+            if (e) e.preventDefault();
+            if (!confirm('Are you sure you want to delete this custom post type?')) return;
+            jQuery.post(ajaxurl, {
+                action: 'mfe_delete_post_type',
+                slug: slug,
+                nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '')
+            }, function (response) {
+                if (response && response.success) {
+                    jQuery('#mfe-cpt-row-' + slug).fadeOut(300);
                 } else {
-                    var msg = res.data && res.data.message ? res.data.message : 'Failed to generate taxonomy configuration.';
-                    $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
-                }
-            },
-            error: function () {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
-                $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
-            }
-        });
-    });
-
-    // AI CPT Generator handler
-    $(document).on('click', '#mfe-ai-cpt-generate-btn', function (e) {
-        e.preventDefault();
-        var prompt = $('#mfe-ai-cpt-prompt').val().trim();
-        if (!prompt) {
-            alert('Please enter a description for the custom post type.');
-            return;
-        }
-
-        var $btn = $(this);
-        var $status = $('#mfe-ai-cpt-status');
-
-        $btn.attr('disabled', true).text('Generating...');
-        $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating post type configuration...</span>');
-
-        $.ajax({
-            url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'mfe_ai_generate_cpt',
-                nonce: window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '',
-                prompt: prompt
-            },
-            success: function (res) {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
-                if (res.success && res.data) {
-                    var data = res.data;
-                    $('input[name="plural_label"]').val(data.plural_label || '');
-                    $('input[name="singular_label"]').val(data.singular_label || '');
-                    $('input[name="slug"]').val(data.slug || '');
-                    if (data.menu_icon) $('input[name="menu_icon"]').val(data.menu_icon);
-                    $('input[name="public"]').prop('checked', data.public == 1);
-                    $('input[name="has_archive"]').prop('checked', data.has_archive == 1);
-                    $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
-                    $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Post Type generated successfully! Review the options below.</span>');
-                } else {
-                    var msg = res.data && res.data.message ? res.data.message : 'Failed to generate post type configuration.';
-                    $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
-                }
-            },
-            error: function () {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
-                $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
-            }
-        });
-    });
-
-});
-
-    $(document).on('change', '#mfe-restrict-toggle', function () {
-        if ($(this).is(':checked')) {
-            $('#mfe-modules-container').removeClass('mfe-disabled-overlay');
-        } else {
-            $('#mfe-modules-container').addClass('mfe-disabled-overlay');
-        }
-    });
-
-    $(document).on('change', '.mfe-parent-checkbox', function () {
-        var $parentItem = $(this).closest('.mfe-menu-parent-item');
-        var isChecked = $(this).is(':checked');
-        $parentItem.find('.mfe-child-checkbox').prop('checked', isChecked);
-    });
-
-    $(document).on('change', '.mfe-child-checkbox', function () {
-        if ($(this).is(':checked')) {
-            var $parentItem = $(this).closest('.mfe-menu-parent-item');
-            $parentItem.find('.mfe-parent-checkbox').prop('checked', true);
-        }
-    });
-
-    $(document).on('click', '#mfe-select-all', function (e) {
-        e.preventDefault();
-        $('#mfe-modules-container input[type="checkbox"]').prop('checked', true);
-    });
-
-    // --- EXPORT MULTI-SELECT HANDLERS ---
-    $(document).on('click', '.mfe-export-section-toggle', function () {
-        var $section = $(this).closest('.mfe-export-section');
-        var $content = $section.find('.mfe-export-section-content');
-        var $arrow = $(this).find('.mfe-section-arrow');
-        $content.slideToggle(200);
-        $section.toggleClass('is-open');
-        if ($section.hasClass('is-open')) {
-            $arrow.css('transform', 'rotate(90deg)');
-        } else {
-            $arrow.css('transform', 'rotate(0deg)');
-        }
-    });
-
-    function updateExportState() {
-        var totalSelected = 0;
-        function updateSectionState(classSelector, selectAllSelector, badgeSelector) {
-            var $checkboxes = $(classSelector);
-            var $selectAll = $(selectAllSelector);
-            var $badge = $(badgeSelector);
-            var checkedCount = $checkboxes.filter(':checked').length;
-            var totalCount = $checkboxes.length;
-            totalSelected += checkedCount;
-            $badge.text(checkedCount + ' selected');
-            if (checkedCount > 0) {
-                $badge.css({ 'background': '#dbeafe', 'color': '#2271b1' });
-            } else {
-                $badge.css({ 'background': '#e2e8f0', 'color': '#475569' });
-            }
-            if (checkedCount === totalCount && totalCount > 0) {
-                $selectAll.prop({ checked: true, indeterminate: false });
-            } else if (checkedCount > 0) {
-                $selectAll.prop({ checked: false, indeterminate: true });
-            } else {
-                $selectAll.prop({ checked: false, indeterminate: false });
-            }
-            $checkboxes.each(function () {
-                var $row = $(this).closest('.mfe-export-check-row');
-                var $rowBadge = $row.find('.mfe-check-badge');
-                if ($(this).is(':checked')) {
-                    $row.css('background', '#eff6ff');
-                    $rowBadge.show();
-                } else {
-                    $row.css('background', '');
-                    $rowBadge.hide();
+                    alert(response && response.data && response.data.message ? response.data.message : 'Error deleting post type.');
                 }
             });
+        };
+
+        window.mfeDeleteTax = function (e, slug, nonce) {
+            if (e) e.preventDefault();
+            if (!confirm('Are you sure you want to delete this taxonomy?')) return;
+            jQuery.post(ajaxurl, {
+                action: 'mfe_delete_taxonomy',
+                slug: slug,
+                nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '')
+            }, function (response) {
+                if (response && response.success) {
+                    jQuery('#mfe-tax-row-' + slug).fadeOut(300);
+                } else {
+                    alert(response && response.data && response.data.message ? response.data.message : 'Error deleting taxonomy.');
+                }
+            });
+        };
+
+        window.mfeConfirmDuplicateGroup = function (e, index, title) {
+            if (e) e.preventDefault();
+            var slugified = title ? title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '') : 'field_group';
+            var defaultTitle = slugified + '_copy';
+            if (typeof window.mfeConfirm === 'function') {
+                window.mfeConfirm(
+                    'Duplicate Field Group',
+                    'Enter a unique name for the duplicated field group:',
+                    'Duplicate',
+                    false,
+                    function (newName) {
+                        if (newName === null || newName === undefined) return;
+                        var finalName = newName.trim();
+                        if (!finalName) {
+                            window.mfeConfirm('Error', 'Field group title cannot be empty.', 'OK', true, function () { });
+                            return;
+                        }
+                        jQuery.post(ajaxurl, {
+                            action: 'mfe_duplicate_group',
+                            index: index,
+                            new_name: finalName,
+                            nonce: (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '')
+                        }, function (response) {
+                            if (response && response.success) {
+                                window.location.href = 'admin.php?page=metaforge&duplicated=true';
+                            } else {
+                                var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
+                                window.mfeConfirm('Error', msg, 'OK', true, function () { });
+                            }
+                        });
+                    },
+                    defaultTitle
+                );
+            }
+        };
+
+        // --- REGISTER AS BLOCK TOGGLE ---
+        $(document).on('change', '#mfe-register-as-block', function () {
+            var wrap = $('.mfe-block-settings-fields');
+            if (wrap.length) wrap.toggle(this.checked);
+        });
+
+        // --- IMPORT & EXPORT DROPZONE ---
+        $(document).on('change', '#mfe_import_file', function () {
+            if (this.files && this.files[0]) {
+                $('#mfe-file-name').text('Selected: ' + this.files[0].name).show();
+                $('#mfe-drop-zone').css('border-color', '#059669');
+            }
+        });
+
+        $(document).on('dragover dragenter', '#mfe-drop-zone', function (e) {
+            e.preventDefault();
+            $(this).css({ 'border-color': '#6366f1', 'background': '#f0f0ff' });
+        });
+
+        $(document).on('dragleave drop', '#mfe-drop-zone', function (e) {
+            $(this).css({ 'border-color': '#cbd5e1', 'background': '#f8fafc' });
+        });
+
+        // --- ROLE MANAGER HANDLERS ---
+        $(document).on('input', '#mfe-new-role-name', function () {
+            var val = $(this).val().toLowerCase()
+                .replace(/[^a-z0-9\s-_]/g, '')
+                .trim()
+                .replace(/[\s-]+/g, '_');
+            $('#mfe-new-role-slug').val(val);
+        });
+
+        $(document).on('click', '#mfe-delete-role-trigger', function (e) {
+            e.preventDefault();
+            if (confirm('Are you sure you want to delete this custom role? This action cannot be undone.')) {
+                $('#mfe-delete-role-form').submit();
+            }
+            // --- TAXONOMY & CPT AUTO-SLUG / AI GENERATOR ---
+            $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="plural_label"]', function () {
+                var $form = $(this).closest('form');
+                var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
+                if (!isEdit) {
+                    var pluralVal = $(this).val();
+                    var singularVal = getSingular(pluralVal);
+                    $form.find('input[name="singular_label"]').val(singularVal);
+                    updateSlug($form.find('input[name="slug"]'), singularVal);
+                }
+                // --- OPTIONS PAGE SLUG CHECKER ---
+                $(document).on('input', '#mfe_opts_title', function () {
+                    var $title = $(this);
+                    var $slug = $('#mfe_opts_slug');
+                    var $form = $title.closest('form');
+                    var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
+                    if (!isEdit || $slug.val() === '') {
+                        var val = $title.val().toLowerCase()
+                            .replace(/[^a-z0-9\s_-]/g, '')
+                            .replace(/[\s_-]+/g, '_')
+                            .replace(/^_+|_+$/g, '');
+                        $slug.val(val);
+                    }
+                });
+
+            });
+
+            $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="singular_label"]', function () {
+                var $form = $(this).closest('form');
+                var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
+                if (!isEdit) {
+                    updateSlug($form.find('input[name="slug"]'), $(this).val());
+                }
+            });
+
+            function getSingular(plural) {
+                var lower = plural.toLowerCase();
+                if (lower.endsWith('movies') || lower.endsWith('cookies') || lower.endsWith('zombies')) {
+                    return plural.substring(0, plural.length - 1);
+                }
+                if (plural.endsWith('ies') || plural.endsWith('IES')) {
+                    return plural.substring(0, plural.length - 3) + 'y';
+                }
+                if (plural.endsWith('s') || plural.endsWith('S')) {
+                    if (!plural.endsWith('ss') && !plural.endsWith('SS')) {
+                        return plural.substring(0, plural.length - 1);
+                    }
+                }
+                return plural;
+            }
+
+            function updateSlug($slugInput, text) {
+                var val = text.toLowerCase()
+                    .replace(/[^a-z0-9\s-_]/g, '')
+                    .trim()
+                    .replace(/[\s_]+/g, '-')
+                    .substring(0, 20);
+                $slugInput.val(val);
+            }
+
+            // AI Taxonomy Generator handler
+            $(document).on('click', '#mfe-ai-tax-generate-btn', function (e) {
+                e.preventDefault();
+                var prompt = $('#mfe-ai-tax-prompt').val().trim();
+                if (!prompt) {
+                    alert('Please enter a description for the taxonomy.');
+                    return;
+                }
+
+                var $btn = $(this);
+                var $status = $('#mfe-ai-tax-status');
+
+                $btn.attr('disabled', true).text('Generating...');
+                $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating fields...</span>');
+
+                $.ajax({
+                    url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'mfe_ai_generate_taxonomy',
+                        nonce: window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '',
+                        prompt: prompt
+                    },
+                    success: function (res) {
+                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
+                        if (res.success && res.data) {
+                            var data = res.data;
+                            $('input[name="plural_label"]').val(data.plural_label || '');
+                            $('input[name="singular_label"]').val(data.singular_label || '');
+                            $('input[name="slug"]').val(data.slug || '');
+                            $('input[name="public"]').prop('checked', data.public == 1);
+                            $('input[name="hierarchical"]').prop('checked', data.hierarchical == 1);
+                            $('input[name="show_admin_column"]').prop('checked', data.show_admin_column == 1);
+                            $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
+                            $('input[name="post_types[]"]').prop('checked', false);
+                            if (Array.isArray(data.post_types)) {
+                                data.post_types.forEach(function (pt) {
+                                    $('input[name="post_types[]"][value="' + pt + '"]').prop('checked', true);
+                                });
+                            }
+                            $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Configuration generated successfully! Review the options below.</span>');
+                        } else {
+                            var msg = res.data && res.data.message ? res.data.message : 'Failed to generate taxonomy configuration.';
+                            $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
+                        }
+                    },
+                    error: function () {
+                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
+                        $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
+                    }
+                });
+            });
+
+            // AI CPT Generator handler
+            $(document).on('click', '#mfe-ai-cpt-generate-btn', function (e) {
+                e.preventDefault();
+                var prompt = $('#mfe-ai-cpt-prompt').val().trim();
+                if (!prompt) {
+                    alert('Please enter a description for the custom post type.');
+                    return;
+                }
+
+                var $btn = $(this);
+                var $status = $('#mfe-ai-cpt-status');
+
+                $btn.attr('disabled', true).text('Generating...');
+                $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating post type configuration...</span>');
+
+                $.ajax({
+                    url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'mfe_ai_generate_cpt',
+                        nonce: window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '',
+                        prompt: prompt
+                    },
+                    success: function (res) {
+                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
+                        if (res.success && res.data) {
+                            var data = res.data;
+                            $('input[name="plural_label"]').val(data.plural_label || '');
+                            $('input[name="singular_label"]').val(data.singular_label || '');
+                            $('input[name="slug"]').val(data.slug || '');
+                            if (data.menu_icon) $('input[name="menu_icon"]').val(data.menu_icon);
+                            $('input[name="public"]').prop('checked', data.public == 1);
+                            $('input[name="has_archive"]').prop('checked', data.has_archive == 1);
+                            $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
+                            $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Post Type generated successfully! Review the options below.</span>');
+                        } else {
+                            var msg = res.data && res.data.message ? res.data.message : 'Failed to generate post type configuration.';
+                            $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
+                        }
+                    },
+                    error: function () {
+                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
+                        $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
+                    }
+                });
+            });
+
+        });
+
+        $(document).on('change', '#mfe-restrict-toggle', function () {
+            if ($(this).is(':checked')) {
+                $('#mfe-modules-container').removeClass('mfe-disabled-overlay');
+            } else {
+                $('#mfe-modules-container').addClass('mfe-disabled-overlay');
+            }
+        });
+
+        $(document).on('change', '.mfe-parent-checkbox', function () {
+            var $parentItem = $(this).closest('.mfe-menu-parent-item');
+            var isChecked = $(this).is(':checked');
+            $parentItem.find('.mfe-child-checkbox').prop('checked', isChecked);
+        });
+
+        $(document).on('change', '.mfe-child-checkbox', function () {
+            if ($(this).is(':checked')) {
+                var $parentItem = $(this).closest('.mfe-menu-parent-item');
+                $parentItem.find('.mfe-parent-checkbox').prop('checked', true);
+            }
+        });
+
+        $(document).on('click', '#mfe-select-all', function (e) {
+            e.preventDefault();
+            $('#mfe-modules-container input[type="checkbox"]').prop('checked', true);
+        });
+
+        // --- EXPORT MULTI-SELECT HANDLERS ---
+        $(document).on('click', '.mfe-export-section-toggle', function () {
+            var $section = $(this).closest('.mfe-export-section');
+            var $content = $section.find('.mfe-export-section-content');
+            var $arrow = $(this).find('.mfe-section-arrow');
+            $content.slideToggle(200);
+            $section.toggleClass('is-open');
+            if ($section.hasClass('is-open')) {
+                $arrow.css('transform', 'rotate(90deg)');
+            } else {
+                $arrow.css('transform', 'rotate(0deg)');
+            }
+        });
+
+        function updateExportState() {
+            var totalSelected = 0;
+            function updateSectionState(classSelector, selectAllSelector, badgeSelector) {
+                var $checkboxes = $(classSelector);
+                var $selectAll = $(selectAllSelector);
+                var $badge = $(badgeSelector);
+                var checkedCount = $checkboxes.filter(':checked').length;
+                var totalCount = $checkboxes.length;
+                totalSelected += checkedCount;
+                $badge.text(checkedCount + ' selected');
+                if (checkedCount > 0) {
+                    $badge.css({ 'background': '#dbeafe', 'color': '#2271b1' });
+                } else {
+                    $badge.css({ 'background': '#e2e8f0', 'color': '#475569' });
+                }
+                if (checkedCount === totalCount && totalCount > 0) {
+                    $selectAll.prop({ checked: true, indeterminate: false });
+                } else if (checkedCount > 0) {
+                    $selectAll.prop({ checked: false, indeterminate: true });
+                } else {
+                    $selectAll.prop({ checked: false, indeterminate: false });
+                }
+                $checkboxes.each(function () {
+                    var $row = $(this).closest('.mfe-export-check-row');
+                    var $rowBadge = $row.find('.mfe-check-badge');
+                    if ($(this).is(':checked')) {
+                        $row.css('background', '#eff6ff');
+                        $rowBadge.show();
+                    } else {
+                        $row.css('background', '');
+                        $rowBadge.hide();
+                    }
+                });
+            }
+            updateSectionState('.mfe-group-checkbox', '.mfe-select-all-groups', '.mfe-badge-groups');
+            updateSectionState('.mfe-pt-checkbox', '.mfe-select-all-pts', '.mfe-badge-pts');
+            updateSectionState('.mfe-tax-checkbox', '.mfe-select-all-taxs', '.mfe-badge-taxs');
+            updateSectionState('.mfe-opt-checkbox', '.mfe-select-all-opts', '.mfe-badge-opts');
+            $('#mfe-selected-count').text(totalSelected + ' selected');
+            var $btn = $('#mfe-export-selected-btn');
+            if (totalSelected > 0) {
+                $btn.prop('disabled', false).css({ 'opacity': '1', 'pointer-events': 'auto' });
+            } else {
+                $btn.prop('disabled', true).css({ 'opacity': '.4', 'pointer-events': 'none' });
+            }
         }
-        updateSectionState('.mfe-group-checkbox', '.mfe-select-all-groups', '.mfe-badge-groups');
-        updateSectionState('.mfe-pt-checkbox', '.mfe-select-all-pts', '.mfe-badge-pts');
-        updateSectionState('.mfe-tax-checkbox', '.mfe-select-all-taxs', '.mfe-badge-taxs');
-        updateSectionState('.mfe-opt-checkbox', '.mfe-select-all-opts', '.mfe-badge-opts');
-        $('#mfe-selected-count').text(totalSelected + ' selected');
-        var $btn = $('#mfe-export-selected-btn');
-        if (totalSelected > 0) {
-            $btn.prop('disabled', false).css({ 'opacity': '1', 'pointer-events': 'auto' });
-        } else {
-            $btn.prop('disabled', true).css({ 'opacity': '.4', 'pointer-events': 'none' });
+
+        $(document).on('change', '.mfe-group-checkbox, .mfe-pt-checkbox, .mfe-tax-checkbox, .mfe-opt-checkbox', updateExportState);
+
+        $(document).on('change', '.mfe-select-all-groups', function () { $('.mfe-group-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+        $(document).on('change', '.mfe-select-all-pts', function () { $('.mfe-pt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+        $(document).on('change', '.mfe-select-all-taxs', function () { $('.mfe-tax-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+        $(document).on('change', '.mfe-select-all-opts', function () { $('.mfe-opt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+
+        $(document).on('click', '#mfe-export-selected-btn', function () {
+            var groupIds = $('.mfe-group-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            var ptSlugs = $('.mfe-pt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            var taxSlugs = $('.mfe-tax-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            var optSlugs = $('.mfe-opt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            if (!groupIds && !ptSlugs && !taxSlugs && !optSlugs) return;
+            var baseUrl = $(this).data('base-url');
+            var exportUrl = baseUrl;
+            if (groupIds) exportUrl += '&mfe_ids=' + encodeURIComponent(groupIds);
+            if (ptSlugs) exportUrl += '&mfe_pts=' + encodeURIComponent(ptSlugs);
+            if (taxSlugs) exportUrl += '&mfe_taxs=' + encodeURIComponent(taxSlugs);
+            if (optSlugs) exportUrl += '&mfe_opts=' + encodeURIComponent(optSlugs);
+            window.location.href = exportUrl;
+        });
+
+        if ($('#mfe-export-selected-btn').length > 0) {
+            updateExportState();
         }
-    }
 
-    $(document).on('change', '.mfe-group-checkbox, .mfe-pt-checkbox, .mfe-tax-checkbox, .mfe-opt-checkbox', updateExportState);
-
-    $(document).on('change', '.mfe-select-all-groups', function () { $('.mfe-group-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
-    $(document).on('change', '.mfe-select-all-pts', function () { $('.mfe-pt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
-    $(document).on('change', '.mfe-select-all-taxs', function () { $('.mfe-tax-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
-    $(document).on('change', '.mfe-select-all-opts', function () { $('.mfe-opt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
-
-    $(document).on('click', '#mfe-export-selected-btn', function () {
-        var groupIds = $('.mfe-group-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        var ptSlugs  = $('.mfe-pt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        var taxSlugs = $('.mfe-tax-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        var optSlugs = $('.mfe-opt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        if (!groupIds && !ptSlugs && !taxSlugs && !optSlugs) return;
-        var baseUrl = $(this).data('base-url');
-        var exportUrl = baseUrl;
-        if (groupIds) exportUrl += '&mfe_ids=' + encodeURIComponent(groupIds);
-        if (ptSlugs)  exportUrl += '&mfe_pts=' + encodeURIComponent(ptSlugs);
-        if (taxSlugs) exportUrl += '&mfe_taxs=' + encodeURIComponent(taxSlugs);
-        if (optSlugs) exportUrl += '&mfe_opts=' + encodeURIComponent(optSlugs);
-        window.location.href = exportUrl;
     });
-
-    if ($('#mfe-export-selected-btn').length > 0) {
-        updateExportState();
-    }
-
 });
