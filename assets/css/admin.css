@@ -1,0 +1,2905 @@
+/* ============================================================
+   MetaForge Engine — Admin CSS
+   ============================================================ */
+
+:root {
+    /* Colors */
+    --mfe-primary: #2271b1;
+    --mfe-primary-hover: #135e96;
+    --mfe-primary-soft: #f0f6fa;
+    --mfe-bg-light: #f9fafb;
+    --mfe-bg-white: #ffffff;
+    --mfe-border: #d1d5db;
+    --mfe-border-soft: #e5e7eb;
+    --mfe-text-dark: #1d2327;
+    --mfe-text-muted: #646970;
+    --mfe-error: #d63638;
+    --mfe-success: #00a32a;
+
+    /* Geometry */
+    --mfe-radius: 8px;
+    --mfe-radius-sm: 4px;
+
+    /* Shadows */
+    --mfe-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --mfe-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --mfe-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+@keyframes mfeSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.mfe-spin {
+    animation: mfeSpin 1.5s linear infinite;
+    display: inline-block;
+}
+
+.mfe-wrap * {
+    box-sizing: border-box;
+}
+
+.mfe-wrap {
+    overflow-x: hidden;
+}
+
+/* --- Top bar --- */
+/*#wpcontent {*/
+/*    padding-left: 0;*/
+/*}*/
+
+.mfe-top-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--mfe-bg-white);
+    border-bottom: 1px solid var(--mfe-border-soft);
+    padding: 12px 20px;
+    /* margin-bottom: 20px; */
+}
+
+/* Sticky top bar for Builder only */
+#mfe-group-form .mfe-top-bar {
+    position: sticky;
+    /* top: 32px; */
+    z-index: 100;
+}
+
+@media screen and (max-width: 782px) {
+    #mfe-group-form .mfe-top-bar {
+        top: 46px;
+    }
+}
+
+.mfe-top-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.mfe-top-bar-left h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mfe-text-dark);
+    margin: 0;
+    padding: 0;
+}
+
+.mfe-top-bar-left input[type="text"] {
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border: 1px solid var(--mfe-border);
+    border-radius: var(--mfe-radius);
+    width: 320px;
+    color: var(--mfe-text-dark);
+    background: var(--mfe-bg-light);
+    transition: all 0.2s;
+}
+
+.mfe-top-bar-left input[type="text"]:focus {
+    background: var(--mfe-bg-white);
+    border-color: var(--mfe-primary);
+    box-shadow: 0 0 0 3px var(--mfe-primary-soft);
+    outline: none;
+}
+
+.mfe-top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+
+.mfe-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #2271b1;
+    color: #fff !important;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(34, 113, 177, 0.2);
+}
+
+.mfe-btn-primary:hover {
+    background: #135e96;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(34, 113, 177, 0.3);
+}
+
+.mfe-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: #3c434a !important;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 9px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.mfe-btn-secondary:hover {
+    color: #2271b1 !important;
+    border-color: #2271b1;
+    background: #f0f6fa;
+}
+
+/* --- Builder wrap --- */
+.mfe-builder-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* --- Card --- */
+.mfe-card {
+    background: var(--mfe-bg-white);
+    /*border: 1px solid var(--mfe-border-soft);*/
+    /*border-radius: var(--mfe-radius);*/
+    margin-bottom: 24px;
+    box-shadow: var(--mfe-shadow-sm);
+    overflow: hidden;
+}
+
+.mfe-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--mfe-bg-light);
+    border-bottom: 1px solid var(--mfe-border-soft);
+    cursor: pointer;
+    user-select: none;
+}
+
+.mfe-card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.mfe-card-header-left .dashicons {
+    color: #8c8f94;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.mfe-card-toggle {
+    color: #8c8f94;
+}
+
+.mfe-card-body {
+    padding: 0;
+}
+
+/* --- Fields table header --- */
+.mfe-fields-table-header {
+    display: flex;
+    align-items: center;
+    background: #f9fafb;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #8c8f94;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+/* FIX: drag cell + actions cell */
+.mfe-cell-drag {
+    width: 28px;
+    flex-shrink: 0;
+}
+
+.mfe-cell-order {
+    width: 50px;
+    flex-shrink: 0;
+}
+
+.mfe-cell-label {
+    flex: 1.2;
+    min-width: 80px;
+    padding-right: 8px;
+}
+
+.mfe-cell-name {
+    flex: 1;
+    min-width: 90px;
+    color: #6b7280;
+    font-family: monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-right: 8px;
+}
+
+.mfe-cell-type {
+    width: 150px;
+    flex-shrink: 0;
+}
+
+.mfe-cell-actions {
+    width: 80px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* Copy Field Name Button */
+.mfe-copy-name-btn {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 2px;
+    height: 18px;
+    width: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    transition: color .15s, background .15s;
+}
+
+.mfe-copy-name-btn:hover {
+    color: #0073aa;
+    background: #f0f7fb;
+}
+
+.mfe-copy-name-btn .dashicons {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
+}
+
+.mfe-head-name {
+    word-break: break-all;
+}
+
+/* --- Drag handle --- */
+.mfe-drag-handle {
+    color: #c0c4cc;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    cursor: grab;
+    transition: color .15s;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.mfe-drag-handle:hover {
+    color: #0073aa;
+}
+
+.mfe-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* --- Sort placeholder --- */
+.mfe-sort-placeholder {
+    background: #f0f7fb;
+    border: 2px dashed #bee3f8;
+    border-radius: 6px;
+    height: 48px;
+    margin: 2px 0;
+}
+
+/* --- Field row --- */
+.mfe-field-row,
+.mfe-sub-field-row {
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid #f3f4f6;
+    background: #fff;
+}
+
+/* --- Field list containers --- */
+.mfe-fields,
+.mfe-sf-list {
+    display: block;
+    width: 100%;
+}
+
+.mfe-field-row:last-child,
+.mfe-sub-field-row:last-child {
+    border-bottom: none;
+}
+
+/* Remove extra gap inside nested sub-field lists */
+.mfe-sf-list .mfe-sub-field-row {
+    margin: 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.mfe-sf-list .mfe-sub-field-row:last-child {
+    border-bottom: none;
+}
+
+/* Hide Layout row when nested inside a sub-field body (not a top-level field body) */
+.mfe-sf-list .mfe-sub-field-row .mfe-sublayout-row {
+    display: none !important;
+}
+
+.mfe-field-header,
+.mfe-sf-row-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 12px;
+    cursor: pointer;
+}
+
+.mfe-field-header:hover,
+.mfe-sf-row-header:hover {
+    background: #f9fafb;
+}
+
+.mfe-field-header .mfe-cell-order,
+.mfe-sf-row-header .mfe-cell-order {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Expand arrow */
+.mfe-expand-arrow {
+    color: #9ca3af;
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    transition: transform .2s;
+    flex-shrink: 0;
+}
+
+.mfe-field-wrap.is-open>.mfe-field-header .mfe-expand-arrow,
+.mfe-field-wrap.is-open>.mfe-sf-row-header .mfe-expand-arrow {
+    transform: rotate(90deg);
+}
+
+/* Number badge */
+.mfe-index {
+    background: #e5e7eb;
+    color: #374151;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.mfe-head-title {
+    font-size: 13px;
+}
+
+.mfe-head-title strong {
+    font-weight: 600;
+    color: #0073aa;
+}
+
+.mfe-head-name {
+    font-size: 12px;
+    color: #6b7280;
+    font-family: monospace;
+}
+
+/* Type badge */
+.mfe-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f0f7fb;
+    border: 1px solid #bee3f8;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #0073aa;
+    white-space: nowrap;
+}
+
+.mfe-type-badge .dashicons {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+}
+
+/* Duplicate button */
+.mfe-duplicate-field {
+    background: transparent;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 3px 6px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    transition: color .15s, border-color .15s;
+}
+
+.mfe-duplicate-field:hover {
+    color: #0073aa;
+    border-color: #bee3f8;
+    background: #f0f7fb;
+}
+
+.mfe-duplicate-field .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+/* Code button format */
+.mfe-code-btn {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 3px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s ease;
+    margin-right: 4px;
+    height: 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.mfe-code-btn .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.mfe-code-btn:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #1e293b;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+}
+
+.mfe-code-btn:active {
+    transform: translateY(0);
+}
+
+/* --- Field body --- */
+.mfe-field-body {
+    display: block;
+    /* never inherit flex from parent */
+    width: 100%;
+    /* always full width of the row */
+    border-top: 1px solid #f3f4f6;
+    background: #fafafa;
+}
+
+/* Tabs */
+.mfe-field-tabs {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0 20px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #fff;
+}
+
+.mfe-field-tabs li {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    white-space: nowrap;
+}
+
+.mfe-field-tabs li:hover {
+    color: #0073aa;
+}
+
+.mfe-field-tabs li.active {
+    color: #0073aa;
+    border-bottom-color: #0073aa;
+    font-weight: 600;
+}
+
+.mfe-tab-content {
+    display: none;
+}
+
+.mfe-tab-content.active {
+    display: block;
+}
+
+/* Setting rows â€” two-column form layout (Label 28% | Input 72%) */
+.mfe-setting-row {
+    display: flex;
+    flex-direction: row;
+    /* explicit â€” never inherit column from parent */
+    align-items: flex-start;
+    width: 100%;
+    /* always fill the field body */
+    border-bottom: 1px solid #f3f4f6;
+    padding: 14px 20px;
+    box-sizing: border-box;
+}
+
+.mfe-setting-row:last-child {
+    border-bottom: none;
+}
+
+.mfe-setting-label {
+    width: 200px;
+    /* fixed px width â€” immune to percentage of narrow flex parents */
+    min-width: 160px;
+    max-width: 240px;
+    padding-right: 20px;
+    font-weight: 600;
+    color: #374151;
+    font-size: 13px;
+    padding-top: 4px;
+    flex-shrink: 0;
+}
+
+.mfe-setting-label small {
+    display: block;
+    font-weight: 400;
+    color: #9ca3af;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.mfe-setting-input {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+    /* forces flex to honour flex:1 correctly */
+}
+
+.mfe-setting-input input[type="text"],
+.mfe-setting-input input[type="url"],
+.mfe-setting-input textarea,
+.mfe-setting-input select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1d2327;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.mfe-setting-input input[type="text"]:focus,
+.mfe-setting-input textarea:focus,
+.mfe-setting-input select:focus {
+    border-color: #0073aa;
+    box-shadow: 0 0 0 2px rgba(0, 115, 170, .12);
+    outline: none;
+}
+
+.mfe-setting-input textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.mfe-wrap .mfe-setting-input input[type="text"],
+.mfe-wrap .mfe-setting-input input[type="url"],
+.mfe-wrap .mfe-setting-input select {
+    max-width: 500px;
+}
+
+/* â”€â”€ Image return format radio pills â”€â”€ */
+.mfe-radio-pill-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mfe-radio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all .15s;
+    background: #fff;
+}
+
+.mfe-radio-pill input[type="radio"] {
+    display: none;
+}
+
+.mfe-radio-pill.active,
+.mfe-radio-pill:has(input:checked) {
+    background: #f0f7fb;
+    border-color: #0073aa;
+    color: #0073aa;
+    font-weight: 600;
+}
+
+.mfe-radio-pill:hover {
+    border-color: #0073aa;
+    color: #0073aa;
+}
+
+/* --- Sub-fields --- */
+.mfe-subfields-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 16px 20px 24px 20px !important;
+}
+
+.mfe-subfields-row .mfe-setting-label {
+    width: 100% !important;
+    margin-bottom: 12px;
+}
+
+.mfe-subfields-row .mfe-setting-input {
+    width: 100% !important;
+}
+
+.mfe-sub-fields-table {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    margin-top: 12px;
+    width: 100%;
+    /* Indigo Guide for nesting */
+    border-left: 3px solid #6366f1;
+}
+
+/* Deeper nesting tints */
+.mfe-sub-field-row .mfe-sub-fields-table {
+    background: #fbfbfb;
+    border-left-color: #818cf8;
+}
+
+.mfe-sub-field-row .mfe-sub-field-row {
+    background: #fdfdfd;
+}
+
+.mfe-sf-head {
+    display: flex;
+    background: #f9fafb;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    border-bottom: 1px solid #f0f0f0;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+/* Add field */
+.mfe-add-field-action {
+    padding: 16px 20px;
+    background: #f9fafb;
+    border-top: 1px solid #f3f4f6;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.mfe-btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0073aa !important;
+    background: #fff !important;
+    border: 1px dashed #bee3f8 !important;
+    border-radius: 6px !important;
+    padding: 6px 14px !important;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.mfe-btn-add:hover {
+    background: #f0f7fb !important;
+    border-color: #0073aa !important;
+}
+
+/* Actions bar */
+.mfe-setting-actions {
+    padding: 10px 20px;
+    background: #f9fafb;
+    border-top: 1px solid #f3f4f6;
+}
+
+.mfe-actions-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mfe-field-label-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #9ca3af;
+    letter-spacing: .05em;
+}
+
+.mfe-delete,
+.mfe-delete-sub,
+.delete-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #9ca3af;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    transition: color .15s, border-color .15s, background .15s;
+    text-decoration: none;
+}
+
+.mfe-delete:hover,
+.mfe-delete-sub:hover,
+.delete-button:hover {
+    color: #ef4444;
+    border-color: #fca5a5;
+    background: #fef2f2;
+    text-decoration: none;
+}
+
+/* â”€â”€ Settings card â”€â”€ */
+.mfe-settings-tabs {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0 20px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #fff;
+}
+
+.mfe-settings-tabs li {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    white-space: nowrap;
+}
+
+.mfe-settings-tabs li:hover {
+    color: #0073aa;
+}
+
+.mfe-settings-tabs li.active {
+    color: #0073aa;
+    border-bottom-color: #0073aa;
+    font-weight: 600;
+}
+
+/* Location rules */
+.mfe-location-rules {
+    padding: 20px;
+}
+
+.mfe-rules-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 4px;
+}
+
+.mfe-rules-sublabel {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 14px;
+}
+
+.mfe-rule-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.mfe-rule-group select {
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1d2327;
+    background: #fff;
+    flex: 1;
+    min-width: 120px;
+}
+
+.mfe-rule-and-btn {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mfe-rule-or-link {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.mfe-add-rule-group-btn {
+    background: #fff;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #0073aa;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    transition: background .15s, border-color .15s;
+}
+
+.mfe-add-rule-group-btn:hover {
+    background: #f0f7fb;
+    border-color: #0073aa;
+}
+
+/* Presentation/Group Settings */
+.mfe-presentation-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.mfe-presentation-row:last-child {
+    border-bottom: none;
+}
+
+.mfe-presentation-label {
+    width: 28%;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    flex-shrink: 0;
+}
+
+.mfe-presentation-input {
+    flex: 1;
+}
+
+.mfe-presentation-input select,
+.mfe-presentation-input input[type="text"] {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1d2327;
+    background: #fff;
+}
+
+/* â”€â”€ Conditional logic â”€â”€ */
+.mfe-condition-rules-wrap {
+    margin-top: 14px;
+    padding: 14px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.mfe-rule-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.mfe-rule-row .mfe-rule-field {
+    flex: 2;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #1d2327;
+    background: #fff;
+}
+
+.mfe-rule-row .mfe-rule-operator {
+    flex: 1.4;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #1d2327;
+    background: #fff;
+}
+
+.mfe-rule-row .mfe-rule-value {
+    flex: 1.4;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #1d2327;
+    background: #fff;
+}
+
+.mfe-rule-row select:focus,
+.mfe-rule-row input:focus {
+    border-color: #0073aa;
+    box-shadow: 0 0 0 2px rgba(0, 115, 170, .12);
+    outline: none;
+}
+
+.mfe-remove-rule {
+    flex-shrink: 0;
+    background: #fff !important;
+    border: 1px solid #fca5a5 !important;
+    border-radius: 6px !important;
+    color: #ef4444 !important;
+    padding: 4px 9px !important;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.mfe-remove-rule:hover {
+    background: #fef2f2 !important;
+}
+
+.mfe-add-rule {
+    background: #fff;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #0073aa;
+    cursor: pointer;
+    margin-top: 4px;
+    display: inline-block;
+}
+
+.mfe-add-rule:hover {
+    background: #f0f7fb;
+}
+
+.tablenav {
+    padding-top: 10px;
+}
+
+
+/* â”€â”€ Misc (builder) â”€â”€ */
+.mfe-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+/* Saved badge inside top bar */
+.mfe-saved-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #6ee7b7;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    animation: mfe-badge-appear 0.3s ease, mfe-badge-fade 0.5s ease 4s forwards;
+    white-space: nowrap;
+}
+
+.mfe-saved-badge .dashicons {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    color: #059669;
+}
+
+@keyframes mfe-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mfe-badge-appear {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes mfe-badge-fade {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+/* Builder select dropdown arrow */
+.mfe-wrap select:not([multiple]) {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236b7280' d='M1.41 0L6 4.58 10.59 0 12 1.41 6 7.41 0 1.41z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    padding-right: 30px !important;
+}
+
+/* Sub-field duplicate button alignment */
+.mfe-sf-row-header .mfe-cell-actions,
+.mfe-sub-field-row .mfe-cell-actions {
+    display: flex;
+    align-items: center;
+}
+
+/* SortableJS Feedback Classes */
+.mfe-sortable-ghost {
+    opacity: 0.4;
+    background: #f0f7fb !important;
+    border: 2px dashed #0073aa !important;
+}
+
+.mfe-sortable-drag {
+    background: #fff !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    z-index: 999999 !important;
+}
+
+.mfe-card-body {
+    padding: 10px;
+}
+
+/* ══════════════════════════════════════════
+   AI CHATBOT PANEL
+══════════════════════════════════════════ */
+#mfe-ai-chat-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 99998;
+    backdrop-filter: blur(2px);
+}
+
+.mfe-ai-chat-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 420px;
+    max-width: 95vw;
+    background: #fff;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -8px 0 40px rgba(0, 0, 0, 0.18);
+    border-left: 3px solid #8b5cf6;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mfe-ai-chat-panel.mfe-chat-open {
+    transform: translateX(0);
+}
+
+/* Header */
+.mfe-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+    flex-shrink: 0;
+}
+
+.mfe-chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mfe-chat-avatar {
+    width: 38px;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mfe-chat-avatar .dashicons {
+    color: #fff;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.mfe-chat-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+}
+
+.mfe-chat-subtitle {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: 2px;
+}
+
+.mfe-chat-close-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.mfe-chat-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.mfe-chat-close-btn .dashicons {
+    color: #fff;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+/* Messages area */
+.mfe-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #f9fafb;
+    scroll-behavior: smooth;
+}
+
+.mfe-chat-bubble {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 100%;
+    animation: mfeBubbleIn 0.25s ease forwards;
+}
+
+@keyframes mfeBubbleIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mfe-chat-ai {
+    flex-direction: row;
+}
+
+.mfe-chat-user {
+    flex-direction: row-reverse;
+}
+
+.mfe-bubble-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.mfe-chat-user .mfe-bubble-avatar {
+    background: #2271b1;
+}
+
+.mfe-bubble-avatar .dashicons {
+    color: #fff;
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.mfe-bubble-content {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    border-top-left-radius: 4px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #374151;
+    max-width: calc(100% - 44px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.mfe-chat-user .mfe-bubble-content {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #fff;
+    border-radius: 12px;
+    border-top-right-radius: 4px;
+}
+
+.mfe-bubble-content p {
+    margin: 0 0 6px;
+}
+
+.mfe-bubble-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* Success bubble (after fields generated) */
+.mfe-bubble-success {
+    background: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
+    color: #166534 !important;
+}
+
+/* Typing dots */
+.mfe-typing-dots {
+    display: flex;
+    gap: 5px;
+    padding: 4px 2px;
+}
+
+.mfe-typing-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #8b5cf6;
+    animation: mfeTyping 1.2s infinite ease-in-out;
+}
+
+.mfe-typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.mfe-typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes mfeTyping {
+
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
+    }
+}
+
+/* Input area */
+.mfe-chat-input-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    flex-shrink: 0;
+}
+
+.mfe-chat-textarea {
+    flex: 1;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: none;
+    font-family: inherit;
+    color: #374151;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.mfe-chat-textarea:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+.mfe-chat-send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #7c3aed;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.15s;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+}
+
+.mfe-chat-send-btn:hover {
+    background: #6d28d9;
+    transform: scale(1.08);
+}
+
+.mfe-chat-send-btn:disabled {
+    background: #d1d5db;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.mfe-chat-send-btn .dashicons {
+    color: #fff;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+/* Footer */
+.mfe-chat-footer {
+    font-size: 11px;
+    color: #9ca3af;
+    text-align: center;
+    padding: 6px 16px 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+/* --- Code Generator Modal --- */
+.mfe-code-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: mfeFadeIn 0.2s ease;
+}
+
+.mfe-code-modal-box {
+    background: #fff;
+    width: 90%;
+    max-width: 800px;
+    max-height: 85vh;
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: mfeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mfe-code-modal-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+}
+
+.mfe-code-modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mfe-code-modal-title .dashicons {
+    color: #6366f1;
+}
+
+.mfe-code-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mfe-code-modal-close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #94a3b8;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.mfe-code-modal-close:hover {
+    background: #f1f5f9;
+    color: #ef4444;
+}
+
+.mfe-code-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.mfe-code-desc {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.mfe-code-viewport {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    overflow-x: auto;
+}
+
+.mfe-code-viewport pre {
+    margin: 0;
+    padding: 0;
+    font-family: 'Fira Code', 'Cascadia Code', Consolas, Monaco, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #f8fafc;
+}
+
+.mfe-code-viewport code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+@keyframes mfeFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes mfeSlideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ── Multi-Select (select[multiple]) ─────────────────────────────────────── */
+.mfe-input select[multiple] {
+    width: 100%;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+    padding: 4px 0;
+    font-size: 13px;
+    font-family: inherit;
+    color: #1e1e1e;
+    outline: none;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    transition: border-color .15s;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.mfe-input select[multiple]:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.15);
+}
+
+.mfe-input select[multiple] option {
+    padding: 6px 10px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.mfe-input select[multiple] option:checked {
+    background: #2271b1;
+    color: #fff;
+}
+
+.mfe-input select[multiple] option:hover {
+    background: #f0f6fc;
+}
+
+.mfe-input small {
+    display: block;
+    margin-top: 5px;
+    color: #6b7280;
+    font-size: 11px;
+}
+
+/* ── Taxonomy slug row in builder ─────────────────────────────────────────── */
+.mfe-taxonomy-slug-row select {
+    min-width: 260px;
+    max-width: 100%;
+    border: 1px solid #dcdcde;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 13px;
+    background: #fff;
+    color: #1e1e1e;
+    transition: border-color .15s;
+}
+
+.mfe-taxonomy-slug-row select:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.15);
+    outline: none;
+}
+
+/* --- Field Group List Table Enhancements --- */
+.wp-list-table .column-cb {
+    width: 30px !important;
+    padding-right: 0 !important;
+}
+
+.wp-list-table .column-order {
+    width: 30px !important;
+}
+
+/* --- Post Order Styles --- */
+.mfe-sortable-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mfe-sortable-item {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #fff;
+    transition: background 0.2s;
+}
+
+.mfe-sortable-item:last-child {
+    border-bottom: none;
+}
+
+.mfe-sortable-item:hover {
+    background: #f8fafc;
+}
+
+.mfe-sortable-handle {
+    cursor: grab;
+    color: #94a3b8;
+    margin-right: 20px;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.mfe-sortable-handle:hover {
+    background: #f1f5f9;
+    color: var(--mfe-primary);
+}
+
+.mfe-sortable-handle:active {
+    cursor: grabbing;
+}
+
+.mfe-sortable-title {
+    flex: 1;
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.mfe-item-id {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-left: 12px;
+    font-weight: normal;
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.mfe-sortable-item.sortable-ghost {
+    opacity: 0.4;
+    background: #f0f6fa;
+    border: 1px dashed var(--mfe-primary);
+}
+
+.mfe-no-items {
+    padding: 60px;
+    text-align: center;
+    color: #64748b;
+    font-style: italic;
+}
+
+/* --- Location Tags in List Table --- */
+.mfe-location-tag {
+    display: inline-block;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 4px;
+    border: 1px solid #e2e8f0;
+}
+
+/* --- Drag Handles --- */
+.mfe-group-drag-handle,
+.mfe-location-drag-handle {
+    cursor: move;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+}
+
+.mfe-group-drag-handle:hover,
+.mfe-location-drag-handle:hover {
+    opacity: 1;
+    color: var(--mfe-primary);
+}
+
+.mfe-location-rule-placeholder {
+    background: #f8fafc;
+    border: 1px dashed var(--mfe-primary);
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+/* Custom Notice Styles (Prevent WP Core from moving/disrupting header layout) */
+/* Custom Notice Styles (Prevent WP Core from moving/disrupting header layout) */
+.mfe-notice-error,
+.mfe-notice-warning {
+    position: relative;
+    margin: 20px 0;
+    padding: 12px 40px 12px 20px;
+    border-radius: var(--mfe-radius);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+    border: 1px solid transparent;
+    animation: mfe-notice-appear 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mfe-notice-success {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 999999;
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #fff;
+    padding: 12px 40px 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35), 0 2px 8px rgba(0, 0, 0, 0.12);
+    border: none;
+    margin: 0;
+    animation: mfe-toast-appear 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mfe-notice-success p {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff !important;
+    line-height: 20px;
+}
+
+.mfe-notice-success .mfe-notice-icon {
+    width: 22px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #fff !important;
+    margin-right: 10px;
+    font-size: 14px !important;
+    flex-shrink: 0;
+}
+
+.mfe-notice-error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    border-left: 4px solid #dc2626;
+}
+
+.mfe-notice-error p {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b91c1c;
+    line-height: 20px;
+}
+
+.mfe-notice-warning {
+    background: #fffbeb;
+    border-color: #fef3c7;
+    border-left: 4px solid #d97706;
+}
+
+.mfe-notice-warning p {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b45309;
+    line-height: 20px;
+}
+
+.mfe-notice-close {
+    transition: opacity 0.15s, transform 0.15s !important;
+    opacity: 0.6 !important;
+}
+
+.mfe-notice-close:hover {
+    opacity: 1 !important;
+}
+
+@keyframes mfe-notice-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mfe-toast-appear {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Hide default WordPress admin notices on MetaForge pages */
+body[class*="metaforge"] div.updated:not([class*="mfe-"]),
+body[class*="metaforge"] div.error:not([class*="mfe-"]),
+body[class*="metaforge"] div.notice:not([class*="mfe-"]),
+body[class*="metaforge"] .update-nag {
+    display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MFE LIST TABLE — Premium Redesign
+   Applies to: Field Groups, Post Types, Taxonomies, Options Pages
+══════════════════════════════════════════════════════════════ */
+
+/* ── List Form wrapper ─────────────────────────────────────── */
+.mfe-list-form {
+    margin-top: 0;
+    padding: 0 0 24px;
+    outline: none !important;
+    outline-offset: 0 !important;
+    box-shadow: none !important;
+    border: 1px solid #c8ccd0 !important;
+
+}
+
+.mfe-list-form input[type=checkbox]:focus,
+input[type=radio]:focus {
+    border-color: #fff;
+    box-shadow: 0 0 0 0px #fff, 0 0 0 0px var(--wp-admin-theme-color) !important;
+    outline: 0px solid transparent;
+}
+
+/* ── Search Box ─────────────────────────────────────────────── */
+.mfe-list-form .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.mfe-list-form .search-box input[type="search"] {
+    padding: 8px 14px 8px 36px;
+    border: 1px solid var(--mfe-border);
+    border-radius: var(--mfe-radius);
+    font-size: 13px;
+    color: var(--mfe-text-dark);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    min-width: 260px;
+    height: 36px;
+}
+
+.mfe-list-form .search-box input[type="search"]:focus {
+    outline: none;
+    border-color: var(--mfe-primary);
+    box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.12);
+}
+
+.mfe-list-form .search-box input[type="submit"] {
+    height: 36px;
+    padding: 0 16px;
+    background: var(--mfe-primary);
+    color: #fff !important;
+    border: none;
+    border-radius: var(--mfe-radius);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.mfe-list-form .search-box input[type="submit"]:hover {
+    background: var(--mfe-primary-hover);
+}
+
+/* ── Table container card ──────────────────────────────────── */
+.mfe-list-form .wp-list-table {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border-collapse: separate !important;
+    width: 100% !important;
+    background: #fff;
+}
+
+/* ── Table Head ─────────────────────────────────────────────── */
+.mfe-list-form .wp-list-table thead tr,
+.mfe-list-form .wp-list-table tfoot tr {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.mfe-list-form .wp-list-table thead th,
+.mfe-list-form .wp-list-table tfoot th,
+.mfe-list-form .wp-list-table thead td,
+.mfe-list-form .wp-list-table tfoot td {
+    border-bottom: 2px solid #e5e7eb !important;
+    border-top: none !important;
+    padding: 12px 16px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: #64748b !important;
+    white-space: nowrap;
+}
+
+.mfe-list-form .wp-list-table thead th a,
+.mfe-list-form .wp-list-table tfoot th a {
+    color: #64748b !important;
+    font-weight: 700 !important;
+}
+
+.mfe-list-form .wp-list-table thead th a:hover,
+.mfe-list-form .wp-list-table tfoot th a:hover {
+    color: var(--mfe-primary) !important;
+}
+
+/* ── Table Rows ─────────────────────────────────────────────── */
+.mfe-list-form .wp-list-table tbody tr {
+    background: #fff;
+    transition: background 0.15s;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr:last-child {
+    border-bottom: none !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr:hover {
+    background: #f8faff !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr:hover td {
+    background: transparent !important;
+}
+
+/* Alternate row subtle tint */
+.mfe-list-form .wp-list-table tbody tr.alternate {
+    background: #fdfdfd;
+}
+
+.mfe-list-form .wp-list-table tbody tr.alternate:hover {
+    background: #f8faff !important;
+}
+
+/* ── Table Cells ─────────────────────────────────────────────── */
+.mfe-list-form .wp-list-table td {
+    padding: 14px 16px !important;
+    font-size: 13px !important;
+    color: #374151 !important;
+    vertical-align: middle !important;
+    border-top: none !important;
+}
+
+/* ── Title column ────────────────────────────────────────────── */
+.mfe-list-form .wp-list-table td.column-title strong a,
+.mfe-list-form .wp-list-table td.column-title .row-title {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    text-decoration: none !important;
+    transition: color 0.15s;
+}
+
+.mfe-list-form .wp-list-table td.column-title strong a:hover,
+.mfe-list-form .wp-list-table td.column-title .row-title:hover {
+    color: var(--mfe-primary) !important;
+}
+
+/* ── Row Actions (Edit / Delete links) ───────────────────────── */
+.mfe-list-form .wp-list-table .row-actions {
+    font-size: 12px !important;
+    margin-top: 4px;
+    color: #94a3b8 !important;
+}
+
+.mfe-list-form .wp-list-table .row-actions span a {
+    color: #64748b !important;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+}
+
+.mfe-list-form .wp-list-table .row-actions span a:hover {
+    color: var(--mfe-primary) !important;
+    text-decoration: underline;
+}
+
+.mfe-list-form .wp-list-table .row-actions .delete a,
+.mfe-list-form .wp-list-table .row-actions .trash a {
+    color: #94a3b8 !important;
+}
+
+.mfe-list-form .wp-list-table .row-actions .delete a:hover,
+.mfe-list-form .wp-list-table .row-actions .trash a:hover {
+    color: #ef4444 !important;
+}
+
+/* ── Slug / code cells ───────────────────────────────────────── */
+.mfe-list-form .wp-list-table td.column-slug code,
+.mfe-list-form .wp-list-table td code {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Fira Code', Consolas, monospace;
+    font-size: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+/* ── Yes / No badge cells ────────────────────────────────────── */
+.mfe-list-form .wp-list-table td.column-rest_api,
+.mfe-list-form .wp-list-table td.column-hierarchical {
+    font-size: 12px !important;
+    font-weight: 600;
+}
+
+/* ── Supports cell ───────────────────────────────────────────── */
+.mfe-list-form .wp-list-table td.column-supports {
+    font-size: 12px !important;
+    color: #64748b !important;
+}
+
+/* ── Fields count badge ──────────────────────────────────────── */
+.mfe-list-form .wp-list-table td.column-fields {
+    font-size: 13px !important;
+    font-weight: 700;
+    color: var(--mfe-primary) !important;
+}
+
+/* ── Checkbox column ─────────────────────────────────────────── */
+.mfe-list-form .wp-list-table th.column-cb,
+.mfe-list-form .wp-list-table td.column-cb {
+    width: 38px !important;
+    padding: 12px 12px 12px 16px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+.mfe-list-form .wp-list-table .column-cb input[type="checkbox"] {
+    margin: 0 auto !important;
+    vertical-align: middle !important;
+    accent-color: var(--mfe-primary);
+}
+
+/* ── Drag handle column ──────────────────────────────────────── */
+.mfe-list-form .wp-list-table .column-order {
+    width: 40px !important;
+    text-align: center !important;
+    padding: 14px 8px !important;
+}
+
+/* ── No items found state ────────────────────────────────────── */
+.mfe-list-form .wp-list-table td.colspanchange {
+    padding: 48px 24px !important;
+    text-align: center !important;
+    color: #94a3b8 !important;
+    font-size: 14px !important;
+    font-style: italic;
+    background: #fafafa !important;
+}
+
+/* ── Bulk actions bar ────────────────────────────────────────── */
+.mfe-list-form .tablenav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    margin: 4px 0;
+}
+
+.mfe-list-form .tablenav .actions select {
+    border-radius: 6px;
+    border: 1px solid var(--mfe-border);
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--mfe-text-dark);
+    background: #fff;
+}
+
+.mfe-list-form .tablenav .actions input[type="submit"],
+.mfe-list-form .tablenav .button {
+    border-radius: 6px !important;
+    border: 1px solid var(--mfe-border) !important;
+    padding: 6px 14px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    background: #fff !important;
+    color: var(--mfe-text-dark) !important;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.mfe-list-form .tablenav .actions input[type="submit"]:hover,
+.mfe-list-form .tablenav .button:hover {
+    border-color: var(--mfe-primary) !important;
+    color: var(--mfe-primary) !important;
+    background: var(--mfe-primary-soft) !important;
+}
+
+/* ── Pagination ──────────────────────────────────────────────── */
+.mfe-list-form .tablenav-pages {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.mfe-list-form .tablenav-pages a,
+.mfe-list-form .tablenav-pages span.current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--mfe-border);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    text-decoration: none !important;
+    color: #374151 !important;
+    background: #fff;
+}
+
+.mfe-list-form .tablenav-pages span.current {
+    background: var(--mfe-primary) !important;
+    color: #fff !important;
+    border-color: var(--mfe-primary) !important;
+    font-weight: 700;
+}
+
+.mfe-list-form .tablenav-pages a:hover {
+    background: var(--mfe-primary-soft) !important;
+    border-color: var(--mfe-primary) !important;
+    color: var(--mfe-primary) !important;
+}
+
+.mfe-list-form .tablenav-pages .first-page,
+.mfe-list-form .tablenav-pages .last-page,
+.mfe-list-form .tablenav-pages .prev-page,
+.mfe-list-form .tablenav-pages .next-page {
+    border: 1px solid var(--mfe-border);
+}
+
+.mfe-list-form .tablenav-pages .tablenav-paging-text {
+    margin-right: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* ── Displaying X items count ────────────────────────────────── */
+.mfe-list-form .displaying-num {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-right: 8px;
+}
+
+/* ── Location tags (field groups list) ───────────────────────── */
+.mfe-location-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    color: #1d4ed8;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px 2px 2px 0;
+    border: 1px solid #bfdbfe;
+    letter-spacing: 0.02em;
+}
+
+/* ── Yes/No pill indicators ──────────────────────────────────── */
+.mfe-list-form .wp-list-table td.column-rest_api::before,
+.mfe-list-form .wp-list-table td.column-hierarchical::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* Colour the dot based on text — JS-free trick using has() */
+.mfe-list-form .wp-list-table td.column-rest_api:has(*) {
+    /* handled by text content, dots via inline attr trick */
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LIST PAGE — Spacing, Search & Drag Handle Overhaul
+══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Top bar layout with center search slot ───────────────── */
+.mfe-top-bar {
+    gap: 16px;
+}
+
+.mfe-top-bar-left h1 {
+    white-space: nowrap;
+}
+
+/* Center slot — flexible search form */
+.mfe-top-bar-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    max-width: 440px;
+}
+
+/* ── 2. Inline search form (inside top bar) ──────────────────── */
+.mfe-search-form {
+    width: 100%;
+}
+
+.mfe-search-wrap {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    height: 38px;
+}
+
+.mfe-search-wrap:focus-within {
+    background: #fff;
+    border-color: var(--mfe-primary);
+    box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.1);
+}
+
+.mfe-search-icon {
+    display: flex;
+    align-items: center;
+    padding: 0 10px 0 12px;
+    color: #94a3b8;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.mfe-search-icon .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.mfe-search-wrap input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0 8px 0 0;
+    font-size: 13px;
+    color: #1e293b;
+    height: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    box-shadow: none;
+}
+
+.mfe-search-wrap input[type="search"]::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+/* Remove browser cancel (×) button from search inputs */
+.mfe-search-wrap input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+}
+
+.mfe-search-wrap button[type="submit"] {
+    flex-shrink: 0;
+    height: 38px;
+    padding: 0 18px;
+    background: var(--mfe-primary);
+    color: #fff;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.mfe-search-wrap button[type="submit"]:hover {
+    background: var(--mfe-primary-hover);
+}
+
+/* ── 3. Hide the WP default search_box ───────────────────────── */
+/* We moved search into the top bar via a custom .mfe-search-form */
+.mfe-list-form p.search-box {
+    display: none !important;
+}
+
+/* ── 4. Remove gap between top bar and list form ─────────────── */
+.mfe-wrap:has(.mfe-list-form) .mfe-top-bar {
+    margin-bottom: 0 !important;
+}
+
+.mfe-list-form {
+    margin-top: 0;
+    padding: 16px 0 24px;
+}
+
+/* ── 5. Bulk actions toolbar — clean, compact, no float mess ─── */
+.mfe-list-form .tablenav.top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 12px;
+    margin: 0;
+    border: none;
+    height: auto;
+}
+
+.mfe-list-form .tablenav.top .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mfe-list-form .tablenav.top .actions select {
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    padding: 0 28px 0 10px;
+    font-size: 13px;
+    color: #374151;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%236b7280' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+.mfe-list-form .tablenav.top .actions select:focus {
+    border-color: var(--mfe-primary);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.1);
+}
+
+.mfe-list-form .tablenav.top .actions input[type="submit"],
+.mfe-list-form .tablenav.top .button {
+    height: 34px;
+    border-radius: 6px !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    background: #fff !important;
+    color: #374151 !important;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: none !important;
+    line-height: 34px !important;
+}
+
+.mfe-list-form .tablenav.top .actions input[type="submit"]:hover,
+.mfe-list-form .tablenav.top .button:hover {
+    border-color: var(--mfe-primary) !important;
+    color: var(--mfe-primary) !important;
+    background: var(--mfe-primary-soft) !important;
+}
+
+.mfe-list-form .tablenav.top .displaying-num {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Move pagination to the right */
+.mfe-list-form .tablenav.top .tablenav-pages {
+    margin-left: auto;
+}
+
+/* ── 6. Hide bottom tablenav (duplicate of top) ──────────────── */
+/* WP renders thead+tfoot; hide bottom bulk bar but keep pagination */
+.mfe-list-form .tablenav.bottom .actions {
+    display: none !important;
+}
+
+.mfe-list-form .tablenav.bottom {
+    padding: 8px 0 0;
+}
+
+.mfe-list-form .tablenav.bottom .tablenav-pages {
+    justify-content: flex-end;
+}
+
+/* ── 7. Drag handle — 6-dot SVG grip icon ────────────────────── */
+.mfe-group-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    cursor: grab !important;
+    color: #c0c9d3;
+    transition: color 0.15s, background 0.15s;
+    vertical-align: middle;
+    /* Remove dashicons sizing that was making it look like + */
+    font-size: 0 !important;
+    line-height: 0 !important;
+    width: 20px !important;
+    height: 20px !important;
+    position: relative;
+}
+
+/* SVG dots pattern via background */
+.mfe-group-drag-handle::before,
+.mfe-group-drag-handle::after {
+    content: none !important;
+}
+
+.mfe-group-drag-handle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Ccircle cx='3' cy='2.5' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='7' cy='2.5' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='3' cy='7' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='7' cy='7' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='3' cy='11.5' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='7' cy='11.5' r='1.5' fill='%23b0bec5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 10px 16px;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity 0.15s ease-in-out, visibility 0.15s ease-in-out !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr:hover .mfe-group-drag-handle,
+.wp-list-table tbody tr:hover .mfe-group-drag-handle {
+    opacity: 1 !important;
+    visibility: visible !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Ccircle cx='3' cy='2.5' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='7' cy='2.5' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='3' cy='7' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='7' cy='7' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='3' cy='11.5' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='7' cy='11.5' r='1.5' fill='%232271b1'/%3E%3C/svg%3E");
+}
+
+.mfe-group-drag-handle:active {
+    cursor: grabbing !important;
+}
+
+/* Drag column — compact */
+.mfe-list-form .wp-list-table td.column-order,
+.mfe-list-form .wp-list-table th.column-order {
+    width: 36px !important;
+    padding: 0 8px !important;
+    text-align: center !important;
+}
+
+/* ── 8. Remove WP default floats that break our layout ───────── */
+.mfe-list-form .tablenav .tablenav-pages,
+.mfe-list-form .tablenav .actions {
+    float: none !important;
+}
+
+.mfe-list-form .tablenav:after {
+    display: none !important;
+}
+
+/* ── 9. Sortable drag visual feedback ────────────────────────── */
+.mfe-list-form .wp-list-table tbody tr.ui-sortable-helper {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+    background: #fff !important;
+    outline: 2px solid var(--mfe-primary);
+    border-radius: 6px;
+    opacity: 0.98;
+}
+
+.mfe-list-form .wp-list-table tbody tr.ui-sortable-placeholder {
+    visibility: visible !important;
+    background: linear-gradient(135deg, #eff6ff, #e0f2fe) !important;
+    border: 2px dashed #93c5fd !important;
+    height: 52px;
+}
+
+/* ── 10. Sticky top bar shadow when scrolled ──────────────────── */
+.mfe-top-bar.is-stuck {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LIST TABLE BUG-FIX PATCH
+   – Overlap fix, compact rows, tfoot hide, toast
+══════════════════════════════════════════════════════════════ */
+
+/* ── A. Non-sticky top bar on list pages (avoids overlap) ────── */
+/* List pages don't need a sticky header – only the builder does */
+.mfe-wrap:has(.mfe-list-form) .mfe-top-bar {
+    position: relative !important;
+    top: auto !important;
+    margin-bottom: 0 !important;
+    border-radius: 10px 10px 0 0;
+    border-bottom: 2px solid #f0f4f8;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* ── B. Hide the duplicate tfoot (bottom TITLE/GROUP KEY row) ─── */
+.mfe-list-form .wp-list-table tfoot {
+    display: none !important;
+}
+
+/* ── C. Compact rows — reduce the double-height ──────────────── */
+.mfe-list-form .wp-list-table td {
+    padding: 10px 16px !important;
+    vertical-align: middle !important;
+}
+
+/*.mfe-list-form .wp-list-table th,*/
+/*.mfe-list-form .wp-list-table thead td {*/
+/*    padding: 10px 16px !important;*/
+/*}*/
+
+/* ── D. Fix title column — no strikethrough, no text-decoration  */
+.mfe-list-form .wp-list-table td.column-title a,
+.mfe-list-form .wp-list-table td.column-title a:hover,
+.mfe-list-form .wp-list-table td.column-title strong a,
+.mfe-list-form .wp-list-table td.column-title .row-title,
+.mfe-list-form .wp-list-table td.column-title .row-title:hover {
+    text-decoration: none !important;
+    color: #1e293b !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+}
+
+.mfe-list-form .wp-list-table td.column-title .row-title:hover {
+    color: var(--mfe-primary) !important;
+}
+
+/* ── E. Row actions — keep them on-hover only, not permanently ─ */
+.mfe-list-form .wp-list-table .row-actions {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.mfe-list-form .wp-list-table tr:hover .row-actions {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* ── F. Tablenav / Bulk Actions — no overlap, clean spacing ───── */
+.mfe-list-form {
+    border-radius: 0 0 10px 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-top: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    padding: 0 0 12px;
+    margin-top: 0;
+}
+
+.mfe-list-form .tablenav.top {
+    padding: 10px 16px 10px !important;
+    background: #f8fafc;
+    border-bottom: 1px solid #f0f4f8;
+    margin-bottom: 0 !important;
+}
+
+/* Remove WP's clearfix float issues */
+.mfe-list-form .tablenav.top::after,
+.mfe-list-form .tablenav.bottom::after {
+    content: none !important;
+    display: none !important;
+    clear: none !important;
+}
+
+.mfe-list-form .tablenav.bottom {
+    padding: 8px 16px !important;
+    border-top: 1px solid #f0f4f8;
+    background: #f8fafc;
+    border-radius: 0 0 10px 10px;
+}
+
+.mfe-list-form .tablenav.bottom .tablenav-pages {
+    float: none !important;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* ── G. Drag column — ensure proper width and no overlap ─────── */
+.mfe-list-form .wp-list-table .column-order {
+    width: 32px !important;
+    padding: 10px 6px !important;
+}
+
+.mfe-list-form .wp-list-table .column-cb {
+    padding: 10px 12px !important;
+}
+
+/* ── H. Drag success toast notification ───────────────────────── */
+#mfe-drag-toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #fff;
+    padding: 12px 20px 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35), 0 2px 8px rgba(0, 0, 0, 0.12);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    pointer-events: none;
+    letter-spacing: 0.01em;
+}
+
+#mfe-drag-toast.mfe-toast-show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+#mfe-drag-toast .mfe-toast-icon {
+    width: 22px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+#mfe-drag-toast .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: #fff;
+}
+
+#mfe-drag-toast.mfe-toast-error {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35), 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* ── I. Wrap the list table in a proper container ────────────── */
+.mfe-list-form .wp-list-table {
+    border-top: none !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    box-shadow: none !important;
+}
+
+/* The outer .mfe-list-form provides the card shell */
+.mfe-wrap:has(.mfe-list-form) .mfe-top-bar+.mfe-list-form {
+    margin-top: 0;
+}
+
+/* ── J. Search form top-bar alignment ────────────────────────── */
+.mfe-top-bar-center {
+    justify-content: flex-start;
+    flex: 1;
+    min-width: 0;
+    max-width: 380px;
+}
+
+.mfe-search-wrap {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.mfe-group-drag-handle {
+    opacity: 1;
+    transition: opacity 0.15s;
+    top: -13px;
+}
+
+tr:hover .mfe-group-drag-handle {
+    opacity: 1;
+}
+
+input[type=checkbox]:focus,
+input[type=radio]:focus {
+    border-color: #1e1e1e;
+    box-shadow: none;
+    outline: 2px solid transparent;
+}
+
+/* Premium Setup/Changelog Notice style */
+.mfe-wrap .mfe-changelog-notice {
+    position: relative;
+    margin: 20px 0 24px 0 !important;
+    padding: 20px !important;
+    border-radius: 10px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #8b5cf6 !important;
+    /* purple accent line */
+    background: #ffffff !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02) !important;
+}
+
+.mfe-wrap .mfe-changelog-notice p {
+    margin: 0 0 12px 0;
+}
+
+.mfe-wrap .mfe-changelog-notice p:last-of-type {
+    margin-bottom: 0;
+}
+
+.mfe-wrap .mfe-changelog-notice .mfe-dismiss-btn {
+    margin-top: 10px;
+}
+
+/* PHP Code Syntax Highlighting */
+.mfe-code-comment {
+    color: #64748b;
+    font-style: italic;
+}
+
+.mfe-code-string {
+    color: #38bdf8;
+}
+
+.mfe-code-tag {
+    color: #f43f5e;
+    font-weight: bold;
+}
+
+.mfe-code-variable {
+    color: #fbbf24;
+}
+
+.mfe-code-keyword {
+    color: #c084fc;
+    font-weight: 600;
+}
+
+/* Expand Chevron Rotation & Immediate Animation Toggle Fix */
+.mfe-expand-arrow {
+    transition: transform 0.15s ease !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+}
+
+.mfe-field-wrap.is-open > .mfe-field-header .mfe-expand-arrow,
+.mfe-field-wrap.is-open > .mfe-sf-row-header .mfe-expand-arrow {
+    transform: rotate(90deg) !important;
+}
+
+/* --- ROLE MANAGER STYLES --- */
+.mfe-role-manager-layout { display: flex; gap: 24px; margin-top: 20px; }
+.mfe-role-sidebar { width: 290px; flex-shrink: 0; }
+.mfe-role-content { flex-grow: 1; }
+.mfe-role-list { list-style: none; margin: 0; padding: 0; }
+.mfe-role-item a { display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: var(--mfe-text-dark); text-decoration: none; border-bottom: 1px solid var(--mfe-border-soft); font-weight: 500; transition: all 0.2s ease; }
+.mfe-role-item:last-child a { border-bottom: none; }
+.mfe-role-item a:hover, .mfe-role-item.active a { background: var(--mfe-primary-soft); color: var(--mfe-primary); }
+.mfe-role-item.active a { font-weight: 600; border-left: 3px solid var(--mfe-primary); }
+.mfe-role-badge { margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+.mfe-role-badge.restricted { background: #fee2e2; color: #ef4444; }
+.mfe-role-badge.normal { background: #f3f4f6; color: #6b7280; }
+.mfe-menu-tree { padding: 20px; }
+.mfe-menu-parent-item { border: 1px solid var(--mfe-border-soft); border-radius: 6px; margin-bottom: 12px; background: #fff; overflow: hidden; box-shadow: var(--mfe-shadow-sm); }
+.mfe-menu-parent-header { display: flex; align-items: center; padding: 12px 16px; background: var(--mfe-bg-light); border-bottom: 1px solid var(--mfe-border-soft); font-weight: 600; }
+.mfe-menu-parent-header label { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.mfe-menu-parent-header .dashicons { color: #9ca3af; }
+.mfe-menu-children-list { padding: 12px 16px 12px 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; background: #fff; }
+.mfe-menu-child-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 13px; }
+.mfe-quick-actions { display: flex; gap: 10px; margin-bottom: 15px; padding: 0 20px; }
+.mfe-quick-actions button { background: #fff; border: 1px solid var(--mfe-border); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s ease; }
+.mfe-quick-actions button:hover { border-color: var(--mfe-primary); color: var(--mfe-primary); background: var(--mfe-primary-soft); }
+.mfe-switch-row { display: flex; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid var(--mfe-border-soft); background: #fafafa; }
+.mfe-switch-info h3 { margin: 0 0 4px 0; font-size: 14px; font-weight: 600; }
+.mfe-switch-info p { margin: 0; color: var(--mfe-text-muted); font-size: 12px; }
+.mfe-toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+.mfe-toggle-switch input { opacity: 0; width: 0; height: 0; }
+.mfe-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+.mfe-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked+.mfe-slider { background-color: var(--mfe-primary); }
+input:focus+.mfe-slider { box-shadow: 0 0 1px var(--mfe-primary); }
+input:checked+.mfe-slider:before { transform: translateX(24px); }
+.mfe-disabled-overlay { opacity: 0.5; pointer-events: none; transition: opacity 0.2s ease; }
+.mfe-role-creator { margin-top: 20px; }
+.mfe-creator-form { padding: 16px; }
+.mfe-creator-form input[type="text"] { width: 100%; padding: 8px 12px; border: 1px solid var(--mfe-border); border-radius: 4px; margin-bottom: 12px; font-size: 13px; }
+/* --- SORTABLE LIST STYLES --- */
+.mfe-sortable-list { margin:0; padding:0; list-style:none; }
+.mfe-sortable-item { display:flex; align-items:center; padding:12px; border-bottom:1px solid #f1f5f9; background:#fff; transition: background 0.2s; }
+.mfe-sortable-item:last-child { border-bottom:none; }
+.mfe-sortable-item:hover { background: #f8fafc; }
+.mfe-sortable-handle { cursor: grab; color:#94a3b8; margin-right:15px; display:flex; align-items:center; }
+.mfe-sortable-handle:active { cursor: grabbing; }
+.mfe-sortable-title { flex:1; font-weight:500; color:#1e293b; }
+.mfe-item-id { color:#94a3b8; font-size:11px; margin-left:8px; font-weight:normal; }
+.mfe-sortable-item.sortable-ghost { opacity:0.4; background:#e2e8f0; }
+.mfe-no-items { padding:40px; text-align:center; color:#64748b; }

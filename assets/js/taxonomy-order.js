@@ -1,0 +1,52 @@
+(function ($) {
+    'use strict';
+
+    $(document).ready(function () {
+        var $list = $('#mfe-term-reorder-list');
+        if (!$list.length) return;
+
+        new Sortable($list[0], {
+            animation: 150,
+            handle: '.mfe-sortable-handle',
+            ghostClass: 'sortable-ghost',
+        });
+
+        $('#mfe-save-term-order-btn').on('click', function () {
+            var $btn     = $(this);
+            var taxonomy = $btn.data('taxonomy');
+            var order    = [];
+
+            $list.find('.mfe-sortable-item').each(function () {
+                order.push($(this).data('id'));
+            });
+
+            if (!order.length) return;
+
+            $btn.prop('disabled', true).html('<span class="dashicons dashicons-update" style="margin-top:4px;"></span> Saving...');
+
+            $.ajax({
+                url:  mfeTaxOrderConfig.ajaxUrl,
+                type: 'POST',
+                data: { action: 'mfe_save_term_order', nonce: mfeTaxOrderConfig.nonce, taxonomy: taxonomy, order: order },
+                success: function (response) {
+                    if (response.success) {
+                        $btn.html('<span class="dashicons dashicons-yes" style="margin-top:4px;"></span> Saved!');
+                        $('<div class="mfe-notice-success"><p>Order saved successfully!</p></div>').appendTo('.mfe-wrap');
+                        $(document).trigger('mfe_notices_updated');
+                        setTimeout(function () {
+                            $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
+                        }, 2500);
+                    } else {
+                        alert('Error: ' + ((response.data && response.data.message) || 'Unknown error.'));
+                        $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
+                    }
+                },
+                error: function () {
+                    alert('Server error. Please try again.');
+                    $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
+                }
+            });
+        });
+    });
+
+})(jQuery);

@@ -1,0 +1,1744 @@
+<?php
+if (!defined('ABSPATH'))
+    exit;
+
+class MFE_Loader
+{
+
+    private $field_manager;
+
+    public function __construct()
+    {
+        $this->field_manager = new MFE_FieldManager();
+        $this->init_hooks();
+    }
+
+    private function init_hooks()
+    {
+        add_action('init', [$this, 'init']);
+        add_action('admin_menu', [$this, 'admin_menu']);
+        add_action('add_meta_boxes', [$this, 'register_meta_box']);
+        add_action('save_post', [$this, 'save_meta_box']);
+        add_action('wp_ajax_mfe_update_group_order', [$this, 'ajax_update_group_order']);
+        add_action('wp_ajax_mfe_delete_group', [$this, 'ajax_delete_group']);
+        add_action('wp_ajax_mfe_duplicate_group', [$this, 'ajax_duplicate_group']);
+
+        // Taxonomy term hooks
+        add_action('admin_init', [$this, 'register_taxonomy_hooks']);
+        add_action('admin_init', [$this, 'handle_admin_actions']);
+        add_action('admin_notices', [$this, 'render_repair_notice']);
+
+        // User profile hooks
+        add_action('show_user_profile', [$this, 'render_user_fields']);
+        add_action('edit_user_profile', [$this, 'render_user_fields']);
+        add_action('personal_options_update', [$this, 'save_user_fields']);
+        add_action('edit_user_profile_update', [$this, 'save_user_fields']);
+
+        // Comment hooks
+        add_action('add_meta_boxes_comment', [$this, 'register_comment_meta_box']);
+        add_action('edit_comment', [$this, 'save_comment_fields']);
+
+        // Revision hooks
+        add_action('wp_creating_post_revision', [$this, 'save_revision_meta'], 10, 2);
+        add_action('wp_restore_post_revision', [$this, 'restore_revision_meta'], 10, 2);
+        add_filter('_wp_post_revision_fields', [$this, 'add_revision_fields_to_diff']);
+
+        // Cache invalidation hooks
+        add_action('save_post_mfe_field_group', [__CLASS__, 'clear_cache']);
+        add_action('deleted_post', function($post_id) {
+            if (get_post_type($post_id) === 'mfe_field_group') {
+                self::clear_cache();
+            }
+        });
+        add_action('trashed_post', function($post_id) {
+            if (get_post_type($post_id) === 'mfe_field_group') {
+                self::clear_cache();
+            }
+        });
+        add_action('untrashed_post', function($post_id) {
+            if (get_post_type($post_id) === 'mfe_field_group') {
+                self::clear_cache();
+            }
+        });
+    }
+
+    public function init()
+    {
+        add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_assets']);
+
+        // Register the options store post type globally so options can be queried on the front-end
+        register_post_type('mfe_options_store', [
+            'public'          => false,
+            'show_ui'         => false,
+            'capability_type' => 'post',
+            'capabilities'    => ['create_posts' => 'do_not_allow'],
+            'map_meta_cap'    => true,
+            'supports'        => ['title'],
+        ]);
+
+        $this->register_dynamic_post_meta();
+    }
+
+    /**
+     * Dynamically registers custom fields using register_post_meta to make them
+     * available to Gutenberg Block Bindings API and REST API.
+     */
+    private function register_dynamic_post_meta()
+    {
+        $all_groups = get_transient('mfe_all_field_groups_cache');
+        if (false === $all_groups) {
+            $posts = get_posts([
+                'post_type'      => 'mfe_field_group',
+                'posts_per_page' => -1,
+                'post_status'    => 'publish',
+            ]);
+            $all_groups = [];
+            foreach ($posts as $post) {
+                $config = get_post_meta($post->ID, '_mfe_group_config', true);
+                if (is_array($config)) {
+                    $all_groups[] = $config;
+                }
+            }
+            set_transient('mfe_all_field_groups_cache', $all_groups, HOUR_IN_SECONDS * 24);
+        }
+
+        if (empty($all_groups)) return;
+
+        foreach ($all_groups as $config) {
+            if (!is_array($config) || empty($config['fields'])) continue;
+
+            $target_post_types = [];
+            foreach ($config['location_rules'] ?? [] as $rule_group) {
+                foreach ($rule_group as $rule) {
+                    if (($rule['param'] ?? '') === 'post_type') {
+                        $val = $rule['value'] ?? '';
+                        if ($val === 'all') {
+                            $target_post_types = array_merge($target_post_types, get_post_types(['public' => true]));
+                        } else {
+                            $target_post_types[] = $val;
+                        }
+                    }
+                }
+            }
+            $target_post_types = array_unique(array_filter($target_post_types));
+            if (empty($target_post_types)) {
+                $target_post_types = ['post', 'page'];
+            }
+
+            foreach ($config['fields'] as $field) {
+                $name = $field['name'] ?? '';
+                $type = $field['type'] ?? 'text';
+                if (!$name) continue;
+
+                // Only register simple scalar fields to prevent WordPress from intercepting and breaking complex serialized arrays
+                $allowed_types = ['text', 'textarea', 'number', 'color_picker', 'date_time', 'true_false', 'select', 'oembed'];
+                $is_simple = in_array($type, $allowed_types, true);
+                if ($type === 'select' && !empty($field['multiple'])) {
+                    $is_simple = false;
+                }
+
+                if ($is_simple) {
+                    $rest_type = 'string';
+                    if ($type === 'true_false') {
+                        $rest_type = 'boolean';
+                    } elseif ($type === 'number') {
+                        $rest_type = 'number';
+                    }
+
+                    $args = [
+                        'show_in_rest' => true,
+                        'single'       => true,
+                        'type'         => $rest_type,
+                    ];
+
+                    foreach ($target_post_types as $post_type) {
+                        register_post_meta($post_type, $name, $args);
+                    }
+                }
+
+                add_filter("_wp_post_revision_field_mfe_field_{$name}", function ($value, $field_key, $post, $direction) use ($name) {
+                    $post_id = $post->ID;
+                    $val = wp_is_post_revision($post_id)
+                        ? get_post_meta($post_id, '_mfe_rev_' . $name, true)
+                        : get_post_meta($post_id, $name, true);
+                    if (is_array($val)) {
+                        return wp_json_encode($val, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    }
+                    return (string) $val;
+                }, 10, 4);
+            }
+        }
+    }
+
+    public function enqueue_admin_assets($hook)
+    {
+        $is_builder = (strpos($hook, 'metaforge') !== false) || (strpos($hook, 'mfe_') !== false) || in_array($hook, [
+            'toplevel_page_metaforge',
+            'metaforge_page_mfe_post_types',
+            'metaforge_page_mfe_taxonomies',
+            'metaforge_page_mfe_tools',
+            'metaforge_page_mfe_ai_settings',
+            'metaforge_page_mfe_post_order',
+            'metaforge_page_mfe_options_pages',
+            'metaforge_page_mfe_term_order',
+            'metaforge_page_mfe_role_manager',
+        ], true);
+        $is_options_page = (strpos($hook, 'metaforge_page_mfe_opts_') !== false);
+        $is_post = in_array($hook, ['post.php', 'post-new.php'], true);
+        $is_term = in_array($hook, ['term.php', 'edit-tags.php'], true);
+        $is_user = in_array($hook, ['profile.php', 'user-edit.php'], true);
+        $is_comment = ($hook === 'comment.php');
+
+        $is_reorder = (strpos($hook, 'mfe_reorder_') !== false) || (strpos($hook, 'mfe_term_reorder_') !== false);
+
+        if (!$is_builder && !$is_post && !$is_reorder && !$is_options_page && !$is_term && !$is_user && !$is_comment)
+            return;
+
+        $admin_js_ver = MFE_VERSION;
+        $field_js_ver = MFE_VERSION;
+        $vendor_ver = '1.15.2.14';
+        $admin_css_ver = MFE_VERSION;
+        $field_css_ver = MFE_VERSION;
+
+        wp_enqueue_media();
+
+        // Vendor scripts
+        wp_register_script('mfe-sortable-js', MFE_URL . 'assets/js/vendor/sortable.min.js', [], $vendor_ver, true);
+        wp_register_script('mfe-select2-js', MFE_URL . 'assets/js/vendor/select2.min.js', ['jquery'], $vendor_ver, true);
+        wp_register_style('mfe-select2-css', MFE_URL . 'assets/css/vendor/select2.min.css', [], $vendor_ver);
+
+        // WP color picker (needed on both screens for color fields)
+        wp_enqueue_style('wp-color-picker');
+        wp_enqueue_script('wp-color-picker');
+
+        // Register Manager Hooks
+        // Register separated scripts
+        wp_register_script('mfe-field-js', MFE_URL . 'assets/js/field.js', ['jquery', 'mfe-sortable-js', 'mfe-select2-js', 'wp-color-picker'], $field_js_ver, true);
+        wp_localize_script('mfe-field-js', 'mfeFieldConfig', [
+            'ajaxUrl'     => admin_url('admin-ajax.php'),
+            'nonce'       => wp_create_nonce('mfe_dynamic_tax_nonce'),
+            'oembedNonce' => wp_create_nonce('mfe_oembed_nonce')
+        ]);
+        wp_register_script('mfe-admin-js', MFE_URL . 'assets/js/admin.js', ['jquery', 'mfe-field-js', 'jquery-ui-sortable'], $admin_js_ver, true);
+
+        // Enqueue correctly based on screen
+        if ($is_builder) {
+            wp_enqueue_script('mfe-admin-js');
+            wp_localize_script('mfe-admin-js', 'mfeAiConfig', [
+                'ajaxUrl'             => admin_url('admin-ajax.php'),
+                'nonce'               => wp_create_nonce('mfe_ai_layout_nonce'),
+                'reorderNonce'        => wp_create_nonce('mfe_reorder_nonce'),
+                'cptNonce'            => wp_create_nonce('mfe_cpt_generation_nonce'),
+                'taxNonce'            => wp_create_nonce('mfe_taxonomy_generation_nonce'),
+                'testConnectionNonce' => wp_create_nonce('mfe_ai_test_connection_nonce'),
+            ]);
+        }
+
+        if ($is_post || $is_options_page || $is_term || $is_user || $is_comment) {
+            wp_enqueue_editor();
+            wp_enqueue_script('mfe-field-js');
+            wp_enqueue_style('mfe-select2-css');
+            wp_enqueue_script('wplink');
+            wp_enqueue_style('editor-buttons');
+            add_action('admin_footer', [$this, 'output_link_dialog']);
+        }
+
+        // admin.css — builder UI only (field group list + builder form) and options pages
+        if ($is_builder || $is_reorder || $is_options_page) {
+            wp_enqueue_style('mfe-admin-css', MFE_URL . 'assets/css/admin.css', [], $admin_css_ver);
+        }
+
+        // field.css — post/page edit meta box and options pages
+        if ($is_post || $is_options_page || $is_term || $is_user || $is_comment) {
+            wp_enqueue_style('mfe-field-css', MFE_URL . 'assets/css/field.css', ['mfe-select2-css'], $field_css_ver);
+        }
+    }
+
+    public function output_link_dialog()
+    {
+        if (!class_exists('_WP_Editors', false)) {
+            require_once ABSPATH . 'wp-includes/class-wp-editor.php';
+        }
+        _WP_Editors::wp_link_dialog();
+    }
+
+    public function admin_menu()
+    {
+        global $admin_page_hooks;
+        if (isset($admin_page_hooks['metaforge'])) {
+            return;
+        }
+
+        add_menu_page(
+            'MetaForge',
+            'MetaForge',
+            'manage_metaforge',
+            'metaforge',
+            [$this, 'admin_page'],
+            'dashicons-database'
+        );
+        add_submenu_page(
+            'metaforge',
+            'Field Groups',
+            'Field Groups',
+            'manage_metaforge',
+            'metaforge',
+            null
+        );
+    }
+
+    public function admin_page()
+    {
+        // S-1: Gate the entire page — no action should be processed without capability.
+        if (!current_user_can('manage_metaforge')) {
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI action parameter.
+        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
+        if ($action === 'add' || $action === 'edit') {
+            $this->render_group_form();
+            return;
+        }
+        $this->render_group_list();
+    }
+
+    private function render_group_list()
+    {
+        $list_table = new MFE_FieldGroupListTable();
+        $list_table->prepare_items();
+        ?>
+        <div class="wrap mfe-wrap">
+            <div class="mfe-top-bar">
+                <div class="mfe-top-bar-left">
+                    <h1>Field Groups</h1>
+                </div>
+                <div class="mfe-top-bar-center">
+                    <form method="get" class="mfe-search-form">
+                        <input type="hidden" name="page" value="metaforge">
+                        <div class="mfe-search-wrap">
+                            <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+                            <?php
+                            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI search field.
+                            $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
+                            ?>
+                            <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search field groups...">
+                            <button type="submit">Search</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="mfe-top-bar-right">
+                    <?php
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+                    if (isset($_GET['deleted']) && sanitize_text_field(wp_unslash($_GET['deleted'])) === 'true'):
+                    ?>
+                        <span class="mfe-saved-badge"><span class="dashicons dashicons-yes"></span> Deleted.</span>
+                    <?php endif; ?>
+                    <?php
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+                    if (isset($_GET['duplicated']) && sanitize_text_field(wp_unslash($_GET['duplicated'])) === 'true'):
+                    ?>
+                        <span class="mfe-saved-badge" style="background:#dcfce7;color:#15803d;border-color:#bbf7d0;">
+                            <span class="dashicons dashicons-yes"></span> Group duplicated.
+                        </span>
+                    <?php endif; ?>
+                    <?php
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+                    if (isset($_GET['synced']) && intval(wp_unslash($_GET['synced'])) > 0):
+                    ?>
+                        <span class="mfe-saved-badge" style="background:#dbeafe;color:#1e40af;border-color:#bfdbfe;">
+                            <span class="dashicons dashicons-yes"></span> Synchronized.
+                        </span>
+                    <?php endif; ?>
+                    <a href="?page=metaforge&action=add" class="mfe-btn-primary">
+                        <span class="dashicons dashicons-plus-alt2"></span> Add New
+                    </a>
+                </div>
+            </div>
+
+            <form method="get" class="mfe-list-form">
+                <input type="hidden" name="page" value="metaforge">
+                <?php wp_nonce_field('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce'); ?>
+                <?php $list_table->display(); ?>
+            </form>
+        </div>
+        <?php
+    }
+
+
+    // ── Allowed field types whitelist ─────────────────────────────────────────
+    private static $allowed_field_types = [
+        'text', 'textarea', 'number', 'image', 'file', 'wysiwyg',
+        'select', 'checkbox', 'radio', 'true_false',
+        'link', 'post_type_selector', 'taxonomy',
+        'group', 'repeater', 'color_picker', 'date_time',
+        'oembed', 'relationship', 'gallery', 'user',
+        'flexible_content', 'tab', 'accordion',
+        'icon_picker', 'code_editor', 'range', 'button',
+    ];
+
+    // ── Sanitise incoming field builder data ──────────────────────────────────
+    // $depth tracks nesting level — max 8 to prevent infinite recursion attacks.
+
+    public static function sanitize_builder_field($raw_field, $depth = 0)
+    {
+        // ── Phase 3: Depth Guard ─────────────────────────────────────────────────
+        if ($depth > 8) {
+            // Return null (not false) so upstream array_filter can cleanly remove it
+            // without corrupting the parent structure
+            return null;
+        }
+
+        if (empty($raw_field['name']))
+            return null;
+
+        // ── Phase 2: Schema-Level Type Whitelisting ───────────────────────────
+        $raw_type = sanitize_text_field($raw_field['type'] ?? 'text');
+        $allowed = apply_filters('mfe/allowed_field_types', self::$allowed_field_types);
+        if (!in_array($raw_type, $allowed, true)) {
+            // Log the invalid attempt for forensic visibility
+            MFE_Logger::log('invalid_field_type', [
+                'rejected_type' => $raw_type,
+                'field_name'    => $raw_field['name'] ?? 'unknown',
+            ]);
+            $raw_type = 'text'; // Gracefully fall back — never crash on bad type
+        }
+
+        $options = [];
+        $raw_options_string = '';
+        if (!empty($raw_field['options'])) {
+            if (is_array($raw_field['options'])) {
+                $opt_lines = [];
+                foreach ($raw_field['options'] as $k => $v) {
+                    $key = is_int($k) ? strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', trim($v))) : trim($k);
+                    $key = trim($key, '_');
+                    $val = trim($v);
+                    if ($key === $val || (strpos($val, '_') !== false && strpos($val, ' ') === false)) {
+                        $val = ucwords(str_replace('_', ' ', $val));
+                    }
+                    $options[$key] = $val;
+                    $opt_lines[] = $key . ' : ' . $val;
+                }
+                $raw_options_string = implode("\n", $opt_lines);
+            } else {
+                $raw_options_string = is_string($raw_field['options']) ? wp_unslash($raw_field['options']) : '';
+                foreach (explode("\n", $raw_options_string) as $line) {
+                    $line = trim($line);
+                    if (empty($line))
+                        continue;
+                    $parts = explode(':', $line, 2);
+                    if (count($parts) === 2) {
+                        $key = trim($parts[0]);
+                        $val = trim($parts[1]);
+                        if ($key === $val || (strpos($val, '_') !== false && strpos($val, ' ') === false)) {
+                            $val = ucwords(str_replace('_', ' ', $val));
+                        }
+                        $options[$key] = $val;
+                    } else {
+                        $slug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', trim($line)));
+                        $slug = trim($slug, '_');
+                        $label = trim($line);
+                        if ($label === $slug || (strpos($label, '_') !== false && strpos($label, ' ') === false)) {
+                            $label = ucwords(str_replace('_', ' ', $label));
+                        }
+                        $options[$slug] = $label;
+                    }
+                }
+            }
+        }
+
+        $sub_fields = [];
+        if (!empty($raw_field['sub_fields']) && is_array($raw_field['sub_fields'])) {
+            // Cap sub_fields per level to 200 — prevents horizontal memory bombs
+            $raw_sub = array_slice($raw_field['sub_fields'], 0, 200);
+            foreach ($raw_sub as $sub) {
+                // Pass incremented depth to sub-fields
+                $s = self::sanitize_builder_field($sub, $depth + 1);
+                if ($s !== null) // Use null-check instead of truthy
+                    $sub_fields[] = $s;
+            }
+        }
+
+        // ── Flexible Content Layouts ──────────────────────────────────────────────
+        $layouts = [];
+        if (!empty($raw_field['layouts']) && is_array($raw_field['layouts'])) {
+            $raw_layouts = array_slice($raw_field['layouts'], 0, 50);
+            foreach ($raw_layouts as $li => $layout) {
+                $raw_label = sanitize_text_field(wp_unslash($layout['label'] ?? ''));
+                $raw_name  = !empty($layout['name']) ? sanitize_key($layout['name']) : sanitize_key($raw_label);
+
+                if (empty($raw_name)) {
+                    $raw_name  = 'layout_' . ($li + 1);
+                    $raw_label = !empty($raw_label) ? $raw_label : 'Layout ' . ($li + 1);
+                } else if (empty($raw_label)) {
+                    $raw_label = ucwords(str_replace('_', ' ', $raw_name));
+                }
+
+                $layout_sub_fields = [];
+                if (!empty($layout['sub_fields']) && is_array($layout['sub_fields'])) {
+                    $raw_layout_sub = array_slice($layout['sub_fields'], 0, 100);
+                    foreach ($raw_layout_sub as $lsf) {
+                        $ls = self::sanitize_builder_field($lsf, $depth + 1);
+                        if ($ls !== null) $layout_sub_fields[] = $ls;
+                    }
+                }
+                $layouts[] = [
+                    'name'       => $raw_name,
+                    'label'      => $raw_label,
+                    'sub_fields' => $layout_sub_fields,
+                ];
+            }
+        }
+
+        $conditional_logic = isset($raw_field['conditional_logic']) ? intval($raw_field['conditional_logic']) : 0;
+        $conditions = [];
+        if ($conditional_logic && !empty($raw_field['conditions']) && is_array($raw_field['conditions'])) {
+            foreach ($raw_field['conditions'] as $rule) {
+                if (!empty($rule['field'])) {
+                    $conditions[] = [
+                        'field'    => sanitize_key($rule['field']),
+                        'operator' => sanitize_text_field($rule['operator']),
+                        'value'    => sanitize_text_field(wp_unslash($rule['value'] ?? '')),
+                    ];
+                }
+            }
+        }
+
+        return [
+            'name'                => sanitize_key($raw_field['name']),
+            'label'               => sanitize_text_field(wp_unslash($raw_field['label'] ?? '')),
+            'type'                => $raw_type, // already validated above
+            'options'             => $options,
+            'options_raw'         => sanitize_textarea_field($raw_options_string),
+            'sub_fields'          => $sub_fields,
+            'layouts'             => $layouts,
+            'conditional_logic'   => $conditional_logic,
+            'conditions'          => $conditions,
+            'layout'              => sanitize_text_field($raw_field['layout'] ?? 'vertical'),
+            'width'               => sanitize_text_field($raw_field['width'] ?? '100'),
+            'sub_layout'          => sanitize_text_field($raw_field['sub_layout'] ?? 'block'),
+            'image_return_format' => sanitize_text_field($raw_field['image_return_format'] ?? 'array'),
+            'dynamic_source'      => sanitize_key($raw_field['dynamic_source'] ?? ''),
+            'taxonomy_slug'       => sanitize_key($raw_field['taxonomy_slug'] ?? ''),
+            'appearance'          => sanitize_key($raw_field['appearance'] ?? 'select'),
+            'allow_embed'         => !empty($raw_field['allow_embed']) ? 1 : 0,
+            'allow_empty'         => (!empty($raw_field['allow_empty']) || !empty($raw_field['sub_allow_empty'])) ? 1 : 0,
+            'endpoint'            => !empty($raw_field['endpoint']) ? 1 : 0,
+            'unit'                => isset($raw_field['unit']) ? sanitize_text_field($raw_field['unit']) : 'px',
+            'min'                 => isset($raw_field['min']) ? sanitize_text_field($raw_field['min']) : '',
+            'max'                 => isset($raw_field['max']) ? sanitize_text_field($raw_field['max']) : '',
+            'step'                => isset($raw_field['step']) ? sanitize_text_field($raw_field['step']) : '',
+            'placeholder'         => isset($raw_field['placeholder']) ? sanitize_text_field(wp_unslash($raw_field['placeholder'])) : '',
+            'default_value'       => isset($raw_field['default_value']) ? sanitize_text_field(wp_unslash($raw_field['default_value'])) : '',
+        ];
+    }
+
+    public static function sanitize_group_config($group)
+    {
+        if (!is_array($group)) {
+            return null;
+        }
+
+        $sanitized_fields = [];
+        if (!empty($group['fields']) && is_array($group['fields'])) {
+            foreach ($group['fields'] as $field) {
+                $sf = self::sanitize_builder_field($field, 0);
+                if ($sf !== null) {
+                    $sanitized_fields[] = $sf;
+                }
+            }
+        }
+
+        $sanitized_rules = [];
+        if (!empty($group['location_rules']) && is_array($group['location_rules'])) {
+            foreach ($group['location_rules'] as $rule_group) {
+                if (!is_array($rule_group)) continue;
+                $sanitized_rule_group = [];
+                foreach ($rule_group as $rule) {
+                    if (!is_array($rule)) continue;
+                    $sanitized_rule_group[] = [
+                        'param'    => sanitize_key($rule['param'] ?? ''),
+                        'operator' => sanitize_text_field($rule['operator'] ?? '=='),
+                        'value'    => sanitize_text_field(wp_unslash($rule['value'] ?? '')),
+                    ];
+                }
+                if (!empty($sanitized_rule_group)) {
+                    $sanitized_rules[] = $sanitized_rule_group;
+                }
+            }
+        }
+
+        return [
+            'group_name'        => sanitize_text_field($group['group_name'] ?? ''),
+            'post_type'         => sanitize_text_field($group['post_type'] ?? 'post'),
+            'location_rules'    => $sanitized_rules,
+            'fields'            => $sanitized_fields,
+            'style'             => sanitize_text_field($group['style'] ?? 'default'),
+            'position'          => sanitize_text_field($group['position'] ?? 'normal'),
+            'active'            => !empty($group['active']) ? 1 : 0,
+            'schema_version'    => isset($group['schema_version']) ? intval($group['schema_version']) : 1,
+            'register_as_block' => !empty($group['register_as_block']) ? 1 : 0,
+            'block_title'       => sanitize_text_field($group['block_title'] ?? ''),
+            'block_slug'        => sanitize_title($group['block_slug'] ?? ''),
+            'block_category'    => sanitize_text_field($group['block_category'] ?? 'common'),
+            'block_icon'        => sanitize_text_field($group['block_icon'] ?? 'admin-generic'),
+            'group_key'         => sanitize_key($group['group_key'] ?? ''),
+        ];
+    }
+
+    public static function sanitize_post_type_config($cpt)
+    {
+        if (!is_array($cpt)) {
+            return null;
+        }
+        return [
+            'plural_label'   => sanitize_text_field($cpt['plural_label'] ?? ''),
+            'singular_label' => sanitize_text_field($cpt['singular_label'] ?? ''),
+            'slug'           => sanitize_key($cpt['slug'] ?? ''),
+            'menu_icon'      => sanitize_text_field($cpt['menu_icon'] ?? 'dashicons-admin-post'),
+            'public'         => !empty($cpt['public']) ? 1 : 0,
+            'has_archive'    => !empty($cpt['has_archive']) ? 1 : 0,
+            'show_in_rest'   => !empty($cpt['show_in_rest']) ? 1 : 0,
+            'supports'       => isset($cpt['supports']) && is_array($cpt['supports']) ? array_map('sanitize_text_field', $cpt['supports']) : [],
+        ];
+    }
+
+    public static function sanitize_taxonomy_config($tax)
+    {
+        if (!is_array($tax)) {
+            return null;
+        }
+        return [
+            'plural_label'      => sanitize_text_field($tax['plural_label'] ?? ''),
+            'singular_label'    => sanitize_text_field($tax['singular_label'] ?? ''),
+            'slug'              => sanitize_key($tax['slug'] ?? ''),
+            'hierarchical'      => !empty($tax['hierarchical']) ? 1 : 0,
+            'public'            => !empty($tax['public']) ? 1 : 0,
+            'show_in_rest'      => !empty($tax['show_in_rest']) ? 1 : 0,
+            'show_admin_column' => !empty($tax['show_admin_column']) ? 1 : 0,
+            'post_types'        => isset($tax['post_types']) && is_array($tax['post_types']) ? array_map('sanitize_text_field', $tax['post_types']) : [],
+        ];
+    }
+
+    public static function sanitize_options_page_config($opt)
+    {
+        if (!is_array($opt)) {
+            return null;
+        }
+        return [
+            'title'  => sanitize_text_field($opt['title'] ?? ''),
+            'slug'   => sanitize_key($opt['slug'] ?? ''),
+            'parent' => sanitize_text_field($opt['parent'] ?? 'mfe_options_pages'),
+        ];
+    }
+
+    public static function clear_cache()
+    {
+        delete_transient('mfe_all_field_groups_cache');
+        delete_transient('mfe_field_flat_map');
+        do_action('mfe/clear_cache');
+    }
+
+    // ── Field group form (Add / Edit) ─────────────────────────────────────────
+
+    public function handle_admin_actions()
+    {
+        // Only run for users with management capability
+        if (!is_admin() || !current_user_can('manage_metaforge')) {
+            return;
+        }
+
+        // Handle Repairing Broken Images
+        if (isset($_GET['mfe_repair_images']) && $_GET['mfe_repair_images'] === '1') {
+            check_admin_referer('mfe_repair_images');
+            $repaired = $this->repair_broken_images();
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&mfe_repaired=' . $repaired));
+            exit;
+        }
+
+        // Handle Single Group Sync
+        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'sync_one') {
+            check_admin_referer('mfe_sync_one', '_wpnonce');
+            $key = sanitize_key($_GET['key'] ?? '');
+            if ($key) {
+                $count = MFE_JSONSyncManager::sync_groups([$key]);
+                wp_safe_redirect(admin_url('admin.php?page=metaforge&synced=' . $count));
+                exit;
+            }
+        }
+
+        // 1. Handle Field Group Deletion
+        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'delete') {
+            check_admin_referer('mfe_delete_group_get', '_wpnonce');
+            $index = intval($_GET['index'] ?? 0);
+            if ($index > 0) {
+                MFE_JSONSyncManager::delete_group($index);
+                wp_delete_post($index, true);
+                self::clear_cache();
+            }
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&deleted=true'));
+            exit;
+        }
+
+        // 1b. Handle Field Group Duplication
+        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'duplicate') {
+            check_admin_referer('mfe_duplicate_group', '_wpnonce');
+            $index = intval($_GET['index'] ?? 0);
+            if ($index > 0) {
+                $post = get_post($index);
+                if ($post && $post->post_type === 'mfe_field_group') {
+                    $config = get_post_meta($index, '_mfe_group_config', true);
+                    if (is_array($config)) {
+                        $new_name = ($config['group_name'] ?? $post->post_title) . ' (Copy)';
+                        $config['group_name'] = $new_name;
+                        $config['group_key']  = 'group_' . substr(md5($new_name . time()), 0, 12);
+                        
+                        $new_post_id = wp_insert_post([
+                            'post_title'  => $new_name,
+                            'post_type'   => 'mfe_field_group',
+                            'post_status' => 'publish',
+                            'menu_order'  => $post->menu_order + 1,
+                        ]);
+
+                        if ($new_post_id && !is_wp_error($new_post_id)) {
+                            MFE_JSONSyncManager::save_group($new_post_id, $config);
+                            self::clear_cache();
+                            wp_safe_redirect(admin_url('admin.php?page=metaforge&duplicated=true'));
+                            exit;
+                        }
+                    }
+                }
+            }
+            wp_safe_redirect(admin_url('admin.php?page=metaforge'));
+            exit;
+        }
+
+        // 2. Handle Field Group Saving
+        if (isset($_POST['mfe_save_fields'])) {
+            check_admin_referer('mfe_save_group', 'mfe_save_group_nonce');
+
+            $post_id = isset($_GET['index']) ? intval($_GET['index']) : null;
+
+            // Check for JSON-based payload first (to bypass max_input_vars limits)
+            if (!empty($_POST['mfe_group_json'])) {
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and sanitized via map_deep below.
+                $raw_json  = wp_unslash($_POST['mfe_group_json']);
+                $json_data = json_decode($raw_json, true, 64);
+                if (is_array($json_data)) {
+                    $_POST = array_merge($_POST, map_deep($json_data, 'sanitize_text_field'));
+                }
+            }
+
+            $validation_error = null;
+
+            $group_name = sanitize_text_field(wp_unslash($_POST['group_name'] ?? ''));
+            if (empty($group_name)) {
+                $validation_error = '⚠️ Field group name cannot be empty.';
+            } else {
+                global $wpdb;
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Duplicate field group title lookup query.
+                $duplicate_id = $wpdb->get_var($wpdb->prepare(
+                    "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'mfe_field_group' AND post_title = %s AND post_status = 'publish' AND ID != %d",
+                    $group_name,
+                    $post_id ?: 0
+                ));
+                if ($duplicate_id) {
+                    $validation_error = '⚠️ A field group with this name already exists. Please use a unique name to prevent conflicts.';
+                }
+            }
+
+            // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Field and location rule arrays unslashed and sanitized item-by-item below.
+            $raw_fields_input = (!empty($_POST['fields']) && is_array($_POST['fields']))
+                ? wp_unslash($_POST['fields']) : [];
+            
+            if (count($raw_fields_input) > 500) {
+                $validation_error = '⚠️ Too many fields: maximum 500 top-level fields are allowed per group.';
+            }
+
+            $fields = [];
+            if (!$validation_error && !empty($raw_fields_input)) {
+                foreach ($raw_fields_input as $field) {
+                    $sf = $this->sanitize_builder_field($field);
+                    if ($sf !== null)
+                        $fields[] = $sf;
+                }
+            }
+            $location_rules = [];
+            if (!empty($_POST['location_rules']) && is_array($_POST['location_rules'])) {
+                foreach (wp_unslash($_POST['location_rules']) as $rule_group) {
+                    if (is_array($rule_group)) {
+                        $sanitized_group = [];
+                        foreach ($rule_group as $rule) {
+                            $sanitized_group[] = [
+                                'param' => sanitize_text_field($rule['param'] ?? ''),
+                                'operator' => sanitize_text_field($rule['operator'] ?? ''),
+                                'value' => sanitize_text_field($rule['value'] ?? ''),
+                            ];
+                        }
+                        if (!empty($sanitized_group)) {
+                            $location_rules[] = $sanitized_group;
+                        }
+                    }
+                }
+            }
+            // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+            $primary_post_type = 'post';
+            if (!empty($location_rules)) {
+                foreach ($location_rules as $rg) {
+                    foreach ($rg as $r) {
+                        if (($r['param'] ?? '') === 'post_type' && !empty($r['value'])) {
+                            $primary_post_type = $r['value'];
+                            break 2;
+                        }
+                    }
+                }
+            } elseif (!empty($_POST['post_type'])) {
+                $primary_post_type = sanitize_text_field(wp_unslash($_POST['post_type']));
+                $location_rules = [
+                    [
+                        ['param' => 'post_type', 'operator' => '==', 'value' => $primary_post_type]
+                    ]
+                ];
+            } else {
+                $location_rules = [
+                    [
+                        ['param' => 'post_type', 'operator' => '==', 'value' => 'post']
+                    ]
+                ];
+            }
+
+            $new_group = [
+                'group_name'       => sanitize_text_field(wp_unslash($_POST['group_name'] ?? '')),
+                'post_type'        => $primary_post_type,
+                'location_rules'   => $location_rules,
+                'fields'           => $fields,
+                'style'            => sanitize_text_field(wp_unslash($_POST['style'] ?? 'default')),
+                'position'         => sanitize_text_field(wp_unslash($_POST['position'] ?? 'normal')),
+                'active'           => !empty($_POST['active']) ? 1 : 0,
+                'schema_version'   => 1,
+                // Block Bridge settings
+                'register_as_block' => !empty($_POST['register_as_block']) ? 1 : 0,
+                'block_title'       => sanitize_text_field(wp_unslash($_POST['block_title'] ?? '')),
+                'block_slug'        => sanitize_title(wp_unslash($_POST['block_slug'] ?? '')),
+                'block_category'    => sanitize_text_field(wp_unslash($_POST['block_category'] ?? 'common')),
+                'block_icon'        => sanitize_text_field(wp_unslash($_POST['block_icon'] ?? 'admin-generic')),
+            ];
+
+            if ($validation_error) {
+                set_transient('mfe_validation_error_' . get_current_user_id(), $validation_error, 30);
+                set_transient('mfe_temp_group_config_' . get_current_user_id(), $new_group, 30);
+                
+                $redirect_url = admin_url('admin.php?page=metaforge&action=edit');
+                if ($post_id) {
+                    $redirect_url = add_query_arg('index', $post_id, $redirect_url);
+                }
+                wp_safe_redirect($redirect_url);
+                exit;
+            }
+
+            $post_args = [
+                'post_title' => $new_group['group_name'] ?: 'New Field Group',
+                'post_type' => 'mfe_field_group',
+                'post_status' => 'publish',
+            ];
+
+            if ($post_id) {
+                $post_args['ID'] = $post_id;
+                wp_update_post($post_args);
+            } else {
+                $post_id = wp_insert_post($post_args);
+            }
+
+            if ($post_id && !is_wp_error($post_id)) {
+                MFE_JSONSyncManager::save_group($post_id, $new_group);
+            }
+
+            self::clear_cache();
+            
+            MFE_Logger::log('field_group_saved', [
+                'group' => $new_group['group_name'],
+                'index' => $post_id,
+                'field_count' => count($fields),
+            ]);
+
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&action=edit&index=' . $post_id . '&saved=1'));
+            exit;
+        }
+    }
+
+    public function render_repair_notice()
+    {
+        if (!current_user_can('manage_metaforge')) {
+            return;
+        }
+
+        // Only show notices on MetaForge settings/builder page to avoid clutter
+        $screen = get_current_screen();
+        if (!$screen || strpos($screen->id, 'metaforge') === false) {
+            return;
+        }
+
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameter.
+        if (isset($_GET['mfe_repaired'])) {
+            $count = intval(wp_unslash($_GET['mfe_repaired']));
+            echo '<div class="notice notice-success is-dismissible">';
+            // translators: %d: Number of repaired images.
+            echo '<p>' . esc_html(sprintf(
+                // translators: %d: Number of repaired images.
+                __('Successfully repaired %d AI placeholder image(s) using LoremFlickr.', 'metaforge-engine'),
+                $count
+            )) . '</p>';
+            echo '</div>';
+            return;
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Attachment count query for AI placeholder repair notice.
+        $count = $wpdb->get_var(
+            "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type = 'attachment' AND (post_title LIKE '%AI Placeholder%' OR post_content LIKE '%AI Placeholder%')"
+        );
+
+        if ($count > 0) {
+            $repair_url = wp_nonce_url(admin_url('admin.php?page=metaforge&mfe_repair_images=1'), 'mfe_repair_images');
+            echo '<div class="notice notice-warning is-dismissible">';
+            // translators: %d: Number of placeholder images.
+            echo '<p>' . sprintf(
+                // translators: %d: Number of placeholder images.
+                esc_html__('MetaForge detected %d AI placeholder attachments. If some images are showing as broken due to the deprecated Unsplash service, you can repair them automatically.', 'metaforge-engine'),
+                intval($count)
+            ) . ' <a href="' . esc_url($repair_url) . '" class="button button-secondary" style="margin-left: 10px;">' . esc_html__('Repair Images Now', 'metaforge-engine') . '</a></p>';
+            echo '</div>';
+        }
+    }
+
+    private function repair_broken_images()
+    {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Attachment list query for AI placeholder repair.
+        $attachments = $wpdb->get_results(
+            "SELECT ID, post_title, post_content FROM {$wpdb->posts} WHERE post_type = 'attachment' AND (post_title LIKE '%AI Placeholder%' OR post_content LIKE '%AI Placeholder%')"
+        );
+
+        if (empty($attachments)) {
+            return 0;
+        }
+
+        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Extended execution time limit needed for batch image repair.
+        @set_time_limit(300);
+        $repaired_count = 0;
+
+        foreach ($attachments as $attachment) {
+            $file_path = get_attached_file($attachment->ID);
+            if (empty($file_path)) {
+                continue;
+            }
+
+            $is_broken = false;
+            if (!file_exists($file_path)) {
+                $is_broken = true;
+            } else {
+                $bytes = @file_get_contents($file_path, false, null, 0, 100);
+                if ($bytes !== false) {
+                    if (strpos($bytes, '<!DOCTYPE') !== false || strpos($bytes, '<html') !== false || strpos($bytes, '<?xml') !== false || strpos($bytes, '{') === 0) {
+                        $is_broken = true;
+                    }
+                } else {
+                    $is_broken = true;
+                }
+            }
+
+            if ($is_broken) {
+                // Parse keyword
+                $keyword = 'placeholder';
+                if (preg_match('/AI Placeholder:\s*(.+)/i', $attachment->post_content, $matches)) {
+                    $keyword = sanitize_text_field(trim($matches[1]));
+                } elseif (preg_match('/AI Placeholder:\s*(.+)/i', $attachment->post_title, $matches)) {
+                    $keyword = sanitize_text_field(trim($matches[1]));
+                }
+
+                $url = 'https://loremflickr.com/1200/800/' . urlencode($keyword);
+                $response = wp_remote_get($url, ['timeout' => 30]);
+
+                if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
+                    $image_data = wp_remote_retrieve_body($response);
+                    if (!empty($image_data) && strpos($image_data, '<html') === false) {
+                        $dir = dirname($file_path);
+                        if (!file_exists($dir)) {
+                            wp_mkdir_p($dir);
+                        }
+                        file_put_contents($file_path, $image_data);
+
+                        // Regenerate metadata
+                        require_once(ABSPATH . 'wp-admin/includes/image.php');
+                        $metadata = wp_generate_attachment_metadata($attachment->ID, $file_path);
+                        if (!is_wp_error($metadata) && !empty($metadata)) {
+                            wp_update_attachment_metadata($attachment->ID, $metadata);
+                        }
+                        $repaired_count++;
+                    }
+                }
+            }
+        }
+
+        return $repaired_count;
+    }
+
+    private function render_group_form()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI edit index parameter.
+        $post_id = isset($_GET['index']) ? intval(wp_unslash($_GET['index'])) : null;
+        $group = null;
+        $validation_error = get_transient('mfe_validation_error_' . get_current_user_id());
+        if ($validation_error !== false) {
+            delete_transient('mfe_validation_error_' . get_current_user_id());
+            $group = get_transient('mfe_temp_group_config_' . get_current_user_id());
+            delete_transient('mfe_temp_group_config_' . get_current_user_id());
+        } elseif ($post_id) {
+            $post = get_post($post_id);
+            if ($post && $post->post_type === 'mfe_field_group') {
+                $group = get_post_meta($post_id, '_mfe_group_config', true);
+            }
+        }
+        $index = $post_id;
+
+        $group_name = $group['group_name'] ?? '';
+        $post_type = $group['post_type'] ?? 'post';
+        $fields = $group['fields'] ?? [];
+        $all_post_types = get_post_types(['public' => true], 'objects');
+        if (isset($all_post_types['attachment'])) {
+            unset($all_post_types['attachment']);
+        }
+        $is_edit = $index !== null;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query flag.
+        $saved   = isset($_GET['saved']);
+        require MFE_PATH . 'admin/views/builder.php';
+    }
+
+    // ── Render one builder field row ─────────────────────────────────────────
+
+    public function render_builder_field($field, $name_prefix, $index, $depth = 0, $is_template = false)
+    {
+        if (!is_array($field)) return;
+
+        $type = $field['type'] ?? 'text';
+        $label = $field['label'] ?? '';
+        $name = $field['name'] ?? '';
+        $options = $field['options'] ?? [];
+        $sub_fields = $field['sub_fields'] ?? [];
+        $conditional_logic = $field['conditional_logic'] ?? 0;
+        $conditions = $field['conditions'] ?? [];
+        $img_return = $field['image_return_format'] ?? 'array';
+
+        $is_sub = $depth > 0;
+        $row_class = $is_sub ? 'mfe-sub-field-row mfe-field-wrap' : 'mfe-field-row mfe-field-wrap';
+        $header_class = $is_sub ? 'mfe-sf-row-header mfe-field-header mfe-toggle' : 'mfe-field-header mfe-toggle';
+        /* FIX: index is always shown as ($index+1) — for template we use placeholder */
+        $print_idx = $is_template ? 'MFE_INDEX' : ($index + 1);
+
+        $type_icons = [
+            'text' => 'dashicons-editor-textcolor',
+            'textarea' => 'dashicons-editor-paragraph',
+            'number' => 'dashicons-editor-ol',
+            'image' => 'dashicons-format-image',
+            'file' => 'dashicons-paperclip',
+            'wysiwyg' => 'dashicons-editor-kitchensink',
+            'select' => 'dashicons-list-view',
+            'checkbox' => 'dashicons-yes-alt',
+            'radio' => 'dashicons-marker',
+            'true_false' => 'dashicons-controls-repeat',
+            'link' => 'dashicons-admin-links',
+            'post_type_selector' => 'dashicons-admin-post',
+            'taxonomy' => 'dashicons-category',
+            'group' => 'dashicons-networking',
+            'repeater' => 'dashicons-controls-repeat',
+            'color_picker' => 'dashicons-art',
+            'gallery' => 'dashicons-format-gallery',
+            'user' => 'dashicons-admin-users',
+            'flexible_content' => 'dashicons-layout',
+            'date_time' => 'dashicons-calendar-alt',
+            'oembed' => 'dashicons-video-alt3',
+            'relationship' => 'dashicons-randomize',
+            'icon_picker' => 'dashicons-star-filled',
+            'code_editor' => 'dashicons-editor-code',
+            'range' => 'dashicons-leftright',
+            'button' => 'dashicons-button',
+        ];
+        $icon = $type_icons[$type] ?? 'dashicons-admin-generic';
+        $field_json = esc_attr(wp_json_encode($field));
+        require MFE_PATH . 'admin/views/builder-field.php';
+    }
+
+    // ── Meta box ──────────────────────────────────────────────────────────────
+
+    public function register_meta_box()
+    {
+        // P-6: Only register the meta box on post types that actually have at least
+        // one active MetaForge group assigned. Avoids a blank "No groups" box
+        // on every unrelated post type. Uses the same transient as FieldManager.
+        $all_groups = get_transient('mfe_all_field_groups_cache');
+
+        if (false === $all_groups) {
+            // Cache not yet built — register on all types as a safe fallback.
+            // The box will self-filter inside render_meta_box() if no groups match.
+            $post_types = array_values(get_post_types(['public' => true], 'names'));
+        } else {
+            // Collect the set of post types that have at least one group.
+            $post_types_with_groups = [];
+            foreach ($all_groups as $group) {
+                if (empty($group['location_rules']) || !is_array($group['location_rules'])) {
+                    // Legacy fallback: use the top-level post_type key.
+                    $pt = $group['post_type'] ?? '';
+                    if ($pt) $post_types_with_groups[$pt] = true;
+                    continue;
+                }
+                foreach ($group['location_rules'] as $rule_group) {
+                    foreach ((array) $rule_group as $rule) {
+                        if (($rule['param'] ?? '') === 'post_type' && !empty($rule['value'])) {
+                            $post_types_with_groups[$rule['value']] = true;
+                        }
+                    }
+                }
+            }
+            $post_types = array_keys($post_types_with_groups);
+        }
+
+        if (empty($post_types)) return;
+
+        add_meta_box(
+            'mfe_meta_box',
+            'MetaForge Fields',
+            [$this, 'render_meta_box'],
+            $post_types,
+            'normal',
+            'default'
+        );
+    }
+
+    public function render_meta_box($post)
+    {
+        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
+        if (empty($groups)) {
+            echo '<p style="color:#9ca3af;">No field groups assigned to this post type.</p>';
+            return;
+        }
+        foreach ($groups as $group) {
+            echo '<div class="mfe-post-edit-group">';
+            echo '<h3>' . esc_html($group['group_name']) . '</h3>';
+            foreach ($group['fields'] as $field) {
+                if (!is_array($field) || empty($field['name'])) continue;
+                $value = get_post_meta($post->ID, $field['name'], true);
+                if (in_array($field['type'], ['repeater', 'group'], true)) {
+                    if (!is_array($value)) {
+                        $value = [];
+                    } else {
+                        // Strip ghost template rows (key=999) written by older
+                        // plugin versions, then re-index to 0-based sequential.
+                        $value = $this->strip_template_rows($value);
+                        if ($field['type'] === 'repeater') {
+                            $value = array_values($value);
+                        }
+                    }
+                }
+                MFE_FieldManager::render_field($field, $value);
+            }
+            echo '</div>';
+        }
+    }
+
+    public function save_meta_box($post_id)
+    {
+        if (
+            !isset($_POST['mfe_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+        )
+            return;
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)
+            return;
+        if (!current_user_can('edit_post', $post_id) && !current_user_can('edit_page', $post_id)) {
+            $post_type_obj = get_post_type_object(get_post_type($post_id));
+            if ($post_type_obj && !current_user_can($post_type_obj->cap->edit_posts)) {
+                return;
+            }
+        }
+
+        $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post_id), $post_id);
+        $this->save_fields($post_id, 'post', $groups);
+    }
+
+    public function save_fields($object_id, $object_type, $groups)
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in caller save_post hook handler; raw JSON decoded and mapped via map_deep below.
+        if (!empty($_POST['mfe_post_json'])) {
+            $raw_json  = wp_unslash($_POST['mfe_post_json']);
+            $json_data = json_decode($raw_json, true);
+            if (is_array($json_data)) {
+                $_POST['mfe'] = map_deep($json_data, 'sanitize_text_field');
+            }
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+        $all_fields = [];
+        if (is_array($groups)) {
+            foreach ($groups as $group) {
+                if (!empty($group['fields']) && is_array($group['fields'])) {
+                    foreach ($group['fields'] as $field) {
+                        if (!empty($field['name'])) {
+                            $all_fields[] = $field;
+                        }
+                    }
+                }
+            }
+        }
+
+        $embed_fields = [];
+        foreach ($all_fields as $f) {
+            if (!empty($f['allow_embed'])) {
+                $embed_fields[$f['name']] = true;
+            }
+            if (!empty($f['sub_fields']) && is_array($f['sub_fields'])) {
+                foreach ($f['sub_fields'] as $sf) {
+                    if (!empty($sf['allow_embed']) && !empty($sf['name'])) {
+                        $embed_fields[$sf['name']] = true;
+                    }
+                }
+            }
+        }
+
+        // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Meta values sanitized per field type below.
+        foreach ($all_fields as $field) {
+            $field_key  = $field['name'];
+            $field_type = $field['type'] ?? 'text';
+            $value      = isset($_POST['mfe'][$field_key]) ? wp_unslash($_POST['mfe'][$field_key]) : null;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+
+            if ($value === null && $field_type === 'checkbox') {
+                $value = [];
+            }
+
+            if ($value === null && $field_type === 'true_false') {
+                $value = '0';
+            }
+
+            if ($field_type === 'group' && !empty($field['sub_fields'])) {
+                $raw_group = is_array($value) ? $value : [];
+                foreach ($field['sub_fields'] as $sub_field) {
+                    $sub_key  = $sub_field['name'] ?? '';
+                    $sub_type = $sub_field['type'] ?? 'text';
+                    if (!$sub_key) continue;
+
+                    if ($sub_type === 'checkbox') {
+                        if (!array_key_exists($sub_key, $raw_group)) {
+                            $raw_group[$sub_key] = [];
+                        }
+                    } elseif ($sub_type === 'true_false') {
+                        if (!array_key_exists($sub_key, $raw_group)) {
+                            $raw_group[$sub_key] = '0';
+                        }
+                    }
+                }
+                $value = $raw_group;
+            }
+
+            if ($field_type === 'repeater' && !empty($field['sub_fields']) && is_array($value)) {
+                foreach ($value as $row_index => $row_data) {
+                    if (!is_array($row_data)) continue;
+                    foreach ($field['sub_fields'] as $sub_field) {
+                        $sub_key  = $sub_field['name'] ?? '';
+                        $sub_type = $sub_field['type'] ?? 'text';
+                        if (!$sub_key) continue;
+                        if ($sub_type === 'checkbox' && !array_key_exists($sub_key, $row_data)) {
+                            $value[$row_index][$sub_key] = [];
+                        } elseif ($sub_type === 'true_false' && !array_key_exists($sub_key, $row_data)) {
+                            $value[$row_index][$sub_key] = '0';
+                        }
+                    }
+                }
+            }
+
+            if ($value === null) {
+                if ($field_type === 'repeater') {
+                    $value = [];
+                } else {
+                    if ($object_type === 'post') {
+                        delete_post_meta($object_id, sanitize_key($field_key));
+                    } elseif ($object_type === 'term') {
+                        delete_term_meta($object_id, sanitize_key($field_key));
+                    } elseif ($object_type === 'user') {
+                        delete_user_meta($object_id, sanitize_key($field_key));
+                    } elseif ($object_type === 'comment') {
+                        delete_comment_meta($object_id, sanitize_key($field_key));
+                    }
+                    continue;
+                }
+            } else {
+                $is_embed = !empty($embed_fields[$field_key]);
+                if ($is_embed) {
+                    $field['allow_embed'] = 1;
+                }
+                $registry_instance = MFE_Field_Registry::get_field_type($field_type);
+                if ($registry_instance) {
+                    $clean = $registry_instance->sanitize($value, $field);
+                    if (is_array($clean) && in_array($field_type, ['repeater', 'group'], true)) {
+                        $clean = $this->strip_template_rows($clean);
+                        if ($field_type === 'repeater') {
+                            $clean = array_values($clean);
+                        }
+                    }
+                } else {
+                    $clean = $this->sanitize_recursive($value, $is_embed, $embed_fields);
+                    if (is_array($clean)) {
+                        $clean = $this->strip_template_rows($clean);
+                        if ($field_type === 'repeater') {
+                            $clean = array_values($clean);
+                        }
+                    }
+                }
+                if ($object_type === 'post') {
+                    update_post_meta($object_id, sanitize_key($field_key), $clean);
+                } elseif ($object_type === 'term') {
+                    update_term_meta($object_id, sanitize_key($field_key), $clean);
+                } elseif ($object_type === 'user') {
+                    update_user_meta($object_id, sanitize_key($field_key), $clean);
+                } elseif ($object_type === 'comment') {
+                    update_comment_meta($object_id, sanitize_key($field_key), $clean);
+                }
+            }
+        }
+    }
+
+    public function register_taxonomy_hooks()
+    {
+        $taxonomies = get_taxonomies();
+        foreach ($taxonomies as $taxonomy) {
+            add_action("{$taxonomy}_add_form_fields", [$this, 'render_taxonomy_add_fields']);
+            add_action("{$taxonomy}_edit_form_fields", [$this, 'render_taxonomy_edit_fields']);
+            add_action("created_{$taxonomy}", [$this, 'save_taxonomy_fields']);
+            add_action("edited_{$taxonomy}", [$this, 'save_taxonomy_fields']);
+        }
+    }
+
+    public function render_taxonomy_add_fields($taxonomy)
+    {
+        $groups = $this->field_manager->get_groups_by_context([
+            'taxonomy' => $taxonomy,
+        ]);
+        if (empty($groups)) return;
+
+        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        foreach ($groups as $group) {
+            echo '<h2>' . esc_html($group['group_name']) . '</h2>';
+            foreach ($group['fields'] as $field) {
+                if (!is_array($field) || empty($field['name'])) continue;
+                echo '<div class="form-field">';
+                echo '<label for="' . esc_attr($field['name']) . '">' . esc_html($field['label']) . '</label>';
+                MFE_FieldManager::render_field($field, '');
+                echo '</div>';
+            }
+        }
+    }
+
+    public function render_taxonomy_edit_fields($term)
+    {
+        $groups = $this->field_manager->get_groups_by_context([
+            'taxonomy' => $term->taxonomy,
+        ]);
+        if (empty($groups)) return;
+
+        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        foreach ($groups as $group) {
+            echo '<tr class="form-field">';
+            echo '<td colspan="2"><h2>' . esc_html($group['group_name']) . '</h2></td>';
+            echo '</tr>';
+            foreach ($group['fields'] as $field) {
+                if (!is_array($field) || empty($field['name'])) continue;
+                $value = get_term_meta($term->term_id, $field['name'], true);
+                if (in_array($field['type'], ['repeater', 'group'], true)) {
+                    if (!is_array($value)) {
+                        $value = [];
+                    } else {
+                        $value = $this->strip_template_rows($value);
+                        if ($field['type'] === 'repeater') {
+                            $value = array_values($value);
+                        }
+                    }
+                }
+                echo '<tr class="form-field">';
+                echo '<th scope="row"><label for="' . esc_attr($field['name']) . '">' . esc_html($field['label']) . '</label></th>';
+                echo '<td>';
+                MFE_FieldManager::render_field($field, $value);
+                echo '</td>';
+                echo '</tr>';
+            }
+        }
+    }
+
+    public function save_taxonomy_fields($term_id)
+    {
+        if (
+            !isset($_POST['mfe_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+        )
+            return;
+        
+        $term = get_term($term_id);
+        if (!$term || is_wp_error($term)) return;
+
+        $groups = $this->field_manager->get_groups_by_context([
+            'taxonomy' => $term->taxonomy,
+        ]);
+        $this->save_fields($term_id, 'term', $groups);
+    }
+
+    public function render_user_fields($user)
+    {
+        $user_role = !empty($user->roles) ? reset($user->roles) : '';
+        $groups = $this->field_manager->get_groups_by_context([
+            'user_role' => $user_role,
+        ]);
+        if (empty($groups)) return;
+
+        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        foreach ($groups as $group) {
+            echo '<h3>' . esc_html($group['group_name']) . '</h3>';
+            echo '<table class="form-table">';
+            foreach ($group['fields'] as $field) {
+                if (!is_array($field) || empty($field['name'])) continue;
+                $value = get_user_meta($user->ID, $field['name'], true);
+                if (in_array($field['type'], ['repeater', 'group'], true)) {
+                    if (!is_array($value)) {
+                        $value = [];
+                    } else {
+                        $value = $this->strip_template_rows($value);
+                        if ($field['type'] === 'repeater') {
+                            $value = array_values($value);
+                        }
+                    }
+                }
+                echo '<tr>';
+                echo '<th><label for="' . esc_attr($field['name']) . '">' . esc_html($field['label']) . '</label></th>';
+                echo '<td>';
+                MFE_FieldManager::render_field($field, $value);
+                echo '</td>';
+                echo '</tr>';
+            }
+            echo '</table>';
+        }
+    }
+
+    public function save_user_fields($user_id)
+    {
+        if (
+            !isset($_POST['mfe_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+        )
+            return;
+
+        if (!current_user_can('edit_user', $user_id)) return;
+
+        $user = get_userdata($user_id);
+        $user_role = !empty($user->roles) ? reset($user->roles) : '';
+
+        $groups = $this->field_manager->get_groups_by_context([
+            'user_role' => $user_role,
+        ]);
+        $this->save_fields($user_id, 'user', $groups);
+    }
+
+    public function register_comment_meta_box()
+    {
+        $groups = $this->field_manager->get_groups_by_context([
+            'comment' => 'all',
+        ]);
+        if (!empty($groups)) {
+            add_meta_box(
+                'mfe_comment_meta_box',
+                'MetaForge Fields',
+                [$this, 'render_comment_meta_box'],
+                'comment',
+                'normal',
+                'default'
+            );
+        }
+    }
+
+    public function render_comment_meta_box($comment)
+    {
+        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        $groups = $this->field_manager->get_groups_by_context([
+            'comment' => 'all',
+        ]);
+        foreach ($groups as $group) {
+            echo '<div class="mfe-comment-edit-group">';
+            echo '<h3>' . esc_html($group['group_name']) . '</h3>';
+            foreach ($group['fields'] as $field) {
+                if (!is_array($field) || empty($field['name'])) continue;
+                $value = get_comment_meta($comment->comment_ID, $field['name'], true);
+                if (in_array($field['type'], ['repeater', 'group'], true)) {
+                    if (!is_array($value)) {
+                        $value = [];
+                    } else {
+                        $value = $this->strip_template_rows($value);
+                        if ($field['type'] === 'repeater') {
+                            $value = array_values($value);
+                        }
+                    }
+                }
+                MFE_FieldManager::render_field($field, $value);
+            }
+            echo '</div>';
+        }
+    }
+
+    public function save_comment_fields($comment_id)
+    {
+        if (
+            !isset($_POST['mfe_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+        )
+            return;
+
+        $groups = $this->field_manager->get_groups_by_context([
+            'comment' => 'all',
+        ]);
+        $this->save_fields($comment_id, 'comment', $groups);
+    }
+
+
+    public function save_revision_meta($revision_id, $post_id)
+    {
+        $post_type = get_post_type($post_id);
+        $groups = $this->field_manager->get_groups_by_context(['post_type' => $post_type]);
+        if (empty($groups)) return;
+
+        foreach ($groups as $group) {
+            foreach ($group['fields'] ?? [] as $field) {
+                $name = $field['name'] ?? '';
+                if (!$name) continue;
+
+                $value = get_post_meta($post_id, $name, true);
+                if ($value !== '') {
+                    update_post_meta($revision_id, '_mfe_rev_' . $name, $value);
+                }
+            }
+        }
+    }
+
+    public function restore_revision_meta($post_id, $revision_id)
+    {
+        $post_type = get_post_type($post_id);
+        $groups = $this->field_manager->get_groups_by_context(['post_type' => $post_type]);
+        if (empty($groups)) return;
+
+        foreach ($groups as $group) {
+            foreach ($group['fields'] ?? [] as $field) {
+                $name = $field['name'] ?? '';
+                if (!$name) continue;
+
+                $value = get_post_meta($revision_id, '_mfe_rev_' . $name, true);
+                if ($value !== '') {
+                    update_post_meta($post_id, $name, $value);
+                } else {
+                    delete_post_meta($post_id, $name);
+                }
+            }
+        }
+    }
+
+    public function add_revision_fields_to_diff($fields)
+    {
+        $all_groups = get_transient('mfe_all_field_groups_cache');
+        if (is_array($all_groups)) {
+            foreach ($all_groups as $group) {
+                foreach ($group['fields'] ?? [] as $field) {
+                    $name = $field['name'] ?? '';
+                    if ($name) {
+                        $fields['mfe_field_' . $name] = $field['label'] ?? $name;
+                    }
+                }
+            }
+        }
+        return $fields;
+    }
+
+
+    private function strip_template_rows($data)
+    {
+        if (!is_array($data))
+            return $data;
+        $out = [];
+        foreach ($data as $k => $v) {
+            if ((string) $k === '999')
+                continue;
+            $out[$k] = is_array($v) ? $this->strip_template_rows($v) : $v;
+        }
+        return $out;
+    }
+
+    /**
+     * Recursively sanitize field values.
+     *
+     * @param mixed $value       The raw value to sanitize.
+     * @param bool  $allow_embed Whether the current value is for an embed field.
+     * @param array $embed_fields Map of field name => true for embed-allowed fields.
+     */
+    private function sanitize_recursive($value, $allow_embed = false, $embed_fields = []) {
+        if (is_array($value)) {
+            $out = [];
+            foreach ($value as $k => $v) {
+                // For arrays (repeater rows / group), check if the key is an embed field
+                $child_embed = $allow_embed || !empty($embed_fields[$k]);
+                $out[$k] = $this->sanitize_recursive($v, $child_embed, $embed_fields);
+            }
+            return $out;
+        }
+
+        if ($allow_embed) {
+            // Allow iframe, embed, script (for trusted admins) — use extended kses
+            $allowed = array_merge(wp_kses_allowed_html('post'), [
+                'iframe' => [
+                    'src'             => true,
+                    'width'           => true,
+                    'height'          => true,
+                    'frameborder'     => true,
+                    'allowfullscreen' => true,
+                    'allow'           => true,
+                    'title'           => true,
+                    'loading'         => true,
+                    'sandbox'         => true,
+                    'style'           => true,
+                    'class'           => true,
+                    'id'              => true,
+                    'name'            => true,
+                    'referrerpolicy'  => true,
+                ],
+                'script' => [
+                    'src'   => true,
+                    'type'  => true,
+                    'async' => true,
+                    'defer' => true,
+                    'id'    => true,
+                ],
+            ]);
+            return wp_kses(wp_unslash((string) $value), $allowed);
+        }
+
+        return wp_kses_post(wp_unslash((string) $value));
+    }
+
+    public function ajax_update_group_order()
+    {
+        check_ajax_referer('mfe_reorder_nonce', 'nonce');
+        if (!current_user_can('manage_metaforge')) {
+            wp_send_json_error('Forbidden');
+        }
+
+        $order = isset($_POST['order']) ? array_map('intval', (array) $_POST['order']) : [];
+        if (empty($order)) {
+            wp_send_json_error('Empty order');
+        }
+
+        // Update menu_order on each mfe_field_group CPT post.
+        // This matches the storage model used everywhere else in the plugin.
+        foreach ($order as $position => $post_id) {
+            if ($post_id <= 0) continue;
+            wp_update_post([
+                'ID'         => $post_id,
+                'menu_order' => $position,
+            ]);
+        }
+
+        self::clear_cache();
+
+        wp_send_json_success('Order updated');
+    }
+
+    public function ajax_delete_group()
+    {
+        check_ajax_referer('mfe_delete_group_nonce', 'nonce');
+        if (!current_user_can('manage_metaforge')) {
+            wp_send_json_error(['message' => 'Unauthorized']);
+        }
+
+        $index = isset($_POST['index']) ? intval($_POST['index']) : null;
+        if ($index === null || $index <= 0) {
+            wp_send_json_error();
+        }
+
+        MFE_JSONSyncManager::delete_group($index);
+        wp_delete_post($index, true);
+        self::clear_cache();
+        wp_send_json_success();
+    }
+
+    public function ajax_duplicate_group()
+    {
+        check_ajax_referer('mfe_duplicate_group_nonce', 'nonce');
+        if (!current_user_can('manage_metaforge')) {
+            wp_send_json_error(['message' => 'Unauthorized']);
+        }
+
+        $index = isset($_POST['index']) ? intval($_POST['index']) : 0;
+        $new_name = isset($_POST['new_name']) ? sanitize_text_field(wp_unslash($_POST['new_name'])) : '';
+
+        if ($index <= 0) {
+            wp_send_json_error(['message' => 'Invalid group specified.']);
+        }
+
+        if (empty(trim($new_name))) {
+            wp_send_json_error(['message' => 'Field group title cannot be empty.']);
+        }
+
+        $post = get_post($index);
+        if (!$post || $post->post_type !== 'mfe_field_group') {
+            wp_send_json_error(['message' => 'Field group not found.']);
+        }
+
+        $config = get_post_meta($index, '_mfe_group_config', true);
+        if (!is_array($config)) {
+            wp_send_json_error(['message' => 'Group configuration data is missing.']);
+        }
+
+        $display_title = (strpos($new_name, '_') !== false && strpos($new_name, ' ') === false)
+            ? ucwords(str_replace('_', ' ', $new_name))
+            : $new_name;
+
+        // Prevent creating field groups with duplicate names
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Title duplication lookup for group duplication.
+        $existing_id = $wpdb->get_var($wpdb->prepare(
+            "SELECT ID FROM {$wpdb->posts} WHERE (post_title = %s OR post_title = %s) AND post_type = 'mfe_field_group' AND post_status != 'trash' LIMIT 1",
+            $new_name,
+            $display_title
+        ));
+
+        if ($existing_id) {
+            wp_send_json_error(['message' => sprintf('A field group named "%s" already exists. Please choose a unique name.', $display_title)]);
+        }
+
+        $unique_key = 'group_' . substr(md5($new_name . microtime() . wp_rand()), 0, 12);
+        $config['group_name'] = $display_title;
+        $config['group_key']  = $unique_key;
+
+        $new_post_id = wp_insert_post([
+            'post_title'  => $display_title,
+            'post_type'   => 'mfe_field_group',
+            'post_status' => 'publish',
+            'menu_order'  => $post->menu_order + 1,
+        ]);
+
+        if (!$new_post_id || is_wp_error($new_post_id)) {
+            wp_send_json_error(['message' => 'Failed to create duplicated field group.']);
+        }
+
+        MFE_JSONSyncManager::save_group($new_post_id, $config);
+        self::clear_cache();
+
+        wp_send_json_success([
+            'message' => 'Group duplicated successfully.',
+            'new_id'  => $new_post_id
+        ]);
+    }
+}

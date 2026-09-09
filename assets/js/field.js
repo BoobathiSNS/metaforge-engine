@@ -1,0 +1,1881 @@
+jQuery(document).ready(function ($) {
+    console.log('MetaForge Engine: Zen UI Loaded (v0.4.0-Zen)');
+
+    // --- NOTICES CLOSE & AUTO DISMISS -----------------------------------------
+    function mfeApplyNoticeDismiss($notices) {
+        $notices.each(function () {
+            var $notice = $(this);
+            if ($notice.hasClass('mfe-dismissible-applied')) {
+                return;
+            }
+            $notice.addClass('mfe-dismissible-applied');
+
+            // Prepend a nice icon based on the notice class
+            var iconClass = 'dashicons-info';
+            if ($notice.hasClass('mfe-notice-success')) {
+                iconClass = 'dashicons-yes';
+            } else if ($notice.hasClass('mfe-notice-error')) {
+                iconClass = 'dashicons-dismiss';
+            } else if ($notice.hasClass('mfe-notice-warning')) {
+                iconClass = 'dashicons-warning';
+            }
+
+            // Create icon element
+            var $icon = $('<span class="dashicons ' + iconClass + ' mfe-notice-icon" style="margin-right:10px; font-size:20px; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex-shrink:0;"></span>');
+            
+            var $p = $notice.find('p');
+            if ($p.length > 0) {
+                $p.prepend($icon);
+                $p.css({
+                    'display': 'flex',
+                    'align-items': 'center',
+                    'margin': '0'
+                });
+            } else {
+                $notice.prepend($icon);
+                $notice.css({
+                    'display': 'flex',
+                    'align-items': 'center'
+                });
+            }
+
+            // Add a close button
+            var $closeBtn = $('<button type="button" class="mfe-notice-close" style="background:none; border:none; color:inherit; font-size:18px; cursor:pointer; padding: 0 10px; line-height:1; position:absolute; right:10px; top:50%; transform:translateY(-50%);">&times;</button>');
+            if (!$notice.hasClass('mfe-notice-success')) {
+                $notice.css({
+                    'position': 'relative'
+                });
+            }
+            $notice.css({
+                'padding-right': '40px'
+            });
+            $notice.append($closeBtn);
+
+            var dismissNotice = function () {
+                if ($notice.hasClass('mfe-notice-success')) {
+                    $notice.css({
+                        'transition': 'all 0.3s ease',
+                        'transform': 'translateY(40px)',
+                        'opacity': '0'
+                    });
+                    setTimeout(function () {
+                        $notice.remove();
+                    }, 300);
+                } else {
+                    $notice.slideUp(300, function () {
+                        $notice.remove();
+                    });
+                }
+            };
+
+            $closeBtn.on('click', function (e) {
+                e.preventDefault();
+                dismissNotice();
+            });
+
+            // Auto close after 4 seconds for success toast, 10 seconds for others
+            var duration = $notice.hasClass('mfe-notice-success') ? 4000 : 10000;
+            setTimeout(function () {
+                if ($notice.is(':visible')) {
+                    dismissNotice();
+                }
+            }, duration);
+        });
+    }
+
+    // Apply to existing notices on page load
+    mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
+
+    // Support dynamically injected notices
+    $(document).on('mfe_notices_updated', function () {
+        mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
+    });
+
+    // --- ICON PICKER QUICK SELECT DELEGATED HANDLER -------------------------
+    $(document).on('change', '.mfe-icon-quick-select', function () {
+        var val = $(this).val();
+        var $wrap = $(this).closest('.mfe-icon-picker-wrap');
+        $wrap.find('.mfe-icon-input').val(val);
+        $wrap.find('.mfe-icon-preview .dashicons').attr('class', 'dashicons ' + val);
+    });
+
+    // --- RELOCATE WORDPRESS NOTICES OUT OF FLEX TOP-BAR ---
+    var relocateMfeNotices = function() {
+        var $topBarNotices = $('.mfe-wrap .mfe-top-bar .notice, .mfe-wrap .mfe-top-bar div.error, .mfe-wrap .mfe-top-bar div.updated, .mfe-wrap .mfe-top-bar div.notice');
+        if ($topBarNotices.length > 0) {
+            $('.mfe-wrap').prepend($topBarNotices);
+        }
+    };
+    
+    // Prepend a hidden heading so WordPress core JS targets it instead of headers inside the flex bar
+    $('.mfe-wrap').prepend('<h2 class="screen-reader-text" style="display:none !important;"></h2>');
+    
+    // Run relocation immediately and with delayed timeouts to prevent race conditions
+    relocateMfeNotices();
+    setTimeout(relocateMfeNotices, 50);
+    setTimeout(relocateMfeNotices, 150);
+
+
+    /**
+     * field.js - MetaForge Field Runtime
+     * Handles field interactions (Repeaters, Images, Color, Conditions)
+     * at both Post Edit screen and Builder preview.
+     */
+
+    // --- SHARED HELPERS (Attached to window for global access) ---------
+
+    /**
+     * smooth sortable initialization helper
+     */
+    window.mfeInitSortable = function (el, options) {
+        options = options || {};
+        if (!el || typeof Sortable === 'undefined') return;
+
+        var defaults = {
+            animation: 150,
+            handle: '.mfe-row-drag-handle',
+            ghostClass: 'mfe-sortable-ghost',
+            dragClass: 'mfe-sortable-drag',
+            fallbackOnBody: true,
+            swapThreshold: 0.65
+        };
+
+        return new Sortable(el, $.extend(defaults, options));
+    };
+
+    /**
+     * Custom Confirm Modal
+     */
+    window.mfeConfirm = function (title, text, confirmText, isDanger, callback, promptValue, cancelCallback) {
+        promptValue = (promptValue === undefined) ? null : promptValue;
+        cancelCallback = cancelCallback || null;
+
+        if (!$('#mfe-confirm-modal').length) {
+            $('body').append(
+                '<div id="mfe-confirm-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999999; align-items:center; justify-content:center;">' +
+                '<div style="background:#fff; border-radius:8px; width:340px; box-shadow:0 10px 25px rgba(0,0,0,0.2); overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,Cantarell,\'Helvetica Neue\',sans-serif;">' +
+                '<div style="padding:20px; text-align:center;">' +
+                '<div id="mfe-confirm-icon-wrap" style="width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 15px;">' +
+                '<span id="mfe-confirm-icon" class="dashicons" style="font-size:24px; width:24px; height:24px;"></span>' +
+                '</div>' +
+                '<h3 id="mfe-confirm-title" style="margin:0 0 10px; font-size:18px; color:#1f2937; font-weight:600;"></h3>' +
+                '<p id="mfe-confirm-text" style="margin:0; color:#4b5563; font-size:14px; line-height:1.4;"></p>' +
+                '<input type="text" id="mfe-confirm-input" style="display:none; width:100%; margin-top:15px; padding:8px 12px; border:1px solid #d1d5db; border-radius:4px; font-size:14px;">' +
+                '</div>' +
+                '<div style="background:#f9fafb; padding:15px 20px; display:flex; justify-content:center; gap:10px; border-top:1px solid #e5e7eb;">' +
+                '<button id="mfe-confirm-cancel" style="background:#fff; border:1px solid #d1d5db; color:#374151; padding:6px 14px; border-radius:4px; cursor:pointer; font-size:13px; font-weight:500;">Cancel</button>' +
+                '<button id="mfe-confirm-ok" style="padding:6px 14px; border-radius:4px; cursor:pointer; font-size:13px; font-weight:500; border:none; color:#fff;"></button>' +
+                '</div>' +
+                '</div>' +
+                '</div>'
+            );
+        }
+
+        var modal = $('#mfe-confirm-modal');
+        var inputField = $('#mfe-confirm-input');
+
+        $('#mfe-confirm-title').text(title);
+        $('#mfe-confirm-text').text(text);
+        $('#mfe-confirm-ok').text(confirmText);
+
+        if (promptValue !== null) {
+            inputField.val(promptValue).show();
+            setTimeout(function () { inputField.focus().select(); }, 50);
+        } else {
+            inputField.hide().val('');
+        }
+
+        if (isDanger) {
+            var dangerIcon = (typeof isDanger === 'string') ? isDanger : 'dashicons-warning';
+            $('#mfe-confirm-icon-wrap').css({ background: '#fee2e2', color: '#ef4444' });
+            $('#mfe-confirm-icon').attr('class', 'dashicons ' + dangerIcon);
+            $('#mfe-confirm-ok').css({ background: '#ef4444' });
+        } else {
+            $('#mfe-confirm-icon-wrap').css({ background: '#dcfce7', color: '#10b981' });
+            $('#mfe-confirm-icon').attr('class', 'dashicons dashicons-admin-page');
+            $('#mfe-confirm-ok').css({ background: '#10b981' });
+        }
+
+        modal.css('display', 'flex');
+
+        $('#mfe-confirm-cancel').off('click').on('click', function () {
+            modal.hide();
+            if (typeof cancelCallback === 'function') cancelCallback();
+        });
+
+        $('#mfe-confirm-ok').off('click').on('click', function () {
+            var val = inputField.val();
+            modal.hide();
+            if (typeof callback === 'function') callback(val);
+        });
+
+        inputField.off('keydown').on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                $('#mfe-confirm-ok').click();
+            }
+        });
+    };
+
+    // --- COLOR PICKER --------------------------------------------------------
+    $(document).on('input change', '.mfe-color-input', function () {
+        var hex = $(this).val();
+        var wrap = $(this).closest('.mfe-color-wrap');
+        wrap.find('.mfe-color-text').val(hex);
+        wrap.find('.mfe-color-swatch').css('background', hex);
+    });
+    $(document).on('input', '.mfe-color-text', function () {
+        var hex = $(this).val().trim();
+        var wrap = $(this).closest('.mfe-color-wrap');
+        if (/^#([0-9a-fA-F]{3}){1,2}$/.test(hex)) {
+            wrap.find('.mfe-color-input').val(hex);
+            wrap.find('.mfe-color-swatch').css('background', hex);
+        }
+    });
+
+    // --- IMAGE UPLOAD -------------------------------------------------------
+    var frame;
+    $(document).on('click', '.mfe-image-field .mfe-upload-btn', function (e) {
+        e.preventDefault();
+        var wrapper = $(this).closest('.mfe-image-wrap');
+
+        frame = wp.media({ title: 'Select Image', button: { text: 'Use this image' }, multiple: false });
+        frame.on('select', function () {
+            var att = frame.state().get('selection').first().toJSON();
+            wrapper.find('.mfe-image-id').val(att.id);
+            wrapper.removeClass('is-empty').addClass('has-value');
+
+            var preview = wrapper.find('.mfe-image-preview');
+            var img = preview.find('img');
+            if (img.length) {
+                img.attr('src', att.url);
+            } else {
+                preview.prepend('<img src="' + att.url + '" alt="">');
+            }
+        });
+        frame.open();
+    });
+
+    $(document).on('click', '.mfe-image-field .mfe-remove-btn', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var wrapper = $(this).closest('.mfe-image-wrap');
+        wrapper.find('.mfe-image-id').val('');
+        wrapper.removeClass('has-value').addClass('is-empty');
+        wrapper.find('.mfe-image-preview img').remove();
+    });
+
+    // --- FILE UPLOAD --------------------------------------------------------
+    var fileFrame;
+    $(document).on('click', '.mfe-file-wrap .mfe-select-media', function (e) {
+        e.preventDefault();
+        var $button = $(this);
+        var $wrapper = $button.closest('.mfe-file-wrap');
+        var title = $button.data('title') || 'Select File';
+        var btnText = $button.data('button') || 'Use File';
+        var type = $button.data('type') || '';
+
+        fileFrame = wp.media({
+            title: title,
+            button: { text: btnText },
+            multiple: false,
+            library: type ? { type: type } : {}
+        });
+
+        fileFrame.on('select', function () {
+            var att = fileFrame.state().get('selection').first().toJSON();
+            $wrapper.find('.mfe-file-id').val(att.id);
+
+            var $preview = $wrapper.find('.mfe-file-preview');
+            $preview.html('<a href="' + att.url + '" target="_blank" class="mfe-filename">' + att.filename + '</a>').show();
+
+            $button.hide();
+            $wrapper.find('.mfe-remove-media').show();
+        });
+
+        fileFrame.open();
+    });
+
+    $(document).on('click', '.mfe-file-wrap .mfe-remove-media', function (e) {
+        e.preventDefault();
+        var $button = $(this);
+        var $wrapper = $button.closest('.mfe-file-wrap');
+
+        $wrapper.find('.mfe-file-id').val('');
+        $wrapper.find('.mfe-file-preview').hide().empty();
+
+        $button.hide();
+        $wrapper.find('.mfe-select-media').show();
+    });
+
+    // --- LINK PICKER ---------------------------------------------------------
+    $(document).on('click', '.mfe-link-select-btn', function () {
+        var fieldWrap = $(this).closest('.mfe-link-field');
+        var currentUrl = fieldWrap.find('.mfe-link-url').val();
+        var currentText = fieldWrap.find('.mfe-link-text').val();
+        var currentTarget = fieldWrap.find('.mfe-link-target').val();
+
+        if (typeof wpLink !== 'undefined') {
+            if (!$('#mfe-tmp-link-textarea').length) {
+                $('body').append('<textarea id="mfe-tmp-link-textarea" style="display:none;"></textarea>');
+            }
+            var tmp = $('#mfe-tmp-link-textarea');
+            tmp.val('');
+            tmp[0].setSelectionRange(0, 0);
+            wpLink.open('mfe-tmp-link-textarea');
+            wpLink.textarea = tmp;
+            if (currentUrl) $('#wp-link-url').val(currentUrl);
+            if (currentText) $('#wp-link-text').val(currentText);
+            $('#wp-link-target').prop('checked', currentTarget === '_blank');
+            $(document).one('click', '#wp-link-submit', function () {
+                var url = $('#wp-link-url').val();
+                var text = $('#wp-link-text').val();
+                var target = $('#wp-link-target').is(':checked') ? '_blank' : '';
+                fieldWrap.find('.mfe-link-url').val(url);
+                fieldWrap.find('.mfe-link-text').val(text);
+                fieldWrap.find('.mfe-link-target').val(target);
+                mfeLinkUpdatePreview(fieldWrap, url, text);
+                wpLink.close();
+            });
+            return;
+        }
+        mfeLinkShowFallback(fieldWrap, currentUrl, currentText, currentTarget);
+    });
+
+    function mfeLinkShowFallback(fieldWrap, currentUrl, currentText, currentTarget) {
+        window.mfeConfirm(
+            'Enter Link URL',
+            'Please enter the destination URL:',
+            'Next',
+            false,
+            function (url) {
+                if (url) {
+                    window.mfeConfirm(
+                        'Enter Link Text',
+                        'Please enter the text to display for the link:',
+                        'Next',
+                        false,
+                        function (text) {
+                            window.mfeConfirm(
+                                'Open in New Tab?',
+                                'Should this link open in a new tab?',
+                                'Yes',
+                                false,
+                                function () {
+                                    fieldWrap.find('.mfe-link-url').val(url);
+                                    fieldWrap.find('.mfe-link-text').val(text);
+                                    fieldWrap.find('.mfe-link-target').val('_blank');
+                                    mfeLinkUpdatePreview(fieldWrap, url, text);
+                                },
+                                null,
+                                function () {
+                                    fieldWrap.find('.mfe-link-url').val(url);
+                                    fieldWrap.find('.mfe-link-text').val(text);
+                                    fieldWrap.find('.mfe-link-target').val('');
+                                    mfeLinkUpdatePreview(fieldWrap, url, text);
+                                }
+                            );
+                        },
+                        currentText || ''
+                    );
+                }
+            },
+            currentUrl || 'https://'
+        );
+    }
+
+    function mfeLinkUpdatePreview(fieldWrap, url, text) {
+        if (!url) return;
+        var label = text || url;
+        var display = fieldWrap.find('.mfe-link-display');
+
+        display.html(
+            '<div class="mfe-link-preview">'
+            + '<span class="dashicons dashicons-admin-links"></span>'
+            + '<span class="mfe-link-label">' + $('<span>').text(label).html() + '</span>'
+            + '<a href="' + $('<span>').text(url).html() + '" target="_blank" class="mfe-link-url-text">' + $('<span>').text(url).html() + '</a>'
+            + '<div class="mfe-link-actions">'
+            + '<button type="button" class="mfe-link-select-btn" title="Edit Link"><span class="dashicons dashicons-edit"></span></button>'
+            + '<button type="button" class="mfe-link-remove-btn" title="Remove Link"><span class="dashicons dashicons-no-alt"></span></button>'
+            + '</div>'
+            + '</div>'
+        );
+    }
+
+    $(document).on('click', '.mfe-link-remove-btn', function () {
+        var fieldWrap = $(this).closest('.mfe-link-field');
+        fieldWrap.find('.mfe-link-url, .mfe-link-text, .mfe-link-target').val('');
+        var display = fieldWrap.find('.mfe-link-display');
+        display.html('<button type="button" class="button mfe-link-select-btn">Select Link</button>');
+    });
+
+    // --- REPEATER (Runtime) ------------------------------------------------
+    function getDirectRows(repeater) {
+        var repeaterName = repeater.data('repeater-name');
+        return repeater.find('.mfe-repeater-rows').children('.mfe-repeater-row[data-repeater-owner="' + repeaterName + '"]');
+    }
+
+    function reindexRows(repeater) {
+        var repeaterName = repeater.data('repeater-name');
+        var escaped = repeaterName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
+        var rows = getDirectRows(repeater);
+        var isTable = repeater.hasClass('mfe-layout-table');
+        rows.each(function (newIndex) {
+            var row = $(this);
+            row.attr('data-row-index', newIndex);
+            // ONLY update index badge inside the direct handle of this row
+            row.children('.mfe-repeater-row-handle').find('.mfe-row-index').text(newIndex + 1);
+            row.find('[name]').each(function () {
+                var nm = $(this).attr('name');
+                if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
+            });
+        });
+        // In table layout always keep remove button visible (no single-row auto-hide)
+        var allowEmpty = repeater.data('allow-empty') == 1 || repeater.hasClass('mfe-allow-empty');
+        if (!isTable && !allowEmpty) {
+            rows.length <= 1 ? rows.first().find('.mfe-remove-row').hide() : rows.find('.mfe-remove-row').show();
+        } else {
+            rows.find('.mfe-remove-row').show();
+        }
+    }
+
+    $(document).on('click', '.mfe-add-row', function () {
+        var repeater = $(this).closest('.mfe-repeater');
+        var repeaterName = repeater.data('repeater-name');
+        var rowsContainer = repeater.children('.mfe-repeater-rows');
+        var templateRow = repeater.children('.mfe-repeater-template').children('.mfe-repeater-row[data-repeater-owner="' + repeaterName + '"]').first();
+
+        if (!templateRow.length) return;
+        var newIndex = getDirectRows(repeater).length;
+        var newRow = templateRow.clone(false);
+
+        newRow.find('[data-tpl-name]').each(function () {
+            $(this).attr('name', $(this).attr('data-tpl-name')).removeAttr('data-tpl-name');
+        });
+
+        newRow.attr('data-row-index', newIndex);
+        newRow.children('.mfe-repeater-row-handle').find('.mfe-row-index').text(newIndex + 1);
+
+        var escaped = repeaterName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
+        newRow.find('[name]').each(function () {
+            var nm = $(this).attr('name');
+            if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
+        });
+
+        rowsContainer.append(newRow);
+        reindexRows(repeater);
+        $(document).trigger('mfe:row-added', [newRow]);
+        setTimeout(function () { if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions(); }, 60);
+    });
+
+    $(document).on('click', '.mfe-remove-row', function () {
+        var repeater = $(this).closest('.mfe-repeater');
+        var allowEmpty = repeater.data('allow-empty') == 1 || repeater.hasClass('mfe-allow-empty');
+        var directRows = getDirectRows(repeater);
+        if (directRows.length <= 1 && !allowEmpty) return;
+        var row = $(this).closest('.mfe-repeater-row');
+        mfeDestroyAllWysiwyg(row);
+        row.remove();
+        reindexRows(repeater);
+        setTimeout(function () { if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions(); }, 60);
+    });
+
+    /**
+     * Post Edit: Repeater Rows Sorting
+     */
+    window.mfeInitRepeaterSortables = function () {
+        $('.mfe-repeater-rows').each(function () {
+            if ($(this).data('sortable-initialized')) return;
+            $(this).data('sortable-initialized', true);
+            var stripper = $(this).closest('.mfe-repeater');
+            mfeInitSortable(this, {
+                onStart: function (evt) {
+                    var $repeater = $(evt.from).closest('.mfe-repeater');
+                    mfeDestroyAllWysiwyg($repeater);
+                },
+                onEnd: function (evt) {
+                    reindexRows(stripper);
+                    if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions();
+                    var $repeater = $(evt.from).closest('.mfe-repeater');
+                    mfeInitAllWysiwyg($repeater);
+                }
+            });
+        });
+    };
+    mfeInitRepeaterSortables();
+
+    // --- HELPER: populate summary bar before collapsing ---
+    function mfeUpdateTableSummary(row) {
+        var summary = row.find('.mfe-row-table-summary');
+        if (!summary.length) return;
+
+        // Title: first text/textarea input value
+        var titleVal = row.find('.mfe-repeater-row-fields input[type="text"], .mfe-repeater-row-fields textarea').first().val();
+        summary.find('.mfe-summary-title').text(titleVal || '—');
+
+        // Image: find the first image preview img src
+        var imgEl = row.find('.mfe-repeater-row-fields .mfe-image-preview img').first();
+        var imgWrap = summary.find('.mfe-summary-image');
+        if (imgEl.length && imgEl.attr('src')) {
+            imgWrap.html('<img src="' + imgEl.attr('src') + '" alt="">');
+        } else {
+            imgWrap.html('<span class="mfe-summary-img-placeholder">Click ∨ to expand</span>');
+        }
+    }
+
+    // --- LOCAL STORAGE STATE HELPERS ---
+    function getMfeStorageKey() {
+        var pid = $('#post_ID').length ? $('#post_ID').val() : (new URLSearchParams(window.location.search).get('post') || 'global');
+        return 'mfe_collapsed_' + pid;
+    }
+    function setMfeCollapsedState(row, isCollapsed) {
+        try {
+            var key = getMfeStorageKey();
+            var state = JSON.parse(localStorage.getItem(key) || '{}');
+            var repName = row.closest('.mfe-repeater').data('repeater-name') || 'unknown';
+            var index = row.attr('data-row-index') || '0';
+            if (index === '999') return;
+            var rowKey = repName + '_' + index;
+            if (isCollapsed) { state[rowKey] = true; } else { delete state[rowKey]; }
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (e) { }
+    }
+    function isRowCollapsed(row) {
+        try {
+            var key = getMfeStorageKey();
+            var state = JSON.parse(localStorage.getItem(key) || '{}');
+            var repName = row.closest('.mfe-repeater').data('repeater-name') || 'unknown';
+            var index = row.attr('data-row-index') || '0';
+            return state[repName + '_' + index] === true;
+        } catch (e) { return false; }
+    }
+
+    // --- APPLY ROW STATES ON PAGE LOAD ---
+    function mfeApplyRowStates() {
+        $('.mfe-repeater-row').each(function () {
+            var row = $(this);
+            if (row.attr('data-row-index') === '999') return;
+            var isTable = row.closest('.mfe-repeater').hasClass('mfe-layout-table');
+            var shouldCollapse = isRowCollapsed(row);
+
+            if (shouldCollapse) {
+                if (isTable) mfeUpdateTableSummary(row);
+                row.addClass('mfe-row-collapsed');
+                if (isTable) {
+                    row.find('.mfe-repeater-row-fields-wrapper').hide();
+                    row.find('.mfe-row-table-summary').show();
+                } else {
+                    row.children('.mfe-repeater-row-fields-wrapper').hide();
+                }
+            } else {
+                row.removeClass('mfe-row-collapsed');
+                if (isTable) {
+                    row.find('.mfe-repeater-row-fields-wrapper').show();
+                    row.find('.mfe-row-table-summary').hide();
+                } else {
+                    row.children('.mfe-repeater-row-fields-wrapper').show();
+                }
+            }
+        });
+    }
+    mfeApplyRowStates();
+
+    // --- INITIALIZE ROW TITLES ON PAGE LOAD ---
+    function mfeInitRowTitles() {
+        $('.mfe-repeater-row').each(function () {
+            var row = $(this);
+            if (row.attr('data-row-index') === '999') return;
+            var firstInput = row.find('.mfe-repeater-row-fields input[type="text"], .mfe-repeater-row-fields input[type="url"], .mfe-repeater-row-fields input[type="email"], .mfe-repeater-row-fields textarea, .mfe-repeater-row-fields select').first();
+            if (firstInput.length) {
+                var val = '';
+                if (firstInput.is('select')) {
+                    val = firstInput.find('option:selected').text().trim();
+                    if (val === firstInput.find('option').first().text().trim() && !firstInput.val()) {
+                        val = '';
+                    }
+                } else {
+                    val = firstInput.val().trim();
+                }
+                if (val) {
+                    row.find('.mfe-row-title-text').first().text(val);
+                    row.find('.mfe-summary-title').first().text(val);
+                }
+            }
+        });
+    }
+    mfeInitRowTitles();
+
+    // --- REPEATER INDIVIDUAL TOGGLE ---
+    $(document).on('click', '.mfe-row-toggle', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var row = $(this).closest('.mfe-repeater-row');
+        var isTable = row.closest('.mfe-repeater').hasClass('mfe-layout-table');
+        var fields = row.find('.mfe-repeater-row-fields-wrapper').first();
+        var summary = row.find('.mfe-row-table-summary');
+
+        if (row.hasClass('mfe-row-collapsed')) {
+            /* EXPAND */
+            row.removeClass('mfe-row-collapsed');
+            setMfeCollapsedState(row, false);
+            if (isTable) {
+                summary.hide();
+                fields.show();
+            } else {
+                fields.stop(true, true).slideDown(200);
+            }
+        } else {
+            /* COLLAPSE */
+            if (isTable) {
+                mfeUpdateTableSummary(row);
+                row.addClass('mfe-row-collapsed');
+                setMfeCollapsedState(row, true);
+                fields.hide();
+                summary.show();
+            } else {
+                setMfeCollapsedState(row, true);
+                fields.stop(true, true).slideUp(200, function () {
+                    row.addClass('mfe-row-collapsed');
+                });
+            }
+        }
+    });
+
+    $(document).on('click', '.mfe-add-row', function () {
+        setTimeout(function () {
+            mfeInitRepeaterSortables();
+            var allRows = $('.mfe-repeater-row:not([data-row-index="999"])');
+            var newRow = allRows.last();
+            var isTable = newRow.closest('.mfe-repeater').hasClass('mfe-layout-table');
+            newRow.removeClass('mfe-row-collapsed');
+            setMfeCollapsedState(newRow, false);
+            if (isTable) {
+                newRow.find('.mfe-row-table-summary').hide();
+                newRow.find('.mfe-repeater-row-fields-wrapper').show();
+            } else {
+                newRow.children('.mfe-repeater-row-fields-wrapper').show();
+            }
+        }, 100);
+    });
+
+    // --- REPEATER GLOBAL ACTIONS & TITLE SYNC ---
+    $(document).on('click', '.mfe-expand-all', function (e) {
+        e.stopPropagation();
+        var repeater = $(this).closest('.mfe-repeater');
+        var isTable = repeater.hasClass('mfe-layout-table');
+        var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
+
+        rows.removeClass('mfe-row-collapsed');
+        rows.each(function () { setMfeCollapsedState($(this), false); });
+
+        if (isTable) {
+            rows.children('.mfe-row-table-summary').hide();
+            rows.children('.mfe-repeater-row-fields-wrapper').show();
+        } else {
+            rows.children('.mfe-repeater-row-fields-wrapper').stop(true, true).slideDown(200);
+        }
+    });
+
+    $(document).on('click', '.mfe-collapse-all', function (e) {
+        e.stopPropagation();
+        var repeater = $(this).closest('.mfe-repeater');
+        var isTable = repeater.hasClass('mfe-layout-table');
+        var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
+
+        if (isTable) {
+            rows.each(function () {
+                var r = $(this);
+                mfeUpdateTableSummary(r);
+                r.addClass('mfe-row-collapsed');
+                setMfeCollapsedState(r, true);
+            });
+            rows.children('.mfe-repeater-row-fields-wrapper').hide();
+            rows.children('.mfe-row-table-summary').show();
+        } else {
+            rows.each(function () { setMfeCollapsedState($(this), true); });
+            rows.children('.mfe-repeater-row-fields-wrapper').stop(true, true).slideUp(200, function () {
+                $(this).closest('.mfe-repeater-row').addClass('mfe-row-collapsed');
+            });
+        }
+    });
+
+    // Live Title Sync — updates block layout handle title AND table summary title
+    $(document).on('input change', '.mfe-repeater-row-fields input, .mfe-repeater-row-fields textarea', function () {
+        var input = $(this);
+        var row = input.closest('.mfe-repeater-row');
+        var firstInput = row.find('input[type="text"], input[type="url"], input[type="email"], textarea').first();
+
+        if (firstInput.length) {
+            var val = firstInput.val().trim();
+            var label = val || (row.closest('.mfe-repeater').attr('data-repeater-label') || 'Row');
+            // Block layout: update handle title text
+            row.find('.mfe-row-title-text').first().text(label);
+            // Table layout: update summary title (ready for when row collapses)
+            row.find('.mfe-summary-title').first().text(val || '—');
+        }
+    });
+
+    $(document).on('click', '.mfe-repeater-row-handle', function (e) {
+        // Table layout: drag cell click does nothing (toggle is via button only)
+        var repeater = $(this).closest('.mfe-repeater');
+        if (repeater.hasClass('mfe-layout-table')) return;
+        if ($(e.target).closest('button, .dashicons, .mfe-row-drag-handle').length) return;
+        var row = $(this).closest('.mfe-repeater-row');
+        var fields = row.find('.mfe-repeater-row-fields-wrapper').first();
+        var isCollapsed = row.hasClass('mfe-row-collapsed');
+
+        if (isCollapsed) {
+            row.removeClass('mfe-row-collapsed');
+            setMfeCollapsedState(row, false);
+            fields.stop(true, true).slideDown(150);
+        } else {
+            setMfeCollapsedState(row, true);
+            fields.stop(true, true).slideUp(150, function () {
+                row.addClass('mfe-row-collapsed');
+            });
+        }
+    });
+
+    // --- CONDITIONAL LOGIC ENGINE ------------------------------------------
+    function getMfeFieldValue(wrapper) {
+        var radios = $(wrapper).find('input[type="radio"]');
+        if (radios.length) return $(wrapper).find('input[type="radio"]:checked').val() || '';
+        var checkboxes = $(wrapper).find('input[type="checkbox"]');
+        if (checkboxes.length) {
+            var isTrueFalse = (checkboxes.length === 1 && $(wrapper).find('input[type="hidden"]').length > 0);
+            if (isTrueFalse) {
+                return checkboxes.is(':checked') ? '1' : '0';
+            }
+            return $(wrapper).find('input[type="checkbox"]:checked').map(function () { return this.value; }).get();
+        }
+        var id = $(wrapper).find('input.mfe-image-id, input.mfe-file-id');
+        if (id.length) return id.val();
+        return $(wrapper).find('select,textarea,input[type="text"],input[type="number"],input[type="email"],input[type="url"],input[type="password"]').first().val() || '';
+    }
+
+    window.mfe_evaluate_conditions = function (animate) {
+        animate = (animate === undefined) ? true : animate;
+        $('.mfe-condition-watcher[data-conditions]').each(function () {
+            var watcher = $(this), condStr = watcher.attr('data-conditions');
+            if (!condStr) return;
+            var conditions;
+            try { conditions = JSON.parse(condStr); } catch (e) { return; }
+            var show = true;
+            conditions.forEach(function (rule) {
+                var tw = $();
+
+                // --- Scope resolution: walk up to the nearest bounding context ---
+                // For repeater sub-fields: .mfe-repeater-row
+                // For group sub-fields:    .mfe-group-wrap  (the inner group div)
+                // For top-level fields:    .mfe-post-edit-group
+                // NOTE: We use .mfe-group-wrap (not just .mfe-group) as the tight
+                // boundary so that only siblings within THE SAME group are considered.
+                var scope = watcher.closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group');
+
+                while (scope.length) {
+                    // Find all matching watchers within this scope, then keep only
+                    // the one whose OWN nearest bounding scope IS this same scope
+                    // (prevents bleeding into nested groups or repeaters).
+                    var candidates = scope.find('.mfe-condition-watcher[data-field-name="' + rule.field + '"]');
+                    candidates.each(function () {
+                        if ($(this).closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group').is(scope)) {
+                            tw = $(this);
+                            return false; // break .each()
+                        }
+                    });
+                    if (tw.length) break;
+                    scope = scope.parent().closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group');
+                }
+
+                // Final fallback: page-wide search
+                if (!tw.length) {
+                    tw = $('.mfe-condition-watcher[data-field-name="' + rule.field + '"]').first();
+                }
+
+                if (!tw.length) { show = false; return; }
+                var val = getMfeFieldValue(tw), expected = rule.value, match = false;
+                switch (rule.operator) {
+                    case '==': match = Array.isArray(val) ? (val.indexOf(expected) !== -1) : (String(val) === String(expected)); break;
+                    case '!=': match = Array.isArray(val) ? (val.indexOf(expected) === -1) : (String(val) !== String(expected)); break;
+                    case '>': match = parseFloat(val) > parseFloat(expected); break;
+                    case '<': match = parseFloat(val) < parseFloat(expected); break;
+                    case 'has_any_value': match = (val !== '' && val !== null && val !== undefined && (!Array.isArray(val) || val.length > 0)); break;
+                    case 'is_empty': match = (val === '' || val === null || val === undefined || (Array.isArray(val) && val.length === 0)); break;
+                }
+                if (!match) show = false;
+            });
+            animate ? (show ? watcher.slideDown(200) : watcher.slideUp(200)) : (show ? watcher.show() : watcher.hide());
+        });
+    };
+
+    if ($('.mfe-condition-watcher').length) {
+        window.mfe_evaluate_conditions(false);
+        $(document).on('change keyup', '.mfe-condition-watcher input,.mfe-condition-watcher select,.mfe-condition-watcher textarea', function () { window.mfe_evaluate_conditions(true); });
+    }
+
+    // --- DYNAMIC TAXONOMY ENGINE -------------------------------------------
+    /**
+     * Finds taxonomy fields with data-dynamic-source and wires them to the
+     * corresponding post_type_selector field. When the post type selector
+     * changes, an AJAX call fetches taxonomies for that post type and
+     * rebuilds the taxonomy <select> with <optgroup> elements.
+     */
+    function mfeFetchAndPopulateTaxonomy($taxField, postTypeSlug, selectedTerm) {
+        var appearance = $taxField.data('appearance') || 'select';
+        var isMultiple = ['checkbox', 'multi_select'].indexOf(appearance) !== -1;
+        var nameAttr = $taxField.data('name-attr');
+        var $target = $taxField.find('.mfe-tax-target');
+
+        if (!postTypeSlug) {
+            if (appearance === 'select' || appearance === 'multi_select') {
+                var fieldLabel = $taxField.find('label').first().text().trim() || 'Option';
+                $target.html('<option value="">— Select ' + fieldLabel + ' —</option>');
+            } else {
+                $target.empty();
+            }
+            $taxField.hide(); // Hide if no post type selected
+            return;
+        }
+
+        if (typeof mfeFieldConfig === 'undefined' || !mfeFieldConfig.ajaxUrl) return;
+
+        var $loading = $taxField.find('.mfe-tax-loading');
+        $target.prop('disabled', true).css('opacity', '0.5');
+        $loading.show();
+
+        $.ajax({
+            url: mfeFieldConfig.ajaxUrl,
+            method: 'POST',
+            data: {
+                action: 'mfe_get_dynamic_taxonomies',
+                nonce: mfeFieldConfig.nonce,
+                post_type: postTypeSlug
+            },
+            success: function (response) {
+                // Destroy any existing Select2 instance before replacing content
+                if (typeof $.fn.select2 !== 'undefined' && $target.data('select2')) {
+                    $target.select2('destroy');
+                }
+                $target.empty();
+                if (appearance === 'select') {
+                    var fieldLabel = $taxField.find('label').first().text().trim() || 'Option';
+                    $target.append('<option value="">— Select ' + fieldLabel + ' —</option>');
+                }
+
+                if (response.success && response.data && response.data.groups.length) {
+                    $taxField.show(); // Show the field if taxonomies exist
+                    $.each(response.data.groups, function (i, group) {
+                        if (appearance === 'checkbox' || appearance === 'radio') {
+                            var $groupLabel = $('<strong>').text(group.label);
+                            $target.append($groupLabel);
+                            $.each(group.terms, function (j, term) {
+                                var isSelected = false;
+                                if (Array.isArray(selectedTerm)) {
+                                    isSelected = selectedTerm.map(String).indexOf(String(term.id)) !== -1;
+                                } else {
+                                    isSelected = String(term.id) === String(selectedTerm);
+                                }
+                                var inputType = appearance === 'checkbox' ? 'checkbox' : 'radio';
+                                var $label = $('<label>');
+                                var $input = $('<input type="' + inputType + '">').attr('name', nameAttr).val(term.id).prop('checked', isSelected);
+                                var $span = $('<span>').text(term.name);
+                                $label.append($input).append($span);
+                                $target.append($label);
+                            });
+
+                        } else {
+                            var $optgroup = $('<optgroup>').attr('label', group.label);
+                            $.each(group.terms, function (j, term) {
+                                var $opt = $('<option>').val(term.id).text(term.name);
+                                var isSelected = false;
+                                if (Array.isArray(selectedTerm)) {
+                                    isSelected = selectedTerm.map(String).indexOf(String(term.id)) !== -1;
+                                } else {
+                                    isSelected = String(term.id) === String(selectedTerm);
+                                }
+                                if (isSelected) {
+                                    $opt.prop('selected', true);
+                                }
+                                $optgroup.append($opt);
+                            });
+                            $target.append($optgroup);
+                        }
+                    });
+                } else {
+                    $taxField.hide(); // Hide the field if no taxonomies exist
+                }
+            },
+            error: function () {
+                if (appearance === 'select' || appearance === 'multi_select') {
+                    $target.html('<option value="">- Error loading terms -</option>');
+                } else {
+                    $target.html('<em>Error loading terms</em>');
+                }
+                $taxField.hide(); // Hide the field on error
+            },
+            complete: function () {
+                $target.prop('disabled', false).css('opacity', '1');
+                $loading.hide();
+                // Re-initialize Select2 on the freshly-populated select if the field is visible
+                if ($taxField.is(':visible') && (appearance === 'select' || appearance === 'multi_select') && typeof $.fn.select2 !== 'undefined') {
+                    var placeholder = $target.data('placeholder') || '\u2014 Select \u2014';
+                    var isMultiple = (appearance === 'multi_select');
+                    $target.select2({
+                        width: '100%',
+                        placeholder: placeholder,
+                        allowClear: !isMultiple,
+                        closeOnSelect: !isMultiple
+                    });
+                }
+            }
+        });
+    }
+
+    function mfeInitDynamicTaxonomies() {
+        $('.mfe-taxonomy-dynamic[data-dynamic-source]').each(function () {
+            var $taxField = $(this);
+            var sourceName = $taxField.data('dynamic-source');
+            var selectedTerm = $taxField.find('.mfe-tax-target').data('selected-term') || '';
+
+            // Find the post type selector by its field-name data attribute (scope locally first if inside repeater/group)
+            var $sourceWatcher = $taxField.closest('.mfe-repeater-row, .mfe-group-wrap').find('.mfe-condition-watcher[data-field-name="' + sourceName + '"]');
+            if (!$sourceWatcher.length) {
+                $sourceWatcher = $('.mfe-condition-watcher[data-field-name="' + sourceName + '"]');
+            }
+            if (!$sourceWatcher.length) {
+                // Fallback: try to find a select whose name contains the field name
+                $sourceWatcher = $('[name*="[' + sourceName + ']"]').closest('.mfe-field');
+            }
+            var $sourceSelect = $sourceWatcher.find('select, input[type="radio"], input[type="checkbox"]').first();
+            if (!$sourceSelect.length) return;
+
+            // Handle select (single and multiple) and checkbox sources
+            function getSourceValue() {
+                var $selects = $sourceWatcher.find('select');
+                if ($selects.length) {
+                    var val = $selects.first().val(); // jQuery returns array for select[multiple], string for single
+                    if (Array.isArray(val)) {
+                        return val.length === 1 ? val[0] : (val.length > 1 ? val : '');
+                    }
+                    return val || '';
+                }
+                // Fallback: checkboxes/radios
+                var checked = [];
+                $sourceWatcher.find('input[type="radio"]:checked, input[type="checkbox"]:checked').each(function () {
+                    var v = $(this).val();
+                    if (v) checked.push(v);
+                });
+                return checked.length === 1 ? checked[0] : (checked.length > 1 ? checked : '');
+            }
+
+            var currentPostType = getSourceValue();
+            mfeFetchAndPopulateTaxonomy($taxField, currentPostType, selectedTerm);
+
+            // Re-populate whenever the post type changes
+            $sourceWatcher.on('change.mfe-dyntax', 'select, input[type="radio"], input[type="checkbox"]', function () {
+                mfeFetchAndPopulateTaxonomy($taxField, getSourceValue(), '');
+            });
+        });
+    }
+
+    mfeInitDynamicTaxonomies();
+    // Re-run after repeater rows are added (in case taxonomy fields live in repeaters)
+    $(document).on('mfe:row-added', mfeInitDynamicTaxonomies);
+
+    // --- ENHANCED SELECTS (Select2) ----------------------------------------
+    /**
+     * Initialize Select2 on .mfe-select2 elements if the library is available.
+     * Works whether Select2 is loaded by WooCommerce, ACF, or any other plugin.
+     */
+    function mfeInitEnhancedSelects($scope) {
+        $scope = $scope || $(document);
+        if (typeof $.fn.select2 === 'undefined') return;
+
+        $scope.find('select.mfe-select2').each(function () {
+            var $el = $(this);
+            // Skip already initialized selects and template selects (used for cloning)
+            if ($el.data('select2') || $el.attr('data-tpl-name')) return; // already initialised or template
+
+            var placeholder = $el.data('placeholder') || '\u2014 Select \u2014';
+            var isMultiple = $el.prop('multiple');
+
+            $el.select2({
+                width: '100%',
+                placeholder: placeholder,
+                allowClear: !isMultiple,
+                closeOnSelect: !isMultiple
+            });
+        });
+    }
+
+    // Run on page load
+    mfeInitEnhancedSelects();
+    // Re-run when repeater adds a new row
+    $(document).on('mfe:row-added', function (e, $row) {
+        mfeInitEnhancedSelects($row || $(document));
+    });
+
+    // --- EMBED / INSERT CODE MODAL -------------------------------------------
+    /**
+     * Shared modal for pasting raw embed code (iframe, script, etc.)
+     * into text, textarea, and wysiwyg fields that have allow_embed enabled.
+     */
+    function mfeEnsureCodeModal() {
+        if ($('#mfe-code-modal').length) return;
+        $('body').append(
+            '<div id="mfe-code-modal">' +
+            '<div class="mfe-code-modal-inner">' +
+            '<div class="mfe-code-modal-header">' +
+            '<h4><span class="dashicons dashicons-editor-code" style="margin-right:6px;vertical-align:middle;font-size:16px;width:16px;height:16px;"></span>Insert Embed Code</h4>' +
+            '<button type="button" class="mfe-code-modal-close" title="Close">&times;</button>' +
+            '</div>' +
+            '<p class="mfe-code-modal-hint">Paste your iframe, embed, or script code below and click Insert.</p>' +
+            '<div class="mfe-code-modal-body">' +
+            '<textarea id="mfe-code-modal-textarea" placeholder="&lt;iframe src=&quot;...&quot;&gt;&lt;/iframe&gt;"></textarea>' +
+            '</div>' +
+            '<div class="mfe-code-modal-footer">' +
+            '<button type="button" class="button mfe-code-modal-cancel">Cancel</button>' +
+            '<button type="button" class="button button-primary mfe-code-modal-insert">Insert Code</button>' +
+            '</div>' +
+            '</div>' +
+            '</div>'
+        );
+    }
+
+    // Open modal for text/textarea fields (data-target = textarea ID)
+    $(document).on('click', '.mfe-insert-code-btn:not(.mfe-insert-code-wysiwyg)', function () {
+        mfeEnsureCodeModal();
+        var targetId = $(this).data('target');
+        var modal = $('#mfe-code-modal');
+        var modalTA = $('#mfe-code-modal-textarea');
+
+        // Pre-fill with current value
+        modalTA.val($('#' + targetId).val());
+        modal.css('display', 'flex');
+        setTimeout(function () { modalTA.focus(); }, 50);
+
+        modal.data('target-id', targetId).data('target-type', 'textarea');
+    });
+
+    // Open modal for wysiwyg fields (data-editor = TinyMCE editor ID)
+    $(document).on('click', '.mfe-insert-code-wysiwyg', function () {
+        mfeEnsureCodeModal();
+        var editorId = $(this).data('editor');
+        var modal = $('#mfe-code-modal');
+        var modalTA = $('#mfe-code-modal-textarea');
+
+        modalTA.val('');
+        modal.css('display', 'flex');
+        setTimeout(function () { modalTA.focus(); }, 50);
+
+        modal.data('target-id', editorId).data('target-type', 'wysiwyg');
+    });
+
+    // Insert button handler
+    $(document).on('click', '.mfe-code-modal-insert', function () {
+        var modal = $('#mfe-code-modal');
+        var code = $('#mfe-code-modal-textarea').val().trim();
+        var targetId = modal.data('target-id');
+        var targetType = modal.data('target-type');
+
+        if (!code) {
+            modal.hide();
+            return;
+        }
+
+        if (targetType === 'wysiwyg') {
+            // Try TinyMCE first, fallback to the underlying textarea
+            if (typeof tinymce !== 'undefined' && tinymce.get(targetId)) {
+                if (!tinymce.get(targetId).isHidden()) {
+                    tinymce.get(targetId).execCommand('mceInsertContent', false, code);
+                } else {
+                    var $ta = $('#' + targetId);
+                    if ($ta.length) {
+                        var val = $ta.val();
+                        $ta.val(val + "\n" + code);
+                        tinymce.get(targetId).load();
+                    }
+                }
+            } else {
+                var $ta = $('#' + targetId);
+                if ($ta.length) {
+                    $ta.val($ta.val() + code);
+                }
+            }
+        } else {
+            // text or textarea fields
+            var $field = $('#' + targetId);
+            if ($field.length) {
+                $field.val(code);
+            }
+        }
+
+        modal.hide();
+    });
+
+    // Cancel / close
+    $(document).on('click', '.mfe-code-modal-cancel, .mfe-code-modal-close', function () {
+        $('#mfe-code-modal').hide();
+    });
+
+    // Click outside to close
+    $(document).on('click', '#mfe-code-modal', function (e) {
+        if ($(e.target).is('#mfe-code-modal')) {
+            $(this).hide();
+        }
+    });
+
+    // Keyboard: Escape to close
+    $(document).on('keydown', function (e) {
+        if (e.key === 'Escape' && $('#mfe-code-modal').is(':visible')) {
+            $('#mfe-code-modal').hide();
+        }
+    });
+
+    // --- WYSIWYG EDITOR (TinyMCE) DYNAMIC INITIALIZATION ---------------------
+    var mfeEditorSettings = {
+        tinymce: {
+            wpautop: true,
+            plugins: 'charmap,colorpicker,hr,lists,media,paste,tabfocus,textcolor,fullscreen,wordpress,wpautoresize,wpeditimage,wplink,wpdialogs,wptextpattern',
+            toolbar1: 'formatselect,bold,italic,bullist,numlist,blockquote,alignleft,aligncenter,alignright,link,wp_more,fullscreen,wp_adv',
+            toolbar2: 'strikethrough,hr,forecolor,pastetext,removeformat,charmap,outdent,indent,undo,redo,wp_help',
+            valid_elements: '*[*]',
+            extended_valid_elements: '*[*]',
+            schema: 'html5',
+            valid_children: '+body[style|script],+pre[script],+div[script|iframe|style]',
+            forced_root_block: 'p',
+            setup: function (editor) {
+                editor.on('change keyup', function () {
+                    editor.save();
+                    $(editor.getElement()).trigger('input');
+                });
+            }
+        },
+        quicktags: {
+            buttons: 'strong,em,link,block,del,ins,img,ul,ol,li,code,more,close'
+        },
+        mediaButtons: true
+    };
+
+    function mfeInitWysiwyg(textarea) {
+        var $ta = $(textarea);
+        if ($ta.hasClass('mfe-editor-initialized')) return;
+
+        var row = $ta.closest('.mfe-repeater-row');
+        if (row.length && row.attr('data-row-index') === '999') {
+            return;
+        }
+
+        var id = $ta.attr('id');
+        if (!id) {
+            id = 'mfe_editor_' + Math.random().toString(36).substr(2, 9);
+            $ta.attr('id', id);
+        }
+
+        if (typeof wp !== 'undefined' && wp.editor && wp.editor.initialize) {
+            $ta.addClass('mfe-editor-initialized');
+            wp.editor.initialize(id, mfeEditorSettings);
+        }
+    }
+
+    function mfeDestroyWysiwyg(textarea) {
+        var $ta = $(textarea);
+        if (!$ta.hasClass('mfe-editor-initialized')) return;
+
+        var id = $ta.attr('id');
+        if (id && typeof wp !== 'undefined' && wp.editor && wp.editor.remove) {
+            if (typeof tinymce !== 'undefined' && tinymce.get(id)) {
+                tinymce.get(id).save();
+            }
+            wp.editor.remove(id);
+            $ta.removeClass('mfe-editor-initialized');
+            $ta.show().css({
+                display: '',
+                visibility: '',
+                height: ''
+            });
+        }
+    }
+
+    window.mfeInitAllWysiwyg = function ($scope) {
+        $scope = $scope || $(document);
+        $scope.find('.mfe-wysiwyg-textarea').each(function () {
+            mfeInitWysiwyg(this);
+        });
+    };
+
+    window.mfeDestroyAllWysiwyg = function ($scope) {
+        $scope = $scope || $(document);
+        $scope.find('.mfe-wysiwyg-textarea').each(function () {
+            mfeDestroyWysiwyg(this);
+        });
+    };
+
+    // Initialize editors on load
+    setTimeout(function () {
+        window.mfeInitAllWysiwyg();
+    }, 100);
+
+    // Initialize newly added repeater row editors
+    $(document).on('mfe:row-added', function (e, $row) {
+        $row.find('.mfe-wysiwyg-textarea').each(function () {
+            var $ta = $(this);
+            $ta.removeClass('mfe-editor-initialized');
+
+            var newId = 'mfe_editor_' + Math.random().toString(36).substr(2, 9);
+            $ta.attr('id', newId);
+
+            var wrapper = $ta.closest('.mfe-wysiwyg-field');
+            if (wrapper.length) {
+                wrapper.find('.mfe-insert-code-wysiwyg').attr('data-editor', newId);
+            }
+
+            mfeInitWysiwyg(this);
+        });
+    });
+
+    // Make sure we trigger TinyMCE save on form submit to sync values
+    $(document).on('submit', 'form', function () {
+        if (typeof tinymce !== 'undefined') {
+            tinymce.triggerSave();
+        }
+    });
+
+    // --- OEMBED PREVIEW ------------------------------------------------------
+    var oembedTimeout;
+    $(document).on('input change', '.mfe-oembed-input', function () {
+        var $input = $(this);
+        var url = $input.val().trim();
+        var $preview = $input.closest('.mfe-oembed-field').find('.mfe-oembed-preview');
+
+        clearTimeout(oembedTimeout);
+        if (!url) {
+            $preview.hide().html('');
+            return;
+        }
+
+        oembedTimeout = setTimeout(function () {
+            $preview.show().html('<span class="spinner is-active" style="float:none; margin:10px auto; display:block;"></span>');
+            
+            $.post(ajaxurl, {
+                action: 'mfe_get_oembed_preview',
+                url: url,
+                nonce: (typeof mfeFieldConfig !== 'undefined') ? mfeFieldConfig.oembedNonce : ''
+            }, function (response) {
+                if (response.success && response.data) {
+                    $preview.html(response.data);
+                } else {
+                    $preview.html('<div style="color:#ef4444; font-size:12px;">Preview not available for this URL.</div>');
+                }
+            });
+        }, 600);
+    });
+
+    // --- RELATIONSHIP FIELD --------------------------------------------------
+    var relTimeout;
+    $(document).on('input', '.mfe-relationship-search', function () {
+        var $search = $(this);
+        var query = $search.val().trim();
+        var $wrap = $search.closest('.mfe-relationship-field-wrap');
+        var $list = $wrap.find('.mfe-relationship-available-list');
+        var nonce = $wrap.data('nonce');
+        var postTypes = $wrap.data('post-types');
+
+        clearTimeout(relTimeout);
+        relTimeout = setTimeout(function () {
+            $list.html('<li style="padding:10px; font-size:12px; color:#9ca3af; text-align:center;">Searching...</li>');
+            
+            $.post(ajaxurl, {
+                action: 'mfe_relationship_search',
+                search: query,
+                post_types: postTypes,
+                nonce: nonce
+            }, function (response) {
+                if (response.success && response.data) {
+                    $list.empty();
+                    if (response.data.length === 0) {
+                        $list.html('<li style="padding:10px; font-size:12px; color:#9ca3af; text-align:center;">No posts found.</li>');
+                        return;
+                    }
+
+                    var selectedVal = $wrap.find('.mfe-relationship-value').val() || '';
+                    var selectedIds = selectedVal.split(',').map(function(id) { return parseInt(id, 10); });
+
+                    $.each(response.data, function (i, item) {
+                        var isSelected = selectedIds.indexOf(parseInt(item.id, 10)) !== -1;
+                        var selClass = isSelected ? ' is-selected' : '';
+                        $list.append(
+                            '<li class="mfe-relationship-item' + selClass + '" data-id="' + item.id + '" data-title="' + escapeHtml(item.title) + '" data-type="' + escapeHtml(item.post_type) + '" style="padding:6px 10px; border-bottom:1px solid #f3f4f6; cursor:pointer; font-size:12px; display:flex; justify-content:space-between; align-items:center; user-select:none;">' +
+                            '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.title) + '</span>' +
+                            '<span style="font-size:10px; color:#6b7280; background:#e5e7eb; padding:2px 6px; border-radius:10px; margin-left:8px; white-space:nowrap;">' + escapeHtml(item.post_type) + '</span>' +
+                            '</li>'
+                        );
+                    });
+                } else {
+                    $list.html('<li style="padding:10px; font-size:12px; color:#ef4444; text-align:center;">Error loading posts.</li>');
+                }
+            });
+        }, 400);
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    $(document).on('click', '.mfe-relationship-item', function () {
+        var $item = $(this);
+        if ($item.hasClass('is-selected')) return;
+
+        var id = $item.data('id');
+        var title = $item.data('title');
+        var type = $item.data('type');
+        var $wrap = $item.closest('.mfe-relationship-field-wrap');
+        var $selectedList = $wrap.find('.mfe-relationship-selected-list');
+
+        $item.addClass('is-selected');
+
+        $selectedList.append(
+            '<li class="mfe-relationship-item-selected" data-id="' + id + '" style="padding:6px 10px; border-bottom:1px solid #f3f4f6; cursor:grab; font-size:12px; display:flex; justify-content:space-between; align-items:center; background:#f9fafb;">' +
+            '<div style="display:flex; align-items:center; flex:1; overflow:hidden;">' +
+            '<span class="dashicons dashicons-menu" style="font-size:14px; width:14px; height:14px; color:#9ca3af; margin-right:8px; cursor:grab;"></span>' +
+            '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(title) + '</span>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center;">' +
+            '<span style="font-size:10px; color:#6b7280; background:#e5e7eb; padding:2px 6px; border-radius:10px; margin-left:8px; margin-right:8px; white-space:nowrap;">' + escapeHtml(type) + '</span>' +
+            '<span class="dashicons dashicons-dismiss mfe-relationship-remove" style="font-size:14px; width:14px; height:14px; color:#ef4444; cursor:pointer;" title="Remove"></span>' +
+            '</div>' +
+            '</li>'
+        );
+
+        updateRelationshipValue($wrap);
+    });
+
+    $(document).on('click', '.mfe-relationship-remove', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $btn = $(this);
+        var $selectedItem = $btn.closest('.mfe-relationship-item-selected');
+        var id = $selectedItem.data('id');
+        var $wrap = $btn.closest('.mfe-relationship-field-wrap');
+        
+        $selectedItem.remove();
+        $wrap.find('.mfe-relationship-item[data-id="' + id + '"]').removeClass('is-selected');
+
+        updateRelationshipValue($wrap);
+    });
+
+    function updateRelationshipValue($wrap) {
+        var ids = [];
+        $wrap.find('.mfe-relationship-item-selected').each(function () {
+            ids.push($(this).data('id'));
+        });
+        $wrap.find('.mfe-relationship-value').val(ids.join(',')).trigger('change');
+    }
+
+    window.mfeInitRelationshipSortable = function ($scope) {
+        $scope = $scope || $(document);
+        $scope.find('.mfe-relationship-selected-list').each(function () {
+            var listEl = this;
+            if (typeof Sortable !== 'undefined') {
+                new Sortable(listEl, {
+                    animation: 150,
+                    handle: '.dashicons-menu',
+                    ghostClass: 'mfe-sortable-ghost',
+                    dragClass: 'mfe-sortable-drag',
+                    onEnd: function () {
+                        updateRelationshipValue($(listEl).closest('.mfe-relationship-field-wrap'));
+                    }
+                });
+            }
+        });
+    };
+
+    window.mfeInitRelationshipSortable();
+
+    $(document).on('mfe:row-added', function (e, $row) {
+        window.mfeInitRelationshipSortable($row);
+    });
+
+    // --- BYPASS max_input_vars VIA JSON SERIALIZATION ---
+    function serializeInputsWithPrefix($form, prefix) {
+        var data = {};
+        var selector = 'input[name^="' + prefix + '["], select[name^="' + prefix + '["], textarea[name^="' + prefix + '["]';
+        $form.find(selector).each(function() {
+            var $input = $(this);
+            if ($input.prop('disabled')) return;
+
+            var name = $input.attr('name');
+            var value = $input.val();
+
+            if ($input.is(':checkbox')) {
+                if (!$input.is(':checked')) {
+                    return;
+                }
+            }
+            if ($input.is(':radio') && !$input.is(':checked')) {
+                return;
+            }
+
+            var parts = name.match(/[^\[\]]+/g);
+            if (!parts || parts[0] !== prefix) return;
+            if (parts.indexOf('999') !== -1) return; // Skip repeater templates
+
+            var current = data;
+            for (var i = 1; i < parts.length; i++) {
+                var part = parts[i];
+                var isLast = (i === parts.length - 1);
+
+                if (isLast) {
+                    if ($input.is(':checkbox') && name.endsWith('[]')) {
+                        if (!current[part]) {
+                            current[part] = [];
+                        }
+                        current[part].push(value);
+                    } else {
+                        current[part] = value;
+                    }
+                } else {
+                    var nextPart = parts[i+1];
+                    var isNextNumber = !isNaN(nextPart);
+
+                    if (!current[part]) {
+                        current[part] = isNextNumber ? [] : {};
+                    }
+                    current = current[part];
+                }
+            }
+        });
+        return data;
+    }
+
+    function serializeMfeInputs($form) {
+        return serializeInputsWithPrefix($form, 'mfe');
+    }
+
+    function serializeMfeOptionInputs($form) {
+        return serializeInputsWithPrefix($form, 'mfe_option');
+    }
+
+    var mfeSaveTimeout;
+    function updateMfePostJson($form) {
+        clearTimeout(mfeSaveTimeout);
+        mfeSaveTimeout = setTimeout(function () {
+            // Update mfe
+            var $jsonField = $form.find('.mfe-post-json-field');
+            if ($jsonField.length) {
+                var serialized = serializeMfeInputs($form);
+                $jsonField.val(JSON.stringify(serialized));
+            }
+            // Update mfe_option
+            var $optsJsonField = $form.find('.mfe-opts-json-field');
+            if ($optsJsonField.length) {
+                var serializedOpts = serializeMfeOptionInputs($form);
+                $optsJsonField.val(JSON.stringify(serializedOpts));
+            }
+        }, 150);
+    }
+
+    function initMfePostJson() {
+        $('form').each(function () {
+            var $form = $(this);
+            var hasMfe = $form.find('input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["]').length;
+            var hasMfeOption = $form.find('input[name^="mfe_option["], select[name^="mfe_option["], textarea[name^="mfe_option["]').length;
+
+            if (hasMfe || hasMfeOption) {
+                if (hasMfe && !$form.find('.mfe-post-json-field').length) {
+                    $form.prepend('<input type="hidden" name="mfe_post_json" class="mfe-post-json-field" value="" />');
+                }
+                if (hasMfeOption && !$form.find('.mfe-opts-json-field').length) {
+                    $form.prepend('<input type="hidden" name="mfe_opts_json" class="mfe-opts-json-field" value="" />');
+                }
+                updateMfePostJson($form);
+            }
+        });
+    }
+
+    // Auto-inject and serialize on load
+    setTimeout(initMfePostJson, 200);
+
+    // Watch for row changes and row added
+    $(document).on('change input', 'input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["], input[name^="mfe_option["], select[name^="mfe_option["], textarea[name^="mfe_option["]', function () {
+        var $form = $(this).closest('form');
+        if ($form.length) {
+            updateMfePostJson($form);
+        }
+    });
+
+    $(document).on('mfe:row-added', function () {
+        $('form').each(function () {
+            var $form = $(this);
+            var hasMfe = $form.find('input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["]').length;
+            var hasMfeOption = $form.find('input[name^="mfe_option["], select[name^="mfe_option["], textarea[name^="mfe_option["]').length;
+
+            if (hasMfe || hasMfeOption) {
+                if (hasMfe && !$form.find('.mfe-post-json-field').length) {
+                    $form.prepend('<input type="hidden" name="mfe_post_json" class="mfe-post-json-field" value="" />');
+                }
+                if (hasMfeOption && !$form.find('.mfe-opts-json-field').length) {
+                    $form.prepend('<input type="hidden" name="mfe_opts_json" class="mfe-opts-json-field" value="" />');
+                }
+                updateMfePostJson($form);
+            }
+        });
+    });
+
+    $(document).on('click', '.mfe-remove-row', function () {
+        var $form = $(this).closest('form');
+        setTimeout(function() {
+            if ($form.length) {
+                updateMfePostJson($form);
+            }
+        }, 50);
+    });
+
+    // Make sure we capture the final state on form submission
+    $(document).on('submit', 'form', function () {
+        var $form = $(this);
+        var $jsonField = $form.find('.mfe-post-json-field');
+        if ($jsonField.length) {
+            var serialized = serializeMfeInputs($form);
+            $jsonField.val(JSON.stringify(serialized));
+        }
+        var $optsJsonField = $form.find('.mfe-opts-json-field');
+        if ($optsJsonField.length) {
+            var serializedOpts = serializeMfeOptionInputs($form);
+            $optsJsonField.val(JSON.stringify(serializedOpts));
+        }
+    });
+
+    // --- GALLERY FIELD MULTI-MEDIA FRAME HANDLER -------------------------------
+    $(document).on('click', '.mfe-gallery-add-btn', function (e) {
+        e.preventDefault();
+        var $btn = $(this);
+        var $wrap = $btn.closest('.mfe-gallery-wrap');
+        var $idsInput = $wrap.find('.mfe-gallery-ids');
+        var $thumbsContainer = $wrap.find('.mfe-gallery-thumbnails');
+
+        var currentIds = $idsInput.val() ? $idsInput.val().split(',').map(function(id){ return parseInt(id, 10); }).filter(Boolean) : [];
+
+        // Build a pre-populated selection from existing IDs
+        var selection = wp.media.query({ post__in: currentIds, orderby: 'post__in', order: 'ASC', posts_per_page: -1 });
+
+        var frame = wp.media({
+            title: 'Select / Add Gallery Images',
+            button: { text: 'Use Selected Images' },
+            multiple: true,
+            selection: new wp.media.model.Selection(selection.models, {
+                props: selection.props.toJSON(),
+                multiple: true
+            })
+        });
+
+        // Pre-select already-chosen attachments once library is ready
+        frame.on('open', function () {
+            var state = frame.state();
+            var sel = state.get('selection');
+            if (currentIds.length > 0) {
+                currentIds.forEach(function (id) {
+                    var attachment = wp.media.attachment(id);
+                    attachment.fetch();
+                    sel.add(attachment ? [attachment] : []);
+                });
+            }
+        });
+
+        frame.on('select', function () {
+            // Rebuild entirely from the final selection (supports untick/deselect)
+            var newIds = [];
+            var newThumbs = '';
+
+            frame.state().get('selection').map(function (attachment) {
+                attachment = attachment.toJSON();
+                var id = attachment.id.toString();
+                newIds.push(id);
+                var thumbUrl = (attachment.sizes && attachment.sizes.thumbnail) ? attachment.sizes.thumbnail.url : attachment.url;
+                newThumbs += '<div class="mfe-gallery-thumb" data-id="' + id + '" style="position:relative; width:80px; height:80px; border-radius:6px; overflow:hidden; border:1px solid #cbd5e1; background:#f8fafc;">' +
+                    '<img src="' + thumbUrl + '" style="width:100%; height:100%; object-fit:cover;">' +
+                    '<a href="#" class="mfe-gallery-remove" title="Remove" style="position:absolute; top:2px; right:2px; background:rgba(0,0,0,0.6); color:#fff; border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:12px;">&times;</a>' +
+                    '</div>';
+            });
+
+            // Fully replace the thumbnail grid
+            $thumbsContainer.html(newThumbs);
+            $idsInput.val(newIds.join(','));
+
+            if (newIds.length > 0) {
+                $wrap.removeClass('is-empty').addClass('has-value');
+            } else {
+                $wrap.removeClass('has-value').addClass('is-empty');
+            }
+        });
+
+        frame.open();
+    });
+
+    $(document).on('click', '.mfe-gallery-remove', function (e) {
+        e.preventDefault();
+        var $thumb = $(this).closest('.mfe-gallery-thumb');
+        var $wrap = $thumb.closest('.mfe-gallery-wrap');
+        var $idsInput = $wrap.find('.mfe-gallery-ids');
+        var removeId = $thumb.data('id').toString();
+
+        $thumb.remove();
+
+        var currentIds = $idsInput.val() ? $idsInput.val().split(',') : [];
+        currentIds = currentIds.filter(function (id) { return id !== removeId; });
+        $idsInput.val(currentIds.join(','));
+
+        if (currentIds.length === 0) {
+            $wrap.removeClass('has-value').addClass('is-empty');
+        }
+    });
+
+    $(document).on('click', '.mfe-gallery-clear-btn', function (e) {
+        e.preventDefault();
+        var $wrap = $(this).closest('.mfe-gallery-wrap');
+        $wrap.find('.mfe-gallery-thumbnails').empty();
+        $wrap.find('.mfe-gallery-ids').val('');
+        $wrap.removeClass('has-value').addClass('is-empty');
+    });
+
+    // --- FLEXIBLE CONTENT FIELD HANDLERS ------------------------------------
+    $(document).on('click', '.mfe-fc-add-layout-btn', function (e) {
+        e.preventDefault();
+        var $btn = $(this);
+        var layoutSlug = $btn.data('layout');
+        var $fieldWrap = $btn.closest('.mfe-flexible-content-field');
+        var $rowsContainer = $fieldWrap.find('.mfe-fc-rows').first();
+        var rowIndex = $rowsContainer.children('.mfe-fc-row').length;
+
+        // Look for pre-rendered template tag
+        var $template = $fieldWrap.find('template.mfe-fc-template[data-layout="' + layoutSlug + '"]');
+
+        var rowHtml = '';
+        if ($template.length && $template[0].content) {
+            var clone = document.importNode($template[0].content, true);
+            var $tempDiv = $('<div>').append(clone);
+            rowHtml = $tempDiv.html().replace(/__INDEX__/g, rowIndex);
+        } else if ($template.length) {
+            rowHtml = $template.html().replace(/__INDEX__/g, rowIndex);
+        } else {
+            // Fallback empty row
+            var fieldName = $fieldWrap.data('field-name') || 'flexible_content';
+            var inputPrefix = 'mfe[' + fieldName + '][' + rowIndex + ']';
+            rowHtml = '<div class="mfe-fc-row" data-layout="' + layoutSlug + '" style="border:1px solid #cbd5e1; border-radius:6px; background:#fff; overflow:hidden;">' +
+                '<div class="mfe-fc-row-header" style="background:#f1f5f9; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; cursor:grab;">' +
+                '<div style="display:flex; align-items:center; gap:8px;">' +
+                '<span class="dashicons dashicons-menu" style="font-size:16px; width:16px; height:16px; color:#94a3b8; flex-shrink:0;"></span>' +
+                '<strong style="font-size:13px; color:#334155;">' + $('<div>').text(layoutSlug).html() + '</strong>' +
+                '</div>' +
+                '<a href="#" class="mfe-fc-remove-row" style="color:#ef4444; text-decoration:none; display:inline-flex; align-items:center;" title="Remove"><span class="dashicons dashicons-trash" style="font-size:16px; width:16px; height:16px;"></span></a>' +
+                '</div>' +
+                '<div class="mfe-fc-row-body" style="padding:12px;">' +
+                '<input type="hidden" name="' + inputPrefix + '[mfe_layout]" value="' + layoutSlug + '">' +
+                '</div>' +
+                '</div>';
+        }
+
+        var $newRow = $(rowHtml).hide();
+        $rowsContainer.append($newRow);
+        $newRow.slideDown(200);
+    });
+
+    $(document).on('click', '.mfe-fc-remove-row', function (e) {
+        e.preventDefault();
+        var $row = $(this).closest('.mfe-fc-row');
+        var $container = $row.closest('.mfe-fc-rows');
+        $row.slideUp(200, function () {
+            $(this).remove();
+            // Renumber indices
+            $container.children('.mfe-fc-row').each(function (idx) {
+                $(this).find('input, select, textarea').each(function () {
+                    var name = $(this).attr('name');
+                    if (name) {
+                        var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']');
+                        $(this).attr('name', updatedName);
+                    }
+                });
+            });
+        });
+    });
+
+    // --- POST-EDIT TABS & ACCORDIONS ORCHESTRATION ---------------------------
+    function mfeInitTabsAndAccordions() {
+        $('.mfe-post-edit-group').each(function () {
+            var $group = $(this);
+            if ($group.hasClass('mfe-tabs-initialized')) return;
+            $group.addClass('mfe-tabs-initialized');
+
+            var $directChildren = $group.children('.mfe-condition-watcher, .mfe-field');
+            
+            // Check if there are tabs
+            var hasTabs = false;
+            $directChildren.each(function () {
+                var $el = $(this);
+                if ($el.hasClass('mfe-tab-field-divider') || $el.find('.mfe-tab-field-divider').length > 0) {
+                    hasTabs = true;
+                }
+            });
+
+            if (hasTabs) {
+                var $tabNav = $('<div class="mfe-tabs-nav-wrap" style="margin:16px 0 20px 0; border-bottom:2px solid #e2e8f0; width:100%;"><ul class="mfe-tabs-nav-list" style="display:flex; gap:6px; margin:0; padding:0; list-style:none; flex-wrap:wrap;"></ul></div>');
+                var tabs = [];
+                var currentTab = null;
+                var globalFields = [];
+                var footerFields = [];
+                var inFooter = false;
+
+                $directChildren.each(function () {
+                    var $el = $(this);
+                    var isTabDivider = $el.hasClass('mfe-tab-field-divider') || $el.find('.mfe-tab-field-divider').length > 0;
+
+                    if (isTabDivider) {
+                        var $tabDivider = $el.hasClass('mfe-tab-field-divider') ? $el : $el.find('.mfe-tab-field-divider');
+                        var isEndpoint = ($tabDivider.data('endpoint') == 1 || $tabDivider.hasClass('mfe-tab-endpoint'));
+                        
+                        // Hide divider wrapper completely so it doesn't appear inside panels
+                        $el.hide().addClass('mfe-tab-hidden-divider');
+
+                        if (isEndpoint) {
+                            // Close active tab group so all following fields appear below the tabs!
+                            currentTab = null;
+                            inFooter = true;
+                        } else {
+                            inFooter = false;
+                            var tabLabel = $tabDivider.find('h4').text().trim() || ('Tab ' + (tabs.length + 1));
+                            currentTab = {
+                                label: tabLabel,
+                                fields: []
+                            };
+                            tabs.push(currentTab);
+                        }
+                    } else {
+                        if (inFooter) {
+                            footerFields.push($el);
+                        } else if (currentTab) {
+                            currentTab.fields.push($el);
+                        } else {
+                            globalFields.push($el);
+                        }
+                    }
+                });
+
+                if (tabs.length > 0) {
+                    if (globalFields.length > 0) {
+                        globalFields[globalFields.length - 1].after($tabNav);
+                    } else {
+                        $group.prepend($tabNav);
+                    }
+
+                    var $panelsContainer = $('<div class="mfe-tab-panels-wrap" style="width:100%;"></div>');
+                    $tabNav.after($panelsContainer);
+
+                    tabs.forEach(function (tabObj, tabIdx) {
+                        // Create tab navigation button
+                        var $tabBtn = $('<li style="margin:0;"><button type="button" class="mfe-tab-nav-btn" data-tab-index="' + tabIdx + '" style="background:#f8fafc; border:1px solid #cbd5e1; border-bottom:none; padding:9px 18px; border-radius:6px 6px 0 0; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all .15s; outline:none;"><span class="dashicons dashicons-category" style="font-size:16px;width:16px;height:16px;line-height:16px;"></span>' + $('<div>').text(tabObj.label).html() + '</button></li>');
+                        $tabNav.find('.mfe-tabs-nav-list').append($tabBtn);
+
+                        // Create tab panel
+                        var $panel = $('<div class="mfe-tab-panel" data-tab-index="' + tabIdx + '" style="display:none;"></div>');
+                        $panelsContainer.append($panel);
+
+                        // Move fields belonging to this tab into the panel
+                        tabObj.fields.forEach(function ($fieldEl) {
+                            $panel.append($fieldEl);
+                        });
+                    });
+
+                    // Position footer fields below the tabs container
+                    if (footerFields.length > 0) {
+                        var $lastNode = $panelsContainer;
+                        footerFields.forEach(function ($footerEl) {
+                            $lastNode.after($footerEl);
+                            $lastNode = $footerEl;
+                        });
+                    }
+
+                    // Tab switching
+                    $tabNav.on('click', '.mfe-tab-nav-btn', function (e) {
+                        e.preventDefault();
+                        var idx = $(this).data('tab-index');
+                        
+                        $tabNav.find('.mfe-tab-nav-btn').css({
+                            'background': '#f8fafc',
+                            'color': '#64748b',
+                            'border-color': '#cbd5e1',
+                            'border-bottom': '1px solid #cbd5e1',
+                            'margin-bottom': '0'
+                        });
+                        
+                        $(this).css({
+                            'background': '#fff',
+                            'color': '#2563eb',
+                            'border-color': '#cbd5e1 #cbd5e1 #fff #cbd5e1',
+                            'border-top': '2px solid #2563eb',
+                            'border-bottom': '1px solid #fff',
+                            'margin-bottom': '-2px'
+                        });
+
+                        $panelsContainer.children('.mfe-tab-panel').hide();
+                        $panelsContainer.children('.mfe-tab-panel[data-tab-index="' + idx + '"]').show();
+                    });
+
+                    // Activate first tab
+                    $tabNav.find('.mfe-tab-nav-btn').first().trigger('click');
+                }
+            }
+
+            // Accordion processing
+            var $allAccordions = $group.find('.mfe-accordion-field-divider');
+            $allAccordions.each(function () {
+                var $accDivider = $(this);
+                var $accWrap = $accDivider.closest('.mfe-condition-watcher');
+                if (!$accWrap.length) $accWrap = $accDivider;
+
+                if ($accWrap.data('accordion-initialized')) return;
+                $accWrap.data('accordion-initialized', true);
+
+                var $accBody = $('<div class="mfe-accordion-body" style="padding:16px; border:1px solid #cbd5e1; border-top:none; border-radius:0 0 8px 8px; background:#fff; margin-bottom:16px; width:100%; box-sizing:border-box;"></div>');
+                
+                var $next = $accWrap.next();
+                var $elementsToMove = $();
+                while ($next.length && !$next.find('.mfe-accordion-field-divider').length && !$next.hasClass('mfe-accordion-field-divider') && !$next.find('.mfe-tab-field-divider').length && !$next.hasClass('mfe-tab-field-divider')) {
+                    var $curr = $next;
+                    $next = $next.next();
+                    $elementsToMove = $elementsToMove.add($curr);
+                }
+
+                if ($elementsToMove.length) {
+                    $accWrap.after($accBody);
+                    $accBody.append($elementsToMove);
+                }
+
+                $accDivider.on('click', function (e) {
+                    e.preventDefault();
+                    var $arrow = $accDivider.find('.dashicons-arrow-down-alt2, .dashicons-arrow-right-alt2');
+                    $accBody.slideToggle(200, function () {
+                        if ($accBody.is(':visible')) {
+                            $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+                            $accDivider.css('border-radius', '6px 6px 0 0');
+                        } else {
+                            $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+                            $accDivider.css('border-radius', '6px');
+                        }
+                    });
+                });
+            });
+        });
+    }
+
+    mfeInitTabsAndAccordions();
+
+});
+
