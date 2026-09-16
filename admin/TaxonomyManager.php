@@ -85,42 +85,47 @@ class MFE_TaxonomyManager {
         $this->render_list();
     }
 
-    private function render_list() {
+    private function render_list()
+    {
         require_once MFE_PATH . 'admin/TaxonomyListTable.php';
         $list_table = new MFE_TaxonomyListTable();
         $list_table->prepare_items();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
+        $is_empty = empty($list_table->items) && empty($search_val);
         ?>
         <div class="wrap mfe-wrap">
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>Taxonomies</h1>
-                </div>
-                <div class="mfe-top-bar-center">
-                    <form method="get" class="mfe-search-form">
-                        <input type="hidden" name="page" value="mfe_taxonomies">
-                        <div class="mfe-search-wrap">
-                            <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                            <?php
-                            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI search field.
-                            $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-                            ?>
-                            <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search taxonomies...">
-                            <button type="submit">Search</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="mfe-top-bar-right">
-                    <a href="?page=mfe_taxonomies&action=add" class="mfe-btn-primary">
-                        <span class="dashicons dashicons-plus-alt2"></span> Add New
-                    </a>
-                </div>
-            </div>
+            <?php MFE_AdminHeader::render_top_bar('taxonomies'); ?>
 
-            <form method="get" class="mfe-list-form">
+            <?php
+            ob_start();
+            ?>
+            <form method="get" class="mfe-search-form" style="width:260px;">
                 <input type="hidden" name="page" value="mfe_taxonomies">
-                <?php wp_nonce_field('mfe_bulk_taxonomies', 'mfe_bulk_taxonomies_nonce'); ?>
-                <?php $list_table->display(); ?>
+                <div class="mfe-search-wrap">
+                    <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+                    <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>" placeholder="Search taxonomies...">
+                    <button type="submit">Search</button>
+                </div>
             </form>
+            <?php
+            $search_html = ob_get_clean();
+
+            MFE_AdminHeader::render_sub_header('Taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add'), $search_html);
+            ?>
+
+            <?php if ($is_empty): ?>
+                <?php MFE_AdminHeader::render_empty_state('taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add')); ?>
+            <?php else: ?>
+                <form method="get" class="mfe-list-form">
+                    <input type="hidden" name="page" value="mfe_taxonomies">
+                    <?php wp_nonce_field('mfe_bulk_taxonomies', 'mfe_bulk_taxonomies_nonce'); ?>
+                    <?php $list_table->views(); ?>
+                    <?php $list_table->display(); ?>
+                </form>
+            <?php endif; ?>
+
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -245,6 +250,7 @@ class MFE_TaxonomyManager {
         $is_edit = $index !== null;
         ?>
         <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('taxonomies'); ?>
             <form method="post">
                 <?php wp_nonce_field('mfe_save_tax_action', 'mfe_save_tax_nonce'); ?>
                 
@@ -362,6 +368,7 @@ class MFE_TaxonomyManager {
                     </div>
                 </div>
             </form>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }

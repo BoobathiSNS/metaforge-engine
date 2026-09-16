@@ -47,12 +47,21 @@
                             $btn.prop('disabled', false).removeClass('loading mfe-btn-success').html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                         }, 2000);
                     } else {
-                        alert('Error: ' + (response.data.message || 'Unknown error'));
+                        var errMsg = response.data && response.data.message ? response.data.message : 'Unknown error';
+                        if (typeof window.mfeAlert === 'function') {
+                            window.mfeAlert('Post Order', 'Error: ' + errMsg, 'error');
+                        } else {
+                            alert('Error: ' + errMsg);
+                        }
                         $btn.prop('disabled', false).removeClass('loading').html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                     }
                 },
                 error: function () {
-                    alert('Server error occurred while saving.');
+                    if (typeof window.mfeAlert === 'function') {
+                        window.mfeAlert('Post Order', 'Server error occurred while saving.', 'error');
+                    } else {
+                        alert('Server error occurred while saving.');
+                    }
                     $btn.prop('disabled', false).removeClass('loading').html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                 }
             });

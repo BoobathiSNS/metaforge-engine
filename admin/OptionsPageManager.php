@@ -9,7 +9,8 @@
  * Use `mfe_get_option($field_name)` to retrieve values in templates.
  */
 
-if (!defined('ABSPATH')) exit;
+if (!defined('ABSPATH'))
+    exit;
 
 class MFE_OptionsPageManager
 {
@@ -57,13 +58,15 @@ class MFE_OptionsPageManager
     public function register_options_pages()
     {
         $pages = get_option(self::OPTION_KEY, []);
-        if (empty($pages)) return;
+        if (empty($pages))
+            return;
 
         foreach ($pages as $page) {
-            $slug   = sanitize_key($page['slug'] ?? '');
-            $title  = sanitize_text_field($page['title'] ?? 'Options');
+            $slug = sanitize_key($page['slug'] ?? '');
+            $title = sanitize_text_field($page['title'] ?? 'Options');
             $parent = $page['parent'] ?? 'mfe_options_pages';
-            if (!$slug) continue;
+            if (!$slug)
+                continue;
 
             $wp_parent = ($parent === 'mfe_options_pages') ? 'metaforge' : $parent;
 
@@ -111,7 +114,7 @@ class MFE_OptionsPageManager
         require_once MFE_PATH . 'admin/OptionsPageListTable.php';
         $list_table = new MFE_OptionsPageListTable();
         $list_table->prepare_items();
-        
+
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
         $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
         $edit_index = ($action === 'edit' && isset($_GET['index'])) ? intval(wp_unslash($_GET['index'])) : null;
@@ -119,39 +122,34 @@ class MFE_OptionsPageManager
         $add_url = admin_url('admin.php?page=mfe_options_pages&action=add');
         ?>
         <div class="wrap mfe-wrap">
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>Options Pages</h1>
-                </div>
-                <?php if ($action !== 'add' && $action !== 'edit'): ?>
-                <div class="mfe-top-bar-center">
-                    <form method="get" class="mfe-search-form">
-                        <input type="hidden" name="page" value="mfe_options_pages">
-                        <div class="mfe-search-wrap">
-                            <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                            <?php
-                            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI search field.
-                            $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-                            ?>
-                            <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search options pages...">
-                            <button type="submit">Search</button>
-                        </div>
-                    </form>
-                </div>
-                <?php endif; ?>
-                <div class="mfe-top-bar-right">
-                    <a href="<?php echo esc_url($add_url); ?>" class="mfe-btn-primary">
-                        <span class="dashicons dashicons-plus-alt2"></span> Add New
-                    </a>
-                </div>
-            </div>
-
+            <?php MFE_AdminHeader::render_top_bar('options_pages'); ?>
             <?php
+            $search_html = '';
+            if ($action !== 'add' && $action !== 'edit') {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search query string parameter.
+                $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
+                ob_start();
+                ?>
+                <form method="get" class="mfe-search-form" style="width:260px;">
+                    <input type="hidden" name="page" value="mfe_options_pages">
+                    <div class="mfe-search-wrap">
+                        <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+                        <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search options pages...">
+                        <button type="submit">Search</button>
+                    </div>
+                </form>
+                <?php
+                $search_html = ob_get_clean();
+            }
+            MFE_AdminHeader::render_sub_header('Options Pages', $add_url, $search_html);
+
             // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only error notice flag.
             if (isset($_GET['mfe_error']) && sanitize_text_field(wp_unslash($_GET['mfe_error'])) === 'duplicate'):
-            ?>
-                <div class="mfe-notice-error"><p>Error: An options page with that slug already exists.</p></div>
-            <?php
+                ?>
+                <div class="mfe-notice-error">
+                    <p>Error: An options page with that slug already exists.</p>
+                </div>
+                <?php
             endif;
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
             ?>
@@ -167,6 +165,7 @@ class MFE_OptionsPageManager
                     <?php $list_table->display(); ?>
                 </form>
             <?php endif; ?>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -177,16 +176,16 @@ class MFE_OptionsPageManager
         $slug = '';
         $parent = 'mfe_options_pages';
         $is_edit = $edit_index !== null;
-        
+
         if ($is_edit) {
             $pages = get_option(self::OPTION_KEY, []);
             if (isset($pages[$edit_index])) {
-                $title  = $pages[$edit_index]['title'] ?? '';
-                $slug   = $pages[$edit_index]['slug'] ?? '';
+                $title = $pages[$edit_index]['title'] ?? '';
+                $slug = $pages[$edit_index]['slug'] ?? '';
                 $parent = $pages[$edit_index]['parent'] ?? 'mfe_options_pages';
             }
         }
-        
+
         $all_pages = get_option(self::OPTION_KEY, []);
         $existing_slugs = [];
         foreach ($all_pages as $idx => $p) {
@@ -198,7 +197,8 @@ class MFE_OptionsPageManager
             }
         }
         ?>
-        <form method="post" action="" style="margin-top:20px;" data-existing-slugs="<?php echo esc_attr(wp_json_encode($existing_slugs)); ?>">
+        <form method="post" action="" style="margin-top:20px;"
+            data-existing-slugs="<?php echo esc_attr(wp_json_encode($existing_slugs)); ?>">
             <?php wp_nonce_field('mfe_save_opts_page', 'mfe_opts_page_nonce'); ?>
             <input type="hidden" name="mfe_action" value="save_options_page">
             <?php if ($is_edit): ?>
@@ -216,33 +216,42 @@ class MFE_OptionsPageManager
                     <div class="mfe-setting-row">
                         <div class="mfe-setting-label">Page Title <small>e.g. Theme Settings</small></div>
                         <div class="mfe-setting-input">
-                            <input id="mfe_opts_title" type="text" name="mfe_opts_title" value="<?php echo esc_attr($title); ?>" placeholder="e.g. Theme Settings" required>
+                            <input id="mfe_opts_title" type="text" name="mfe_opts_title" value="<?php echo esc_attr($title); ?>"
+                                placeholder="e.g. Theme Settings" required>
                         </div>
                     </div>
                     <div class="mfe-setting-row">
                         <div class="mfe-setting-label">Page Slug <small>e.g. theme_settings</small></div>
                         <div class="mfe-setting-input">
-                            <input id="mfe_opts_slug" type="text" name="mfe_opts_slug" value="<?php echo esc_attr($slug); ?>" placeholder="e.g. theme_settings" required>
-                            <p class="description" style="margin-top:5px; color:#9ca3af; font-size:12px;">Lowercase, underscores only. Used as the menu slug.</p>
+                            <input id="mfe_opts_slug" type="text" name="mfe_opts_slug" value="<?php echo esc_attr($slug); ?>"
+                                placeholder="e.g. theme_settings" required>
+                            <p class="description" style="margin-top:5px; color:#9ca3af; font-size:12px;">Lowercase, underscores
+                                only. Used as the menu slug.</p>
                         </div>
                     </div>
                     <div class="mfe-setting-row" style="border-bottom:none;">
-                        <div class="mfe-setting-label">Parent Menu <small>Where this page appears in the WordPress sidebar</small></div>
+                        <div class="mfe-setting-label">Parent Menu <small>Where this page appears in the WordPress
+                                sidebar</small></div>
                         <div class="mfe-setting-input">
                             <select name="mfe_opts_parent" id="mfe_opts_parent">
-                                <option value="mfe_options_pages" <?php selected($parent, 'mfe_options_pages'); ?>>MetaForge Menu</option>
-                                <option value="none" <?php selected($parent, 'none'); ?>>Top-level Menu Page (Standalone)</option>
-                                <option value="options-general.php" <?php selected($parent, 'options-general.php'); ?>>Settings Menu</option>
+                                <option value="mfe_options_pages" <?php selected($parent, 'mfe_options_pages'); ?>>MetaForge
+                                    Menu</option>
+                                <option value="none" <?php selected($parent, 'none'); ?>>Top-level Menu Page (Standalone)
+                                </option>
+                                <option value="options-general.php" <?php selected($parent, 'options-general.php'); ?>>Settings
+                                    Menu</option>
                                 <option value="tools.php" <?php selected($parent, 'tools.php'); ?>>Tools Menu</option>
                                 <option value="edit.php" <?php selected($parent, 'edit.php'); ?>>Posts Menu</option>
-                                <option value="edit.php?post_type=page" <?php selected($parent, 'edit.php?post_type=page'); ?>>Pages Menu</option>
+                                <option value="edit.php?post_type=page" <?php selected($parent, 'edit.php?post_type=page'); ?>>
+                                    Pages Menu</option>
                             </select>
                         </div>
                     </div>
                 </div>
             </div>
             <p style="margin-top:20px;">
-                <button type="submit" class="mfe-btn-primary"><?php echo $is_edit ? 'Save Changes' : 'Create Options Page'; ?></button>
+                <button type="submit"
+                    class="mfe-btn-primary"><?php echo $is_edit ? 'Save Changes' : 'Create Options Page'; ?></button>
                 <a href="admin.php?page=mfe_options_pages" class="mfe-btn-secondary" style="margin-left: 8px;">Cancel</a>
             </p>
         </form>
@@ -254,21 +263,22 @@ class MFE_OptionsPageManager
      */
     public function handle_options_page_config_save()
     {
-        if (!is_admin() || !current_user_can('manage_metaforge')) return;
+        if (!is_admin() || !current_user_can('manage_metaforge'))
+            return;
 
         if (isset($_POST['mfe_action']) && $_POST['mfe_action'] === 'save_options_page') {
             check_admin_referer('mfe_save_opts_page', 'mfe_opts_page_nonce');
 
-            $title  = sanitize_text_field(wp_unslash($_POST['mfe_opts_title'] ?? ''));
-            $slug   = sanitize_key(wp_unslash($_POST['mfe_opts_slug'] ?? ''));
+            $title = sanitize_text_field(wp_unslash($_POST['mfe_opts_title'] ?? ''));
+            $slug = sanitize_key(wp_unslash($_POST['mfe_opts_slug'] ?? ''));
             $parent = sanitize_text_field(wp_unslash($_POST['mfe_opts_parent'] ?? 'mfe_options_pages'));
-            
+
             $edit_index = isset($_POST['mfe_edit_index']) ? intval($_POST['mfe_edit_index']) : null;
-            $old_slug   = isset($_POST['mfe_old_slug']) ? sanitize_key($_POST['mfe_old_slug']) : '';
+            $old_slug = isset($_POST['mfe_old_slug']) ? sanitize_key($_POST['mfe_old_slug']) : '';
 
             if ($title && $slug) {
                 $pages = get_option(self::OPTION_KEY, []);
-                
+
                 foreach ($pages as $idx => $existing) {
                     if ($edit_index !== null && $edit_index === $idx) {
                         continue;
@@ -280,8 +290,8 @@ class MFE_OptionsPageManager
                 }
 
                 $page_data = [
-                    'title'  => $title,
-                    'slug'   => $slug,
+                    'title' => $title,
+                    'slug' => $slug,
                     'parent' => $parent
                 ];
 
@@ -293,7 +303,7 @@ class MFE_OptionsPageManager
 
                 update_option(self::OPTION_KEY, $pages);
                 $this->get_or_create_store_post($slug, $title);
-                
+
                 if ($old_slug && $old_slug !== $slug) {
                     $this->update_field_groups_options_page_slug($old_slug, $slug);
                 }
@@ -319,18 +329,20 @@ class MFE_OptionsPageManager
     private function update_field_groups_options_page_slug($old_slug, $new_slug)
     {
         $posts = get_posts([
-            'post_type'      => 'mfe_field_group',
+            'post_type' => 'mfe_field_group',
             'posts_per_page' => -1,
-            'post_status'    => 'any',
+            'post_status' => 'any',
         ]);
-        
+
         foreach ($posts as $post) {
             $rules = get_post_meta($post->ID, 'rules', true);
-            if (!is_array($rules)) continue;
-            
+            if (!is_array($rules))
+                continue;
+
             $updated = false;
             foreach ($rules as &$group_rules) {
-                if (!is_array($group_rules)) continue;
+                if (!is_array($group_rules))
+                    continue;
                 foreach ($group_rules as &$rule) {
                     if (($rule['param'] ?? '') === 'options_page' && ($rule['value'] ?? '') === $old_slug) {
                         $rule['value'] = $new_slug;
@@ -338,12 +350,12 @@ class MFE_OptionsPageManager
                     }
                 }
             }
-            
+
             if ($updated) {
                 update_post_meta($post->ID, 'rules', $rules);
             }
         }
-        
+
         MFE_Loader::clear_cache();
     }
 
@@ -352,8 +364,8 @@ class MFE_OptionsPageManager
      */
     public function render_options_page(array $page)
     {
-        $slug     = sanitize_key($page['slug']);
-        $title    = esc_html($page['title']);
+        $slug = sanitize_key($page['slug']);
+        $title = esc_html($page['title']);
         $store_id = $this->get_or_create_store_post($slug, $page['title']);
 
         // Get all field groups assigned to this options page
@@ -365,13 +377,13 @@ class MFE_OptionsPageManager
             if (current_user_can('manage_metaforge')) {
                 if (!empty($_POST['mfe_opts_json'])) {
                     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload unslashed and sanitized via map_deep below.
-                    $raw_json  = wp_unslash($_POST['mfe_opts_json']);
+                    $raw_json = wp_unslash($_POST['mfe_opts_json']);
                     $json_data = json_decode($raw_json, true);
                     if (is_array($json_data)) {
-                        $_POST['mfe_option'] = map_deep($json_data, 'sanitize_text_field');
+                        $_POST['mfe_option'] = map_deep($json_data, 'sanitize_textarea_field');
                     }
                 }
-                $options_input = isset($_POST['mfe_option']) && is_array($_POST['mfe_option']) ? map_deep(wp_unslash($_POST['mfe_option']), 'sanitize_text_field') : [];
+                $options_input = isset($_POST['mfe_option']) && is_array($_POST['mfe_option']) ? map_deep(wp_unslash($_POST['mfe_option']), 'sanitize_textarea_field') : [];
                 $this->save_options_values($store_id, $groups, $options_input);
                 $saved = true;
             }
@@ -380,7 +392,9 @@ class MFE_OptionsPageManager
         <div class="wrap mfe-wrap">
             <?php if (empty($groups)): ?>
                 <div class="mfe-notice-warning">
-                    <p>No field groups are assigned to this options page yet. <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge&action=add')); ?>">Create a Field Group</a> and set its Location to <strong>Options Page → <?php echo esc_html($title); ?></strong>.</p>
+                    <p>No field groups are assigned to this options page yet. <a
+                            href="<?php echo esc_url(admin_url('admin.php?page=metaforge&action=add')); ?>">Create a Field Group</a>
+                        and set its Location to <strong>Options Page → <?php echo esc_html($title); ?></strong>.</p>
                 </div>
             <?php else: ?>
                 <form method="post">
@@ -389,7 +403,7 @@ class MFE_OptionsPageManager
 
                     <div class="mfe-top-bar">
                         <div class="mfe-top-bar-left">
-                            <h1><?php echo esc_html( $title ); ?></h1>
+                            <h1><?php echo esc_html($title); ?></h1>
                         </div>
                         <div class="mfe-top-bar-right">
                             <button type="submit" class="mfe-btn-primary">
@@ -399,12 +413,15 @@ class MFE_OptionsPageManager
                     </div>
 
                     <?php if ($saved): ?>
-                        <div class="mfe-notice-success"><p>Options saved successfully.</p></div>
+                        <div class="mfe-notice-success">
+                            <p>Options saved successfully.</p>
+                        </div>
                     <?php endif; ?>
 
                     <div class="mfe-builder-wrap" style="margin-top:20px;">
                         <?php foreach ($groups as $group): ?>
-                            <?php if (empty($group['fields'])) continue; ?>
+                            <?php if (empty($group['fields']))
+                                continue; ?>
                             <div class="mfe-post-edit-group" style="margin-bottom:20px;">
                                 <?php if (strtolower($group['group_name'] ?? '') !== strtolower($title)): ?>
                                     <h3><?php echo esc_html($group['group_name'] ?? 'Settings'); ?></h3>
@@ -412,7 +429,8 @@ class MFE_OptionsPageManager
                                 <?php foreach ($group['fields'] as $field): ?>
                                     <?php
                                     $field_name = $field['name'] ?? '';
-                                    if (!$field_name) continue;
+                                    if (!$field_name)
+                                        continue;
                                     $value = get_post_meta($store_id, $field_name, true);
                                     if (in_array($field['type'] ?? '', ['repeater', 'group'], true)) {
                                         if (!is_array($value)) {
@@ -431,7 +449,8 @@ class MFE_OptionsPageManager
                         <?php endforeach; ?>
                     </div>
 
-                    <div class="mfe-bottom-bar" style="margin-top:20px; padding:15px 20px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; display:flex; justify-content:flex-end;">
+                    <div class="mfe-bottom-bar"
+                        style="margin-top:20px; padding:15px 20px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; display:flex; justify-content:flex-end;">
                         <button type="submit" class="mfe-btn-primary">
                             <span class="dashicons dashicons-saved"></span> Save Options
                         </button>
@@ -468,7 +487,8 @@ class MFE_OptionsPageManager
             foreach ($group['fields'] ?? [] as $field) {
                 $name = $field['name'] ?? '';
                 $type = $field['type'] ?? 'text';
-                if (!$name) continue;
+                if (!$name)
+                    continue;
 
                 $raw = $submitted[$name] ?? null;
                 if ($raw === null) {
@@ -502,27 +522,27 @@ class MFE_OptionsPageManager
                             if ($is_embed) {
                                 $allowed = array_merge(wp_kses_allowed_html('post'), [
                                     'iframe' => [
-                                        'src'             => true,
-                                        'width'           => true,
-                                        'height'          => true,
-                                        'frameborder'     => true,
+                                        'src' => true,
+                                        'width' => true,
+                                        'height' => true,
+                                        'frameborder' => true,
                                         'allowfullscreen' => true,
-                                        'allow'           => true,
-                                        'title'           => true,
-                                        'loading'         => true,
-                                        'sandbox'         => true,
-                                        'style'           => true,
-                                        'class'           => true,
-                                        'id'              => true,
-                                        'name'            => true,
-                                        'referrerpolicy'  => true,
+                                        'allow' => true,
+                                        'title' => true,
+                                        'loading' => true,
+                                        'sandbox' => true,
+                                        'style' => true,
+                                        'class' => true,
+                                        'id' => true,
+                                        'name' => true,
+                                        'referrerpolicy' => true,
                                     ],
                                     'script' => [
-                                        'src'   => true,
-                                        'type'  => true,
+                                        'src' => true,
+                                        'type' => true,
                                         'async' => true,
                                         'defer' => true,
-                                        'id'    => true,
+                                        'id' => true,
                                     ],
                                 ]);
                                 $clean = wp_kses(wp_unslash((string) $raw), $allowed);
@@ -536,8 +556,8 @@ class MFE_OptionsPageManager
                         case 'checkbox':
                         case 'taxonomy':
                             // Multi-value: store as serialized array
-                            $clean = is_array($raw) 
-                                ? array_map('sanitize_text_field', $raw) 
+                            $clean = is_array($raw)
+                                ? array_map('sanitize_text_field', $raw)
                                 : sanitize_text_field($raw);
                             break;
                         case 'image':
@@ -557,8 +577,8 @@ class MFE_OptionsPageManager
                             break;
                         case 'link':
                             $clean = is_array($raw) ? [
-                                'url'    => esc_url_raw($raw['url'] ?? ''),
-                                'text'   => sanitize_text_field($raw['text'] ?? ($raw['title'] ?? '')),
+                                'url' => esc_url_raw($raw['url'] ?? ''),
+                                'text' => sanitize_text_field($raw['text'] ?? ($raw['title'] ?? '')),
                                 'target' => in_array($raw['target'] ?? '', ['', '_blank']) ? ($raw['target'] ?? '') : '',
                             ] : sanitize_text_field($raw);
                             break;
@@ -585,11 +605,11 @@ class MFE_OptionsPageManager
         if (false === $all_groups) {
             // Cache miss: hydrate it the same way FieldManager does.
             $posts = get_posts([
-                'post_type'      => 'mfe_field_group',
+                'post_type' => 'mfe_field_group',
                 'posts_per_page' => -1,
-                'post_status'    => 'publish',
-                'orderby'        => 'menu_order',
-                'order'          => 'ASC',
+                'post_status' => 'publish',
+                'orderby' => 'menu_order',
+                'order' => 'ASC',
             ]);
             $all_groups = [];
             foreach ($posts as $post) {
@@ -603,7 +623,8 @@ class MFE_OptionsPageManager
 
         $result = [];
         foreach ($all_groups as $config) {
-            if (!is_array($config)) continue;
+            if (!is_array($config))
+                continue;
             foreach ($config['location_rules'] ?? [] as $rule_group) {
                 foreach ($rule_group as $rule) {
                     if (($rule['param'] ?? '') === 'options_page' && ($rule['value'] ?? '') === $slug) {
@@ -636,8 +657,8 @@ class MFE_OptionsPageManager
         }
 
         return wp_insert_post([
-            'post_title'  => $slug,
-            'post_type'   => self::STORAGE_POST_TYPE,
+            'post_title' => $slug,
+            'post_type' => self::STORAGE_POST_TYPE,
             'post_status' => 'publish',
         ]);
     }
@@ -656,27 +677,27 @@ class MFE_OptionsPageManager
         if ($allow_embed) {
             $allowed = array_merge(wp_kses_allowed_html('post'), [
                 'iframe' => [
-                    'src'             => true,
-                    'width'           => true,
-                    'height'          => true,
-                    'frameborder'     => true,
+                    'src' => true,
+                    'width' => true,
+                    'height' => true,
+                    'frameborder' => true,
                     'allowfullscreen' => true,
-                    'allow'           => true,
-                    'title'           => true,
-                    'loading'         => true,
-                    'sandbox'         => true,
-                    'style'           => true,
-                    'class'           => true,
-                    'id'              => true,
-                    'name'            => true,
-                    'referrerpolicy'  => true,
+                    'allow' => true,
+                    'title' => true,
+                    'loading' => true,
+                    'sandbox' => true,
+                    'style' => true,
+                    'class' => true,
+                    'id' => true,
+                    'name' => true,
+                    'referrerpolicy' => true,
                 ],
                 'script' => [
-                    'src'   => true,
-                    'type'  => true,
+                    'src' => true,
+                    'type' => true,
                     'async' => true,
                     'defer' => true,
-                    'id'    => true,
+                    'id' => true,
                 ],
             ]);
             return wp_kses(wp_unslash((string) $value), $allowed);

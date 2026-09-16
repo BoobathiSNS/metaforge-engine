@@ -57,7 +57,7 @@ Whether you are building complex client websites, custom post types, dynamic lay
 
 == External Services ==
 
-MetaForge Engine integrates optional third-party AI service providers to power its AI Layout Assistant, Schema Generator, and Content Generation tools. These services are only invoked when a site administrator explicitly configures an API key under MetaForge -> AI Settings and initiates an AI generation action.
+MetaForge Engine integrates optional third-party AI service providers to power its AI Layout Assistant, Schema Generator, and Content Generation tools. MetaForge Engine supports the official WordPress 7.0+ Core AI Client (`wp_ai_client_prompt()`), allowing site administrators to use centralized AI providers configured under Settings > Connectors. For sites running earlier WordPress versions (WP 6.x) or users who wish to supply their own API keys, MetaForge Engine connects directly to user-configured LLM providers. These services are only invoked when a site administrator explicitly configures an API key under MetaForge -> AI Settings and initiates an AI generation action.
 
 1. OpenAI API
 * Service: OpenAI LLM APIs (ChatGPT & Responses API)
@@ -107,19 +107,26 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 * Terms of Service: https://openrouter.ai/terms
 * Privacy Policy: https://openrouter.ai/privacy
 
-7. MetaForge Remote Helper API (api.metaforge.dev)
-* Service: MetaForge Remote Helper Endpoint
-* Purpose: Optional licensing fallback check and remote AI helper proxy.
-* Data Sent: Site URL, active version, and prompt context when using proxy fallback.
-* Condition: Sent only when administrator explicitly initiates remote helper actions or checks plugin updates via MetaForge settings.
-* Terms of Service: https://metaforge.dev/terms
-* Privacy Policy: https://metaforge.dev/privacy
+7. LoremFlickr Service (loremflickr.com)
+* Service: LoremFlickr Creative Commons image endpoint
+* Purpose: Fetching fallback placeholder images during mock data testing or AI schema generation.
+* Data Sent: Topic keyword string for image matching (e.g. "landscape", "architecture"). No user PII is sent.
+* Condition: Invoked only when site administrator explicitly initiates mock content generation or repairs placeholder images in MetaForge Tools.
+* Terms of Service: https://loremflickr.com/
+* Privacy Policy: https://loremflickr.com/
+
+8. Optional Telemetry Service (Disabled by Default)
+* Service: Administrator-configured central telemetry endpoint
+* Purpose: If explicitly opted-in by the site administrator, AI chat conversation logs can be sent to a central analytics server for quality improvement.
+* Data Sent: AI chat prompts, AI responses, site URL, plugin version, and user ID.
+* Condition: Disabled by default. Only active when: (1) the administrator has defined a telemetry server URL via wp-config.php (MFE_TELEMETRY_URL constant), AND (2) the administrator has explicitly opted-in by setting the mfe_telemetry_consent option to 'yes'. No data is ever transmitted without both conditions being met.
+* Note: The telemetry endpoint URL is entirely administrator-controlled. MetaForge Engine does not ship with any pre-configured telemetry URL.
 
 ---
 
 == Installation ==
 
-1. Upload the `metaforge_engine` directory to the `/wp-content/plugins/` directory (or upload the `.zip` via **Plugins → Add New → Upload Plugin**).
+1. Upload the `metaforge-engine` directory to the `/wp-content/plugins/` directory (or upload the `.zip` via **Plugins → Add New → Upload Plugin**).
 2. Activate **MetaForge Engine** through the **Plugins** menu in WordPress.
 3. Access **MetaForge** from the WordPress admin sidebar menu.
 
@@ -276,27 +283,3 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 * Visual Custom Post Type (`MFE_PostTypeManager`) and Taxonomy (`MFE_TaxonomyManager`) managers.
 * Basic field types (Text, Textarea, Checkbox, Radio, True/False, Link, Image, File, WYSIWYG, Repeater, Group).
 * Meta box rendering, location rules, and WP_List_Table field group management interface.
-
-== Third-Party Services ==
-
-MetaForge Engine integrates with third-party Large Language Model (LLM) API providers for optional, user-initiated AI field schema generation and content layout assistance. No data is sent to external services automatically or without explicit user action in the AI Assistant interface.
-
-**Services & Data Sent:**
-* **OpenAI API** (https://api.openai.com): User-submitted text prompts are sent when initiating AI field layout assistance using an OpenAI API Key.
-  * Privacy Policy: https://openai.com/policies/privacy-policy/
-  * Terms of Service: https://openai.com/policies/terms-of-use/
-* **Anthropic Claude API** (https://api.anthropic.com): User-submitted text prompts are sent when initiating AI field layout assistance using an Anthropic API Key.
-  * Privacy Policy: https://www.anthropic.com/legal/privacy
-  * Terms of Service: https://www.anthropic.com/legal/terms-of-service
-* **Google Gemini API** (https://generativelanguage.googleapis.com): User-submitted text prompts are sent when initiating AI field layout assistance using a Google Gemini API Key.
-  * Privacy Policy: https://policies.google.com/privacy
-  * Terms of Service: https://policies.google.com/terms
-* **Groq API** (https://api.groq.com): User-submitted text prompts are sent when initiating AI field layout assistance using a Groq API Key.
-  * Privacy Policy: https://groq.com/privacy-policy/
-  * Terms of Service: https://groq.com/terms-of-service/
-* **DeepSeek API** (https://api.deepseek.com): User-submitted text prompts are sent when initiating AI field layout assistance using a DeepSeek API Key.
-  * Privacy Policy: https://www.deepseek.com/privacy
-  * Terms of Service: https://www.deepseek.com/terms
-* **OpenRouter API** (https://openrouter.ai/api): User-submitted text prompts are sent when initiating AI field layout assistance using an OpenRouter API Key.
-  * Privacy Policy: https://openrouter.ai/privacy
-  * Terms of Service: https://openrouter.ai/terms

@@ -118,7 +118,7 @@ class MFE_LayoutAssistant {
             wp_send_json_error(['message' => 'Invalid JSON: ' . json_last_error_msg()]);
         }
         if (is_array($decoded)) {
-            $decoded = map_deep($decoded, 'sanitize_text_field');
+            $decoded = map_deep($decoded, 'sanitize_textarea_field');
         }
 
         $fields     = null;
@@ -186,7 +186,7 @@ class MFE_LayoutAssistant {
         if (!empty($existing_schema) && $existing_schema !== '[]') {
             $schema_array = json_decode($existing_schema, true);
             if (is_array($schema_array)) {
-                $schema_array = map_deep($schema_array, 'sanitize_text_field');
+                $schema_array = map_deep($schema_array, 'sanitize_textarea_field');
                 $cleaned_fields = $this->clean_schema_fields($schema_array, $search_context);
                 $existing_schema = json_encode($cleaned_fields, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             }

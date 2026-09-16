@@ -47,7 +47,7 @@ if (!defined('ABSPATH')) exit;
         </div>
         <div class="mfe-cell-name">
             <span class="mfe-head-name"><?php echo esc_html($name); ?></span>
-            <?php if (!$is_template): ?>
+            <?php if (!$is_template && !empty($name)): ?>
                         <button type="button" class="mfe-copy-name-btn" title="Copy field name"
                             onclick="mfeCopyFieldName(event, this)">
                             <span class="dashicons dashicons-admin-page"></span>
@@ -65,11 +65,16 @@ if (!defined('ABSPATH')) exit;
                 <span class="mfe-head-type-text"><?php echo esc_html($display_type_text); ?></span>
             </span>
         </div>
-        <!-- Duplicate button (all fields including sub-fields) -->
+        <!-- Action buttons (all fields including sub-fields) -->
         <div class="mfe-cell-actions">
-            <button type="button" class="mfe-code-btn" title="Get PHP Template Code"
+            <?php $is_saved_field = (!$is_template && !empty($name)); ?>
+            <button type="button" class="mfe-code-btn<?php echo !$is_saved_field ? ' is-disabled' : ''; ?>"
+                title="<?php echo $is_saved_field ? 'Get PHP Template Code' : 'Save field group first to view PHP code'; ?>"
+                <?php echo !$is_saved_field ? 'disabled="disabled"' : ''; ?>
                 onclick="mfeShowCode(this, event)"><span class="dashicons dashicons-editor-code"></span></button>
-            <button type="button" class="mfe-duplicate-field" title="Duplicate field"
+            <button type="button" class="mfe-duplicate-field<?php echo !$is_saved_field ? ' is-disabled' : ''; ?>"
+                title="<?php echo $is_saved_field ? 'Duplicate field' : 'Save field group first to duplicate'; ?>"
+                <?php echo !$is_saved_field ? 'disabled="disabled"' : ''; ?>
                 onclick="mfeDuplicateField(this, event)">
                 <span class="dashicons dashicons-admin-page"></span>
             </button>
@@ -101,8 +106,11 @@ if (!defined('ABSPATH')) exit;
                 <div class="mfe-setting-input">
                     <?php 
                     $registered_types = MFE_Field_Registry::get_all();
+                    $is_pro_type = in_array($type, ['repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion'], true);
+                    $is_pro_active = defined('MFE_PRO_VERSION') && isset($registered_types[$type]);
+                    $is_pro_inactive = !$is_pro_active;
                     ?>
-                    <select name="<?php echo esc_attr($name_prefix . '[type]'); ?>" class="mfe-type-input">
+                    <select name="<?php echo esc_attr($name_prefix . '[type]'); ?>" class="mfe-type-input" data-original-type="<?php echo esc_attr($type); ?>" data-pro-inactive="<?php echo ($is_pro_type && $is_pro_inactive) ? '1' : '0'; ?>">
                         <optgroup label="Basic">
                             <option value="text" <?php selected($type, 'text'); ?>>Text</option>
                             <option value="textarea" <?php selected($type, 'textarea'); ?>>Textarea</option>
@@ -113,19 +121,19 @@ if (!defined('ABSPATH')) exit;
                         </optgroup>
                         <optgroup label="Content & Media">
                             <option value="image" <?php selected($type, 'image'); ?>>Image</option>
-                            <?php if (isset($registered_types['gallery'])) : ?>
-                                <option value="gallery" <?php selected($type, 'gallery'); ?>>Gallery</option>
+                            <?php if (isset($registered_types['gallery']) || (!$is_template && $type === 'gallery')) : ?>
+                                <option value="gallery" <?php selected($type, 'gallery'); ?>>Gallery<?php echo !isset($registered_types['gallery']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
                             <option value="file" <?php selected($type, 'file'); ?>>File</option>
                             <option value="wysiwyg" <?php selected($type, 'wysiwyg'); ?>>Wysiwyg Editor</option>
-                            <?php if (isset($registered_types['icon_picker'])) : ?>
-                                <option value="icon_picker" <?php selected($type, 'icon_picker'); ?>>Icon Picker</option>
+                            <?php if (isset($registered_types['icon_picker']) || (!$is_template && $type === 'icon_picker')) : ?>
+                                <option value="icon_picker" <?php selected($type, 'icon_picker'); ?>>Icon Picker<?php echo !isset($registered_types['icon_picker']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
-                            <?php if (isset($registered_types['code_editor'])) : ?>
-                                <option value="code_editor" <?php selected($type, 'code_editor'); ?>>Code Editor</option>
+                            <?php if (isset($registered_types['code_editor']) || (!$is_template && $type === 'code_editor')) : ?>
+                                <option value="code_editor" <?php selected($type, 'code_editor'); ?>>Code Editor<?php echo !isset($registered_types['code_editor']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
-                            <?php if (isset($registered_types['oembed'])) : ?>
-                                <option value="oembed" <?php selected($type, 'oembed'); ?>>oEmbed Field</option>
+                            <?php if (isset($registered_types['oembed']) || (!$is_template && $type === 'oembed')) : ?>
+                                <option value="oembed" <?php selected($type, 'oembed'); ?>>oEmbed Field<?php echo !isset($registered_types['oembed']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
                         </optgroup>
                         <optgroup label="Choice">
@@ -139,25 +147,31 @@ if (!defined('ABSPATH')) exit;
                             <option value="button" <?php selected($type, 'button'); ?>>Button / CTA</option>
                             <option value="post_type_selector" <?php selected($type, 'post_type_selector'); ?>>Post Type Selector</option>
                             <option value="taxonomy" <?php selected($type, 'taxonomy'); ?>>Taxonomy</option>
-                            <?php if (isset($registered_types['relationship'])) : ?>
-                                <option value="relationship" <?php selected($type, 'relationship'); ?>>Relationship Field</option>
+                            <?php if (isset($registered_types['relationship']) || (!$is_template && $type === 'relationship')) : ?>
+                                <option value="relationship" <?php selected($type, 'relationship'); ?>>Relationship Field<?php echo !isset($registered_types['relationship']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
                             <option value="user" <?php selected($type, 'user'); ?>>User Selector</option>
                         </optgroup>
                         <optgroup label="Layout">
                             <option value="group" <?php selected($type, 'group'); ?>>Group</option>
-                            <?php if (isset($registered_types['repeater'])) : ?>
-                                <option value="repeater" <?php selected($type, 'repeater'); ?>>Repeater</option>
+                            <?php if (isset($registered_types['repeater']) || (!$is_template && $type === 'repeater')) : ?>
+                                <option value="repeater" <?php selected($type, 'repeater'); ?>>Repeater<?php echo !isset($registered_types['repeater']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
-                            <?php if (isset($registered_types['flexible_content'])) : ?>
-                                <option value="flexible_content" <?php selected($type, 'flexible_content'); ?>>Flexible Content</option>
+                            <?php if (isset($registered_types['flexible_content']) || (!$is_template && $type === 'flexible_content')) : ?>
+                                <option value="flexible_content" <?php selected($type, 'flexible_content'); ?>>Flexible Content<?php echo !isset($registered_types['flexible_content']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
                             <option value="tab" <?php selected($type, 'tab'); ?>>Tab</option>
-                            <?php if (isset($registered_types['accordion'])) : ?>
-                                <option value="accordion" <?php selected($type, 'accordion'); ?>>Accordion</option>
+                            <?php if (isset($registered_types['accordion']) || (!$is_template && $type === 'accordion')) : ?>
+                                <option value="accordion" <?php selected($type, 'accordion'); ?>>Accordion<?php echo !isset($registered_types['accordion']) ? ' (Pro)' : ''; ?></option>
                             <?php endif; ?>
                         </optgroup>
                     </select>
+                    <?php if ($is_pro_type && $is_pro_inactive && !$is_template) : ?>
+                        <div class="mfe-pro-field-warning" style="margin-top:8px; padding:8px 12px; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:4px; font-size:12px; color:#92400e; display:flex; align-items:center; gap:8px;">
+                            <span class="dashicons dashicons-warning" style="color:#d97706; font-size:16px; width:16px; height:16px; flex-shrink:0;"></span>
+                            <span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. If you change this field type, its sub-fields will be removed.</span>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -213,6 +227,9 @@ if (!defined('ABSPATH')) exit;
                 style="<?php echo in_array($type, ['select', 'radio', 'checkbox']) ? '' : 'display:none;'; ?>">
                 <div class="mfe-setting-label">
                     Choices <small>Enter each choice on a new line.<br>Slugs are auto-generated.</small>
+                    <button type="button" class="button button-small mfe-sync-layouts-btn" style="margin-top:6px; font-size:11px; display:inline-flex; align-items:center; gap:4px; padding:0 8px; height:24px; line-height:22px; cursor:pointer;" title="Auto-fill choices from sibling layout blocks in this repeater">
+                        <span class="dashicons dashicons-update" style="font-size:13px; width:13px; height:13px; margin-top:2px;"></span> Re-sync Choices
+                    </button>
                 </div>
                 <div class="mfe-setting-input mfe-choices-wrap" style="position:relative; max-height:250px; overflow-y:auto; overflow-x:hidden; border:1px solid #dcdcde; border-radius:4px; background:#fff; box-sizing:border-box;">
                     <div style="display:flex; gap:12px; min-height:120px; box-sizing:border-box;">

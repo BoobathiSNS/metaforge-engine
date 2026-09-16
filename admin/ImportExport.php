@@ -217,7 +217,7 @@ class MFE_ImportExport
         $data = array_intersect_key($data, array_flip(['mfe_field_groups', 'mfe_post_types', 'mfe_taxonomies', 'mfe_options_pages']));
         if (empty($data)) { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=no_valid_data')); exit; }
 
-        $data = map_deep($data, 'sanitize_text_field');
+        $data = map_deep($data, 'sanitize_textarea_field');
 
         $strategy = sanitize_text_field(wp_unslash($_POST['mfe_import_strategy'] ?? 'merge'));
 
@@ -433,11 +433,8 @@ class MFE_ImportExport
         $status      = isset($_GET['mfe_import']) ? sanitize_key(wp_unslash($_GET['mfe_import'])) : '';
         ?>
         <div class="wrap mfe-wrap">
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>MetaForge Tools</h1>
-                </div>
-            </div>
+            <?php MFE_AdminHeader::render_top_bar('tools'); ?>
+            <?php MFE_AdminHeader::render_sub_header('Tools & Sync'); ?>
 
             <!-- TAB NAVIGATION -->
             <nav class="nav-tab-wrapper" style="margin-bottom:20px; border-bottom:1px solid #cbd5e1;">
@@ -731,6 +728,7 @@ class MFE_ImportExport
 
             </div><!-- /.mfe-builder-wrap -->
             <?php endif; ?>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div><!-- /.wrap -->
         <?php
     }
@@ -770,10 +768,10 @@ class MFE_ImportExport
                             <option value="error" <?php selected($filter, 'error'); ?>>Errors</option>
                         </select>
                     </form>
-                    <button type="button" class="mfe-btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('mfe-raw-logs-data').value); alert('Logs copied to clipboard!');" style="font-size:12px;padding:6px 12px;">
+                    <button type="button" class="mfe-btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('mfe-raw-logs-data').value); if (typeof mfeAlert === 'function') { mfeAlert('Logs copied to clipboard!', 'Audit Logs', 'success'); } else { alert('Logs copied to clipboard!'); }" style="font-size:12px;padding:6px 12px;">
                         <span class="dashicons dashicons-clipboard" style="font-size:14px;width:14px;height:14px;vertical-align:middle;"></span> Copy Logs
                     </button>
-                    <form method="post" style="margin:0;" onsubmit="return confirm('Are you sure you want to clear all audit logs?');">
+                    <form method="post" style="margin:0;" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Clear Audit Logs', 'Are you sure you want to clear all audit logs?', 'Clear Logs', function() { f.submit(); }); } else if (confirm('Are you sure you want to clear all audit logs?')) { f.submit(); }">
                         <?php wp_nonce_field('mfe_clear_logs_nonce', 'mfe_clear_logs_nonce_field'); ?>
                         <input type="hidden" name="mfe_action" value="clear_logs">
                         <button type="submit" class="mfe-btn-secondary" style="color:#ef4444;border-color:#fca5a5;font-size:12px;padding:6px 12px;">
@@ -878,7 +876,7 @@ class MFE_ImportExport
                                 </li>
                             <?php endforeach; ?>
                         </ul>
-                        <form method="post" onsubmit="return confirm('Convert all detected ACF field groups to native MetaForge field groups?');">
+                        <form method="post" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Convert ACF Field Groups', 'Convert all detected ACF field groups to native MetaForge field groups?', 'Convert Now', function() { f.submit(); }); } else if (confirm('Convert all detected ACF field groups to native MetaForge field groups?')) { f.submit(); }">
                             <?php wp_nonce_field('mfe_migrate_acf_nonce', 'mfe_migrate_nonce_field'); ?>
                             <input type="hidden" name="mfe_action" value="direct_acf_migrate">
                             <button type="submit" class="mfe-btn-primary" style="padding:10px 24px;font-size:14px;">

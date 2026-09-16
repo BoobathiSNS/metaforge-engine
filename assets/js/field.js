@@ -103,12 +103,18 @@ jQuery(document).ready(function ($) {
     var relocateMfeNotices = function() {
         var $topBarNotices = $('.mfe-wrap .mfe-top-bar .notice, .mfe-wrap .mfe-top-bar div.error, .mfe-wrap .mfe-top-bar div.updated, .mfe-wrap .mfe-top-bar div.notice');
         if ($topBarNotices.length > 0) {
-            $('.mfe-wrap').prepend($topBarNotices);
+            if ($('.mfe-nav-header').length > 0) {
+                $('.mfe-nav-header').after($topBarNotices);
+            } else {
+                $('.mfe-wrap').prepend($topBarNotices);
+            }
         }
     };
     
     // Prepend a hidden heading so WordPress core JS targets it instead of headers inside the flex bar
-    $('.mfe-wrap').prepend('<h2 class="screen-reader-text" style="display:none !important;"></h2>');
+    if ($('.mfe-wrap .screen-reader-text').length === 0) {
+        $('.mfe-wrap').prepend('<h2 class="screen-reader-text" style="display:none !important;"></h2>');
+    }
     
     // Run relocation immediately and with delayed timeouts to prevent race conditions
     relocateMfeNotices();
@@ -144,22 +150,19 @@ jQuery(document).ready(function ($) {
     };
 
     /**
-     * Custom Confirm Modal
+     * Custom Confirm Modal Helper
      */
-    window.mfeConfirm = function (title, text, confirmText, isDanger, callback, promptValue, cancelCallback) {
-        promptValue = (promptValue === undefined) ? null : promptValue;
-        cancelCallback = cancelCallback || null;
-
+    function mfeEnsureModal() {
         if (!$('#mfe-confirm-modal').length) {
             $('body').append(
                 '<div id="mfe-confirm-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999999; align-items:center; justify-content:center;">' +
-                '<div style="background:#fff; border-radius:8px; width:340px; box-shadow:0 10px 25px rgba(0,0,0,0.2); overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,Cantarell,\'Helvetica Neue\',sans-serif;">' +
+                '<div style="background:#fff; border-radius:8px; width:440px; max-width:90%; box-shadow:0 10px 25px rgba(0,0,0,0.2); overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,Cantarell,\'Helvetica Neue\',sans-serif;">' +
                 '<div style="padding:20px; text-align:center;">' +
                 '<div id="mfe-confirm-icon-wrap" style="width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 15px;">' +
                 '<span id="mfe-confirm-icon" class="dashicons" style="font-size:24px; width:24px; height:24px;"></span>' +
                 '</div>' +
                 '<h3 id="mfe-confirm-title" style="margin:0 0 10px; font-size:18px; color:#1f2937; font-weight:600;"></h3>' +
-                '<p id="mfe-confirm-text" style="margin:0; color:#4b5563; font-size:14px; line-height:1.4;"></p>' +
+                '<p id="mfe-confirm-text" style="margin:0; color:#4b5563; font-size:14px; line-height:1.5; white-space:pre-line; text-align:left;"></p>' +
                 '<input type="text" id="mfe-confirm-input" style="display:none; width:100%; margin-top:15px; padding:8px 12px; border:1px solid #d1d5db; border-radius:4px; font-size:14px;">' +
                 '</div>' +
                 '<div style="background:#f9fafb; padding:15px 20px; display:flex; justify-content:center; gap:10px; border-top:1px solid #e5e7eb;">' +
@@ -170,13 +173,24 @@ jQuery(document).ready(function ($) {
                 '</div>'
             );
         }
+    }
+
+    /**
+     * Custom Confirm Modal
+     */
+    window.mfeConfirm = function (title, text, confirmText, isDanger, callback, promptValue, cancelCallback) {
+        promptValue = (promptValue === undefined) ? null : promptValue;
+        cancelCallback = cancelCallback || null;
+
+        mfeEnsureModal();
 
         var modal = $('#mfe-confirm-modal');
         var inputField = $('#mfe-confirm-input');
 
+        $('#mfe-confirm-cancel').show();
         $('#mfe-confirm-title').text(title);
         $('#mfe-confirm-text').text(text);
-        $('#mfe-confirm-ok').text(confirmText);
+        $('#mfe-confirm-ok').text(confirmText || 'OK');
 
         if (promptValue !== null) {
             inputField.val(promptValue).show();
@@ -215,6 +229,83 @@ jQuery(document).ready(function ($) {
                 $('#mfe-confirm-ok').click();
             }
         });
+    };
+
+    /**
+     * Custom Alert Modal
+     * Replaces standard browser window.alert with a polished MetaForge modal
+     */
+    window.mfeAlert = function (title, text, type, callback) {
+        if (text === undefined || text === null) {
+            text = title;
+            title = 'MetaForge Engine';
+        }
+        if (typeof type === 'function') {
+            callback = type;
+            type = 'info';
+        }
+        type = type || 'info';
+
+        mfeEnsureModal();
+
+        var modal = $('#mfe-confirm-modal');
+        var inputField = $('#mfe-confirm-input');
+
+        $('#mfe-confirm-cancel').hide();
+        $('#mfe-confirm-title').text(title);
+        $('#mfe-confirm-text').text(text);
+        $('#mfe-confirm-ok').text('OK');
+        inputField.hide().val('');
+
+        var iconWrap = $('#mfe-confirm-icon-wrap');
+        var icon = $('#mfe-confirm-icon');
+        var okBtn = $('#mfe-confirm-ok');
+
+        if (type === 'error') {
+            iconWrap.css({ background: '#fee2e2', color: '#ef4444' });
+            icon.attr('class', 'dashicons dashicons-dismiss');
+            okBtn.css({ background: '#ef4444' });
+        } else if (type === 'warning') {
+            iconWrap.css({ background: '#fef3c7', color: '#d97706' });
+            icon.attr('class', 'dashicons dashicons-warning');
+            okBtn.css({ background: '#d97706' });
+        } else if (type === 'success') {
+            iconWrap.css({ background: '#dcfce7', color: '#10b981' });
+            icon.attr('class', 'dashicons dashicons-yes-alt');
+            okBtn.css({ background: '#10b981' });
+        } else {
+            iconWrap.css({ background: '#eff6ff', color: '#3b82f6' });
+            icon.attr('class', 'dashicons dashicons-info-outline');
+            okBtn.css({ background: '#2563eb' });
+        }
+
+        modal.css('display', 'flex');
+        okBtn.focus();
+
+        okBtn.off('click').on('click', function () {
+            modal.hide();
+            $('#mfe-confirm-cancel').show();
+            $(document).off('keydown.mfeAlert');
+            if (typeof callback === 'function') callback();
+        });
+
+        // Close on ESC or Enter
+        $(document).off('keydown.mfeAlert').on('keydown.mfeAlert', function (e) {
+            if (e.key === 'Escape' || e.key === 'Enter') {
+                $(document).off('keydown.mfeAlert');
+                okBtn.click();
+            }
+        });
+    };
+
+    // Redirect native window.alert to custom mfeAlert on MetaForge pages
+    var _origAlert = window.alert;
+    window.alert = function (message) {
+        if (typeof window.mfeAlert === 'function') {
+            window.mfeAlert('Notice', message, 'info');
+        } else if (typeof _origAlert === 'function') {
+            _origAlert(message);
+        }
     };
 
     // --- COLOR PICKER --------------------------------------------------------

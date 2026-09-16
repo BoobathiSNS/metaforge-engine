@@ -41,13 +41,12 @@
 
 .mfe-wrap {
     overflow-x: hidden;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }
 
 /* --- Top bar --- */
-/*#wpcontent {*/
-/*    padding-left: 0;*/
-/*}*/
-
 .mfe-top-bar {
     position: relative;
     display: flex;
@@ -55,8 +54,15 @@
     justify-content: space-between;
     background: var(--mfe-bg-white);
     border-bottom: 1px solid var(--mfe-border-soft);
-    padding: 12px 20px;
-    /* margin-bottom: 20px; */
+    padding: 12px 28px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+
+@media screen and (max-width: 782px) {
+    .mfe-top-bar {
+        padding: 12px 14px !important;
+    }
 }
 
 /* Sticky top bar for Builder only */
@@ -165,6 +171,14 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    padding: 20px 28px !important;
+    box-sizing: border-box !important;
+}
+
+@media screen and (max-width: 782px) {
+    .mfe-builder-wrap {
+        padding: 16px 14px !important;
+    }
 }
 
 /* --- Card --- */
@@ -510,6 +524,41 @@
 
 .mfe-code-btn:active {
     transform: translateY(0);
+}
+
+/* Disabled states for unsaved fields & buttons */
+.mfe-code-btn:disabled,
+.mfe-code-btn.is-disabled,
+.mfe-duplicate-field:disabled,
+.mfe-duplicate-field.is-disabled {
+    opacity: 0.38 !important;
+    cursor: not-allowed !important;
+    pointer-events: auto !important;
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.mfe-code-btn:disabled:hover,
+.mfe-code-btn.is-disabled:hover,
+.mfe-duplicate-field:disabled:hover,
+.mfe-duplicate-field.is-disabled:hover {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: not-allowed !important;
+}
+
+.mfe-top-bar button:disabled,
+.mfe-top-bar button.is-disabled,
+.mfe-top-bar button[disabled] {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+    pointer-events: auto !important;
 }
 
 /* --- Field body --- */
@@ -2504,51 +2553,10 @@ input[type=radio]:focus {
     justify-content: flex-end;
 }
 
-/* ── 7. Drag handle — 6-dot SVG grip icon ────────────────────── */
-.mfe-group-drag-handle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+/* ── 7. Drag handle reset — SVG handled in title column ────────── */
+.mfe-cell-drag {
     width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    cursor: grab !important;
-    color: #c0c9d3;
-    transition: color 0.15s, background 0.15s;
-    vertical-align: middle;
-    /* Remove dashicons sizing that was making it look like + */
-    font-size: 0 !important;
-    line-height: 0 !important;
-    width: 20px !important;
-    height: 20px !important;
-    position: relative;
-}
-
-/* SVG dots pattern via background */
-.mfe-group-drag-handle::before,
-.mfe-group-drag-handle::after {
-    content: none !important;
-}
-
-.mfe-group-drag-handle {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Ccircle cx='3' cy='2.5' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='7' cy='2.5' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='3' cy='7' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='7' cy='7' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='3' cy='11.5' r='1.5' fill='%23b0bec5'/%3E%3Ccircle cx='7' cy='11.5' r='1.5' fill='%23b0bec5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 10px 16px;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    transition: opacity 0.15s ease-in-out, visibility 0.15s ease-in-out !important;
-}
-
-.mfe-list-form .wp-list-table tbody tr:hover .mfe-group-drag-handle,
-.wp-list-table tbody tr:hover .mfe-group-drag-handle {
-    opacity: 1 !important;
-    visibility: visible !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Ccircle cx='3' cy='2.5' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='7' cy='2.5' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='3' cy='7' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='7' cy='7' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='3' cy='11.5' r='1.5' fill='%232271b1'/%3E%3Ccircle cx='7' cy='11.5' r='1.5' fill='%232271b1'/%3E%3C/svg%3E");
-}
-
-.mfe-group-drag-handle:active {
-    cursor: grabbing !important;
+    flex-shrink: 0;
 }
 
 /* Drag column — compact */
@@ -2595,6 +2603,27 @@ input[type=radio]:focus {
    – Overlap fix, compact rows, tfoot hide, toast
 ══════════════════════════════════════════════════════════════ */
 
+/* ── Views list (All, Trash, etc.) alignment ── */
+.mfe-list-form .subsubsub,
+.mfe-wrap .subsubsub {
+    margin: 8px 0 14px 0 !important;
+    padding: 0 !important;
+    list-style: none;
+    font-size: 13px;
+    color: #64748b;
+    float: none;
+}
+
+.mfe-wrap > .subsubsub {
+    margin: 8px 28px 14px 28px !important;
+}
+
+@media screen and (max-width: 782px) {
+    .mfe-wrap > .subsubsub {
+        margin: 8px 14px 14px 14px !important;
+    }
+}
+
 /* ── A. Non-sticky top bar on list pages (avoids overlap) ────── */
 /* List pages don't need a sticky header – only the builder does */
 .mfe-wrap:has(.mfe-list-form) .mfe-top-bar {
@@ -2640,37 +2669,79 @@ input[type=radio]:focus {
     color: var(--mfe-primary) !important;
 }
 
-/* ── E. Row actions — keep them on-hover only, not permanently ─ */
-.mfe-list-form .wp-list-table .row-actions {
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity 0.15s;
+/* ── E. Row actions — visible without hover ─────────────────── */
+.mfe-wrap .wp-list-table .row-actions,
+.mfe-list-form .wp-list-table .row-actions,
+.mfe-title-content .row-actions,
+.wp-list-table .row-actions {
+    position: static !important;
+    left: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: block !important;
+    margin-top: 5px !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
 }
 
-.mfe-list-form .wp-list-table tr:hover .row-actions {
-    visibility: visible;
-    opacity: 1;
+.mfe-wrap .wp-list-table .row-actions span,
+.mfe-list-form .wp-list-table .row-actions span {
+    display: inline !important;
+    color: #cbd5e1 !important;
 }
 
-/* ── F. Tablenav / Bulk Actions — no overlap, clean spacing ───── */
+.mfe-wrap .wp-list-table .row-actions span a,
+.mfe-list-form .wp-list-table .row-actions span a {
+    color: #2271b1 !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    padding: 0 1px !important;
+    transition: color 0.15s ease !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span a:hover,
+.mfe-list-form .wp-list-table .row-actions span a:hover {
+    color: #135e96 !important;
+    text-decoration: underline !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span.duplicate a,
+.mfe-list-form .wp-list-table .row-actions span.duplicate a {
+    color: #2563eb !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span.delete a,
+.mfe-wrap .wp-list-table .row-actions span.trash a,
+.mfe-list-form .wp-list-table .row-actions span.delete a,
+.mfe-list-form .wp-list-table .row-actions span.trash a {
+    color: #dc2626 !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span.delete a:hover,
+.mfe-wrap .wp-list-table .row-actions span.trash a:hover {
+    color: #b91c1c !important;
+}
+
+/* ── F. Modern List Form & Tablenav ───── */
 .mfe-list-form {
-    border-radius: 0 0 10px 10px;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-top: none;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    padding: 0 0 12px;
-    margin-top: 0;
+    margin-top: 12px;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 }
 
 .mfe-list-form .tablenav.top {
-    padding: 10px 16px 10px !important;
-    background: #f8fafc;
-    border-bottom: 1px solid #f0f4f8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 12px 0 !important;
+    background: transparent !important;
+    border: none !important;
     margin-bottom: 0 !important;
+    height: auto;
 }
 
-/* Remove WP's clearfix float issues */
 .mfe-list-form .tablenav.top::after,
 .mfe-list-form .tablenav.bottom::after {
     content: none !important;
@@ -2679,10 +2750,9 @@ input[type=radio]:focus {
 }
 
 .mfe-list-form .tablenav.bottom {
-    padding: 8px 16px !important;
-    border-top: 1px solid #f0f4f8;
-    background: #f8fafc;
-    border-radius: 0 0 10px 10px;
+    padding: 12px 0 0 !important;
+    border-top: none !important;
+    background: transparent !important;
 }
 
 .mfe-list-form .tablenav.bottom .tablenav-pages {
@@ -2691,14 +2761,192 @@ input[type=radio]:focus {
     justify-content: flex-end;
 }
 
-/* ── G. Drag column — ensure proper width and no overlap ─────── */
-.mfe-list-form .wp-list-table .column-order {
-    width: 32px !important;
-    padding: 10px 6px !important;
+/* ── G. Table Alignment & Cell Layout ─────── */
+.mfe-list-form .wp-list-table {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    border: 1px solid #c3c4c7 !important;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    background: #ffffff;
+    width: 100% !important;
+    table-layout: fixed;
 }
 
-.mfe-list-form .wp-list-table .column-cb {
-    padding: 10px 12px !important;
+.mfe-list-form .wp-list-table thead th {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #dcdcde !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 11px 16px !important;
+    vertical-align: middle !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr {
+    background: #ffffff;
+    transition: background 0.12s ease;
+}
+
+.mfe-list-form .wp-list-table tbody tr:hover {
+    background: #f8fafc !important;
+}
+
+.mfe-list-form .wp-list-table tbody td,
+.mfe-list-form .wp-list-table tbody th {
+    border-bottom: 1px solid #f0f0f1 !important;
+    border-top: none !important;
+    vertical-align: middle !important;
+    padding: 12px 16px !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr:last-child td,
+.mfe-list-form .wp-list-table tbody tr:last-child th {
+    border-bottom: none !important;
+}
+
+/* Checkbox Column */
+.mfe-list-form .wp-list-table th.check-column,
+.mfe-list-form .wp-list-table td.check-column,
+.mfe-list-form .wp-list-table th.column-cb,
+.mfe-list-form .wp-list-table td.column-cb {
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    padding: 12px 0 12px 14px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+.mfe-list-form .wp-list-table .check-column input[type="checkbox"],
+.mfe-list-form .wp-list-table .column-cb input[type="checkbox"] {
+    margin: 0 !important;
+    vertical-align: middle !important;
+}
+
+/* Title Column & Inline Drag Handle */
+.mfe-list-form .wp-list-table th.column-title,
+.mfe-list-form .wp-list-table td.column-title {
+    width: 35% !important;
+    text-align: left !important;
+}
+
+.mfe-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.mfe-group-drag-handle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 18px !important;
+    height: 20px !important;
+    color: #94a3b8 !important;
+    cursor: grab !important;
+    flex-shrink: 0 !important;
+    margin-top: 2px !important;
+    border-radius: 4px !important;
+    background: transparent !important;
+    background-image: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 0.15s ease, visibility 0.15s ease, color 0.15s ease, background 0.15s ease !important;
+    position: static !important;
+    top: auto !important;
+}
+
+.mfe-group-drag-handle svg {
+    display: block !important;
+    width: 10px !important;
+    height: 16px !important;
+    fill: currentColor !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr:hover .mfe-group-drag-handle,
+.wp-list-table tbody tr:hover .mfe-group-drag-handle {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    color: #64748b !important;
+}
+
+.mfe-list-form .wp-list-table tbody tr:hover .mfe-group-drag-handle:hover,
+.wp-list-table tbody tr:hover .mfe-group-drag-handle:hover {
+    color: #2271b1 !important;
+    background: #e2e8f0 !important;
+}
+
+.mfe-group-drag-handle:active {
+    cursor: grabbing !important;
+}
+
+.mfe-title-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.mfe-title-content strong a,
+.mfe-title-content .row-title {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    text-decoration: none !important;
+    transition: color 0.15s ease;
+}
+
+.mfe-title-content strong a:hover,
+.mfe-title-content .row-title:hover {
+    color: #2271b1 !important;
+}
+
+/* Key Column */
+.mfe-list-form .wp-list-table th.column-key,
+.mfe-list-form .wp-list-table td.column-key {
+    width: 24% !important;
+    text-align: left !important;
+}
+
+.mfe-list-form .wp-list-table td.column-key code {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+}
+
+/* Location Column */
+.mfe-list-form .wp-list-table th.column-post_type,
+.mfe-list-form .wp-list-table td.column-post_type {
+    width: 25% !important;
+    text-align: left !important;
+}
+
+.mfe-location-tag {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 2.5px 9px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 500;
+    margin: 2px 4px 2px 0;
+    line-height: 1.4;
+    border: 1px solid #bae6fd;
+}
+
+/* Fields Column */
+.mfe-list-form .wp-list-table th.column-fields,
+.mfe-list-form .wp-list-table td.column-fields {
+    width: 16% !important;
+    text-align: left !important;
 }
 
 /* ── H. Drag success toast notification ───────────────────────── */
@@ -2776,16 +3024,6 @@ input[type=radio]:focus {
 
 .mfe-search-wrap {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-}
-
-.mfe-group-drag-handle {
-    opacity: 1;
-    transition: opacity 0.15s;
-    top: -13px;
-}
-
-tr:hover .mfe-group-drag-handle {
-    opacity: 1;
 }
 
 input[type=checkbox]:focus,
@@ -2903,3 +3141,738 @@ input:checked+.mfe-slider:before { transform: translateX(24px); }
 .mfe-item-id { color:#94a3b8; font-size:11px; margin-left:8px; font-weight:normal; }
 .mfe-sortable-item.sortable-ghost { opacity:0.4; background:#e2e8f0; }
 .mfe-no-items { padding:40px; text-align:center; color:#64748b; }
+
+/* ============================================================
+   MetaForge Modern Navigation & UI Style Framework
+   ============================================================ */
+
+/* ── Top Dark Navigation Header Bar ── */
+/* ── Top Dark Navigation Header Bar (Sales Site Palette) ── */
+/* 1. Reset #wpcontent & #wpbody-content padding on MetaForge admin pages
+      so the dark navigation header sits completely flush against the
+      WordPress admin sidebar (expanded, folded/auto-folded, or mobile)
+      with zero white gap on the left. */
+#wpcontent:has(.mfe-wrap),
+body.toplevel_page_metaforge #wpcontent,
+body[class*="page_metaforge"] #wpcontent,
+body[class*="page_mfe_"] #wpcontent,
+body.auto-fold[class*="page_metaforge"] #wpcontent,
+body.auto-fold[class*="page_mfe_"] #wpcontent,
+body.folded[class*="page_metaforge"] #wpcontent,
+body.folded[class*="page_mfe_"] #wpcontent,
+body:has(.mfe-wrap) #wpcontent {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+#wpbody-content:has(.mfe-wrap),
+body.toplevel_page_metaforge #wpbody-content,
+body[class*="page_metaforge"] #wpbody-content,
+body[class*="page_mfe_"] #wpbody-content,
+body:has(.mfe-wrap) #wpbody-content {
+    padding-bottom: 40px;
+    float: none !important;
+}
+
+/* 2. Reset .wrap.mfe-wrap to span 100% width with 0 margins */
+html body.wp-admin .wrap.mfe-wrap,
+html body.wp-admin .mfe-wrap,
+body.auto-fold .wrap.mfe-wrap,
+body.auto-fold .mfe-wrap,
+body.folded .wrap.mfe-wrap,
+body.folded .mfe-wrap,
+.wrap.mfe-wrap,
+.mfe-wrap {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* 3. Top Dark Navigation Header Bar */
+.mfe-nav-header {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #060914 !important;
+    background-image: linear-gradient(180deg, #0d1428 0%, #060914 100%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 0 28px !important;
+    min-height: 76px !important;
+    height: 76px !important;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box !important;
+    position: relative;
+    z-index: 99;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+@media screen and (max-width: 782px) {
+    .mfe-nav-header {
+        padding: 0 14px !important;
+        min-height: 60px !important;
+        height: auto !important;
+    }
+}
+
+.mfe-nav-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 76px;
+    height: 76px;
+}
+
+.mfe-nav-header-left {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+/* ── Brand Logo & PRO Badge ── */
+.mfe-header-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    padding: 0;
+    border-radius: 10px;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.mfe-header-brand:hover {
+    transform: scale(1.06);
+}
+
+.mfe-brand-logo-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mfe-brand-logo-img {
+    height: 50px !important;
+    width: 50px !important;
+    object-fit: contain;
+    border-radius: 10px;
+    display: block;
+    filter: drop-shadow(0 0 14px rgba(124, 58, 237, 0.65));
+}
+
+.mfe-brand-pro-pill {
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%) !important;
+    color: #ffffff !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.6px;
+    padding: 2.5px 7px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 2px 10px rgba(124, 58, 237, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    line-height: 1;
+    pointer-events: none;
+    text-transform: uppercase;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+}
+
+/* ── Nav Tabs ── */
+.mfe-main-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mfe-main-nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #8da2b5 !important;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 8px;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    line-height: 1.4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+}
+
+.mfe-main-nav-item .dashicons {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+    color: inherit;
+}
+
+.mfe-main-nav-item:hover {
+    color: #f0f4f8 !important;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.mfe-main-nav-item.is-active {
+    color: #ffffff !important;
+    background: rgba(124, 58, 237, 0.22) !important;
+    border-color: rgba(124, 58, 237, 0.45) !important;
+    box-shadow: 0 0 16px rgba(124, 58, 237, 0.25);
+    font-weight: 600;
+}
+
+/* ── "Further" / "More" Dropdown ── */
+.mfe-main-nav-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.mfe-dropdown-arrow {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
+    margin-left: 2px;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mfe-main-nav-dropdown:hover .mfe-dropdown-arrow,
+.mfe-main-nav-dropdown.is-open .mfe-dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.mfe-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 220px;
+    background: #0a0f1e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(124, 58, 237, 0.18);
+    padding: 6px 0;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top left;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s ease;
+    pointer-events: none;
+}
+
+/* Invisible bridge so mouse hover doesn't drop across the gap */
+.mfe-dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: transparent;
+}
+
+.mfe-main-nav-dropdown.is-open .mfe-dropdown-menu,
+.mfe-main-nav-dropdown:hover .mfe-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.mfe-dropdown-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    color: #8da2b5 !important;
+    text-decoration: none !important;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.mfe-dropdown-link .dashicons {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    color: #63b3ed;
+}
+
+.mfe-dropdown-link:hover {
+    color: #ffffff !important;
+    background: rgba(124, 58, 237, 0.22) !important;
+}
+
+.mfe-dropdown-link.is-active {
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    font-weight: 600;
+}
+
+/* ── Header Right: Pro CTA & Brand ── */
+.mfe-nav-header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.mfe-btn-pro-cta {
+    background: linear-gradient(135deg, #3b82f6 0%, #7c3aed 100%) !important;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 14px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    letter-spacing: 0.01em;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.mfe-btn-pro-cta:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 22px rgba(124, 58, 237, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    opacity: 1;
+}
+
+.mfe-pro-sparkle {
+    font-size: 13px;
+    color: #ffd700;
+    display: inline-block;
+    animation: mfeSparkleAnim 2s ease-in-out infinite alternate;
+}
+
+@keyframes mfeSparkleAnim {
+    0% { transform: scale(0.9) rotate(0deg); opacity: 0.85; }
+    100% { transform: scale(1.2) rotate(15deg); opacity: 1; }
+}
+
+.mfe-pro-badge-tag {
+    background: rgba(255, 255, 255, 0.22);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    letter-spacing: 0.2px;
+}
+
+.mfe-pro-active-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    color: #34d399 !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+}
+
+.mfe-pro-dot {
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #10b981;
+}
+
+.mfe-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #8da2b5;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+}
+
+.mfe-brand-badge:hover {
+    color: #ffffff;
+    opacity: 1;
+}
+
+.mfe-brand-badge:hover .mfe-brand-name {
+    color: #ffffff;
+}
+
+.mfe-brand-icon {
+    color: #38bdf8;
+    flex-shrink: 0;
+}
+
+.mfe-brand-name {
+    color: #8da2b5;
+    font-size: 13px;
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
+
+/* ── Sub Header (Title + Inline Add New) Spacing ── */
+.mfe-sub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px !important;
+    margin-bottom: 18px !important;
+    padding: 0 28px !important;
+    box-sizing: border-box;
+}
+
+.mfe-sub-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.mfe-page-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1d2327;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+}
+
+.mfe-btn-add-new {
+    background: #2271b1;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    border-radius: 5px;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #2271b1;
+    transition: all 0.15s ease;
+    line-height: 1.4;
+}
+
+.mfe-btn-add-new .dashicons {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+}
+
+.mfe-btn-add-new:hover {
+    background: #135e96;
+    border-color: #135e96;
+}
+
+.mfe-sub-header-right {
+    display: flex;
+    align-items: center;
+}
+
+.mfe-sub-header-right .mfe-search-wrap {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 34px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+}
+
+.mfe-sub-header-right .mfe-search-wrap:focus-within {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+}
+
+.mfe-sub-header-right .mfe-search-icon {
+    padding: 0 8px 0 10px;
+    color: #8c8f94;
+    display: flex;
+    align-items: center;
+}
+
+.mfe-sub-header-right .mfe-search-wrap input[type="search"] {
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    font-size: 13px;
+    padding: 0 8px;
+    height: 100%;
+    width: 180px;
+    color: #1d2327;
+}
+
+.mfe-sub-header-right .mfe-search-wrap input[type="search"]::placeholder {
+    color: #8c8f94;
+}
+
+.mfe-sub-header-right .mfe-search-wrap button[type="submit"] {
+    background: #2271b1;
+    color: #ffffff;
+    border: none;
+    border-left: 1px solid #135e96;
+    padding: 0 14px;
+    height: 100%;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.mfe-sub-header-right .mfe-search-wrap button[type="submit"]:hover {
+    background: #135e96;
+}
+
+.mfe-list-form {
+    padding: 0 28px !important;
+    box-sizing: border-box;
+}
+
+.mfe-wrap .notice,
+.mfe-wrap div.updated,
+.mfe-wrap div.error {
+    margin-left: 28px !important;
+    margin-right: 28px !important;
+    margin-top: 14px !important;
+}
+
+.mfe-admin-footer {
+    padding: 24px 28px 16px 28px !important;
+    box-sizing: border-box;
+}
+
+/* ── Community / Newsletter Banner (Free version) ── */
+.mfe-community-banner {
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-top: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+    position: relative;
+}
+
+.mfe-banner-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1d2327;
+    margin-bottom: 3px;
+}
+
+.mfe-banner-desc {
+    font-size: 12.5px;
+    color: #50575e;
+    margin-bottom: 3px;
+}
+
+.mfe-banner-sub {
+    font-size: 11.5px;
+    color: #646970;
+}
+
+.mfe-banner-sub a {
+    color: #2271b1;
+    text-decoration: none;
+}
+
+.mfe-banner-form-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.mfe-banner-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mfe-banner-input {
+    height: 32px;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    padding: 0 10px;
+    font-size: 13px;
+    width: 220px;
+    background: #ffffff;
+}
+
+.mfe-banner-btn {
+    height: 32px;
+    line-height: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    background: #2271b1;
+    border-color: #2271b1;
+    color: #ffffff;
+    padding: 0 14px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.mfe-banner-dismiss {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    line-height: 1;
+    color: #8c8f94;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+}
+
+.mfe-banner-dismiss:hover {
+    color: #1d2327;
+    background: #f0f0f1;
+}
+
+/* ── Empty State Card ── */
+.mfe-empty-card {
+    background: #ffffff;
+    border: 1px solid #c3c4c7;
+    border-radius: 8px;
+    padding: 64px 24px;
+    text-align: center;
+    margin: 16px 28px 24px 28px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+@media screen and (max-width: 782px) {
+    .mfe-empty-card {
+        margin: 16px 14px 24px 14px !important;
+    }
+}
+
+.mfe-empty-glyph-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    border: 1.5px dashed #c3c4c7;
+    border-radius: 30px;
+    padding: 8px 24px;
+    margin-bottom: 22px;
+    color: #8c8f94;
+    line-height: 1;
+}
+
+.mfe-glyph-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #8c8f94;
+}
+
+.mfe-glyph-text {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.mfe-glyph-infinity {
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.mfe-glyph-icon.dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.mfe-empty-heading {
+    font-size: 21px;
+    font-weight: 600;
+    color: #1d2327;
+    margin: 0 0 10px 0;
+}
+
+.mfe-empty-desc {
+    font-size: 13.5px;
+    color: #646970;
+    line-height: 1.5;
+    max-width: 520px;
+    margin: 0 auto 24px auto;
+}
+
+.mfe-empty-action {
+    margin-bottom: 24px;
+}
+
+.mfe-btn-cta-large {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #2271b1;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    padding: 8px 22px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid #2271b1;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.mfe-btn-cta-large:hover {
+    background: #135e96;
+    border-color: #135e96;
+}
+
+.mfe-empty-footer {
+    font-size: 13px;
+    color: #646970;
+}
+
+.mfe-empty-footer a {
+    color: #2271b1;
+    text-decoration: underline;
+}
+
+/* ── Admin Page Footer ── */
+.mfe-admin-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px 16px 28px !important;
+    box-sizing: border-box !important;
+    margin-top: 40px;
+    border-top: 1px solid #dcdcde;
+    font-size: 12px;
+    color: #646970;
+}
+
+.mfe-footer-left a,
+.mfe-footer-right a {
+    color: #2271b1;
+    text-decoration: none;
+}
+
+.mfe-footer-left a:hover,
+.mfe-footer-right a:hover {
+    text-decoration: underline;
+}
+
+.mfe-version {
+    color: #50575e;
+    font-weight: 600;
+}
+

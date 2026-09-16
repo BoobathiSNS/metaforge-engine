@@ -103,38 +103,42 @@ class MFE_PostTypeManager
         require_once MFE_PATH . 'admin/PostTypeListTable.php';
         $list_table = new MFE_PostTypeListTable();
         $list_table->prepare_items();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
+        $is_empty = empty($list_table->items) && empty($search_val);
         ?>
         <div class="wrap mfe-wrap">
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>Post Types</h1>
-                </div>
-                <div class="mfe-top-bar-center">
-                    <form method="get" class="mfe-search-form">
-                        <input type="hidden" name="page" value="mfe_post_types">
-                        <div class="mfe-search-wrap">
-                            <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                            <?php
-                            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI search field.
-                            $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-                            ?>
-                            <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search post types...">
-                            <button type="submit">Search</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="mfe-top-bar-right">
-                    <a href="?page=mfe_post_types&action=add" class="mfe-btn-primary">
-                        <span class="dashicons dashicons-plus-alt2"></span> Add New
-                    </a>
-                </div>
-            </div>
+            <?php MFE_AdminHeader::render_top_bar('post_types'); ?>
 
-            <form method="get" class="mfe-list-form">
+            <?php
+            ob_start();
+            ?>
+            <form method="get" class="mfe-search-form" style="width:260px;">
                 <input type="hidden" name="page" value="mfe_post_types">
-                <?php wp_nonce_field('mfe_bulk_post_types', 'mfe_bulk_post_types_nonce'); ?>
-                <?php $list_table->display(); ?>
+                <div class="mfe-search-wrap">
+                    <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+                    <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>" placeholder="Search post types...">
+                    <button type="submit">Search</button>
+                </div>
             </form>
+            <?php
+            $search_html = ob_get_clean();
+
+            MFE_AdminHeader::render_sub_header('Post Types', admin_url('admin.php?page=mfe_post_types&action=add'), $search_html);
+            ?>
+
+            <?php if ($is_empty): ?>
+                <?php MFE_AdminHeader::render_empty_state('post_types', admin_url('admin.php?page=mfe_post_types&action=add')); ?>
+            <?php else: ?>
+                <form method="get" class="mfe-list-form">
+                    <input type="hidden" name="page" value="mfe_post_types">
+                    <?php wp_nonce_field('mfe_bulk_post_types', 'mfe_bulk_post_types_nonce'); ?>
+                    <?php $list_table->views(); ?>
+                    <?php $list_table->display(); ?>
+                </form>
+            <?php endif; ?>
+
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -253,6 +257,7 @@ class MFE_PostTypeManager
         $is_edit = $index !== null;
         ?>
         <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('post_types'); ?>
             <form method="post">
                 <?php wp_nonce_field('mfe_save_cpt_action', 'mfe_save_cpt_nonce'); ?>
 
@@ -400,6 +405,7 @@ class MFE_PostTypeManager
                     </div>
                 </div>
             </form>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }

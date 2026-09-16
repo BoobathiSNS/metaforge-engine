@@ -16,16 +16,9 @@ jQuery(document).ready(function ($) {
         checkScroll();
     }
 
-    // --- PREVENT DOUBLE FORM SUBMISSIONS ---
-    $('#mfe-group-form').on('submit', function () {
-        var $form = $(this);
-        if ($form.data('submitted') === true) {
-            return false;
-        }
-        $form.data('submitted', true);
-        var $btn = $form.find('.mfe-top-bar-right button[type="submit"]');
-        $btn.prop('disabled', true).css('opacity', '0.7');
-        $btn.html('<span class="dashicons dashicons-update mfe-spin" style="font-size:15px; width:15px; height:15px; margin-top:1px; margin-right:4px;"></span> Saving...');
+    // Cache initial field types to detect changes safely
+    $('.mfe-type-input').each(function () {
+        $(this).data('prev-val', $(this).val());
     });
 
     /**
@@ -53,10 +46,9 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    // --- IMAGE RETURN FORMAT toggle (builder) --------------------------------
-    $(document).on('change', '.mfe-type-input', function () {
-        var wrap = $(this).closest('.mfe-field-wrap');
-        var type = $(this).val();
+    function mfeApplyTypeInputUI(selectElem) {
+        var wrap = $(selectElem).closest('.mfe-field-wrap');
+        var type = $(selectElem).val();
         var body = wrap.children('.mfe-field-body');
         var tabGeneral = body.children('.mfe-tab-general');
         var tabPresentation = body.children('.mfe-tab-presentation');
@@ -101,7 +93,7 @@ jQuery(document).ready(function ($) {
         var layoutSelect = tabPresentation.find('select[name$="[layout]"]');
         layoutSelect.val(['radio', 'checkbox', 'true_false'].indexOf(type) !== -1 ? 'horizontal' : 'vertical');
 
-        var text = $(this).find('option:selected').text();
+        var text = $(selectElem).find('option:selected').text();
         var icons = {
             text: 'dashicons-editor-textcolor', textarea: 'dashicons-editor-paragraph',
             image: 'dashicons-format-image', file: 'dashicons-paperclip',
@@ -129,6 +121,82 @@ jQuery(document).ready(function ($) {
         } else {
             badge.removeClass('mfe-badge-endpoint').css({ 'background': '', 'color': '', 'border': '' });
         }
+    }
+
+    function mfeSafeConfirm(title, text, confirmText, callback, cancelCallback) {
+        if (typeof window.mfeConfirm === 'function') {
+            window.mfeConfirm(title, text, confirmText, true, callback, null, cancelCallback);
+        } else {
+            var res = window.confirm(title + '\n\n' + text);
+            if (res) {
+                if (typeof callback === 'function') callback();
+            } else {
+                if (typeof cancelCallback === 'function') cancelCallback();
+            }
+        }
+    }
+
+    function mfeAlert(message, title, type, callback) {
+        if (typeof window.mfeAlert === 'function') {
+            window.mfeAlert(title || 'MetaForge Engine', message, type || 'info', callback);
+        } else {
+            alert(message);
+            if (typeof callback === 'function') callback();
+        }
+    }
+    window.mfeAlert = window.mfeAlert || mfeAlert;
+    window.mfeSafeConfirm = window.mfeSafeConfirm || mfeSafeConfirm;
+
+    $(document).on('focus mousedown', '.mfe-type-input', function () {
+        var val = $(this).val();
+        if (!$(this).data('prev-val')) {
+            $(this).data('prev-val', val);
+        }
+        if (!$(this).attr('data-original-type')) {
+            $(this).attr('data-original-type', val);
+        }
+    });
+
+    $(document).on('change', '.mfe-type-input', function () {
+        var $select = $(this);
+        var prevVal = $select.data('prev-val') || $select.attr('data-original-type');
+        var newVal = $select.val();
+        var isProInactive = $select.attr('data-pro-inactive') === '1';
+        var wrap = $select.closest('.mfe-field-wrap');
+        var hasSubFields = wrap.find('.mfe-sub-field-row').length > 0;
+        var hasLayouts = wrap.find('.mfe-fc-layout-block').length > 0;
+
+        var isDangerousChange = (prevVal && prevVal !== newVal) && (
+            isProInactive ||
+            ['repeater', 'flexible_content'].indexOf(prevVal) !== -1 ||
+            ((hasSubFields || hasLayouts) && ['repeater', 'flexible_content', 'group'].indexOf(newVal) === -1)
+        );
+
+        if (isDangerousChange) {
+            var prevLabel = (prevVal || 'repeater').charAt(0).toUpperCase() + (prevVal || 'repeater').slice(1);
+            var title = isProInactive ? 'MetaForge Pro Deactivated' : 'Layout Structure Warning';
+            var msg = isProInactive
+                ? 'MetaForge Pro is currently deactivated.\n\nChanging this field type away from ' + prevLabel + ' to ' + newVal + ' will permanently remove all nested layout sub-fields and break existing layouts.\n\nAre you sure you want to change this field type?'
+                : 'Changing this field type away from ' + prevLabel + ' to ' + newVal + ' will permanently delete all nested sub-fields and layout blocks.\n\nAre you sure you want to change this field type?';
+
+            mfeSafeConfirm(
+                title,
+                msg,
+                'Change Field Type',
+                function () {
+                    $select.data('prev-val', newVal);
+                    mfeApplyTypeInputUI($select);
+                },
+                function () {
+                    $select.val(prevVal);
+                    $select.data('prev-val', prevVal);
+                }
+            );
+            return;
+        }
+
+        $select.data('prev-val', newVal);
+        mfeApplyTypeInputUI($select);
     });
 
     $(document).on('change', '.mfe-tab-endpoint-checkbox', function () {
@@ -256,8 +324,15 @@ jQuery(document).ready(function ($) {
 
     // --- DUPLICATE FIELD -----------------------------------------------------
     window.mfeDuplicateField = function (btn, event) {
-        if (event) event.stopPropagation();
-        var row = $(btn).closest('.mfe-field-row, .mfe-sub-field-row');
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        var $btn = $(btn);
+        if ($btn.is(':disabled') || $btn.prop('disabled') || $btn.hasClass('is-disabled')) {
+            return false;
+        }
+        var row = $btn.closest('.mfe-field-row, .mfe-sub-field-row');
         var list = row.parent();
         var currentLabel = row.find('.mfe-label-input').first().val() || 'New Field';
         var currentName = row.find('.mfe-name-input').first().val() || 'new_field';
@@ -323,6 +398,19 @@ jQuery(document).ready(function ($) {
                         });
                     }
                 });
+
+                // Disabled options on unsaved duplicated clone until field group is saved
+                clone.find('.mfe-code-btn')
+                    .prop('disabled', true)
+                    .attr('disabled', 'disabled')
+                    .addClass('is-disabled')
+                    .attr('title', 'Save field group first to view PHP code');
+
+                clone.find('.mfe-duplicate-field')
+                    .prop('disabled', true)
+                    .attr('disabled', 'disabled')
+                    .addClass('is-disabled')
+                    .attr('title', 'Save field group first to duplicate');
 
                 row.after(clone);
 
@@ -417,7 +505,12 @@ jQuery(document).ready(function ($) {
         var list = $btn.closest('.mfe-sub-fields-table').children('.mfe-sf-list');
         var subIndex = list.children('.mfe-field-row, .mfe-sub-field-row').length;
         var template = $('#mfe-field-template').html().replace(/MFE_FIELD_PREFIX/g, prefix + '[' + subIndex + ']').replace(/MFE_INDEX/g, subIndex + 1);
-        list.append(template);
+        var $newSubRow = $(template);
+        $newSubRow.find('.mfe-code-btn, .mfe-duplicate-field')
+            .prop('disabled', true)
+            .attr('disabled', 'disabled')
+            .addClass('is-disabled');
+        list.append($newSubRow);
         mfeInitSubfieldSortables();
         $(document).trigger('mfe:subfield-added');
         mfeRenumberFields(list);
@@ -428,7 +521,12 @@ jQuery(document).ready(function ($) {
         if (!container.length) return;
         var index = container.children('.mfe-field-row, .mfe-sub-field-row').length;
         var template = $('#mfe-field-template').html().replace(/MFE_FIELD_PREFIX/g, 'fields[' + index + ']').replace(/MFE_INDEX/g, index + 1);
-        container.append(template);
+        var $newRow = $(template);
+        $newRow.find('.mfe-code-btn, .mfe-duplicate-field')
+            .prop('disabled', true)
+            .attr('disabled', 'disabled')
+            .addClass('is-disabled');
+        container.append($newRow);
         if (typeof window.mfeRefreshMainSortable === 'function') window.mfeRefreshMainSortable();
         mfeRenumberFields(container);
     };
@@ -957,7 +1055,7 @@ jQuery(document).ready(function ($) {
     $(document).on('click', '.mfe-remove-location-rule', function () {
         var g = $(this).closest('.mfe-location-rule-group');
         if ($('.mfe-rule-group').length === 1) {
-            alert('You must have at least one location rule.');
+            mfeAlert('You must have at least one location rule.', 'Location Rules', 'warning');
             return;
         }
         $(this).closest('.mfe-rule-group').remove();
@@ -1019,6 +1117,42 @@ jQuery(document).ready(function ($) {
     $(document).on('submit', '#mfe-group-form', function (e) {
         var $form = $(this);
 
+        // Check if any layout fields were changed
+        var changedLayoutFields = [];
+        $form.find('.mfe-type-input').each(function () {
+            var $inp = $(this);
+            var orig = $inp.attr('data-original-type') || $inp.data('prev-val');
+            var curr = $inp.val();
+            var isProInactive = $inp.attr('data-pro-inactive') === '1';
+            var wasLayout = ['repeater', 'flexible_content'].indexOf(orig) !== -1;
+
+            if (orig && curr && orig !== curr && (isProInactive || wasLayout)) {
+                var fieldLabel = $inp.closest('.mfe-field-wrap').find('.mfe-label-input').first().val() || orig;
+                changedLayoutFields.push(fieldLabel + ' (' + orig + ' → ' + curr + ')');
+            }
+        });
+
+        if (changedLayoutFields.length > 0 && !$form.data('pro-warn-confirmed')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var title = 'Warning: Layout Fields Modified';
+            var msg = 'The following layout field(s) were changed:\n\n• ' + changedLayoutFields.join('\n• ') + '\n\nSaving now will permanently delete their sub-fields and layout blocks.\n\nDo you want to save anyway?';
+
+            mfeSafeConfirm(
+                title,
+                msg,
+                'Save Anyway',
+                function () {
+                    $form.data('pro-warn-confirmed', true);
+                    $form.submit();
+                },
+                function () {
+                    $form.data('pro-warn-confirmed', false);
+                }
+            );
+            return false;
+        }
+
         // 1. Basic Group Info
         var data = {
             group_name: $('input[name="group_name"]').val(),
@@ -1061,7 +1195,7 @@ jQuery(document).ready(function ($) {
                     label: $tabGeneral.find('.mfe-label-input').first().val(),
                     name: $tabGeneral.find('.mfe-name-input').first().val(),
                     image_return_format: $tabGeneral.find('input[name$="[image_return_format]"]:checked').val(),
-                    options: $tabGeneral.find('.mfe-choices-textarea').val(),
+                    options: $tabGeneral.children('.mfe-options-row').find('.mfe-choices-textarea').val() || '',
                     taxonomy_slug: $tabGeneral.find('select[name$="[taxonomy_slug]"]').val(),
                     dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val(),
                     appearance: $tabGeneral.find('select[name$="[appearance]"]').val(),
@@ -1131,6 +1265,15 @@ jQuery(document).ready(function ($) {
         // 4. Inject into hidden field
         $('#mfe_group_json').val(JSON.stringify(data));
 
+        // Prevent double form submissions once validated
+        if ($form.data('submitted') === true) {
+            return false;
+        }
+        $form.data('submitted', true);
+        var $btn = $form.find('.mfe-top-bar-right button[type="submit"]');
+        $btn.prop('disabled', true).css('opacity', '0.7');
+        $btn.html('<span class="dashicons dashicons-update mfe-spin" style="font-size:15px; width:15px; height:15px; margin-top:1px; margin-right:4px;"></span> Saving...');
+
         // Note: We keep the original inputs named for now just in case, 
         // but PHP will prefer the JSON payload if present.
         return true;
@@ -1158,6 +1301,35 @@ jQuery(document).ready(function ($) {
         var icon = b.find('.dashicons');
         icon.removeClass('dashicons-admin-page').addClass('dashicons-yes-alt').css('color', '#10b981');
         setTimeout(function () { icon.removeClass('dashicons-yes-alt').addClass('dashicons-admin-page').css('color', ''); }, 1200);
+    });
+
+    $(document).on('click', '.mfe-sync-layouts-btn', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $btn = $(this);
+        var $row = $btn.closest('.mfe-field-row, .mfe-sub-field-row');
+        var $list = $row.parent();
+        var $textarea = $row.find('.mfe-choices-textarea').first();
+
+        var choices = [];
+        $list.children('.mfe-field-row, .mfe-sub-field-row').each(function () {
+            var $sibling = $(this);
+            if ($sibling.is($row)) return;
+            var sName = $sibling.find('.mfe-name-input').first().val();
+            var sLabel = $sibling.find('.mfe-label-input').first().val() || sName;
+            if (sName) {
+                choices.push(sName + ' : ' + sLabel);
+            }
+        });
+
+        if (choices.length > 0) {
+            $textarea.val(choices.join('\n')).trigger('input');
+            var origText = $btn.html();
+            $btn.html('<span class="dashicons dashicons-yes" style="font-size:13px;width:13px;height:13px;margin-top:2px;color:#10b981;"></span> Synced (' + choices.length + ')');
+            setTimeout(function () { $btn.html(origText); }, 2000);
+        } else {
+            mfeAlert('No sibling layout fields found to sync from.', 'Layout Sync', 'info');
+        }
     });
 
     // --- AI LAYOUT GENERATOR ------------------------------------------------
@@ -1263,7 +1435,7 @@ jQuery(document).ready(function ($) {
                     label: $tabGeneral.find('.mfe-label-input').first().val(),
                     name: $tabGeneral.find('.mfe-name-input').first().val(),
                     image_return_format: $tabGeneral.find('input[name$="[image_return_format]"]:checked').val(),
-                    options: $tabGeneral.find('.mfe-choices-textarea').val(),
+                    options: $tabGeneral.children('.mfe-options-row').find('.mfe-choices-textarea').val() || '',
                     taxonomy_slug: $tabGeneral.find('select[name$="[taxonomy_slug]"]').val(),
                     dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val(),
                     appearance: $tabGeneral.find('select[name$="[appearance]"]').val(),
@@ -1359,7 +1531,7 @@ jQuery(document).ready(function ($) {
         var groupName = $('input[name="group_name"]').val() ? $('input[name="group_name"]').val().trim() : '';
 
         if (!prompt && !groupName) {
-            alert('Please enter a prompt or a group name first.');
+            mfeAlert('Please enter a prompt or a group name first.', 'AI Assistant', 'warning');
             return;
         }
 
@@ -1574,7 +1746,7 @@ jQuery(document).ready(function ($) {
         // Bind import button
         bubble.find('#mfe-json-import-btn').on('click', function () {
             var json = bubble.find('#mfe-json-paste').val().trim();
-            if (!json) { alert('Please paste your JSON first.'); return; }
+            if (!json) { mfeAlert('Please paste your JSON first.', 'AI Layout Generator', 'warning'); return; }
             mfeDoImportJson(json, bubble);
         });
 
@@ -1684,7 +1856,7 @@ jQuery(document).ready(function ($) {
             var selectFld = bubble.find('#mfe-wiz-select').val().trim() || 'layout_type';
             var extra = bubble.find('#mfe-wiz-extra').val().trim();
 
-            if (!layouts) { alert('Please enter at least one layout type.'); return; }
+            if (!layouts) { mfeAlert('Please enter at least one layout type.', 'AI Flexible Layout', 'warning'); return; }
 
             // Build the structured prompt
             var lines = layouts.split('\n').filter(function (l) { return l.trim(); });
@@ -1757,7 +1929,7 @@ jQuery(document).ready(function ($) {
             var layoutName = bubble.find('#mfe-wiz-fresh-layout').val().trim();
             var extra = bubble.find('#mfe-wiz-fresh-extra').val().trim();
 
-            if (!layoutName && !extra) { alert('Please provide a layout name or field context.'); return; }
+            if (!layoutName && !extra) { mfeAlert('Please provide a layout name or field context.', 'AI Layout Assistant', 'warning'); return; }
 
             // Auto fill the global group name if provided
             if (groupName) {
@@ -1915,7 +2087,7 @@ jQuery(document).ready(function ($) {
             label: $tabGeneral.find('.mfe-label-input').first().val() || '',
             name: $tabGeneral.find('.mfe-name-input').first().val() || '',
             image_return_format: $tabGeneral.find('input[name$="[image_return_format]"]:checked').val() || 'array',
-            options_raw: $tabGeneral.find('.mfe-choices-textarea').val() || '',
+            options_raw: $tabGeneral.children('.mfe-options-row').find('.mfe-choices-textarea').val() || '',
             taxonomy_slug: $tabGeneral.find('select[name$="[taxonomy_slug]"]').val() || '',
             dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val() || '',
             appearance: $tabGeneral.find('select[name$="[appearance]"]').val() || 'select',
@@ -1999,14 +2171,21 @@ jQuery(document).ready(function ($) {
     }
 
     window.mfeShowCode = function (btn, event) {
-        if (event) event.stopPropagation();
-        var $row = $(btn).closest('.mfe-field-wrap');
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        var $btn = $(btn);
+        if ($btn.is(':disabled') || $btn.prop('disabled') || $btn.hasClass('is-disabled')) {
+            return false;
+        }
+        var $row = $btn.closest('.mfe-field-wrap');
 
         // Build live field data from DOM instead of stale attribute
         var fieldData = mfeBuildLiveFieldData($row);
 
         if (!fieldData || !fieldData.name) {
-            alert('Error: Field data not found. Please enter a field name first.');
+            mfeAlert('Error: Field data not found. Please enter a field name first.', 'Field Error', 'error');
             return;
         }
 
@@ -2099,6 +2278,10 @@ jQuery(document).ready(function ($) {
     };
 
     window.mfeShowGroupCode = function () {
+        var $topBtn = $('.mfe-top-bar button[onclick*="mfeShowGroupCode"]');
+        if ($topBtn.is(':disabled') || $topBtn.prop('disabled') || $topBtn.hasClass('is-disabled')) {
+            return false;
+        }
         var allFields = [];
         $('.mfe-fields > .mfe-field-row').each(function () {
             var fd = mfeBuildLiveFieldData($(this));
@@ -2106,7 +2289,7 @@ jQuery(document).ready(function ($) {
         });
 
         if (allFields.length === 0) {
-            alert('Please add some fields first.');
+            mfeAlert('Please add some fields first.', 'PHP Code Generator', 'info');
             return;
         }
 
@@ -3557,33 +3740,35 @@ jQuery(document).ready(function ($) {
         // --- GLOBAL DELETION & MANAGEMENT HANDLERS ---
         window.mfeDeleteCpt = function (e, slug, nonce) {
             if (e) e.preventDefault();
-            if (!confirm('Are you sure you want to delete this custom post type?')) return;
-            jQuery.post(ajaxurl, {
-                action: 'mfe_delete_post_type',
-                slug: slug,
-                nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '')
-            }, function (response) {
-                if (response && response.success) {
-                    jQuery('#mfe-cpt-row-' + slug).fadeOut(300);
-                } else {
-                    alert(response && response.data && response.data.message ? response.data.message : 'Error deleting post type.');
-                }
+            mfeSafeConfirm('Delete Post Type', 'Are you sure you want to delete this custom post type?', 'Delete', function () {
+                jQuery.post(ajaxurl, {
+                    action: 'mfe_delete_post_type',
+                    slug: slug,
+                    nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '')
+                }, function (response) {
+                    if (response && response.success) {
+                        jQuery('#mfe-cpt-row-' + slug).fadeOut(300);
+                    } else {
+                        mfeAlert(response && response.data && response.data.message ? response.data.message : 'Error deleting post type.', 'Delete Post Type', 'error');
+                    }
+                });
             });
         };
 
         window.mfeDeleteTax = function (e, slug, nonce) {
             if (e) e.preventDefault();
-            if (!confirm('Are you sure you want to delete this taxonomy?')) return;
-            jQuery.post(ajaxurl, {
-                action: 'mfe_delete_taxonomy',
-                slug: slug,
-                nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '')
-            }, function (response) {
-                if (response && response.success) {
-                    jQuery('#mfe-tax-row-' + slug).fadeOut(300);
-                } else {
-                    alert(response && response.data && response.data.message ? response.data.message : 'Error deleting taxonomy.');
-                }
+            mfeSafeConfirm('Delete Taxonomy', 'Are you sure you want to delete this taxonomy?', 'Delete', function () {
+                jQuery.post(ajaxurl, {
+                    action: 'mfe_delete_taxonomy',
+                    slug: slug,
+                    nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '')
+                }, function (response) {
+                    if (response && response.success) {
+                        jQuery('#mfe-tax-row-' + slug).fadeOut(300);
+                    } else {
+                        mfeAlert(response && response.data && response.data.message ? response.data.message : 'Error deleting taxonomy.', 'Delete Taxonomy', 'error');
+                    }
+                });
             });
         };
 
@@ -3649,7 +3834,7 @@ jQuery(document).ready(function ($) {
         // --- ROLE MANAGER HANDLERS ---
         $(document).on('input', '#mfe-new-role-name', function () {
             var val = $(this).val().toLowerCase()
-                .replace(/[^a-z0-9\s-_]/g, '')
+                .replace(/[^a-z0-9\s_-]/g, '')
                 .trim()
                 .replace(/[\s-]+/g, '_');
             $('#mfe-new-role-slug').val(val);
@@ -3657,9 +3842,10 @@ jQuery(document).ready(function ($) {
 
         $(document).on('click', '#mfe-delete-role-trigger', function (e) {
             e.preventDefault();
-            if (confirm('Are you sure you want to delete this custom role? This action cannot be undone.')) {
+            mfeSafeConfirm('Delete Role', 'Are you sure you want to delete this custom role? This action cannot be undone.', 'Delete Role', function () {
                 $('#mfe-delete-role-form').submit();
-            }
+            });
+        });
             // --- TAXONOMY & CPT AUTO-SLUG / AI GENERATOR ---
             $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="plural_label"]', function () {
                 var $form = $(this).closest('form');
@@ -3713,7 +3899,7 @@ jQuery(document).ready(function ($) {
 
             function updateSlug($slugInput, text) {
                 var val = text.toLowerCase()
-                    .replace(/[^a-z0-9\s-_]/g, '')
+                    .replace(/[^a-z0-9\s_-]/g, '')
                     .trim()
                     .replace(/[\s_]+/g, '-')
                     .substring(0, 20);
@@ -3725,7 +3911,7 @@ jQuery(document).ready(function ($) {
                 e.preventDefault();
                 var prompt = $('#mfe-ai-tax-prompt').val().trim();
                 if (!prompt) {
-                    alert('Please enter a description for the taxonomy.');
+                    mfeAlert('Please enter a description for the taxonomy.', 'AI Taxonomy Generator', 'warning');
                     return;
                 }
 
@@ -3778,7 +3964,7 @@ jQuery(document).ready(function ($) {
                 e.preventDefault();
                 var prompt = $('#mfe-ai-cpt-prompt').val().trim();
                 if (!prompt) {
-                    alert('Please enter a description for the custom post type.');
+                    mfeAlert('Please enter a description for the custom post type.', 'AI Post Type Generator', 'warning');
                     return;
                 }
 
@@ -3819,8 +4005,6 @@ jQuery(document).ready(function ($) {
                     }
                 });
             });
-
-        });
 
         $(document).on('change', '#mfe-restrict-toggle', function () {
             if ($(this).is(':checked')) {
@@ -3935,5 +4119,55 @@ jQuery(document).ready(function ($) {
             updateExportState();
         }
 
+        // ── Navigation Dropdown ("Further" / "More") ──
+        var mfeNavDropdownTimer;
+
+        $(document).on('mouseenter', '.mfe-main-nav-dropdown', function () {
+            clearTimeout(mfeNavDropdownTimer);
+            var $dropdown = $(this);
+            $dropdown.addClass('is-open');
+            $dropdown.find('.mfe-dropdown-toggle').attr('aria-expanded', 'true');
+        }).on('mouseleave', '.mfe-main-nav-dropdown', function () {
+            var $dropdown = $(this);
+            mfeNavDropdownTimer = setTimeout(function () {
+                $dropdown.removeClass('is-open');
+                $dropdown.find('.mfe-dropdown-toggle').attr('aria-expanded', 'false');
+            }, 180);
+        });
+
+        $(document).on('click', '.mfe-dropdown-toggle', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            clearTimeout(mfeNavDropdownTimer);
+            var $dropdown = $(this).closest('.mfe-main-nav-dropdown');
+            var isOpen = $dropdown.hasClass('is-open');
+            if (!isOpen) {
+                $('.mfe-main-nav-dropdown').removeClass('is-open');
+                $dropdown.addClass('is-open');
+                $(this).attr('aria-expanded', 'true');
+            } else {
+                $dropdown.removeClass('is-open');
+                $(this).attr('aria-expanded', 'false');
+            }
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.mfe-main-nav-dropdown').length) {
+                $('.mfe-main-nav-dropdown').removeClass('is-open');
+                $('.mfe-dropdown-toggle').attr('aria-expanded', 'false');
+            }
+        });
+
+        // ── Community Banner Dismissal (localStorage) ──
+        if (localStorage.getItem('mfe_community_banner_dismissed') === '1') {
+            $('#mfe-community-banner').hide();
+        }
+
+        $(document).on('click', '#mfe-dismiss-banner-btn', function (e) {
+            e.preventDefault();
+            $('#mfe-community-banner').slideUp(200);
+            localStorage.setItem('mfe_community_banner_dismissed', '1');
+        });
+
     });
-});
+});

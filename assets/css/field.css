@@ -47,7 +47,7 @@
     background: var(--mfe-bg-white);
     border: 1px solid var(--mfe-border-soft);
     padding: 16px 20px;
-    /* Reduced for ACF density */
+    /* Compact density */
     margin-bottom: 20px;
     border-radius: var(--mfe-radius);
     box-shadow: var(--mfe-shadow-sm);

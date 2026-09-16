@@ -8,6 +8,19 @@ if (!class_exists('WP_List_Table')) {
 
 class MFE_PostTypeListTable extends WP_List_Table {
 
+    protected function get_views() {
+        $cpts = get_option('mfe_post_types', []);
+        $count = is_array($cpts) ? count($cpts) : 0;
+        return [
+            'all' => sprintf(
+                '<a href="%s" class="current">%s <span class="count">(%d)</span></a>',
+                admin_url('admin.php?page=mfe_post_types'),
+                __('All', 'metaforge-engine'),
+                $count
+            )
+        ];
+    }
+
     public function get_columns() {
         return [
             'cb'       => '<input type="checkbox" />',

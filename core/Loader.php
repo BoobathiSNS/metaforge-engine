@@ -194,11 +194,11 @@ class MFE_Loader
         if (!$is_builder && !$is_post && !$is_reorder && !$is_options_page && !$is_term && !$is_user && !$is_comment)
             return;
 
-        $admin_js_ver = MFE_VERSION;
-        $field_js_ver = MFE_VERSION;
+        $admin_js_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/js/admin.js') ? filemtime(MFE_PATH . 'assets/js/admin.js') : '1');
+        $field_js_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/js/field.js') ? filemtime(MFE_PATH . 'assets/js/field.js') : '1');
         $vendor_ver = '1.15.2.14';
-        $admin_css_ver = MFE_VERSION;
-        $field_css_ver = MFE_VERSION;
+        $admin_css_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/css/admin.css') ? filemtime(MFE_PATH . 'assets/css/admin.css') : '1');
+        $field_css_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/css/field.css') ? filemtime(MFE_PATH . 'assets/css/field.css') : '1');
 
         wp_enqueue_media();
 
@@ -307,60 +307,61 @@ class MFE_Loader
     {
         $list_table = new MFE_FieldGroupListTable();
         $list_table->prepare_items();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
+        $is_empty = empty($list_table->items) && empty($search_val);
         ?>
         <div class="wrap mfe-wrap">
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>Field Groups</h1>
-                </div>
-                <div class="mfe-top-bar-center">
-                    <form method="get" class="mfe-search-form">
-                        <input type="hidden" name="page" value="metaforge">
-                        <div class="mfe-search-wrap">
-                            <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                            <?php
-                            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI search field.
-                            $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-                            ?>
-                            <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search field groups...">
-                            <button type="submit">Search</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="mfe-top-bar-right">
-                    <?php
-                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
-                    if (isset($_GET['deleted']) && sanitize_text_field(wp_unslash($_GET['deleted'])) === 'true'):
-                    ?>
-                        <span class="mfe-saved-badge"><span class="dashicons dashicons-yes"></span> Deleted.</span>
-                    <?php endif; ?>
-                    <?php
-                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
-                    if (isset($_GET['duplicated']) && sanitize_text_field(wp_unslash($_GET['duplicated'])) === 'true'):
-                    ?>
-                        <span class="mfe-saved-badge" style="background:#dcfce7;color:#15803d;border-color:#bbf7d0;">
-                            <span class="dashicons dashicons-yes"></span> Group duplicated.
-                        </span>
-                    <?php endif; ?>
-                    <?php
-                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
-                    if (isset($_GET['synced']) && intval(wp_unslash($_GET['synced'])) > 0):
-                    ?>
-                        <span class="mfe-saved-badge" style="background:#dbeafe;color:#1e40af;border-color:#bfdbfe;">
-                            <span class="dashicons dashicons-yes"></span> Synchronized.
-                        </span>
-                    <?php endif; ?>
-                    <a href="?page=metaforge&action=add" class="mfe-btn-primary">
-                        <span class="dashicons dashicons-plus-alt2"></span> Add New
-                    </a>
-                </div>
-            </div>
+            <?php MFE_AdminHeader::render_top_bar('field_groups'); ?>
 
-            <form method="get" class="mfe-list-form">
+            <?php
+            ob_start();
+            ?>
+            <form method="get" class="mfe-search-form" style="width:260px;">
                 <input type="hidden" name="page" value="metaforge">
-                <?php wp_nonce_field('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce'); ?>
-                <?php $list_table->display(); ?>
+                <div class="mfe-search-wrap">
+                    <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+                    <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>" placeholder="Search field groups...">
+                    <button type="submit">Search</button>
+                </div>
             </form>
+            <?php
+            $search_html = ob_get_clean();
+
+            MFE_AdminHeader::render_sub_header('Field groups', admin_url('admin.php?page=metaforge&action=add'), $search_html);
+            ?>
+
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            if (isset($_GET['deleted']) && sanitize_text_field(wp_unslash($_GET['deleted'])) === 'true'):
+            ?>
+                <div class="notice notice-success is-dismissible" style="margin-top:10px;"><p><span class="dashicons dashicons-yes"></span> Field group deleted.</p></div>
+            <?php endif; ?>
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            if (isset($_GET['duplicated']) && sanitize_text_field(wp_unslash($_GET['duplicated'])) === 'true'):
+            ?>
+                <div class="notice notice-success is-dismissible" style="margin-top:10px;"><p><span class="dashicons dashicons-yes"></span> Field group duplicated.</p></div>
+            <?php endif; ?>
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            if (isset($_GET['synced']) && intval(wp_unslash($_GET['synced'])) > 0):
+            ?>
+                <div class="notice notice-success is-dismissible" style="margin-top:10px;"><p><span class="dashicons dashicons-yes"></span> Field group synchronized.</p></div>
+            <?php endif; ?>
+
+            <?php if ($is_empty): ?>
+                <?php MFE_AdminHeader::render_empty_state('field_groups', admin_url('admin.php?page=metaforge&action=add')); ?>
+            <?php else: ?>
+                <form method="get" class="mfe-list-form">
+                    <input type="hidden" name="page" value="metaforge">
+                    <?php wp_nonce_field('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce'); ?>
+                    <?php $list_table->views(); ?>
+                    <?php $list_table->display(); ?>
+                </form>
+            <?php endif; ?>
+
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -394,6 +395,14 @@ class MFE_Loader
 
         // ── Phase 2: Schema-Level Type Whitelisting ───────────────────────────
         $raw_type = sanitize_text_field($raw_field['type'] ?? 'text');
+        // Prevent accidental downgrade to 'text' if field contains sub-fields or layouts
+        if ($raw_type === 'text') {
+            if (!empty($raw_field['sub_fields'])) {
+                $raw_type = 'repeater';
+            } elseif (!empty($raw_field['layouts'])) {
+                $raw_type = 'flexible_content';
+            }
+        }
         $allowed = apply_filters('mfe/allowed_field_types', self::$allowed_field_types);
         if (!in_array($raw_type, $allowed, true)) {
             // Log the invalid attempt for forensic visibility
@@ -725,7 +734,7 @@ class MFE_Loader
                 $raw_json  = wp_unslash($_POST['mfe_group_json']);
                 $json_data = json_decode($raw_json, true, 64);
                 if (is_array($json_data)) {
-                    $_POST = array_merge($_POST, map_deep($json_data, 'sanitize_text_field'));
+                    $_POST = array_merge($_POST, map_deep($json_data, 'sanitize_textarea_field'));
                 }
             }
 
@@ -1027,6 +1036,15 @@ class MFE_Loader
         $name = $field['name'] ?? '';
         $options = $field['options'] ?? [];
         $sub_fields = $field['sub_fields'] ?? [];
+
+        // Auto-heal fields that were accidentally saved as 'text' when Pro was inactive
+        if ($type === 'text') {
+            if (!empty($sub_fields)) {
+                $type = 'repeater';
+            } elseif (!empty($field['layouts'])) {
+                $type = 'flexible_content';
+            }
+        }
         $conditional_logic = $field['conditional_logic'] ?? 0;
         $conditions = $field['conditions'] ?? [];
         $img_return = $field['image_return_format'] ?? 'array';
@@ -1175,7 +1193,7 @@ class MFE_Loader
             $raw_json  = wp_unslash($_POST['mfe_post_json']);
             $json_data = json_decode($raw_json, true);
             if (is_array($json_data)) {
-                $_POST['mfe'] = map_deep($json_data, 'sanitize_text_field');
+                $_POST['mfe'] = map_deep($json_data, 'sanitize_textarea_field');
             }
         }
         // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized

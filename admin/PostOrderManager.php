@@ -105,6 +105,7 @@ class MFE_PostOrderManager
         $saved = (isset($_GET['settings-updated']) && sanitize_text_field(wp_unslash($_GET['settings-updated'])) === 'true');
         ?>
         <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('post_order'); ?>
             <form action="options.php" method="post">
                 <?php 
                 settings_fields('mfe_post_order_group');
@@ -180,6 +181,7 @@ class MFE_PostOrderManager
                     </div>
                 </div>
             </form>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -200,6 +202,7 @@ class MFE_PostOrderManager
         ]);
         ?>
         <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('post_order'); ?>
             <div class="mfe-top-bar">
                 <div class="mfe-top-bar-left">
                     <h1>Re-order <?php echo esc_html($pt_obj->labels->name); ?></h1>
@@ -234,6 +237,7 @@ class MFE_PostOrderManager
                     </div>
                 </div>
             </div>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }

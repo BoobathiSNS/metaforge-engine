@@ -50,7 +50,6 @@ if (!class_exists('MFE_FieldGroupListTable')) {
         {
             return [
                 'cb'        => '<input type="checkbox" />',
-                'order'     => '',
                 'title'     => 'Title',
                 'key'       => 'Group Key',
                 'post_type' => 'Location',
@@ -128,6 +127,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
         public function column_title($item)
         {
             $title = !empty($item['group_name']) ? esc_html($item['group_name']) : '(no title)';
+            $drag_handle = '<span class="mfe-group-drag-handle" data-index="' . esc_attr($item['index']) . '" title="Drag to reorder"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="2.5" r="1.5"/><circle cx="7" cy="2.5" r="1.5"/><circle cx="3" cy="7" r="1.5"/><circle cx="7" cy="7" r="1.5"/><circle cx="3" cy="11.5" r="1.5"/><circle cx="7" cy="11.5" r="1.5"/></svg></span>';
 
             if (!empty($item['is_sync_item'])) {
                 $sync_url = wp_nonce_url(
@@ -138,7 +138,8 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                     'sync' => '<a href="' . esc_url($sync_url) . '" style="color:#1d4ed8;font-weight:600;">Sync Now</a>',
                 ];
                 return sprintf(
-                    '<strong>%s</strong> %s',
+                    '<div class="mfe-title-row">%s<div class="mfe-title-content"><strong>%s</strong> %s</div></div>',
+                    $drag_handle,
                     $title,
                     $this->row_actions($actions)
                 );
@@ -154,7 +155,8 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             ];
 
             return sprintf(
-                '<strong><a class="row-title" href="%s">%s</a></strong> %s',
+                '<div class="mfe-title-row">%s<div class="mfe-title-content"><strong><a class="row-title" href="%s">%s</a></strong> %s</div></div>',
+                $drag_handle,
                 esc_url($edit_url),
                 $title,
                 $this->row_actions($actions)
@@ -174,10 +176,6 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             return '<code style="font-size:11px;color:#64748b;">' . esc_html($key) . '</code>';
         }
 
-        public function column_order($item)
-        {
-            return '<span class="mfe-group-drag-handle" data-index="' . esc_attr($item['index']) . '" title="Drag to reorder"></span>';
-        }
 
         public function column_post_type($item)
         {

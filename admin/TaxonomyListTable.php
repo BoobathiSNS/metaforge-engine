@@ -8,6 +8,19 @@ if (!class_exists('WP_List_Table')) {
 
 class MFE_TaxonomyListTable extends WP_List_Table {
 
+    protected function get_views() {
+        $taxs = get_option('mfe_taxonomies', []);
+        $count = is_array($taxs) ? count($taxs) : 0;
+        return [
+            'all' => sprintf(
+                '<a href="%s" class="current">%s <span class="count">(%d)</span></a>',
+                admin_url('admin.php?page=mfe_taxonomies'),
+                __('All', 'metaforge-engine'),
+                $count
+            )
+        ];
+    }
+
     public function get_columns() {
         return [
             'cb'           => '<input type="checkbox" />',

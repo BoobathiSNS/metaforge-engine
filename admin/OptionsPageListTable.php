@@ -67,7 +67,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         $actions = [
             'view'   => '<a href="' . $view_url . '">View</a>',
             'edit'   => '<a href="' . $edit_url . '">Edit</a>',
-            'delete' => '<a href="' . $delete_url . '" style="color:#ef4444;" onclick="return confirm(\'Are you sure you want to delete this options page?\')">Delete</a>',
+            'delete' => '<a href="' . $delete_url . '" style="color:#ef4444;" onclick="event.preventDefault(); var u = this.href; if (typeof mfeSafeConfirm === \'function\') { mfeSafeConfirm(\'Delete Options Page\', \'Are you sure you want to delete this options page?\', \'Delete\', function() { window.location.href = u; }); } else if (confirm(\'Are you sure you want to delete this options page?\')) { window.location.href = u; }">Delete</a>',
         ];
     
         return '<strong><a class="row-title" href="' . $view_url . '">' . esc_html($item['title']) . '</a></strong>'

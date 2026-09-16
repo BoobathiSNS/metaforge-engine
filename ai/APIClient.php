@@ -41,7 +41,7 @@ class MFE_APIClient {
     }
 
     public function is_ready() {
-        if (function_exists('wp_ai')) {
+        if (function_exists('wp_ai_client_prompt')) {
             return true;
         }
         return !empty($this->api_key);
@@ -57,26 +57,44 @@ class MFE_APIClient {
     ];
 
     public function generate($system_prompt, $user_prompt, $json_mode = false) {
-        if (function_exists('wp_ai')) {
+        // ── Primary Layer: Official WordPress 7.0+ Core AI Client ───────────────
+        // Plugins are encouraged to use WordPress Core AI Client when available
+        // to leverage centralized credentials configured under Settings > Connectors.
+        if (function_exists('wp_ai_client_prompt')) {
             try {
-                $response = wp_ai([
-                    'system'      => $system_prompt,
-                    'prompt'      => $user_prompt,
-                    'json_schema' => $json_mode,
-                ]);
-                if (!is_wp_error($response) && !empty($response)) {
-                    return is_string($response) ? $response : wp_json_encode($response);
+                $builder = wp_ai_client_prompt($user_prompt)
+                    ->using_system_instruction($system_prompt)
+                    ->using_temperature(0.7);
+
+                if (!empty($this->model) && $this->model !== 'auto_wp_ai') {
+                    $builder->using_model_preference($this->model);
+                }
+
+                if ($json_mode) {
+                    $builder->as_json_response();
+                }
+
+                if ($builder->is_supported_for_text_generation()) {
+                    $result = $builder->generate_text();
+                    if (!is_wp_error($result) && !empty($result)) {
+                        return is_string($result) ? $result : wp_json_encode($result);
+                    }
                 }
             } catch (\Throwable $e) {
-                // Fallback to direct provider requests below
+                // Graceful fallback to direct provider requests below
             }
         }
 
+        // ── Secondary Layer: Direct Provider Integration (Fallback / WP < 7.0) ──
+        // Required for backwards compatibility with WordPress 6.x and user-supplied API keys.
         if (!$this->is_ready()) {
             return new WP_Error('mfe_ai_error', 'API Key not configured in MetaForge AI Settings.');
         }
 
         $model = strtolower($this->model);
+        if ($model === 'auto_wp_ai') {
+            return new WP_Error('mfe_ai_connectors_error', 'WordPress Core AI Client is not configured. Please configure an AI provider in WordPress under Settings > Connectors, or select a direct provider in MetaForge AI Settings.');
+        }
 
         if (strpos($model, 'deepseek') !== false && strpos($model, 'distill') === false) {
             return $this->call_deepseek($system_prompt, $user_prompt, $json_mode);

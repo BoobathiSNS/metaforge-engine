@@ -641,12 +641,8 @@ class MFE_RoleManager
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         ?>
         <div class="wrap mfe-wrap">
-
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>Role Manager</h1>
-                </div>
-            </div>
+            <?php MFE_AdminHeader::render_top_bar('role_manager'); ?>
+            <?php MFE_AdminHeader::render_sub_header('Role Manager'); ?>
 
             <?php if ($saved): ?>
                 <div class="mfe-notice-success">
@@ -842,6 +838,7 @@ class MFE_RoleManager
                     <?php endif; ?>
                 </div>
             </div>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }

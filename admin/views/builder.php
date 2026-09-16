@@ -17,6 +17,7 @@ if (!defined('ABSPATH'))
  */
 ?>
 <div class="wrap mfe-wrap">
+    <?php MFE_AdminHeader::render_top_bar('field_groups'); ?>
     <form method="post" id="mfe-group-form">
         <input type="hidden" name="mfe_save_fields" value="1">
         <input type="hidden" id="mfe_group_json" name="mfe_group_json" value="">
@@ -38,7 +39,9 @@ if (!defined('ABSPATH'))
             </div>
             <div class="mfe-top-bar-right">
                 <a href="?page=metaforge" class="mfe-btn-secondary">← Back</a>
-                <button type="button" onclick="mfeShowGroupCode()" class="mfe-btn-secondary"
+                <?php $can_show_group_code = ($is_edit && !empty($fields)); ?>
+                <button type="button" onclick="mfeShowGroupCode()" class="mfe-btn-secondary<?php echo !$can_show_group_code ? ' is-disabled' : ''; ?>"
+                    <?php echo !$can_show_group_code ? 'disabled="disabled" title="Save field group first to view PHP code"' : 'title="View PHP template code"'; ?>
                     style="border-color:#6366f1; color:#6366f1; font-weight:600; display:inline-flex; align-items:center; gap:6px; margin-right:8px;">
                     <span class="dashicons dashicons-editor-code"
                         style="color:#6366f1; font-size:16px; width:16px; height:16px; margin-top:2px;"></span>
@@ -473,6 +476,7 @@ if (!defined('ABSPATH'))
             Powered by MetaForge AI · Fields will be added to your group
         </div>
     </div>
+    <?php MFE_AdminHeader::render_footer(); ?>
 </div><!-- /.mfe-wrap -->
 
 <!-- Code Generator Modal -->

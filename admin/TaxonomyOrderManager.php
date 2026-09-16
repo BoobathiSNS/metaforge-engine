@@ -108,6 +108,7 @@ class MFE_TaxonomyOrderManager
         }
         ?>
         <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('taxonomy_order'); ?>
             <form method="post">
                 <?php wp_nonce_field('mfe_term_order_settings_action', 'mfe_term_order_settings_nonce'); ?>
                 <div class="mfe-top-bar">
@@ -165,6 +166,7 @@ class MFE_TaxonomyOrderManager
                     </div>
                 </div>
             </form>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -194,6 +196,7 @@ class MFE_TaxonomyOrderManager
 
         ?>
         <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('taxonomy_order'); ?>
             <div class="mfe-top-bar">
                 <div class="mfe-top-bar-left"><h1>Reorder: <?php echo esc_html($label); ?></h1></div>
                 <div class="mfe-top-bar-right">
@@ -226,6 +229,7 @@ class MFE_TaxonomyOrderManager
                     </div>
                 </div>
             </div>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }

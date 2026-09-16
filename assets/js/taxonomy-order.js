@@ -37,12 +37,21 @@
                             $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                         }, 2500);
                     } else {
-                        alert('Error: ' + ((response.data && response.data.message) || 'Unknown error.'));
+                        var errMsg = (response.data && response.data.message) || 'Unknown error.';
+                        if (typeof window.mfeAlert === 'function') {
+                            window.mfeAlert('Taxonomy Order', 'Error: ' + errMsg, 'error');
+                        } else {
+                            alert('Error: ' + errMsg);
+                        }
                         $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                     }
                 },
                 error: function () {
-                    alert('Server error. Please try again.');
+                    if (typeof window.mfeAlert === 'function') {
+                        window.mfeAlert('Taxonomy Order', 'Server error. Please try again.', 'error');
+                    } else {
+                        alert('Server error. Please try again.');
+                    }
                     $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                 }
             });

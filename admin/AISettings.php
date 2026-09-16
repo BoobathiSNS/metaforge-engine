@@ -24,7 +24,12 @@ class MFE_AISettings
         $test_key   = sanitize_text_field(wp_unslash($_POST['api_key'] ?? ''));
         $test_model = sanitize_text_field(wp_unslash($_POST['model'] ?? ''));
 
-        if (empty($test_key)) {
+        $is_wp_ai = function_exists('wp_ai_client_prompt');
+        if ($test_model === 'auto_wp_ai' && $is_wp_ai) {
+            $test_key = 'wp_ai_core';
+        }
+
+        if (empty($test_key) && !$is_wp_ai) {
             wp_send_json_error(['message' => 'Please enter an API key to test.']);
         }
 
@@ -129,16 +134,11 @@ class MFE_AISettings
 
         ?>
         <div class="wrap mfe-wrap">
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>AI Settings &amp; License</h1>
-                </div>
-                <div class="mfe-top-bar-right">
-                    <a href="https://github.com/BoobathiSNS/metaforge_engine#readme" target="_blank" class="mfe-btn-secondary" style="text-decoration:none;">
-                        <span class="dashicons dashicons-book-alt"></span> Documentation
-                    </a>
-                </div>
-            </div>
+            <?php MFE_AdminHeader::render_top_bar('ai_settings'); ?>
+            <?php
+            $docs_link = '<a href="https://github.com/BoobathiSNS/metaforge-engine#readme" target="_blank" class="mfe-btn-secondary" style="text-decoration:none;"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
+            MFE_AdminHeader::render_sub_header('AI Settings & License', '', $docs_link);
+            ?>
 
             <?php
             $errors = get_settings_errors('mfe_ai_messages');
@@ -155,42 +155,27 @@ class MFE_AISettings
                 <form action="options.php" method="post">
                     <?php settings_fields('mfe_ai_settings_group'); ?>
 
-                    <!-- MetaForge Pro License Key Card -->
+                    <!-- MetaForge Pro Add-on License Key -->
                     <?php
-                    $lic_mgr = MFE_LicenseManager::get_instance();
                     $license_key = $options['license_key'] ?? '';
-                    $tier_info = $lic_mgr->parse_license_tier($license_key);
-                    $current_domain = $lic_mgr->get_current_domain();
-                    $is_valid = $lic_mgr->is_license_valid();
+                    $has_license = !empty($license_key);
                     ?>
-                    <div class="mfe-card" style="margin-bottom: 20px; border-left: 4px solid <?php echo $is_valid ? '#10b981' : '#ef4444'; ?>; background:#fff; border-radius:8px; border-top:1px solid #e2e8f0; border-right:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                    <div class="mfe-card" style="margin-bottom: 20px; border-left: 4px solid #2563eb; background:#fff; border-radius:8px; border-top:1px solid #e2e8f0; border-right:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
                         <div class="mfe-card-header" style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:#f8fafc; border-bottom:1px solid #e2e8f0; border-top-right-radius:8px;">
                             <div class="mfe-card-header-left" style="font-weight:700; font-size:1rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
-                                <span class="dashicons dashicons-shield-alt" style="color:#2563eb;"></span> MetaForge Pro License &amp; Domain Activation
+                                <span class="dashicons dashicons-shield-alt" style="color:#2563eb;"></span> MetaForge Pro Add-on
                             </div>
-                            <?php if (!empty($license_key)): ?>
-                                <?php if ($is_valid): ?>
-                                    <span style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; padding:5px 14px; border-radius:20px; font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                        ✓ <?php echo esc_html($tier_info['tier']); ?> Active
-                                    </span>
-                                <?php else: ?>
-                                    <span style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:5px 14px; border-radius:20px; font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                        ❌ Invalid License Key
-                                    </span>
-                                <?php endif; ?>
-                            <?php endif; ?>
                         </div>
                         <div class="mfe-card-body">
                             <table class="form-table">
                                 <tr valign="top">
-                                    <th scope="row">MetaForge License Key</th>
+                                    <th scope="row">Pro License Key</th>
                                     <td>
-                                        <?php $has_license = !empty($license_key); ?>
                                         <div style="display:flex; align-items:center; max-width:600px; gap:8px;">
                                             <div style="position:relative; flex-grow:1; display:flex; align-items:center;">
                                                 <input type="password" name="mfe_ai_settings[license_key]" id="mfe-license-key"
                                                     value="<?php echo esc_attr($license_key); ?>" class="regular-text"
-                                                    placeholder="e.g. MF-STARTER-xxxx, MF-PRO-xxxx, or MF-ENT-xxxx"
+                                                    placeholder="Enter your MetaForge Pro license key"
                                                     style="width: 100%; font-family: monospace; font-weight: bold; letter-spacing: 1px; padding-right: 36px; <?php echo $has_license ? 'background:#f3f4f6; cursor:not-allowed;' : ''; ?>" <?php echo $has_license ? 'readonly="readonly"' : ''; ?> />
                                                 
                                                 <button type="button" class="mfe-toggle-eye-btn" data-target="#mfe-license-key" title="Toggle visibility"
@@ -205,33 +190,10 @@ class MFE_AISettings
                                                 <button type="button" class="button mfe-edit-license-btn" style="display:none;">Edit</button>
                                             <?php endif; ?>
                                         </div>
-
-                                        <?php if ($has_license && !$is_valid): ?>
-                                            <div id="mfe-license-status-msg" style="margin-top: 8px; color: #dc2626; font-weight: 600; font-size: 0.85rem; display:flex; align-items:center; gap:6px;">
-                                                <span class="dashicons dashicons-dismiss"></span> Invalid License Key format. Please enter a valid key (e.g. MF-PRO-xxxx or MF-ENT-xxxx).
-                                            </div>
-                                        <?php endif; ?>
-                                        
-                                        <div style="margin-top: 12px; background: rgba(0,0,0,0.03); border: 1px solid #e5e7eb; padding: 12px 16px; border-radius: 6px; max-width: 600px;">
-                                            <div style="display:flex; justify-content:space-between; margin-bottom: 6px; font-size: 0.88rem;">
-                                                <span><strong>Current Site Domain:</strong> <code><?php echo esc_html($current_domain); ?></code></span>
-                                                <span><strong>Allowed Site Limit:</strong> 
-                                                    <?php 
-                                                    if ($tier_info['max_sites'] >= 999999) {
-                                                        echo '<strong style="color:#10b981;">Unlimited Sites</strong>';
-                                                    } else {
-                                                        echo '<strong>' . intval($tier_info['max_sites']) . ' ' . ($tier_info['max_sites'] === 1 ? 'Site' : 'Sites') . '</strong>';
-                                                    }
-                                                    ?>
-                                                </span>
-                                            </div>
-                                            <p class="description" style="margin: 0; font-size: 0.82rem; color: #6b7280;">
-                                                <strong>How Restrictions Work:</strong><br>
-                                                • <strong>1 Site (Starter):</strong> Restricts key usage to 1 active domain activation.<br>
-                                                • <strong>Multi-Site (Developer Pro):</strong> Supports up to 5 or 25 active domain activations.<br>
-                                                • <strong>Unlimited (Enterprise):</strong> Unrestricted domain activations across unlimited client sites.
-                                            </p>
-                                        </div>
+                                        <p class="description" style="margin-top: 8px; font-size: 0.85rem; color: #6b7280;">
+                                            Optional. If you have purchased the <strong>MetaForge Pro</strong> add-on, enter your license key here for Pro feature activation and updates.
+                                            All MetaForge Engine features are 100% free and fully functional without a license key.
+                                        </p>
                                     </td>
                                 </tr>
                             </table>
@@ -246,6 +208,15 @@ class MFE_AISettings
                             </div>
                         </div>
                         <div class="mfe-card-body">
+                            <?php if (function_exists('wp_ai_client_prompt')) : ?>
+                                <div style="margin-bottom:18px; padding:12px 16px; background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #2563eb; border-radius:6px; font-size:13px; color:#1e40af; display:flex; align-items:flex-start; gap:10px;">
+                                    <span class="dashicons dashicons-admin-generic" style="color:#2563eb; font-size:20px; width:20px; height:20px; flex-shrink:0; margin-top:2px;"></span>
+                                    <div>
+                                        <strong>WordPress Core AI Client Active (WordPress 7.0+)</strong><br>
+                                        Your site supports centralized AI providers via <strong>Settings &gt; Connectors</strong>. MetaForge can automatically use your site's default AI provider without requiring you to enter an API key below. Direct API keys below are optional and serve as a custom fallback.
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                             <table class="form-table">
                                 <tr valign="top">
                                     <th scope="row">Provider API Key</th>
@@ -282,6 +253,9 @@ class MFE_AISettings
                                         </div>
                                         <p class="description">
                                             Your API key is stored securely using AES-256-CBC encryption in the database.<br>
+                                            <?php if (function_exists('wp_ai_client_prompt')) : ?>
+                                                <strong>WordPress AI Client:</strong> Centrally managed under <a href="<?php echo esc_url(admin_url('options-general.php?page=connectors')); ?>">Settings &gt; Connectors</a>.<br>
+                                            <?php endif; ?>
                                             <strong>DeepSeek:</strong> Get your key at <a href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com</a><br>
                                             <strong>Google Gemini:</strong> Get a free API key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a><br>
                                             <strong>Groq (Fast / Free Llama 3):</strong> Get a free tier key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a><br>
@@ -295,6 +269,11 @@ class MFE_AISettings
                                     <th scope="row">AI Model Selection</th>
                                     <td>
                                         <select name="mfe_ai_settings[model]" style="width: 100%; max-width: 600px;" id="mfe-ai-model-select">
+                                            <?php if (function_exists('wp_ai_client_prompt')) : ?>
+                                                <optgroup label="— WordPress Core AI Client (WordPress 7.0+)">
+                                                    <option value="auto_wp_ai" <?php selected($options['model'], 'auto_wp_ai'); ?>>Default Site AI Provider (Settings &gt; Connectors)</option>
+                                                </optgroup>
+                                            <?php endif; ?>
                                             <optgroup label="— DeepSeek Direct API">
                                                 <option value="deepseek-chat" <?php selected($options['model'], 'deepseek-chat'); ?>>DeepSeek V3 (High Intelligence, Low Cost)</option>
                                                 <option value="deepseek-reasoner" <?php selected($options['model'], 'deepseek-reasoner'); ?>>DeepSeek R1 (Deep Reasoning Engine)</option>
@@ -388,6 +367,7 @@ class MFE_AISettings
                     </p>
                 </form>
             </div>
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
