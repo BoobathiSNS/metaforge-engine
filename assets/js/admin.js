@@ -2,26 +2,6 @@ jQuery(document).ready(function ($) {
 
     // Note: Notice Close & Auto-Dismiss handler has been moved to field.js to support options pages.
 
-    // Admin Submenu Flyout for Options Pages
-    var $metaforgeSubmenu = $('#toplevel_page_metaforge ul.wp-submenu');
-    if ($metaforgeSubmenu.length > 0) {
-        var setupFlyout = function ($parentLi, $childItems) {
-            if ($parentLi.length > 0 && $childItems.length > 0) {
-                var $subSubmenu = $('<ul class="mfe-sidebar-sub-submenu"></ul>');
-                $childItems.appendTo($subSubmenu);
-                $parentLi.append($subSubmenu);
-                $parentLi.hover(
-                    function () { $subSubmenu.stop(true, true).fadeIn(150); },
-                    function () { $subSubmenu.stop(true, true).fadeOut(150); }
-                );
-            }
-        };
-        setupFlyout(
-            $metaforgeSubmenu.find('li:has(a[href="admin.php?page=mfe_options_pages"])'),
-            $metaforgeSubmenu.find('li:has(a[href*="page=mfe_options_pages"][href*="action=add"]), li:has(a[href*="page=mfe_opts_"])')
-        );
-    }
-
     // Sticky top-bar shadow toggle on scroll
     var $builderTopBar = $('#mfe-group-form .mfe-top-bar');
     if ($builderTopBar.length > 0) {
