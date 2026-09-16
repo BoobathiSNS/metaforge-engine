@@ -17,6 +17,7 @@ class MFE_Loader
     {
         add_action('init', [$this, 'init']);
         add_action('admin_menu', [$this, 'admin_menu']);
+        add_filter('parent_file', [$this, 'filter_parent_file']);
         add_action('add_meta_boxes', [$this, 'register_meta_box']);
         add_action('save_post', [$this, 'save_meta_box']);
         add_action('wp_ajax_mfe_update_group_order', [$this, 'ajax_update_group_order']);
@@ -285,6 +286,16 @@ class MFE_Loader
             'metaforge',
             null
         );
+    }
+
+    public function filter_parent_file($parent_file)
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        if (in_array($page, ['mfe_post_order', 'mfe_term_order'], true)) {
+            return 'metaforge';
+        }
+        return $parent_file;
     }
 
     public function admin_page()

@@ -37,9 +37,9 @@ class MFE_PostOrderManager
 
     public function admin_menu()
     {
-        // 1. Main Settings Page
+        // 1. Main Settings Page (hidden from sidebar, accessible via header nav)
         add_submenu_page(
-            'metaforge',
+            null,
             'Post Order',
             'Post Order',
             'manage_metaforge',

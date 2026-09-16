@@ -2935,14 +2935,17 @@ input[type=radio]:focus {
     color: #2271b1 !important;
 }
 
-/* Key Column */
+/* Key & Slug Columns */
 .mfe-list-form .wp-list-table th.column-key,
-.mfe-list-form .wp-list-table td.column-key {
+.mfe-list-form .wp-list-table td.column-key,
+.mfe-list-form .wp-list-table th.column-slug,
+.mfe-list-form .wp-list-table td.column-slug {
     width: 24% !important;
     text-align: left !important;
 }
 
-.mfe-list-form .wp-list-table td.column-key code {
+.mfe-list-form .wp-list-table td.column-key code,
+.mfe-list-form .wp-list-table td.column-slug code {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     color: #64748b;
@@ -2952,9 +2955,11 @@ input[type=radio]:focus {
     font-size: 11.5px;
 }
 
-/* Location Column */
+/* Location & Parent Columns */
 .mfe-list-form .wp-list-table th.column-post_type,
-.mfe-list-form .wp-list-table td.column-post_type {
+.mfe-list-form .wp-list-table td.column-post_type,
+.mfe-list-form .wp-list-table th.column-parent,
+.mfe-list-form .wp-list-table td.column-parent {
     width: 25% !important;
     text-align: left !important;
 }
@@ -2976,6 +2981,28 @@ input[type=radio]:focus {
 .mfe-list-form .wp-list-table th.column-fields,
 .mfe-list-form .wp-list-table td.column-fields {
     width: 16% !important;
+    text-align: left !important;
+}
+
+/* Supports, REST API, Post Types & Hierarchical Columns */
+.mfe-list-form .wp-list-table th.column-supports,
+.mfe-list-form .wp-list-table td.column-supports {
+    width: 25% !important;
+    text-align: left !important;
+}
+.mfe-list-form .wp-list-table th.column-post_types,
+.mfe-list-form .wp-list-table td.column-post_types {
+    width: 25% !important;
+    text-align: left !important;
+}
+.mfe-list-form .wp-list-table th.column-hierarchical,
+.mfe-list-form .wp-list-table td.column-hierarchical {
+    width: 15% !important;
+    text-align: left !important;
+}
+.mfe-list-form .wp-list-table th.column-rest_api,
+.mfe-list-form .wp-list-table td.column-rest_api {
+    width: 15% !important;
     text-align: left !important;
 }
 

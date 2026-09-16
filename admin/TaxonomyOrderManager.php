@@ -21,7 +21,8 @@ class MFE_TaxonomyOrderManager
 
     public function admin_menu()
     {
-        add_submenu_page('metaforge', 'Taxonomy Order', 'Taxonomy Order', 'manage_metaforge', 'mfe_term_order', [$this, 'settings_page']);
+        // Hidden from sidebar menu, accessible via top header nav
+        add_submenu_page(null, 'Taxonomy Order', 'Taxonomy Order', 'manage_metaforge', 'mfe_term_order', [$this, 'settings_page']);
 
         $settings     = get_option(self::SETTINGS_KEY, []);
         $enabled_taxs = $settings['enabled_taxonomies'] ?? [];

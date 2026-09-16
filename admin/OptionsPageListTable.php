@@ -8,13 +8,31 @@ if (!class_exists('WP_List_Table')) {
 
 class MFE_OptionsPageListTable extends WP_List_Table {
 
+    protected function get_views() {
+        $pages = get_option('mfe_options_pages', []);
+        $count = is_array($pages) ? count($pages) : 0;
+        return [
+            'all' => sprintf(
+                '<a href="%s" class="current">%s <span class="count">(%d)</span></a>',
+                admin_url('admin.php?page=mfe_options_pages'),
+                __('All', 'metaforge-engine'),
+                $count
+            )
+        ];
+    }
+
     public function get_columns() {
         return [
             'cb'     => '<input type="checkbox" />',
             'title'  => 'Title',
             'slug'   => 'Slug / Menu Slug',
             'parent' => 'Parent Menu',
+            'fields' => 'Fields',
         ];
+    }
+
+    protected function get_primary_column_name() {
+        return 'title';
     }
 
     public function get_bulk_actions() {
@@ -43,13 +61,15 @@ class MFE_OptionsPageListTable extends WP_List_Table {
 
     public function get_sortable_columns() {
         return [
-            'title' => ['title', false],
-            'slug'  => ['slug', false]
+            'title'  => ['title', false],
+            'slug'   => ['slug', false],
+            'parent' => ['parent', false],
+            'fields' => ['fields_count', false],
         ];
     }
 
     public function column_default($item, $column_name) {
-        return isset($item[$column_name]) ? $item[$column_name] : '';
+        return isset($item[$column_name]) ? esc_html($item[$column_name]) : '';
     }
 
     public function column_cb($item) {
@@ -65,17 +85,21 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         $delete_url = wp_nonce_url(admin_url('admin.php?page=mfe_options_pages&action=delete&index=' . $item['index']), 'mfe_delete_opts_page');
         
         $actions = [
-            'view'   => '<a href="' . $view_url . '">View</a>',
-            'edit'   => '<a href="' . $edit_url . '">Edit</a>',
-            'delete' => '<a href="' . $delete_url . '" style="color:#ef4444;" onclick="event.preventDefault(); var u = this.href; if (typeof mfeSafeConfirm === \'function\') { mfeSafeConfirm(\'Delete Options Page\', \'Are you sure you want to delete this options page?\', \'Delete\', function() { window.location.href = u; }); } else if (confirm(\'Are you sure you want to delete this options page?\')) { window.location.href = u; }">Delete</a>',
+            'view'   => '<a href="' . esc_url($view_url) . '">View</a>',
+            'edit'   => '<a href="' . esc_url($edit_url) . '">Edit</a>',
+            'delete' => '<a href="' . esc_url($delete_url) . '" style="color:#ef4444;" onclick="event.preventDefault(); var u = this.href; if (typeof mfeSafeConfirm === \'function\') { mfeSafeConfirm(\'Delete Options Page\', \'Are you sure you want to delete this options page?\', \'Delete\', function() { window.location.href = u; }); } else if (confirm(\'Are you sure you want to delete this options page?\')) { window.location.href = u; }">Delete</a>',
         ];
     
-        return '<strong><a class="row-title" href="' . $view_url . '">' . esc_html($item['title']) . '</a></strong>'
-            . $this->row_actions($actions);
+        return sprintf(
+            '<div class="mfe-title-row"><div class="mfe-title-content"><strong><a class="row-title" href="%s">%s</a></strong> %s</div></div>',
+            esc_url($view_url),
+            esc_html($item['title']),
+            $this->row_actions($actions)
+        );
     }
     
     public function column_slug($item) {
-        return '<code>mfe_opts_' . esc_html($item['slug'] ?? '') . '</code>';
+        return '<code style="font-size:11.5px;color:#64748b;">mfe_opts_' . esc_html($item['slug'] ?? '') . '</code>';
     }
 
     public function column_parent($item) {
@@ -93,21 +117,29 @@ class MFE_OptionsPageListTable extends WP_List_Table {
             'none'                    => 'Top Level Menu',
         ];
         
-        if (isset($labels[$parent])) {
-            return esc_html($labels[$parent]);
-        }
+        $label = $labels[$parent] ?? $parent;
         
         if (strpos($parent, 'mfe_opts_') === 0) {
             $parent_slug = substr($parent, 9);
             $pages = get_option('mfe_options_pages', []);
             foreach ($pages as $p) {
                 if (($p['slug'] ?? '') === $parent_slug) {
-                    return 'Child of ' . esc_html($p['title']);
+                    $label = 'Child of ' . ($p['title'] ?? '');
+                    break;
                 }
             }
         }
         
-        return esc_html($parent);
+        return '<span class="mfe-location-tag">' . esc_html($label) . '</span>';
+    }
+
+    public function column_fields($item) {
+        $count = $item['fields_count'] ?? 0;
+        $color = $count > 0 ? '#1d4ed8' : '#94a3b8';
+        $bg    = $count > 0 ? 'linear-gradient(135deg,#eff6ff,#dbeafe)' : '#f1f5f9';
+        $bdr   = $count > 0 ? '#bfdbfe' : '#e2e8f0';
+        return '<span class="mfe-location-tag" style="background:' . $bg . ';color:' . $color . ';border-color:' . $bdr . ';font-size:12px;">'
+            . $count . ' field' . ($count !== 1 ? 's' : '') . '</span>';
     }
 
     public function prepare_items() {
@@ -116,8 +148,22 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         $pages = get_option('mfe_options_pages', []);
         $data = [];
 
+        $mgr = null;
+        if (class_exists('MFE_OptionsPageManager')) {
+            $mgr = new MFE_OptionsPageManager();
+        }
+
         foreach ($pages as $index => $page) {
             $page['index'] = $index;
+            $slug = $page['slug'] ?? '';
+            $field_count = 0;
+            if ($mgr && !empty($slug)) {
+                $groups = $mgr->get_groups_for_options_page($slug);
+                foreach ($groups as $g) {
+                    $field_count += count($g['fields'] ?? []);
+                }
+            }
+            $page['fields_count'] = $field_count;
             $data[] = $page;
         }
 

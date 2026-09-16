@@ -83,7 +83,7 @@ class MFE_AdminHeader
                                 <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_post_order')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'post_order' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-sort"></span> Post Order
                                 </a>
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_taxonomy_order')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'taxonomy_order' ? 'is-active' : ''; ?>">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_term_order')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'taxonomy_order' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-randomize"></span> Taxonomy Order
                                 </a>
                                 <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_tools')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'tools' ? 'is-active' : ''; ?>">

@@ -154,14 +154,21 @@ class MFE_OptionsPageManager
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
             ?>
 
+            <?php
+            $is_empty = empty($list_table->items) && empty($s_val);
+            ?>
+
             <?php if ($action === 'add'): ?>
                 <?php $this->render_add_page_form(); ?>
             <?php elseif ($action === 'edit' && $edit_index !== null): ?>
                 <?php $this->render_add_page_form($edit_index); ?>
+            <?php elseif ($is_empty): ?>
+                <?php MFE_AdminHeader::render_empty_state('options_pages', $add_url); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
                     <input type="hidden" name="page" value="mfe_options_pages">
                     <?php wp_nonce_field('mfe_bulk_options_pages', 'mfe_bulk_options_pages_nonce'); ?>
+                    <?php $list_table->views(); ?>
                     <?php $list_table->display(); ?>
                 </form>
             <?php endif; ?>
@@ -725,8 +732,6 @@ class MFE_OptionsPageManager
     {
         $custom_css = '
         #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_opts_"]):not(:has(ul.mfe-sidebar-sub-submenu)),
-        #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_post_order"]):not(:has(ul.mfe-sidebar-sub-submenu)),
-        #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_term_order"]):not(:has(ul.mfe-sidebar-sub-submenu)),
         #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_post_types"][href*="action=add"]):not(:has(ul.mfe-sidebar-sub-submenu)),
         #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_taxonomies"][href*="action=add"]):not(:has(ul.mfe-sidebar-sub-submenu)),
         #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_options_pages"][href*="action=add"]):not(:has(ul.mfe-sidebar-sub-submenu)) {
@@ -802,14 +807,6 @@ class MFE_OptionsPageManager
                 setupFlyout(
                     $metaforgeSubmenu.find(\'li:has(a[href="admin.php?page=mfe_options_pages"])\'),
                     $metaforgeSubmenu.find(\'li:has(a[href*="page=mfe_options_pages"][href*="action=add"]), li:has(a[href*="page=mfe_opts_"])\')
-                );
-                setupFlyout(
-                    $metaforgeSubmenu.find(\'li:has(a[href="admin.php?page=mfe_post_types"])\'),
-                    $metaforgeSubmenu.find(\'li:has(a[href*="page=mfe_post_types"][href*="action=add"]), li:has(a[href*="page=mfe_post_order"])\')
-                );
-                setupFlyout(
-                    $metaforgeSubmenu.find(\'li:has(a[href="admin.php?page=mfe_taxonomies"])\'),
-                    $metaforgeSubmenu.find(\'li:has(a[href*="page=mfe_taxonomies"][href*="action=add"]), li:has(a[href*="page=mfe_term_order"])\')
                 );
             }
         });';
