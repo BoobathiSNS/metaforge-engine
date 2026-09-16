@@ -111,36 +111,43 @@ class MFE_OptionsPageManager
      */
     public function render_manager_page()
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI action parameter.
+        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
+
+        if ($action === 'add' || $action === 'edit') {
+            $this->render_form();
+            return;
+        }
+
+        $this->render_list();
+    }
+
+    private function render_list()
+    {
         require_once MFE_PATH . 'admin/OptionsPageListTable.php';
         $list_table = new MFE_OptionsPageListTable();
         $list_table->prepare_items();
 
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
-        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
-        $edit_index = ($action === 'edit' && isset($_GET['index'])) ? intval(wp_unslash($_GET['index'])) : null;
-        // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $add_url = admin_url('admin.php?page=mfe_options_pages&action=add');
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search query string parameter.
+        $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
+        $is_empty = empty($list_table->items) && empty($s_val);
         ?>
         <div class="wrap mfe-wrap">
             <?php MFE_AdminHeader::render_top_bar('options_pages'); ?>
             <?php
-            $search_html = '';
-            if ($action !== 'add' && $action !== 'edit') {
-                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search query string parameter.
-                $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-                ob_start();
-                ?>
-                <form method="get" class="mfe-search-form" style="width:260px;">
-                    <input type="hidden" name="page" value="mfe_options_pages">
-                    <div class="mfe-search-wrap">
-                        <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                        <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search options pages...">
-                        <button type="submit">Search</button>
-                    </div>
-                </form>
-                <?php
-                $search_html = ob_get_clean();
-            }
+            ob_start();
+            ?>
+            <form method="get" class="mfe-search-form" style="width:260px;">
+                <input type="hidden" name="page" value="mfe_options_pages">
+                <div class="mfe-search-wrap">
+                    <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+                    <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search options pages...">
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+            <?php
+            $search_html = ob_get_clean();
             MFE_AdminHeader::render_sub_header('Options Pages', $add_url, $search_html);
 
             // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only error notice flag.
@@ -154,15 +161,7 @@ class MFE_OptionsPageManager
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
             ?>
 
-            <?php
-            $is_empty = empty($list_table->items) && empty($s_val);
-            ?>
-
-            <?php if ($action === 'add'): ?>
-                <?php $this->render_add_page_form(); ?>
-            <?php elseif ($action === 'edit' && $edit_index !== null): ?>
-                <?php $this->render_add_page_form($edit_index); ?>
-            <?php elseif ($is_empty): ?>
+            <?php if ($is_empty): ?>
                 <?php MFE_AdminHeader::render_empty_state('options_pages', $add_url); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
@@ -177,8 +176,13 @@ class MFE_OptionsPageManager
         <?php
     }
 
-    private function render_add_page_form($edit_index = null)
+    private function render_form()
     {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
+        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : 'add';
+        $edit_index = ($action === 'edit' && isset($_GET['index'])) ? intval(wp_unslash($_GET['index'])) : null;
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
         $title = '';
         $slug = '';
         $parent = 'mfe_options_pages';
@@ -204,64 +208,77 @@ class MFE_OptionsPageManager
             }
         }
         ?>
-        <form method="post" action="" style="margin-top:20px;"
-            data-existing-slugs="<?php echo esc_attr(wp_json_encode($existing_slugs)); ?>">
-            <?php wp_nonce_field('mfe_save_opts_page', 'mfe_opts_page_nonce'); ?>
-            <input type="hidden" name="mfe_action" value="save_options_page">
-            <?php if ($is_edit): ?>
-                <input type="hidden" name="mfe_edit_index" value="<?php echo intval($edit_index); ?>">
-                <input type="hidden" name="mfe_old_slug" value="<?php echo esc_attr($slug); ?>">
-            <?php endif; ?>
+        <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('options_pages'); ?>
+            <form method="post" action="" data-existing-slugs="<?php echo esc_attr(wp_json_encode($existing_slugs)); ?>">
+                <?php wp_nonce_field('mfe_save_opts_page', 'mfe_opts_page_nonce'); ?>
+                <input type="hidden" name="mfe_action" value="save_options_page">
+                <?php if ($is_edit): ?>
+                    <input type="hidden" name="mfe_edit_index" value="<?php echo intval($edit_index); ?>">
+                    <input type="hidden" name="mfe_old_slug" value="<?php echo esc_attr($slug); ?>">
+                <?php endif; ?>
 
-            <div class="mfe-card">
-                <div class="mfe-card-header">
-                    <div class="mfe-card-header-left">
-                        <?php echo $is_edit ? 'Edit Options Page' : 'New Options Page'; ?>
+                <div class="mfe-top-bar">
+                    <div class="mfe-top-bar-left">
+                        <h1><?php echo $is_edit ? 'Edit Options Page' : 'Add Options Page'; ?></h1>
+                        <?php if (isset($_GET['mfe_error']) && sanitize_text_field(wp_unslash($_GET['mfe_error'])) === 'duplicate'): ?>
+                            <span style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:600;margin-left:15px;">
+                                <span class="dashicons dashicons-warning" style="font-size:14px;width:14px;height:14px;"></span>
+                                An options page with that slug already exists.
+                            </span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="mfe-top-bar-right">
+                        <a href="admin.php?page=mfe_options_pages" class="mfe-btn-secondary">← Back</a>
+                        <button type="submit" class="mfe-btn-primary">
+                            <span class="dashicons dashicons-saved"></span> <?php echo $is_edit ? 'Save Changes' : 'Save Options Page'; ?>
+                        </button>
                     </div>
                 </div>
-                <div class="mfe-card-body">
-                    <div class="mfe-setting-row">
-                        <div class="mfe-setting-label">Page Title <small>e.g. Theme Settings</small></div>
-                        <div class="mfe-setting-input">
-                            <input id="mfe_opts_title" type="text" name="mfe_opts_title" value="<?php echo esc_attr($title); ?>"
-                                placeholder="e.g. Theme Settings" required>
+
+                <div class="mfe-builder-wrap" style="margin-top:20px;">
+                    <div class="mfe-card">
+                        <div class="mfe-card-header">
+                            <div class="mfe-card-header-left" style="display:flex; align-items:center; gap:8px;">
+                                <span class="dashicons dashicons-admin-generic" style="color:#2563eb;"></span>
+                                <strong>Options Page Settings</strong>
+                            </div>
                         </div>
-                    </div>
-                    <div class="mfe-setting-row">
-                        <div class="mfe-setting-label">Page Slug <small>e.g. theme_settings</small></div>
-                        <div class="mfe-setting-input">
-                            <input id="mfe_opts_slug" type="text" name="mfe_opts_slug" value="<?php echo esc_attr($slug); ?>"
-                                placeholder="e.g. theme_settings" required>
-                            <p class="description" style="margin-top:5px; color:#9ca3af; font-size:12px;">Lowercase, underscores
-                                only. Used as the menu slug.</p>
-                        </div>
-                    </div>
-                    <div class="mfe-setting-row" style="border-bottom:none;">
-                        <div class="mfe-setting-label">Parent Menu <small>Where this page appears in the WordPress
-                                sidebar</small></div>
-                        <div class="mfe-setting-input">
-                            <select name="mfe_opts_parent" id="mfe_opts_parent">
-                                <option value="mfe_options_pages" <?php selected($parent, 'mfe_options_pages'); ?>>MetaForge
-                                    Menu</option>
-                                <option value="none" <?php selected($parent, 'none'); ?>>Top-level Menu Page (Standalone)
-                                </option>
-                                <option value="options-general.php" <?php selected($parent, 'options-general.php'); ?>>Settings
-                                    Menu</option>
-                                <option value="tools.php" <?php selected($parent, 'tools.php'); ?>>Tools Menu</option>
-                                <option value="edit.php" <?php selected($parent, 'edit.php'); ?>>Posts Menu</option>
-                                <option value="edit.php?post_type=page" <?php selected($parent, 'edit.php?post_type=page'); ?>>
-                                    Pages Menu</option>
-                            </select>
+                        <div class="mfe-card-body">
+                            <div class="mfe-setting-row">
+                                <div class="mfe-setting-label">Page Title <small>e.g. Theme Settings</small></div>
+                                <div class="mfe-setting-input">
+                                    <input id="mfe_opts_title" type="text" name="mfe_opts_title" value="<?php echo esc_attr($title); ?>"
+                                        placeholder="e.g. Theme Settings" required>
+                                </div>
+                            </div>
+                            <div class="mfe-setting-row">
+                                <div class="mfe-setting-label">Page Slug <small>e.g. theme_settings</small></div>
+                                <div class="mfe-setting-input">
+                                    <input id="mfe_opts_slug" type="text" name="mfe_opts_slug" value="<?php echo esc_attr($slug); ?>"
+                                        placeholder="e.g. theme_settings" required>
+                                    <p class="description" style="margin-top:5px; color:#9ca3af; font-size:12px;">Lowercase, underscores only. Used as the menu slug.</p>
+                                </div>
+                            </div>
+                            <div class="mfe-setting-row" style="border-bottom:none;">
+                                <div class="mfe-setting-label">Parent Menu <small>Where this page appears in the WordPress sidebar</small></div>
+                                <div class="mfe-setting-input">
+                                    <select name="mfe_opts_parent" id="mfe_opts_parent">
+                                        <option value="mfe_options_pages" <?php selected($parent, 'mfe_options_pages'); ?>>MetaForge Menu</option>
+                                        <option value="none" <?php selected($parent, 'none'); ?>>Top-level Menu Page (Standalone)</option>
+                                        <option value="options-general.php" <?php selected($parent, 'options-general.php'); ?>>Settings Menu</option>
+                                        <option value="tools.php" <?php selected($parent, 'tools.php'); ?>>Tools Menu</option>
+                                        <option value="edit.php" <?php selected($parent, 'edit.php'); ?>>Posts Menu</option>
+                                        <option value="edit.php?post_type=page" <?php selected($parent, 'edit.php?post_type=page'); ?>>Pages Menu</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <p style="margin-top:20px;">
-                <button type="submit"
-                    class="mfe-btn-primary"><?php echo $is_edit ? 'Save Changes' : 'Create Options Page'; ?></button>
-                <a href="admin.php?page=mfe_options_pages" class="mfe-btn-secondary" style="margin-left: 8px;">Cancel</a>
-            </p>
-        </form>
+            </form>
+            <?php MFE_AdminHeader::render_footer(); ?>
+        </div>
         <?php
     }
 
