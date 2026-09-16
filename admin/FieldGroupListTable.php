@@ -150,8 +150,8 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             $delete_url = wp_nonce_url(admin_url('admin.php?page=metaforge&action=delete&index=' . $item['index']), 'mfe_delete_group_get');
             $actions = [
                 'edit'      => '<a href="' . esc_url($edit_url) . '">Edit</a>',
-                'duplicate' => '<a href="' . esc_url($duplicate_url) . '" style="color:#2563eb;" onclick="mfeConfirmDuplicateGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\')">Duplicate</a>',
-                'delete'    => '<a href="' . esc_url($delete_url) . '" style="color:#ef4444;" onclick="mfeConfirmDeleteGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\')">Delete</a>',
+                'duplicate' => '<a href="' . esc_url($duplicate_url) . '" style="color:#2563eb;" onclick="mfeConfirmDuplicateGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($duplicate_url) . '\')">Duplicate</a>',
+                'delete'    => '<a href="' . esc_url($delete_url) . '" style="color:#ef4444;" onclick="mfeConfirmDeleteGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($delete_url) . '\')">Delete</a>',
             ];
 
             return sprintf(

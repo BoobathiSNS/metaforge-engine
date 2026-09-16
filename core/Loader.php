@@ -229,6 +229,8 @@ class MFE_Loader
                 'ajaxUrl'             => admin_url('admin-ajax.php'),
                 'nonce'               => wp_create_nonce('mfe_ai_layout_nonce'),
                 'reorderNonce'        => wp_create_nonce('mfe_reorder_nonce'),
+                'deleteGroupNonce'    => wp_create_nonce('mfe_delete_group_nonce'),
+                'duplicateGroupNonce' => wp_create_nonce('mfe_duplicate_group_nonce'),
                 'cptNonce'            => wp_create_nonce('mfe_cpt_generation_nonce'),
                 'taxNonce'            => wp_create_nonce('mfe_taxonomy_generation_nonce'),
                 'testConnectionNonce' => wp_create_nonce('mfe_ai_test_connection_nonce'),

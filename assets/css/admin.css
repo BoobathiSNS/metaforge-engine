@@ -3932,4 +3932,138 @@ body.folded .mfe-wrap,
     color: #50575e;
     font-weight: 600;
 }
+
+/* ── Custom Confirm & Alert Modal ─────────────────────────────────────── */
+#mfe-confirm-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.6) !important;
+    z-index: 999999 !important;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+}
+
+#mfe-confirm-modal .mfe-confirm-card {
+    background: #ffffff;
+    border-radius: 12px;
+    width: 460px;
+    max-width: 92%;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    animation: mfeModalScaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mfeModalScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+#mfe-confirm-modal .mfe-confirm-body {
+    padding: 24px 24px 20px;
+    text-align: center;
+}
+
+#mfe-confirm-modal #mfe-confirm-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+#mfe-confirm-modal #mfe-confirm-icon {
+    font-size: 26px;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+}
+
+#mfe-confirm-modal #mfe-confirm-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: #0f172a;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+#mfe-confirm-modal #mfe-confirm-text {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-line;
+    text-align: center;
+}
+
+#mfe-confirm-modal #mfe-confirm-input {
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#mfe-confirm-modal #mfe-confirm-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#mfe-confirm-modal .mfe-confirm-footer {
+    background: #f8fafc;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#mfe-confirm-modal #mfe-confirm-cancel {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+#mfe-confirm-modal #mfe-confirm-cancel:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+#mfe-confirm-modal #mfe-confirm-ok {
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: none;
+    color: #ffffff;
+    transition: filter 0.15s;
+}
+
+#mfe-confirm-modal #mfe-confirm-ok:hover {
+    filter: brightness(0.92);
+}
 

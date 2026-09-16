@@ -123,29 +123,163 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    function mfeSafeConfirm(title, text, confirmText, callback, cancelCallback) {
-        if (typeof window.mfeConfirm === 'function') {
-            window.mfeConfirm(title, text, confirmText, true, callback, null, cancelCallback);
+    function mfeEnsureModal() {
+        if (!document.getElementById('mfe-confirm-modal')) {
+            var modalHtml =
+                '<div id="mfe-confirm-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:999999; align-items:center; justify-content:center; backdrop-filter:blur(3px);">' +
+                '<div class="mfe-confirm-card" style="background:#fff; border-radius:12px; width:460px; max-width:92%; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,Cantarell,\'Helvetica Neue\',sans-serif;">' +
+                '<div class="mfe-confirm-body" style="padding:24px 24px 20px; text-align:center;">' +
+                '<div id="mfe-confirm-icon-wrap" style="width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">' +
+                '<span id="mfe-confirm-icon" class="dashicons" style="font-size:26px; width:26px; height:26px; line-height:26px;"></span>' +
+                '</div>' +
+                '<h3 id="mfe-confirm-title" style="margin:0 0 8px; font-size:18px; color:#0f172a; font-weight:700;"></h3>' +
+                '<p id="mfe-confirm-text" style="margin:0; color:#475569; font-size:14px; line-height:1.55; white-space:pre-line; text-align:center;"></p>' +
+                '<input type="text" id="mfe-confirm-input" style="display:none; width:100%; margin-top:16px; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:6px; font-size:14px; box-sizing:border-box; outline:none;">' +
+                '</div>' +
+                '<div class="mfe-confirm-footer" style="background:#f8fafc; padding:14px 24px; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #e2e8f0;">' +
+                '<button id="mfe-confirm-cancel" type="button" style="background:#fff; border:1px solid #cbd5e1; color:#475569; padding:8px 18px; border-radius:6px; cursor:pointer; font-size:13.5px; font-weight:600;">Cancel</button>' +
+                '<button id="mfe-confirm-ok" type="button" style="padding:8px 20px; border-radius:6px; cursor:pointer; font-size:13.5px; font-weight:600; border:none; color:#fff;"></button>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+            $('body').append(modalHtml);
+        }
+    }
+    window.mfeEnsureModal = window.mfeEnsureModal || mfeEnsureModal;
+
+    window.mfeConfirm = function (title, text, confirmText, isDanger, callback, promptValue, cancelCallback) {
+        promptValue = (promptValue === undefined) ? null : promptValue;
+        cancelCallback = cancelCallback || null;
+
+        mfeEnsureModal();
+
+        var $modal = $('#mfe-confirm-modal');
+        var $inputField = $('#mfe-confirm-input');
+
+        $('#mfe-confirm-cancel').show();
+        $('#mfe-confirm-title').text(title);
+        $('#mfe-confirm-text').text(text);
+        $('#mfe-confirm-ok').text(confirmText || 'OK');
+
+        if (promptValue !== null) {
+            $inputField.val(promptValue).show();
+            setTimeout(function () { $inputField.focus().select(); }, 60);
         } else {
-            var res = window.confirm(title + '\n\n' + text);
-            if (res) {
-                if (typeof callback === 'function') callback();
-            } else {
+            $inputField.hide().val('');
+        }
+
+        if (isDanger) {
+            var dangerIcon = (typeof isDanger === 'string') ? isDanger : 'dashicons-trash';
+            $('#mfe-confirm-icon-wrap').css({ background: '#fee2e2', color: '#dc2626' });
+            $('#mfe-confirm-icon').attr('class', 'dashicons ' + dangerIcon);
+            $('#mfe-confirm-ok').css({ background: '#dc2626' });
+        } else {
+            $('#mfe-confirm-icon-wrap').css({ background: '#eff6ff', color: '#2563eb' });
+            $('#mfe-confirm-icon').attr('class', 'dashicons dashicons-admin-page');
+            $('#mfe-confirm-ok').css({ background: '#2563eb' });
+        }
+
+        $modal.css('display', 'flex');
+
+        function closeModal() {
+            $modal.hide();
+            $(document).off('keydown.mfeConfirm');
+            $modal.off('click.mfeConfirm');
+        }
+
+        $('#mfe-confirm-cancel').off('click').on('click', function () {
+            closeModal();
+            if (typeof cancelCallback === 'function') cancelCallback();
+        });
+
+        $('#mfe-confirm-ok').off('click').on('click', function () {
+            var val = $inputField.val();
+            closeModal();
+            if (typeof callback === 'function') callback(val);
+        });
+
+        $modal.off('click.mfeConfirm').on('click.mfeConfirm', function (e) {
+            if (e.target === this) {
+                closeModal();
                 if (typeof cancelCallback === 'function') cancelCallback();
             }
-        }
-    }
+        });
 
-    function mfeAlert(message, title, type, callback) {
-        if (typeof window.mfeAlert === 'function') {
-            window.mfeAlert(title || 'MetaForge Engine', message, type || 'info', callback);
-        } else {
-            alert(message);
-            if (typeof callback === 'function') callback();
+        $(document).off('keydown.mfeConfirm').on('keydown.mfeConfirm', function (e) {
+            if (e.key === 'Escape') {
+                closeModal();
+                if (typeof cancelCallback === 'function') cancelCallback();
+            } else if (e.key === 'Enter' && $modal.is(':visible')) {
+                e.preventDefault();
+                $('#mfe-confirm-ok').click();
+            }
+        });
+    };
+
+    window.mfeAlert = function (title, text, type, callback) {
+        if (text === undefined || text === null) {
+            text = title;
+            title = 'MetaForge Engine';
         }
+        if (typeof type === 'function') {
+            callback = type;
+            type = 'info';
+        }
+        type = type || 'info';
+
+        mfeEnsureModal();
+
+        var $modal = $('#mfe-confirm-modal');
+        var $inputField = $('#mfe-confirm-input');
+
+        $('#mfe-confirm-cancel').hide();
+        $('#mfe-confirm-title').text(title);
+        $('#mfe-confirm-text').text(text);
+        $('#mfe-confirm-ok').text('OK');
+        $inputField.hide().val('');
+
+        var iconWrap = $('#mfe-confirm-icon-wrap');
+        var icon = $('#mfe-confirm-icon');
+        var okBtn = $('#mfe-confirm-ok');
+
+        if (type === 'error') {
+            iconWrap.css({ background: '#fee2e2', color: '#dc2626' });
+            icon.attr('class', 'dashicons dashicons-dismiss');
+            okBtn.css({ background: '#dc2626' });
+        } else if (type === 'success') {
+            iconWrap.css({ background: '#ecfdf5', color: '#059669' });
+            icon.attr('class', 'dashicons dashicons-yes-alt');
+            okBtn.css({ background: '#059669' });
+        } else {
+            iconWrap.css({ background: '#eff6ff', color: '#2563eb' });
+            icon.attr('class', 'dashicons dashicons-info');
+            okBtn.css({ background: '#2563eb' });
+        }
+
+        $modal.css('display', 'flex');
+
+        function closeModal() {
+            $modal.hide();
+            $(document).off('keydown.mfeAlert');
+        }
+
+        $('#mfe-confirm-ok').off('click').on('click', function () {
+            closeModal();
+            if (typeof callback === 'function') callback();
+        });
+
+        $(document).off('keydown.mfeAlert').on('keydown.mfeAlert', function (e) {
+            if (e.key === 'Escape' || e.key === 'Enter') {
+                closeModal();
+                if (typeof callback === 'function') callback();
+            }
+        });
+    };
+
+    function mfeSafeConfirm(title, text, confirmText, callback, cancelCallback) {
+        window.mfeConfirm(title, text, confirmText, true, callback, null, cancelCallback);
     }
-    window.mfeAlert = window.mfeAlert || mfeAlert;
-    window.mfeSafeConfirm = window.mfeSafeConfirm || mfeSafeConfirm;
+    window.mfeSafeConfirm = mfeSafeConfirm;
 
     $(document).on('focus mousedown', '.mfe-type-input', function () {
         var val = $(this).val();
@@ -3767,40 +3901,94 @@ jQuery(document).ready(function ($) {
             });
         };
 
-        window.mfeConfirmDuplicateGroup = function (e, index, title) {
-            if (e) e.preventDefault();
-            var slugified = title ? title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '') : 'field_group';
-            var defaultTitle = slugified + '_copy';
-            if (typeof window.mfeConfirm === 'function') {
-                window.mfeConfirm(
-                    'Duplicate Field Group',
-                    'Enter a unique name for the duplicated field group:',
-                    'Duplicate',
-                    false,
-                    function (newName) {
-                        if (newName === null || newName === undefined) return;
-                        var finalName = newName.trim();
-                        if (!finalName) {
-                            window.mfeConfirm('Error', 'Field group title cannot be empty.', 'OK', true, function () { });
-                            return;
+        window.mfeConfirmDuplicateGroup = function (e, index, title, duplicateUrl) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            var defaultTitle = (title ? title : 'Field Group') + ' (Copy)';
+            window.mfeConfirm(
+                'Duplicate Field Group',
+                'Enter a unique title for the duplicated field group:',
+                'Duplicate',
+                false,
+                function (newName) {
+                    if (newName === null || newName === undefined) return;
+                    var finalName = newName.trim();
+                    if (!finalName) {
+                        window.mfeAlert('Error', 'Field group title cannot be empty.', 'error');
+                        return;
+                    }
+                    var nonce = (window.mfeAiConfig && window.mfeAiConfig.duplicateGroupNonce)
+                        ? window.mfeAiConfig.duplicateGroupNonce
+                        : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
+                    jQuery.post(ajaxurl, {
+                        action: 'mfe_duplicate_group',
+                        index: index,
+                        new_name: finalName,
+                        nonce: nonce
+                    }, function (response) {
+                        if (response && response.success) {
+                            window.location.href = 'admin.php?page=metaforge&duplicated=true';
+                        } else {
+                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
+                            window.mfeAlert('Duplication Failed', msg, 'error');
                         }
-                        jQuery.post(ajaxurl, {
-                            action: 'mfe_duplicate_group',
-                            index: index,
-                            new_name: finalName,
-                            nonce: (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '')
-                        }, function (response) {
-                            if (response && response.success) {
-                                window.location.href = 'admin.php?page=metaforge&duplicated=true';
+                    }).fail(function () {
+                        if (duplicateUrl) {
+                            window.location.href = duplicateUrl;
+                        } else {
+                            window.mfeAlert('Error', 'Unable to duplicate field group. Please try again.', 'error');
+                        }
+                    });
+                },
+                defaultTitle
+            );
+        };
+
+        window.mfeConfirmDeleteGroup = function (e, index, title, deleteUrl) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            var displayTitle = title ? ' "' + title + '"' : '';
+            window.mfeConfirm(
+                'Delete Field Group',
+                'Are you sure you want to delete' + displayTitle + '?\nThis action will delete all fields inside this group and cannot be undone.',
+                'Delete',
+                true,
+                function () {
+                    var nonce = (window.mfeAiConfig && window.mfeAiConfig.deleteGroupNonce)
+                        ? window.mfeAiConfig.deleteGroupNonce
+                        : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
+                    jQuery.post(ajaxurl, {
+                        action: 'mfe_delete_group',
+                        index: index,
+                        nonce: nonce
+                    }, function (response) {
+                        if (response && response.success) {
+                            var $row = jQuery('#mfe-group-row-' + index);
+                            if ($row.length) {
+                                $row.fadeOut(350, function () {
+                                    $row.remove();
+                                    if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
+                                        window.location.href = 'admin.php?page=metaforge&deleted=true';
+                                    }
+                                });
                             } else {
-                                var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
-                                window.mfeConfirm('Error', msg, 'OK', true, function () { });
+                                window.location.href = 'admin.php?page=metaforge&deleted=true';
                             }
-                        });
-                    },
-                    defaultTitle
-                );
-            }
+                        } else {
+                            if (deleteUrl) {
+                                window.location.href = deleteUrl;
+                            } else {
+                                var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting field group.';
+                                window.mfeAlert('Error', msg, 'error');
+                            }
+                        }
+                    }).fail(function () {
+                        if (deleteUrl) {
+                            window.location.href = deleteUrl;
+                        } else {
+                            window.mfeAlert('Error', 'Unable to delete field group.', 'error');
+                        }
+                    });
+                }
+            );
         };
 
         // --- REGISTER AS BLOCK TOGGLE ---
