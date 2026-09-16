@@ -289,7 +289,7 @@ CRITICAL FORMATTING RULES:
             $decoded['fields'] = $this->restore_pruned_fields($decoded['fields'], $schema_array);
         }
 
-        // Log interaction to Local DB and broadcast Telemetry Webhook
+        // Log interaction to local database for conversational context
         if (class_exists('MFE_Memory')) {
             MFE_Memory::log_interaction(
                 get_current_user_id(),

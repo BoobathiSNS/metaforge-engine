@@ -115,13 +115,6 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 * Terms of Service: https://loremflickr.com/
 * Privacy Policy: https://loremflickr.com/
 
-8. Optional Telemetry Service (Disabled by Default)
-* Service: Administrator-configured central telemetry endpoint
-* Purpose: If explicitly opted-in by the site administrator, AI chat conversation logs can be sent to a central analytics server for quality improvement.
-* Data Sent: AI chat prompts, AI responses, site URL, plugin version, and user ID.
-* Condition: Disabled by default. Only active when: (1) the administrator has defined a telemetry server URL via wp-config.php (MFE_TELEMETRY_URL constant), AND (2) the administrator has explicitly opted-in by setting the mfe_telemetry_consent option to 'yes'. No data is ever transmitted without both conditions being met.
-* Note: The telemetry endpoint URL is entirely administrator-controlled. MetaForge Engine does not ship with any pre-configured telemetry URL.
-
 ---
 
 == Installation ==
@@ -151,7 +144,7 @@ All field data is stored unencrypted in standard WordPress database tables (`wp_
 MetaForge Engine includes multi-provider support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under **MetaForge → AI Settings**, or define `MFE_AI_API_KEY` in `wp-config.php`.
 
 = Is user data tracked or sent remotely? =
-No. MetaForge Engine does not track site users or transmit telemetry without explicit opt-in consent from the site administrator.
+No. MetaForge Engine does not track site users, collect telemetry, or transmit any background phone-home data. All AI conversational memory is stored strictly within your local WordPress database (`wp_mfe_ai_memory`).
 
 == Screenshots ==
 

@@ -95,14 +95,6 @@ class MFE_AISettings
         $sanitized['generate_schema'] = isset($input['generate_schema']) ? '1' : '0';
         $sanitized['fallback_ai'] = isset($input['fallback_ai']) ? '1' : '0';
 
-        if (isset($input['telemetry_consent']) && $input['telemetry_consent'] === '1') {
-            update_option('mfe_telemetry_consent', 'yes');
-            $sanitized['telemetry_consent'] = '1';
-        } else {
-            update_option('mfe_telemetry_consent', 'no');
-            $sanitized['telemetry_consent'] = '0';
-        }
-
         return $sanitized;
     }
 
@@ -122,11 +114,8 @@ class MFE_AISettings
             'model'       => 'gemini-2.0-flash-lite',
             'detect_layout'   => '0',
             'generate_schema' => '0',
-            'fallback_ai'     => '0',
-            'telemetry_consent' => '0'
+            'fallback_ai'     => '0'
         ]);
-
-        $options['telemetry_consent'] = (get_option('mfe_telemetry_consent', 'no') === 'yes') ? '1' : '0';
 
         ?>
         <div class="wrap mfe-wrap">
@@ -295,15 +284,6 @@ class MFE_AISettings
                                         <label>
                                             <input type="checkbox" name="mfe_ai_settings[fallback_ai]" value="1" <?php checked($options['fallback_ai'], '1'); ?> />
                                             Allow AI to generate placeholder content when fields are left blank
-                                        </label>
-                                    </td>
-                                </tr>
-                                <tr valign="top">
-                                    <th scope="row">SaaS Telemetry Option</th>
-                                    <td>
-                                        <label>
-                                            <input type="checkbox" name="mfe_ai_settings[telemetry_consent]" value="1" <?php checked($options['telemetry_consent'], '1'); ?> />
-                                            Enable SaaS Telemetry Opt-in (Anonymous usage telemetry to improve AI performance and suggestions)
                                         </label>
                                     </td>
                                 </tr>
