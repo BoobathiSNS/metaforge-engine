@@ -30,9 +30,8 @@ if (!defined('ABSPATH'))
                 <input type="text" name="group_name" value="<?php echo esc_attr($group_name); ?>"
                     placeholder="Enter group name…" required>
                 <?php if (!empty($validation_error)): ?>
-                    <span
-                        style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:600;margin-left:8px;">
-                        <span class="dashicons dashicons-warning" style="font-size:14px;width:14px;height:14px;"></span>
+                    <span class="mfe-badge-inactive">
+                        <span class="dashicons dashicons-warning"></span>
                         <?php echo esc_html($validation_error); ?>
                     </span>
                 <?php endif; ?>
@@ -40,16 +39,13 @@ if (!defined('ABSPATH'))
             <div class="mfe-top-bar-right">
                 <a href="?page=metaforge" class="mfe-btn-secondary">← Back</a>
                 <?php $can_show_group_code = ($is_edit && !empty($fields)); ?>
-                <button type="button" onclick="mfeShowGroupCode()" class="mfe-btn-secondary<?php echo !$can_show_group_code ? ' is-disabled' : ''; ?>"
-                    <?php echo !$can_show_group_code ? 'disabled="disabled" title="Save field group first to view PHP code"' : 'title="View PHP template code"'; ?>
-                    style="border-color:#6366f1; color:#6366f1; font-weight:600; display:inline-flex; align-items:center; gap:6px; margin-right:8px;">
-                    <span class="dashicons dashicons-editor-code"
-                        style="color:#6366f1; font-size:16px; width:16px; height:16px; margin-top:2px;"></span>
+                <button type="button" onclick="mfeShowGroupCode()" class="mfe-btn-secondary mfe-btn-code-modal<?php echo !$can_show_group_code ? ' is-disabled' : ''; ?>"
+                    <?php echo !$can_show_group_code ? 'disabled="disabled" title="Save field group first to view PHP code"' : 'title="View PHP template code"'; ?>>
+                    <span class="dashicons dashicons-editor-code"></span>
                     PHP Code
                 </button>
-                <button type="submit" class="mfe-btn-primary">
-                    <span class="dashicons dashicons-saved"
-                        style="font-size:15px;width:15px;height:15px;margin-top:1px;"></span>
+                <button type="submit" class="mfe-btn-primary mfe-btn-save-header">
+                    <span class="dashicons dashicons-saved"></span>
                     Save Changes
                 </button>
             </div>
@@ -78,7 +74,7 @@ if (!defined('ABSPATH'))
                         <div class="mfe-cell-label">Label</div>
                         <div class="mfe-cell-name">Name</div>
                         <div class="mfe-cell-type">Type</div>
-                        <div class="mfe-cell-actions" style="text-align:right;">Actions</div>
+                        <div class="mfe-cell-actions">Actions</div>
                     </div>
 
                     <!-- Sortable field list -->
@@ -89,16 +85,14 @@ if (!defined('ABSPATH'))
                         endforeach; ?>
                     </div>
 
-                    <div class="mfe-add-field-action"
-                        style="display:flex; justify-content:space-between; align-items:center;">
+                    <div class="mfe-add-field-action mfe-builder-actions">
                         <button type="button" class="mfe-btn-add" onclick="addFieldRow()">+ Add Field</button>
                         <?php
                         $ai_settings = get_option('mfe_ai_settings', []);
                         if (!empty($ai_settings['detect_layout'])):
                             ?>
-                            <button type="button" id="mfe-ai-chat-trigger" class="mfe-btn-secondary"
-                                style="display:flex; align-items:center; gap:6px; border-color:#8b5cf6; color:#8b5cf6; font-weight:600;">
-                                <span class="dashicons dashicons-format-chat" style="color:#8b5cf6;"></span> Ask AI to
+                            <button type="button" id="mfe-ai-chat-trigger" class="mfe-btn-secondary mfe-ask-ai-btn">
+                                <span class="dashicons dashicons-format-chat"></span> Ask AI to
                                 Generate
                             </button>
                         <?php endif; ?>
@@ -123,7 +117,7 @@ if (!defined('ABSPATH'))
                     </ul>
 
                     <!-- Location Rules -->
-                    <div class="mfe-stab-content mfe-stab-location" style="display:block;">
+                    <div class="mfe-stab-content mfe-stab-location">
                         <div class="mfe-location-rules">
                             <div class="mfe-rules-label">Rules</div>
                             <div class="mfe-rules-sublabel">Show this field group if</div>
@@ -139,18 +133,17 @@ if (!defined('ABSPATH'))
 
                                 foreach ($location_rules as $group_index => $rule_group): ?>
                                     <div class="mfe-location-rule-group">
-                                        <div class="mfe-location-drag-handle-wrap" style="position:relative;">
-                                            <span class="mfe-location-drag-handle dashicons dashicons-move"
-                                                style="position:absolute; left:-25px; top:50%; transform:translateY(-50%); font-size:16px; color:#94a3b8; cursor:move;"></span>
+                                        <div class="mfe-location-drag-handle-wrap">
+                                            <span class="mfe-location-drag-handle dashicons dashicons-move"></span>
                                         </div>
-                                        <div class="mfe-rule-or-label" style="font-size:11px;color:#9ca3af;margin:6px 0;font-weight:700; <?php if ($group_index === 0)
-                                            echo 'display:none;'; ?>">OR</div>
+                                        <div class="mfe-rule-or-label<?php if ($group_index === 0)
+                                            echo ' mfe-hidden'; ?>">OR</div>
 
                                         <?php foreach ($rule_group as $rule_index => $rule): ?>
-                                            <div class="mfe-rule-group" style="<?php if ($rule_index > 0)
-                                                echo 'margin-top: 8px;'; ?>">
-                                                <span class="mfe-rule-and-label" style="font-size:12px;color:#6b7280;margin-right:8px;font-weight:600; <?php if ($rule_index === 0)
-                                                    echo 'display:none;'; ?>">and</span>
+                                            <div class="mfe-rule-group<?php if ($rule_index > 0)
+                                                echo ' mfe-rule-group-stacked'; ?>">
+                                                <span class="mfe-rule-and-label<?php if ($rule_index === 0)
+                                                    echo ' mfe-hidden'; ?>">and</span>
 
                                                 <select
                                                     name="location_rules[<?php echo intval($group_index); ?>][<?php echo intval($rule_index); ?>][param]"
@@ -174,10 +167,10 @@ if (!defined('ABSPATH'))
                                                     <option value="==" <?php selected($rule['operator'], '=='); ?>>is equal to
                                                     </option>
                                                     <option value="!=" <?php selected($rule['operator'], '!='); ?>>is not equal
-                                                        to</option>
+                                                         to</option>
                                                 </select>
 
-                                                <div class="mfe-location-value-wrap" style="display:inline-block;">
+                                                <div class="mfe-location-value-wrap">
                                                     <?php if (($rule['param'] ?? '') === 'page_template'): ?>
                                                         <select
                                                             name="location_rules[<?php echo intval($group_index); ?>][<?php echo intval($rule_index); ?>][value]"
@@ -273,7 +266,7 @@ if (!defined('ABSPATH'))
                                 <?php endforeach; ?>
                             </div>
 
-                            <div style="margin-top:10px;">
+                            <div class="mfe-rule-or-link-wrap">
                                 <span class="mfe-rule-or-link">or</span>
                             </div>
                             <?php
@@ -303,7 +296,7 @@ if (!defined('ABSPATH'))
                     </div>
 
                     <!-- Presentation -->
-                    <div class="mfe-stab-content mfe-stab-presentation" style="display:none;">
+                    <div class="mfe-stab-content mfe-stab-presentation">
                         <div class="mfe-presentation-row">
                             <div class="mfe-presentation-label">Style</div>
                             <div class="mfe-presentation-input">
@@ -325,7 +318,7 @@ if (!defined('ABSPATH'))
                     </div>
 
                     <!-- Group Settings -->
-                    <div class="mfe-stab-content mfe-stab-group-settings" style="display:none;">
+                    <div class="mfe-stab-content mfe-stab-group-settings">
                         <div class="mfe-presentation-row">
                             <div class="mfe-presentation-label">Active</div>
                             <div class="mfe-presentation-input">
@@ -345,10 +338,10 @@ if (!defined('ABSPATH'))
                     $block_category = $group['block_category'] ?? 'common';
                     $block_icon = esc_attr($group['block_icon'] ?? 'admin-generic');
                     ?>
-                    <div class="mfe-stab-content mfe-stab-block-settings" style="display:none;">
+                    <div class="mfe-stab-content mfe-stab-block-settings">
                         <div class="mfe-presentation-row">
                             <div class="mfe-presentation-label">Register as Block
-                                <small style="display:block;color:#9ca3af;font-weight:400;font-size:11px;">Exposes this
+                                <small class="mfe-helper-text">Exposes this
                                     group as a native Gutenberg block</small>
                             </div>
                             <div class="mfe-presentation-input">
@@ -359,8 +352,7 @@ if (!defined('ABSPATH'))
                                 </label>
                             </div>
                         </div>
-                        <div class="mfe-block-settings-fields"
-                            style="<?php echo $register_as_block ? '' : 'display:none;'; ?>">
+                        <div class="mfe-block-settings-fields<?php echo $register_as_block ? '' : ' mfe-hidden'; ?>">
                             <div class="mfe-presentation-row">
                                 <div class="mfe-presentation-label">Block Title</div>
                                 <div class="mfe-presentation-input">
@@ -370,7 +362,7 @@ if (!defined('ABSPATH'))
                             </div>
                             <div class="mfe-presentation-row">
                                 <div class="mfe-presentation-label">Block Slug <small
-                                        style="display:block;color:#9ca3af;font-size:11px;">No spaces. Used as block
+                                        class="mfe-helper-text">No spaces. Used as block
                                         identifier.</small></div>
                                 <div class="mfe-presentation-input">
                                     <input type="text" name="block_slug" value="<?php echo esc_attr($block_slug); ?>"
@@ -397,7 +389,7 @@ if (!defined('ABSPATH'))
                             </div>
                             <div class="mfe-presentation-row">
                                 <div class="mfe-presentation-label">Icon <small
-                                        style="color:#9ca3af;font-size:11px;">Dashicons slug</small></div>
+                                        class="mfe-helper-text">Dashicons slug</small></div>
                                 <div class="mfe-presentation-input">
                                     <input type="text" name="block_icon" value="<?php echo esc_attr($block_icon); ?>"
                                         placeholder="e.g. admin-generic" class="regular-text">
@@ -414,9 +406,8 @@ if (!defined('ABSPATH'))
 
 
         </div><!-- /.mfe-builder-wrap -->
-        <div class="mfe-bottom-bar" style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-            <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge')); ?>" class="mfe-btn-secondary"
-                style="color:#6b7280!important; border-color:#d1d5db;">Cancel</a>
+        <div class="mfe-bottom-bar">
+            <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge')); ?>" class="mfe-btn-secondary mfe-btn-cancel">Cancel</a>
             <button type="submit" class="mfe-btn-primary">
                 <span class="dashicons dashicons-saved"></span> Save Changes
             </button>
@@ -424,8 +415,8 @@ if (!defined('ABSPATH'))
     </form>
 
     <!-- ══ MFE AI Chatbot Panel ══ -->
-    <div id="mfe-ai-chat-overlay" style="display:none;"></div>
-    <div id="mfe-ai-chat-panel" class="mfe-ai-chat-panel" style="display:none;">
+    <div id="mfe-ai-chat-overlay"></div>
+    <div id="mfe-ai-chat-panel" class="mfe-ai-chat-panel">
         <div class="mfe-chat-header">
             <div class="mfe-chat-header-left">
                 <div class="mfe-chat-avatar">
@@ -446,7 +437,7 @@ if (!defined('ABSPATH'))
                 <div class="mfe-bubble-content">
                     <p>👋 Hi! I'm your MetaForge AI assistant.</p>
                     <p>Tell me what kind of fields you need, and I'll generate them instantly!</p>
-                    <ul style="margin: 8px 0 0 16px; font-size: 11px; color:#4b5563; list-style-type: disc;">
+                    <ul class="mfe-chat-examples-list">
                         <li><strong>Describe:</strong> <em>"Add Name, Email, and Phone"</em></li>
                         <li><strong>Repeater Wizard:</strong> <em>"create page layout"</em></li>
                         <li><strong>Fresh Layout:</strong> <em>"new layout group"</em></li>
@@ -455,7 +446,7 @@ if (!defined('ABSPATH'))
                 </div>
             </div>
         </div>
-        <div class="mfe-chat-typing" id="mfe-chat-typing" style="display:none;">
+        <div class="mfe-chat-typing" id="mfe-chat-typing">
             <div class="mfe-chat-bubble mfe-chat-ai">
                 <div class="mfe-bubble-avatar"><span class="dashicons dashicons-admin-network"></span></div>
                 <div class="mfe-bubble-content">
@@ -471,8 +462,7 @@ if (!defined('ABSPATH'))
             </button>
         </div>
         <div class="mfe-chat-footer">
-            <span class="dashicons dashicons-shield"
-                style="font-size:11px; width:11px; height:11px; color:#9ca3af;"></span>
+            <span class="dashicons dashicons-shield mfe-chat-footer-icon"></span>
             Powered by MetaForge AI · Fields will be added to your group
         </div>
     </div>
@@ -480,7 +470,7 @@ if (!defined('ABSPATH'))
 </div><!-- /.mfe-wrap -->
 
 <!-- Code Generator Modal -->
-<div id="mfe-code-modal" class="mfe-code-modal-overlay" style="display:none;">
+<div id="mfe-code-modal" class="mfe-code-modal-overlay">
     <div class="mfe-code-modal-box">
         <div class="mfe-code-modal-header">
             <div class="mfe-code-modal-title">
@@ -488,8 +478,7 @@ if (!defined('ABSPATH'))
                 PHP Template Code
             </div>
             <div class="mfe-code-modal-actions">
-                <button type="button" id="mfe-copy-code" class="mfe-btn-primary"
-                    style="padding: 6px 12px; font-size: 11px;">
+                <button type="button" id="mfe-copy-code" class="mfe-btn-primary mfe-btn-sm">
                     <span class="dashicons dashicons-admin-page"></span> Copy Code
                 </button>
                 <button type="button" id="mfe-close-modal" class="mfe-code-modal-close">

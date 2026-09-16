@@ -25,7 +25,6 @@ class MFE_OptionsPageManager
         add_action('admin_menu', [$this, 'register_options_manager_page'], 35);
         add_action('admin_menu', [$this, 'register_options_pages'], 40);
         add_action('admin_init', [$this, 'handle_options_page_config_save']);
-        add_action('admin_enqueue_scripts', [$this, 'enqueue_sidebar_menu_assets']);
     }
 
     /**
@@ -138,7 +137,7 @@ class MFE_OptionsPageManager
             <?php
             ob_start();
             ?>
-            <form method="get" class="mfe-search-form" style="width:260px;">
+            <form method="get" class="mfe-search-form">
                 <input type="hidden" name="page" value="mfe_options_pages">
                 <div class="mfe-search-wrap">
                     <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
@@ -222,8 +221,8 @@ class MFE_OptionsPageManager
                     <div class="mfe-top-bar-left">
                         <h1><?php echo $is_edit ? 'Edit Options Page' : 'Add Options Page'; ?></h1>
                         <?php if (isset($_GET['mfe_error']) && sanitize_text_field(wp_unslash($_GET['mfe_error'])) === 'duplicate'): ?>
-                            <span style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:600;margin-left:15px;">
-                                <span class="dashicons dashicons-warning" style="font-size:14px;width:14px;height:14px;"></span>
+                            <span class="mfe-badge-warn">
+                                <span class="dashicons dashicons-warning"></span>
                                 An options page with that slug already exists.
                             </span>
                         <?php endif; ?>
@@ -236,11 +235,11 @@ class MFE_OptionsPageManager
                     </div>
                 </div>
 
-                <div class="mfe-builder-wrap" style="margin-top:20px;">
+                <div class="mfe-builder-wrap mfe-mt-20">
                     <div class="mfe-card">
                         <div class="mfe-card-header">
-                            <div class="mfe-card-header-left" style="display:flex; align-items:center; gap:8px;">
-                                <span class="dashicons dashicons-admin-generic" style="color:#2563eb;"></span>
+                            <div class="mfe-card-header-left">
+                                <span class="dashicons dashicons-admin-generic"></span>
                                 <strong>Options Page Settings</strong>
                             </div>
                         </div>
@@ -257,10 +256,10 @@ class MFE_OptionsPageManager
                                 <div class="mfe-setting-input">
                                     <input id="mfe_opts_slug" type="text" name="mfe_opts_slug" value="<?php echo esc_attr($slug); ?>"
                                         placeholder="e.g. theme_settings" required>
-                                    <p class="description" style="margin-top:5px; color:#9ca3af; font-size:12px;">Lowercase, underscores only. Used as the menu slug.</p>
+                                    <p class="description">Lowercase, underscores only. Used as the menu slug.</p>
                                 </div>
                             </div>
-                            <div class="mfe-setting-row" style="border-bottom:none;">
+                            <div class="mfe-setting-row mfe-border-none">
                                 <div class="mfe-setting-label">Parent Menu <small>Where this page appears in the WordPress sidebar</small></div>
                                 <div class="mfe-setting-input">
                                     <select name="mfe_opts_parent" id="mfe_opts_parent">
@@ -442,11 +441,11 @@ class MFE_OptionsPageManager
                         </div>
                     <?php endif; ?>
 
-                    <div class="mfe-builder-wrap" style="margin-top:20px;">
+                    <div class="mfe-builder-wrap mfe-mt-20">
                         <?php foreach ($groups as $group): ?>
                             <?php if (empty($group['fields']))
                                 continue; ?>
-                            <div class="mfe-post-edit-group" style="margin-bottom:20px;">
+                            <div class="mfe-post-edit-group mfe-mb-20">
                                 <?php if (strtolower($group['group_name'] ?? '') !== strtolower($title)): ?>
                                     <h3><?php echo esc_html($group['group_name'] ?? 'Settings'); ?></h3>
                                 <?php endif; ?>
@@ -473,8 +472,7 @@ class MFE_OptionsPageManager
                         <?php endforeach; ?>
                     </div>
 
-                    <div class="mfe-bottom-bar"
-                        style="margin-top:20px; padding:15px 20px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; display:flex; justify-content:flex-end;">
+                    <div class="mfe-bottom-bar">
                         <button type="submit" class="mfe-btn-primary">
                             <span class="dashicons dashicons-saved"></span> Save Options
                         </button>
@@ -743,92 +741,5 @@ class MFE_OptionsPageManager
             $out[$k] = is_array($v) ? $this->strip_template_rows_options($v) : $v;
         }
         return $out;
-    }
-
-    public function enqueue_sidebar_menu_assets()
-    {
-        $custom_css = '
-        #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_opts_"]):not(:has(ul.mfe-sidebar-sub-submenu)),
-        #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_post_types"][href*="action=add"]):not(:has(ul.mfe-sidebar-sub-submenu)),
-        #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_taxonomies"][href*="action=add"]):not(:has(ul.mfe-sidebar-sub-submenu)),
-        #toplevel_page_metaforge ul.wp-submenu > li:has(a[href*="page=mfe_options_pages"][href*="action=add"]):not(:has(ul.mfe-sidebar-sub-submenu)) {
-            display: none;
-        }
-        #toplevel_page_metaforge ul.wp-submenu li {
-            position: relative !important;
-        }
-        #toplevel_page_metaforge .mfe-sidebar-sub-submenu {
-            display: none;
-            position: absolute !important;
-            left: 100% !important;
-            top: -4px !important;
-            min-width: 160px !important;
-            background: #2c3338 !important;
-            box-shadow: 2px 2px 8px rgba(0,0,0,0.15) !important;
-            border-left: 1px solid rgba(255,255,255,0.07) !important;
-            margin: 0 !important;
-            padding: 4px 0 !important;
-            list-style: none !important;
-            z-index: 99999 !important;
-        }
-        #toplevel_page_metaforge .mfe-sidebar-sub-submenu li {
-            margin: 0 !important;
-            padding: 0 !important;
-            display: block !important;
-        }
-        #toplevel_page_metaforge .mfe-sidebar-sub-submenu a {
-            font-size: 13px !important;
-            padding: 6px 12px !important;
-            color: rgba(240, 246, 252, 0.7) !important;
-            display: block !important;
-            text-decoration: none !important;
-        }
-        #toplevel_page_metaforge .mfe-sidebar-sub-submenu a:hover {
-            color: #72aee6 !important;
-            background: rgba(255,255,255,0.04) !important;
-        }
-        #toplevel_page_metaforge .mfe-sidebar-sub-submenu li.current a {
-            color: #fff !important;
-            font-weight: 600 !important;
-            background: rgba(255,255,255,0.08) !important;
-        }
-        #toplevel_page_metaforge ul.wp-submenu > li:has(ul.mfe-sidebar-sub-submenu) > a::after {
-            content: "\f345";
-            font-family: dashicons;
-            float: right;
-            font-size: 14px;
-            line-height: 1.5;
-            color: rgba(240, 246, 252, 0.4);
-            transition: color 0.1s ease-in-out;
-            margin-right: 4px;
-        }
-        #toplevel_page_metaforge ul.wp-submenu > li:has(ul.mfe-sidebar-sub-submenu):hover > a::after {
-            color: #72aee6;
-        }';
-
-        $custom_js = '
-        jQuery(document).ready(function($) {
-            var $metaforgeSubmenu = $("#toplevel_page_metaforge ul.wp-submenu");
-            if ($metaforgeSubmenu.length > 0) {
-                function setupFlyout($parentLi, $childItems) {
-                    if ($parentLi.length > 0 && $childItems.length > 0) {
-                        var $subSubmenu = $(\'<ul class="mfe-sidebar-sub-submenu"></ul>\');
-                        $childItems.appendTo($subSubmenu);
-                        $parentLi.append($subSubmenu);
-                        $parentLi.hover(
-                            function() { $subSubmenu.stop(true, true).fadeIn(150); },
-                            function() { $subSubmenu.stop(true, true).fadeOut(150); }
-                        );
-                    }
-                }
-                setupFlyout(
-                    $metaforgeSubmenu.find(\'li:has(a[href="admin.php?page=mfe_options_pages"])\'),
-                    $metaforgeSubmenu.find(\'li:has(a[href*="page=mfe_options_pages"][href*="action=add"]), li:has(a[href*="page=mfe_opts_"])\')
-                );
-            }
-        });';
-
-        wp_add_inline_style('mfe-admin-css', $custom_css);
-        wp_add_inline_script('mfe-admin-js', $custom_js);
     }
 }

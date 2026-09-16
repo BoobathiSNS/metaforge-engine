@@ -437,15 +437,15 @@ class MFE_ImportExport
             <?php MFE_AdminHeader::render_sub_header('Tools & Sync'); ?>
 
             <!-- TAB NAVIGATION -->
-            <nav class="nav-tab-wrapper" style="margin-bottom:20px; border-bottom:1px solid #cbd5e1;">
-                <a href="?page=mfe_tools&tab=import_export" class="nav-tab <?php echo $active_tab === 'import_export' ? 'nav-tab-active' : ''; ?>" style="display:inline-flex;align-items:center;gap:6px;">
-                    <span class="dashicons dashicons-database" style="font-size:16px;width:16px;height:16px;"></span> Import &amp; Export
+            <nav class="nav-tab-wrapper mfe-tools-nav">
+                <a href="?page=mfe_tools&tab=import_export" class="nav-tab <?php echo $active_tab === 'import_export' ? 'nav-tab-active' : ''; ?>">
+                    <span class="dashicons dashicons-database"></span> Import &amp; Export
                 </a>
-                <a href="?page=mfe_tools&tab=migrate" class="nav-tab <?php echo $active_tab === 'migrate' ? 'nav-tab-active' : ''; ?>" style="display:inline-flex;align-items:center;gap:6px;">
-                    <span class="dashicons dashicons-randomize" style="font-size:16px;width:16px;height:16px;"></span> Switch to MetaForge
+                <a href="?page=mfe_tools&tab=migrate" class="nav-tab <?php echo $active_tab === 'migrate' ? 'nav-tab-active' : ''; ?>">
+                    <span class="dashicons dashicons-randomize"></span> Switch to MetaForge
                 </a>
-                <a href="?page=mfe_tools&tab=logs" class="nav-tab <?php echo $active_tab === 'logs' ? 'nav-tab-active' : ''; ?>" style="display:inline-flex;align-items:center;gap:6px;">
-                    <span class="dashicons dashicons-visibility" style="font-size:16px;width:16px;height:16px;"></span> System Logs &amp; Audit
+                <a href="?page=mfe_tools&tab=logs" class="nav-tab <?php echo $active_tab === 'logs' ? 'nav-tab-active' : ''; ?>">
+                    <span class="dashicons dashicons-visibility"></span> System Logs &amp; Audit
                 </a>
             </nav>
 
@@ -464,47 +464,47 @@ class MFE_ImportExport
             <?php elseif ($status === 'success'): ?><div class="mfe-notice-success"><p><strong>Success:</strong> Data imported successfully.</p></div>
             <?php endif; ?>
 
-            <div class="mfe-builder-wrap mfe-tools-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:24px; margin-top:20px; align-items:start;">
+            <div class="mfe-builder-wrap mfe-tools-grid">
 
                 <!-- ── EXPORT ─────────────────────────────────────────────── -->
-                <div class="mfe-card" style="margin:0;">
-                    <div class="mfe-card-header" style="cursor:default;">
+                <div class="mfe-card mfe-card-zero-margin">
+                    <div class="mfe-card-header mfe-card-header-static">
                         <div class="mfe-card-header-left">
                             <span class="dashicons dashicons-download"></span>
                             Export Data
                         </div>
                     </div>
-                    <div class="mfe-card-body" style="padding:24px;">
+                    <div class="mfe-card-body mfe-card-body-padded">
 
                         <!-- Full export row -->
-                        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:20px;">
+                        <div class="mfe-export-full-row">
                             <div>
-                                <p style="margin:0; font-weight:600; color:#1e293b; font-size:13px;">Full Export</p>
-                                <p style="margin:4px 0 0; color:#64748b; font-size:12px;">All field groups, post types, taxonomies &amp; options pages</p>
+                                <p class="mfe-export-full-title">Full Export</p>
+                                <p class="mfe-export-full-desc">All field groups, post types, taxonomies &amp; options pages</p>
                             </div>
-                            <a href="<?php echo esc_url($full_url); ?>" class="mfe-btn-primary" style="text-decoration:none; padding:8px 18px; font-size:13px;">
-                                <span class="dashicons dashicons-download" style="font-size:14px;width:14px;height:14px;vertical-align:middle;"></span>
+                            <a href="<?php echo esc_url($full_url); ?>" class="mfe-btn-primary mfe-export-btn-full">
+                                <span class="dashicons dashicons-download"></span>
                                 Export All
                             </a>
                         </div>
 
                         <!-- Selective export checklist layout -->
-                        <div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden;">
+                        <div class="mfe-export-accordion">
                             
                             <!-- 1. Field Groups Collapsible Section -->
-                            <div class="mfe-export-section" style="border-bottom: 1px solid #cbd5e1;">
-                                <div class="mfe-export-section-toggle" style="background: #f8fafc; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
-                                    <span style="font-weight: 600; color: #1e293b; font-size: 13px; display: flex; align-items: center; gap: 8px;">
-                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow" style="font-size: 16px; width: 16px; height: 16px; transition: transform 0.2s; color: #64748b;"></span>
-                                        <span class="dashicons dashicons-list-view" style="color: #64748b; font-size: 16px; width: 16px; height: 16px;"></span>
+                            <div class="mfe-export-section">
+                                <div class="mfe-export-section-toggle">
+                                    <span class="mfe-export-section-title">
+                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow"></span>
+                                        <span class="dashicons dashicons-list-view"></span>
                                         Field Groups
                                     </span>
-                                    <div style="display: flex; align-items: center; gap: 12px;" onclick="event.stopPropagation();">
-                                        <span class="mfe-section-badge mfe-badge-groups" style="font-size: 11px; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; color: #475569; font-weight: 600;">0 selected</span>
-                                        <input type="checkbox" class="mfe-select-all-groups" style="width: 15px; height: 15px; cursor: pointer; accent-color: #2271b1;">
+                                    <div class="mfe-export-section-actions" onclick="event.stopPropagation();">
+                                        <span class="mfe-section-badge mfe-badge-groups mfe-export-badge">0 selected</span>
+                                        <input type="checkbox" class="mfe-select-all-groups mfe-export-check-all">
                                     </div>
                                 </div>
-                                <div class="mfe-export-section-content" style="max-height: 250px; overflow-y: auto; display: none; background: #ffffff; border-top: 1px solid #e2e8f0;">
+                                <div class="mfe-export-section-content">
                                     <?php if (!empty($all_groups)): ?>
                                         <?php foreach ($all_groups as $pid => $item):
                                             $config     = $item['config'];
@@ -512,81 +512,79 @@ class MFE_ImportExport
                                             $field_count = count($config['fields'] ?? []);
                                             $post_type   = esc_html($config['post_type'] ?? '');
                                         ?>
-                                        <label class="mfe-export-check-row" style="display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid #f1f5f9; cursor:pointer; transition:background .15s;">
-                                            <input type="checkbox" class="mfe-group-checkbox" value="<?php echo esc_attr($pid); ?>"
-                                                style="width:16px;height:16px;accent-color:#2271b1;cursor:pointer;flex-shrink:0;">
-                                            <div style="flex:1; min-width:0;">
-                                                <span style="font-weight:600; color:#1e293b; font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        <label class="mfe-export-check-row">
+                                            <input type="checkbox" class="mfe-group-checkbox mfe-export-check-input" value="<?php echo esc_attr($pid); ?>">
+                                            <div class="mfe-export-check-info">
+                                                <span class="mfe-export-check-title">
                                                     <?php echo esc_html($group_name); ?>
                                                 </span>
-                                                <span style="font-size:11px; color:#94a3b8;">
+                                                <span class="mfe-export-check-meta">
                                                     <?php echo absint($field_count); ?> field<?php echo $field_count !== 1 ? 's' : ''; ?>
                                                     <?php if ($post_type): ?>&nbsp;·&nbsp;<?php echo esc_html($post_type); ?><?php endif; ?>
                                                 </span>
                                             </div>
-                                            <span class="mfe-check-badge" style="display:none; font-size:11px; font-weight:600; color:#2271b1; background:#dbeafe; border-radius:12px; padding:2px 8px;">Selected</span>
+                                            <span class="mfe-check-badge mfe-export-check-badge">Selected</span>
                                         </label>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <p style="color:#94a3b8; font-size:13px; text-align:center; padding:20px 0; margin:0;">No field groups found.</p>
+                                        <p class="mfe-export-empty-note">No field groups found.</p>
                                     <?php endif; ?>
                                 </div>
                             </div>
 
                             <!-- 2. Post Types Collapsible Section -->
-                            <div class="mfe-export-section" style="border-bottom: 1px solid #cbd5e1;">
-                                <div class="mfe-export-section-toggle" style="background: #f8fafc; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
-                                    <span style="font-weight: 600; color: #1e293b; font-size: 13px; display: flex; align-items: center; gap: 8px;">
-                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow" style="font-size: 16px; width: 16px; height: 16px; transition: transform 0.2s; color: #64748b;"></span>
-                                        <span class="dashicons dashicons-admin-post" style="color: #64748b; font-size: 16px; width: 16px; height: 16px;"></span>
+                            <div class="mfe-export-section">
+                                <div class="mfe-export-section-toggle">
+                                    <span class="mfe-export-section-title">
+                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow"></span>
+                                        <span class="dashicons dashicons-admin-post"></span>
                                         Post Types
                                     </span>
-                                    <div style="display: flex; align-items: center; gap: 12px;" onclick="event.stopPropagation();">
-                                        <span class="mfe-section-badge mfe-badge-pts" style="font-size: 11px; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; color: #475569; font-weight: 600;">0 selected</span>
-                                        <input type="checkbox" class="mfe-select-all-pts" style="width: 15px; height: 15px; cursor: pointer; accent-color: #2271b1;">
+                                    <div class="mfe-export-section-actions" onclick="event.stopPropagation();">
+                                        <span class="mfe-section-badge mfe-badge-pts mfe-export-badge">0 selected</span>
+                                        <input type="checkbox" class="mfe-select-all-pts mfe-export-check-all">
                                     </div>
                                 </div>
-                                <div class="mfe-export-section-content" style="max-height: 250px; overflow-y: auto; display: none; background: #ffffff; border-top: 1px solid #e2e8f0;">
+                                <div class="mfe-export-section-content">
                                     <?php if (!empty($all_pts)): ?>
                                         <?php foreach ($all_pts as $pt):
                                             $singular_name = esc_html($pt['singular_label'] ?? 'Post Type');
                                             $plural_name   = esc_html($pt['plural_label'] ?? $singular_name . 's');
                                             $slug          = esc_html($pt['slug'] ?? '');
                                         ?>
-                                        <label class="mfe-export-check-row" style="display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid #f1f5f9; cursor:pointer; transition:background .15s;">
-                                            <input type="checkbox" class="mfe-pt-checkbox" value="<?php echo esc_attr($slug); ?>"
-                                                style="width:16px;height:16px;accent-color:#2271b1;cursor:pointer;flex-shrink:0;">
-                                            <div style="flex:1; min-width:0;">
-                                                <span style="font-weight:600; color:#1e293b; font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        <label class="mfe-export-check-row">
+                                            <input type="checkbox" class="mfe-pt-checkbox mfe-export-check-input" value="<?php echo esc_attr($slug); ?>">
+                                            <div class="mfe-export-check-info">
+                                                <span class="mfe-export-check-title">
                                                     <?php echo esc_html($plural_name); ?>
                                                 </span>
-                                                <span style="font-size:11px; color:#94a3b8;">
+                                                <span class="mfe-export-check-meta">
                                                     Slug: <?php echo esc_html($slug); ?>
                                                 </span>
                                             </div>
-                                            <span class="mfe-check-badge" style="display:none; font-size:11px; font-weight:600; color:#2271b1; background:#dbeafe; border-radius:12px; padding:2px 8px;">Selected</span>
+                                            <span class="mfe-check-badge mfe-export-check-badge">Selected</span>
                                         </label>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <p style="color:#94a3b8; font-size:13px; text-align:center; padding:20px 0; margin:0;">No custom post types found.</p>
+                                        <p class="mfe-export-empty-note">No custom post types found.</p>
                                     <?php endif; ?>
                                 </div>
                             </div>
 
                             <!-- 3. Taxonomies Collapsible Section -->
-                            <div class="mfe-export-section" style="border-bottom: 1px solid #cbd5e1;">
-                                <div class="mfe-export-section-toggle" style="background: #f8fafc; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
-                                    <span style="font-weight: 600; color: #1e293b; font-size: 13px; display: flex; align-items: center; gap: 8px;">
-                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow" style="font-size: 16px; width: 16px; height: 16px; transition: transform 0.2s; color: #64748b;"></span>
-                                        <span class="dashicons dashicons-category" style="color: #64748b; font-size: 16px; width: 16px; height: 16px;"></span>
+                            <div class="mfe-export-section">
+                                <div class="mfe-export-section-toggle">
+                                    <span class="mfe-export-section-title">
+                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow"></span>
+                                        <span class="dashicons dashicons-category"></span>
                                         Taxonomies
                                     </span>
-                                    <div style="display: flex; align-items: center; gap: 12px;" onclick="event.stopPropagation();">
-                                        <span class="mfe-section-badge mfe-badge-taxs" style="font-size: 11px; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; color: #475569; font-weight: 600;">0 selected</span>
-                                        <input type="checkbox" class="mfe-select-all-taxs" style="width: 15px; height: 15px; cursor: pointer; accent-color: #2271b1;">
+                                    <div class="mfe-export-section-actions" onclick="event.stopPropagation();">
+                                        <span class="mfe-section-badge mfe-badge-taxs mfe-export-badge">0 selected</span>
+                                        <input type="checkbox" class="mfe-select-all-taxs mfe-export-check-all">
                                     </div>
                                 </div>
-                                <div class="mfe-export-section-content" style="max-height: 250px; overflow-y: auto; display: none; background: #ffffff; border-top: 1px solid #e2e8f0;">
+                                <div class="mfe-export-section-content">
                                     <?php if (!empty($all_taxs)): ?>
                                         <?php foreach ($all_taxs as $tax):
                                             $singular_name = esc_html($tax['singular_label'] ?? 'Taxonomy');
@@ -594,74 +592,71 @@ class MFE_ImportExport
                                             $slug          = esc_html($tax['slug'] ?? '');
                                             $post_types    = implode(', ', array_map('esc_html', (array) ($tax['post_types'] ?? [])));
                                         ?>
-                                        <label class="mfe-export-check-row" style="display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid #f1f5f9; cursor:pointer; transition:background .15s;">
-                                            <input type="checkbox" class="mfe-tax-checkbox" value="<?php echo esc_attr($slug); ?>"
-                                                style="width:16px;height:16px;accent-color:#2271b1;cursor:pointer;flex-shrink:0;">
-                                            <div style="flex:1; min-width:0;">
-                                                <span style="font-weight:600; color:#1e293b; font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        <label class="mfe-export-check-row">
+                                            <input type="checkbox" class="mfe-tax-checkbox mfe-export-check-input" value="<?php echo esc_attr($slug); ?>">
+                                            <div class="mfe-export-check-info">
+                                                <span class="mfe-export-check-title">
                                                     <?php echo esc_html($plural_name); ?>
                                                 </span>
-                                                <span style="font-size:11px; color:#94a3b8;">
+                                                <span class="mfe-export-check-meta">
                                                     Slug: <?php echo esc_html($slug); ?><?php if ($post_types): ?> &middot; <?php echo esc_html($post_types); ?><?php endif; ?>
                                                 </span>
                                             </div>
-                                            <span class="mfe-check-badge" style="display:none; font-size:11px; font-weight:600; color:#2271b1; background:#dbeafe; border-radius:12px; padding:2px 8px;">Selected</span>
+                                            <span class="mfe-check-badge mfe-export-check-badge">Selected</span>
                                         </label>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <p style="color:#94a3b8; font-size:13px; text-align:center; padding:20px 0; margin:0;">No custom taxonomies found.</p>
+                                        <p class="mfe-export-empty-note">No custom taxonomies found.</p>
                                     <?php endif; ?>
                                 </div>
                             </div>
 
                             <!-- 4. Options Pages Collapsible Section -->
                             <div class="mfe-export-section">
-                                <div class="mfe-export-section-toggle" style="background: #f8fafc; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
-                                    <span style="font-weight: 600; color: #1e293b; font-size: 13px; display: flex; align-items: center; gap: 8px;">
-                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow" style="font-size: 16px; width: 16px; height: 16px; transition: transform 0.2s; color: #64748b;"></span>
-                                        <span class="dashicons dashicons-admin-generic" style="color: #64748b; font-size: 16px; width: 16px; height: 16px;"></span>
+                                <div class="mfe-export-section-toggle">
+                                    <span class="mfe-export-section-title">
+                                        <span class="dashicons dashicons-arrow-right-alt2 mfe-section-arrow"></span>
+                                        <span class="dashicons dashicons-admin-generic"></span>
                                         Options Pages
                                     </span>
-                                    <div style="display: flex; align-items: center; gap: 12px;" onclick="event.stopPropagation();">
-                                        <span class="mfe-section-badge mfe-badge-opts" style="font-size: 11px; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; color: #475569; font-weight: 600;">0 selected</span>
-                                        <input type="checkbox" class="mfe-select-all-opts" style="width: 15px; height: 15px; cursor: pointer; accent-color: #2271b1;">
+                                    <div class="mfe-export-section-actions" onclick="event.stopPropagation();">
+                                        <span class="mfe-section-badge mfe-badge-opts mfe-export-badge">0 selected</span>
+                                        <input type="checkbox" class="mfe-select-all-opts mfe-export-check-all">
                                     </div>
                                 </div>
-                                <div class="mfe-export-section-content" style="max-height: 250px; overflow-y: auto; display: none; background: #ffffff; border-top: 1px solid #e2e8f0;">
+                                <div class="mfe-export-section-content">
                                     <?php if (!empty($all_opts)): ?>
                                         <?php foreach ($all_opts as $opt):
                                             $title = esc_html($opt['title'] ?? 'Options Page');
                                             $slug  = esc_html($opt['slug'] ?? '');
                                         ?>
-                                        <label class="mfe-export-check-row" style="display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid #f1f5f9; cursor:pointer; transition:background .15s;">
-                                            <input type="checkbox" class="mfe-opt-checkbox" value="<?php echo esc_attr($slug); ?>"
-                                                style="width:16px;height:16px;accent-color:#2271b1;cursor:pointer;flex-shrink:0;">
-                                            <div style="flex:1; min-width:0;">
-                                                <span style="font-weight:600; color:#1e293b; font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                        <label class="mfe-export-check-row">
+                                            <input type="checkbox" class="mfe-opt-checkbox mfe-export-check-input" value="<?php echo esc_attr($slug); ?>">
+                                            <div class="mfe-export-check-info">
+                                                <span class="mfe-export-check-title">
                                                     <?php echo esc_html($title); ?>
                                                 </span>
-                                                <span style="font-size:11px; color:#94a3b8;">
+                                                <span class="mfe-export-check-meta">
                                                     Slug: <?php echo esc_html($slug); ?>
                                                 </span>
                                             </div>
-                                            <span class="mfe-check-badge" style="display:none; font-size:11px; font-weight:600; color:#2271b1; background:#dbeafe; border-radius:12px; padding:2px 8px;">Selected</span>
+                                            <span class="mfe-check-badge mfe-export-check-badge">Selected</span>
                                         </label>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <p style="color:#94a3b8; font-size:13px; text-align:center; padding:20px 0; margin:0;">No options pages found.</p>
+                                        <p class="mfe-export-empty-note">No options pages found.</p>
                                     <?php endif; ?>
                                 </div>
                             </div>
 
                             <!-- Export selected footer -->
-                            <div style="padding:12px 16px; background:#f8fafc; border-top:1px solid #cbd5e1; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                                <span id="mfe-selected-count" style="font-size:12px; color:#64748b; font-weight:600;">0 selected</span>
+                            <div class="mfe-export-footer-bar">
+                                <span id="mfe-selected-count" class="mfe-export-counter">0 selected</span>
                                 <button type="button" id="mfe-export-selected-btn"
-                                    class="mfe-btn-primary"
-                                    style="padding:8px 18px; font-size:13px; opacity:.4; pointer-events:none;"
+                                    class="mfe-btn-primary mfe-export-btn-disabled"
                                     disabled
                                     data-base-url="<?php echo esc_attr($base_export); ?>">
-                                    <span class="dashicons dashicons-download" style="font-size:14px;width:14px;height:14px;vertical-align:middle;"></span>
+                                    <span class="dashicons dashicons-download"></span>
                                     Export Selected
                                 </button>
                             </div>
@@ -672,53 +667,53 @@ class MFE_ImportExport
                 </div>
 
                 <!-- ── IMPORT ─────────────────────────────────────────────── -->
-                <div class="mfe-card" style="margin:0;">
-                    <div class="mfe-card-header" style="cursor:default;">
+                <div class="mfe-card mfe-card-zero-margin">
+                    <div class="mfe-card-header mfe-card-header-static">
                         <div class="mfe-card-header-left">
                             <span class="dashicons dashicons-upload"></span>
                             Import Data
                         </div>
                     </div>
-                    <div class="mfe-card-body" style="padding:24px;">
+                    <div class="mfe-card-body mfe-card-body-padded">
                         <form method="post" enctype="multipart/form-data">
                             <?php wp_nonce_field('mfe_import_nonce', 'mfe_import_nonce_field'); ?>
                             <input type="hidden" name="mfe_action" value="import">
 
-                            <div style="margin-bottom:20px;">
-                                <label style="display:block; font-weight:600; color:#1e293b; margin-bottom:8px;">
-                                    Upload JSON File <span style="color:#94a3b8; font-weight:400;">(max 2 MB)</span>
+                            <div class="mfe-mb-20">
+                                <label class="mfe-import-label">
+                                    Upload JSON File <span class="mfe-import-max-note">(max 2 MB)</span>
                                 </label>
-                                <div style="border:2px dashed #cbd5e1; border-radius:8px; padding:20px; text-align:center; background:#f8fafc;" id="mfe-drop-zone">
-                                    <span class="dashicons dashicons-upload" style="font-size:32px; color:#94a3b8; display:block; margin-bottom:8px;"></span>
-                                    <p style="color:#64748b; margin:0 0 12px;">Drag &amp; drop or</p>
-                                    <input type="file" name="mfe_import_file" id="mfe_import_file" accept=".json" style="display:none;">
-                                    <label for="mfe_import_file" class="mfe-btn-secondary" style="cursor:pointer; display:inline-block;">Choose File</label>
-                                    <p id="mfe-file-name" style="color:#059669; margin:10px 0 0; font-size:13px; display:none;"></p>
+                                <div class="mfe-import-dropzone-inner" id="mfe-drop-zone">
+                                    <span class="dashicons dashicons-upload"></span>
+                                    <p>Drag &amp; drop or</p>
+                                    <input type="file" name="mfe_import_file" id="mfe_import_file" accept=".json" class="mfe-import-file-input">
+                                    <label for="mfe_import_file" class="mfe-btn-secondary mfe-import-choose-btn">Choose File</label>
+                                    <p id="mfe-file-name" class="mfe-import-filename-preview"></p>
                                 </div>
                             </div>
 
-                            <details style="margin-bottom:16px;">
-                                <summary style="cursor:pointer; color:#64748b; font-size:13px;">Or paste JSON directly</summary>
+                            <details class="mfe-import-details">
+                                <summary class="mfe-import-summary">Or paste JSON directly</summary>
                                 <textarea name="mfe_import_json" rows="7"
-                                    style="width:100%; font-family:monospace; font-size:12px; padding:10px; border:1px solid #cbd5e1; border-radius:6px; margin-top:8px;"
+                                    class="mfe-json-textarea"
                                     placeholder='{"mfe_field_groups":[]}'></textarea>
                             </details>
 
-                            <div style="margin-bottom:20px; padding:14px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0;">
-                                <p style="margin:0 0 10px; font-weight:600; color:#1e293b; font-size:13px;">Import Strategy</p>
-                                <label style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px; cursor:pointer;">
-                                    <input type="radio" name="mfe_import_strategy" value="merge" checked style="margin-top:3px;">
-                                    <span><strong>Merge</strong><span style="display:block; color:#64748b; font-size:12px;">Append new, keep existing.</span></span>
+                            <div class="mfe-import-strategy-box">
+                                <p class="mfe-import-strategy-title">Import Strategy</p>
+                                <label class="mfe-import-radio-row">
+                                    <input type="radio" name="mfe_import_strategy" value="merge" checked>
+                                    <span><strong>Merge</strong><span class="mfe-import-radio-sub">Append new, keep existing.</span></span>
                                 </label>
-                                <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer;">
-                                    <input type="radio" name="mfe_import_strategy" value="replace" style="margin-top:3px;">
-                                    <span><strong style="color:#dc2626;">Replace</strong><span style="display:block; color:#64748b; font-size:12px;">Delete existing, then import. Cannot be undone.</span></span>
+                                <label class="mfe-import-radio-row">
+                                    <input type="radio" name="mfe_import_strategy" value="replace">
+                                    <span><strong class="mfe-import-danger-text">Replace</strong><span class="mfe-import-radio-sub">Delete existing, then import. Cannot be undone.</span></span>
                                 </label>
                             </div>
 
-                            <div style="display:flex; justify-content:flex-end;">
-                                <button type="submit" class="mfe-btn-primary" style="padding:8px 20px; font-size:13px;">
-                                    <span class="dashicons dashicons-upload" style="font-size:14px; width:14px; height:14px; vertical-align:middle;"></span>
+                            <div class="mfe-import-actions-row">
+                                <button type="submit" class="mfe-btn-primary mfe-import-submit-btn">
+                                    <span class="dashicons dashicons-upload"></span>
                                     Import
                                 </button>
                             </div>
@@ -750,17 +745,17 @@ class MFE_ImportExport
             <div class="mfe-notice-success"><p><strong>Success:</strong> System audit logs cleared successfully.</p></div>
         <?php endif; ?>
 
-        <div class="mfe-card" style="margin-top:20px;">
-            <div class="mfe-card-header" style="display:flex;align-items:center;justify-content:space-between;cursor:default;">
-                <div class="mfe-card-header-left" style="display:flex;align-items:center;gap:8px;">
+        <div class="mfe-card mfe-mt-20">
+            <div class="mfe-card-header mfe-card-header-flex">
+                <div class="mfe-card-header-left">
                     <span class="dashicons dashicons-visibility"></span>
                     <strong>System Logs &amp; Audit Trail</strong>
                 </div>
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <form method="get" style="display:flex;align-items:center;gap:6px;margin:0;">
+                <div class="mfe-card-header-actions">
+                    <form method="get" class="mfe-header-form">
                         <input type="hidden" name="page" value="mfe_tools">
                         <input type="hidden" name="tab" value="logs">
-                        <select name="event_filter" onchange="this.form.submit();" style="padding:4px 8px;font-size:12px;border-radius:6px;">
+                        <select name="event_filter" onchange="this.form.submit();" class="mfe-log-select">
                             <option value="" <?php selected($filter, ''); ?>>-- All Events --</option>
                             <option value="field_group" <?php selected($filter, 'field_group'); ?>>Field Groups</option>
                             <option value="ai" <?php selected($filter, 'ai'); ?>>AI Prompts &amp; Generation</option>
@@ -768,48 +763,48 @@ class MFE_ImportExport
                             <option value="error" <?php selected($filter, 'error'); ?>>Errors</option>
                         </select>
                     </form>
-                    <button type="button" class="mfe-btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('mfe-raw-logs-data').value); if (typeof mfeAlert === 'function') { mfeAlert('Logs copied to clipboard!', 'Audit Logs', 'success'); } else { alert('Logs copied to clipboard!'); }" style="font-size:12px;padding:6px 12px;">
-                        <span class="dashicons dashicons-clipboard" style="font-size:14px;width:14px;height:14px;vertical-align:middle;"></span> Copy Logs
+                    <button type="button" class="mfe-btn-secondary mfe-btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('mfe-raw-logs-data').value); if (typeof mfeAlert === 'function') { mfeAlert('Logs copied to clipboard!', 'Audit Logs', 'success'); } else { alert('Logs copied to clipboard!'); }">
+                        <span class="dashicons dashicons-clipboard"></span> Copy Logs
                     </button>
-                    <form method="post" style="margin:0;" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Clear Audit Logs', 'Are you sure you want to clear all audit logs?', 'Clear Logs', function() { f.submit(); }); } else if (confirm('Are you sure you want to clear all audit logs?')) { f.submit(); }">
+                    <form method="post" class="mfe-header-form" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Clear Audit Logs', 'Are you sure you want to clear all audit logs?', 'Clear Logs', function() { f.submit(); }); } else if (confirm('Are you sure you want to clear all audit logs?')) { f.submit(); }">
                         <?php wp_nonce_field('mfe_clear_logs_nonce', 'mfe_clear_logs_nonce_field'); ?>
                         <input type="hidden" name="mfe_action" value="clear_logs">
-                        <button type="submit" class="mfe-btn-secondary" style="color:#ef4444;border-color:#fca5a5;font-size:12px;padding:6px 12px;">
-                            <span class="dashicons dashicons-trash" style="font-size:14px;width:14px;height:14px;vertical-align:middle;"></span> Clear Logs
+                        <button type="submit" class="mfe-btn-secondary mfe-btn-danger-sm">
+                            <span class="dashicons dashicons-trash"></span> Clear Logs
                         </button>
                     </form>
                 </div>
             </div>
-            <div class="mfe-card-body" style="padding:0;">
-                <textarea id="mfe-raw-logs-data" style="display:none;"><?php echo esc_textarea($raw_logs); ?></textarea>
+            <div class="mfe-card-body mfe-p-0">
+                <textarea id="mfe-raw-logs-data" class="mfe-hidden"><?php echo esc_textarea($raw_logs); ?></textarea>
                 <?php if (empty($logs)): ?>
-                    <p style="color:#64748b;text-align:center;padding:40px 0;margin:0;">No audit log records found.</p>
+                    <p class="mfe-export-empty-note">No audit log records found.</p>
                 <?php else: ?>
-                    <table class="wp-list-table widefat fixed striped" style="border:none;box-shadow:none;">
+                    <table class="wp-list-table widefat fixed striped mfe-table-borderless">
                         <thead>
                             <tr>
-                                <th style="width:160px;">Timestamp</th>
-                                <th style="width:180px;">Event</th>
-                                <th style="width:120px;">User</th>
+                                <th class="mfe-col-time">Timestamp</th>
+                                <th class="mfe-col-event">Event</th>
+                                <th class="mfe-col-user">User</th>
                                 <th>Context Data</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($logs as $l): ?>
                                 <tr>
-                                    <td style="font-family:monospace;font-size:12px;color:#64748b;"><?php echo esc_html($l['time'] ?? 'N/A'); ?></td>
+                                    <td class="mfe-log-time"><?php echo esc_html($l['time'] ?? 'N/A'); ?></td>
                                     <td>
-                                        <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:#e0e7ff;color:#3730a3;display:inline-block;">
+                                        <span class="mfe-log-badge">
                                             <?php echo esc_html(strtoupper($l['event'] ?? 'INFO')); ?>
                                         </span>
                                     </td>
-                                    <td style="font-weight:500;color:#0f172a;"><?php echo esc_html($l['user'] ?? 'system'); ?></td>
-                                    <td style="font-family:monospace;font-size:11px;color:#334155;word-break:break-all;">
+                                    <td class="mfe-log-user"><?php echo esc_html($l['user'] ?? 'system'); ?></td>
+                                    <td class="mfe-log-context">
                                         <?php 
                                         if (!empty($l['ctx']) && is_array($l['ctx'])) {
                                             echo esc_html(wp_json_encode($l['ctx']));
                                         } else {
-                                            echo '<span style="color:#94a3b8;">None</span>';
+                                            echo '<span class="mfe-text-muted">None</span>';
                                         }
                                         ?>
                                     </td>
@@ -843,44 +838,44 @@ class MFE_ImportExport
             </div>
         <?php endif; ?>
 
-        <div class="mfe-card" style="margin-top:20px;">
-            <div class="mfe-card-header" style="cursor:default;">
-                <div class="mfe-card-header-left" style="display:flex;align-items:center;gap:8px;">
+        <div class="mfe-card mfe-mt-20">
+            <div class="mfe-card-header mfe-card-header-static">
+                <div class="mfe-card-header-left">
                     <span class="dashicons dashicons-randomize"></span>
                     <strong>Switch to MetaForge: Direct Field Group Migration</strong>
                 </div>
             </div>
-            <div class="mfe-card-body" style="padding:24px;">
-                <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:16px;margin-bottom:24px;display:flex;align-items:flex-start;gap:12px;">
-                    <span class="dashicons dashicons-shield-alt" style="color:#2563eb;font-size:24px;width:24px;height:24px;margin-top:2px;"></span>
+            <div class="mfe-card-body mfe-card-body-padded">
+                <div class="mfe-migrate-banner">
+                    <span class="dashicons dashicons-shield-alt mfe-migrate-banner-icon"></span>
                     <div>
-                        <h4 style="margin:0 0 4px;color:#1e3a8a;font-size:14px;">Zero Lock-In &amp; Non-Destructive Migration</h4>
-                        <p style="margin:0;color:#1e40af;font-size:13px;line-height:1.5;">
+                        <h4 class="mfe-migrate-banner-title">Zero Lock-In &amp; Non-Destructive Migration</h4>
+                        <p class="mfe-migrate-banner-desc">
                             This tool scans your database for external ACF (Advanced Custom Fields) field groups and converts them into native <strong>MetaForge Engine (MFE)</strong> field groups in 1 click.
                             Your existing MetaForge field groups and database values will NOT be deleted or overwritten.
                         </p>
                     </div>
                 </div>
 
-                <div style="border:1px solid #e2e8f0;border-radius:8px;padding:20px;background:#f8fafc;">
-                    <h3 style="margin:0 0 12px;font-size:15px;color:#0f172a;">Detected External Field Groups</h3>
+                <div class="mfe-migrate-box">
+                    <h3 class="mfe-migrate-box-title">Detected External Field Groups</h3>
                     <?php if (empty($acf_posts)): ?>
-                        <p style="color:#64748b;margin:0 0 16px;font-size:13px;">No external ACF field groups were detected in your database. You can build field groups natively in MetaForge Engine or import schemas via the Import &amp; Export tab.</p>
+                        <p class="mfe-migrate-box-note">No external ACF field groups were detected in your database. You can build field groups natively in MetaForge Engine or import schemas via the Import &amp; Export tab.</p>
                     <?php else: ?>
-                        <p style="color:#334155;margin:0 0 16px;font-size:13px;">Found <strong><?php echo count($acf_posts); ?></strong> external field group(s) ready for instant conversion:</p>
-                        <ul style="margin:0 0 20px;padding-left:20px;color:#475569;font-size:13px;">
+                        <p class="mfe-migrate-box-found">Found <strong><?php echo count($acf_posts); ?></strong> external field group(s) ready for instant conversion:</p>
+                        <ul class="mfe-migrate-list">
                             <?php foreach ($acf_posts as $ap): ?>
-                                <li style="margin-bottom:6px;">
+                                <li class="mfe-migrate-item">
                                     <strong><?php echo esc_html($ap->post_title ?: 'Untitled Group'); ?></strong> 
-                                    <span style="color:#94a3b8;font-size:11px;">(ID: #<?php echo absint($ap->ID); ?>)</span>
+                                    <span class="mfe-migrate-id">(ID: #<?php echo absint($ap->ID); ?>)</span>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
                         <form method="post" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Convert ACF Field Groups', 'Convert all detected ACF field groups to native MetaForge field groups?', 'Convert Now', function() { f.submit(); }); } else if (confirm('Convert all detected ACF field groups to native MetaForge field groups?')) { f.submit(); }">
                             <?php wp_nonce_field('mfe_migrate_acf_nonce', 'mfe_migrate_nonce_field'); ?>
                             <input type="hidden" name="mfe_action" value="direct_acf_migrate">
-                            <button type="submit" class="mfe-btn-primary" style="padding:10px 24px;font-size:14px;">
-                                <span class="dashicons dashicons-randomize" style="margin-top:3px;"></span> Convert to MetaForge Field Groups Now
+                            <button type="submit" class="mfe-btn-primary mfe-btn-migrate">
+                                <span class="dashicons dashicons-randomize"></span> Convert to MetaForge Field Groups Now
                             </button>
                         </form>
                     <?php endif; ?>

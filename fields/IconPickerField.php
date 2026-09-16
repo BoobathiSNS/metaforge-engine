@@ -28,18 +28,18 @@ class MFE_IconPickerField extends MFE_Field_Type {
 
         echo '<div class="mfe-field mfe-icon-picker-wrap" data-name="' . esc_attr($name) . '">';
         echo '<label>' . esc_html($field['label']) . '</label>';
-        echo '<div class="mfe-input mfe-icon-picker-control" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">';
+        echo '<div class="mfe-input mfe-icon-picker-control">';
         
         // Icon Preview Box
-        echo '<div class="mfe-icon-preview" style="width:42px;height:42px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#0f172a;">';
+        echo '<div class="mfe-icon-preview">';
         echo '<span class="dashicons ' . esc_attr($current_icon) . '"></span>';
         echo '</div>';
 
         // Value Input
-        echo '<input type="text" name="' . esc_attr($name) . '" value="' . esc_attr($current_icon) . '" class="mfe-icon-input mfe-text" placeholder="e.g. dashicons-star-filled" style="width:240px;">';
+        echo '<input type="text" name="' . esc_attr($name) . '" value="' . esc_attr($current_icon) . '" class="mfe-icon-input mfe-text" placeholder="e.g. dashicons-star-filled">';
         
         // Quick Dropdown Selector
-        echo '<select class="mfe-icon-quick-select" style="max-width:200px;">';
+        echo '<select class="mfe-icon-quick-select">';
         echo '<option value="">-- Choose Common Icon --</option>';
         foreach ($popular_dashicons as $icon) {
             $label = ucwords(str_replace(['dashicons-', '-'], ['', ' '], $icon));

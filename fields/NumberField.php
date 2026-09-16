@@ -21,7 +21,7 @@ class MFE_NumberField extends MFE_Field_Type {
         echo '<div class="mfe-field mfe-field-number">';
             echo '<label class="mfe-field-label">' . esc_html($field['label']) . '</label>';
             echo '<div class="mfe-input">';
-                echo '<input type="number" name="' . esc_attr($name) . '" value="' . esc_attr($val) . '" class="regular-text mfe-number-input"' . $min . $max . $step . ' placeholder="' . esc_attr($placeholder) . '" style="width:100%; max-width:240px;">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                echo '<input type="number" name="' . esc_attr($name) . '" value="' . esc_attr($val) . '" class="regular-text mfe-number-input"' . $min . $max . $step . ' placeholder="' . esc_attr($placeholder) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             echo '</div>';
         echo '</div>';
     }

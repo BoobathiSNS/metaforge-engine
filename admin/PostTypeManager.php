@@ -113,7 +113,7 @@ class MFE_PostTypeManager
             <?php
             ob_start();
             ?>
-            <form method="get" class="mfe-search-form" style="width:260px;">
+            <form method="get" class="mfe-search-form">
                 <input type="hidden" name="page" value="mfe_post_types">
                 <div class="mfe-search-wrap">
                     <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
@@ -265,9 +265,8 @@ class MFE_PostTypeManager
                     <div class="mfe-top-bar-left">
                         <h1><?php echo $is_edit ? 'Edit Post Type' : 'Add Post Type'; ?></h1>
                         <?php if (!empty($error)): ?>
-                            <span
-                                style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:600;margin-left:15px;">
-                                <span class="dashicons dashicons-warning" style="font-size:14px;width:14px;height:14px;"></span>
+                            <span class="mfe-badge-warn">
+                                <span class="dashicons dashicons-warning"></span>
                                 <?php echo esc_html($error); ?>
                             </span>
                         <?php endif; ?>
@@ -286,35 +285,30 @@ class MFE_PostTypeManager
                     </div>
                 <?php endif; ?>
 
-                <div class="mfe-builder-wrap" style="margin-top: 20px;">
+                <div class="mfe-builder-wrap mfe-mt-20">
                     <?php if (!$is_edit): ?>
                         <!-- AI Assistant Card -->
-                        <div class="mfe-card mfe-ai-assistant-card"
-                            style="margin-bottom: 20px; border: 1px dashed #c084fc; background: linear-gradient(135deg, #faf5ff, #f3e8ff);">
-                            <div class="mfe-card-header" style="border-bottom: 1px solid #e9d5ff;">
-                                <div class="mfe-card-header-left"
-                                    style="color: #6b21a8; display: flex; align-items: center; gap: 8px;">
-                                    <span class="dashicons dashicons-admin-network" style="color: #a855f7;"></span>
+                        <div class="mfe-card mfe-card-ai-assistant">
+                            <div class="mfe-card-header">
+                                <div class="mfe-card-header-left">
+                                    <span class="dashicons dashicons-admin-network"></span>
                                     <strong>AI Post Type Generator</strong>
                                 </div>
                             </div>
                             <div class="mfe-card-body">
-                                <p style="margin: 0 0 12px 0; color: #581c87; font-size: 13px;">
+                                <p class="mfe-ai-prompt-box">
                                     Describe the post type you want to create, and the AI will auto-populate the labels, supports,
                                     and settings for you!
                                 </p>
-                                <div style="display: flex; gap: 10px; align-items: center;">
+                                <div class="mfe-ai-prompt-row">
                                     <input type="text" id="mfe-ai-cpt-prompt"
                                         placeholder="e.g., 'Real estate properties with thumbnail support, author, and public archives'..."
-                                        style="flex-grow: 1; border: 1px solid #c084fc; border-radius: 4px; padding: 8px 12px; font-size: 13px;">
-                                    <button type="button" id="mfe-ai-cpt-generate-btn" class="mfe-btn-primary"
-                                        style="background: #8b5cf6; border-color: #7c3aed; height: 35px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;">
-                                        <span class="dashicons dashicons-admin-network"
-                                            style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate
-                                        Config
+                                        class="mfe-ai-prompt-input">
+                                    <button type="button" id="mfe-ai-cpt-generate-btn" class="mfe-btn-primary mfe-ai-prompt-btn">
+                                        <span class="dashicons dashicons-admin-network"></span> Generate Config
                                     </button>
                                 </div>
-                                <div id="mfe-ai-cpt-status" style="margin-top: 8px; font-size: 12px; display: none;"></div>
+                                <div id="mfe-ai-cpt-status" class="mfe-ai-status-text"></div>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -343,12 +337,12 @@ class MFE_PostTypeManager
                                     <input type="text" name="slug" value="<?php echo esc_attr($slug); ?>" required>
                                 </div>
                             </div>
-                            <div class="mfe-setting-row" style="border-bottom:none;">
+                            <div class="mfe-setting-row mfe-border-none">
                                 <div class="mfe-setting-label">Menu Icon <small>Dashicons class<br>(e.g.
                                         dashicons-video-alt2)</small></div>
                                 <div class="mfe-setting-input">
                                     <input type="text" name="menu_icon" value="<?php echo esc_attr($icon); ?>">
-                                    <p style="margin:5px 0 0 0;"><a href="https://developer.wordpress.org/resource/dashicons/"
+                                    <p class="mfe-dashicons-helper"><a href="https://developer.wordpress.org/resource/dashicons/"
                                             target="_blank">View Dashicons</a></p>
                                 </div>
                             </div>
@@ -363,11 +357,11 @@ class MFE_PostTypeManager
                             <div class="mfe-setting-row">
                                 <div class="mfe-setting-label">Options</div>
                                 <div class="mfe-setting-input">
-                                    <label class="mfe-switch" style="margin-bottom:10px;">
+                                    <label class="mfe-switch mfe-mb-10">
                                         <input type="checkbox" name="public" value="1" <?php checked($public, 1); ?>>
                                         <span>Public (Visible on frontend)</span>
                                     </label><br>
-                                    <label class="mfe-switch" style="margin-bottom:10px;">
+                                    <label class="mfe-switch mfe-mb-10">
                                         <input type="checkbox" name="has_archive" value="1" <?php checked($archive, 1); ?>>
                                         <span>Has Archive (E.g. /movies/)</span>
                                     </label><br>
@@ -377,7 +371,7 @@ class MFE_PostTypeManager
                                     </label>
                                 </div>
                             </div>
-                            <div class="mfe-setting-row" style="border-bottom:none;">
+                            <div class="mfe-setting-row mfe-border-none">
                                 <div class="mfe-setting-label">Supports</div>
                                 <div class="mfe-setting-input">
                                     <?php
@@ -394,7 +388,7 @@ class MFE_PostTypeManager
                                         'page-attributes' => 'Page Attributes'
                                     ];
                                     foreach ($all_supports as $val => $lbl): ?>
-                                        <label style="display:inline-block; width:150px; margin-bottom:10px;">
+                                        <label class="mfe-checkbox-col">
                                             <input type="checkbox" name="supports[]" value="<?php echo esc_attr($val); ?>" <?php echo in_array($val, $supports) ? 'checked' : ''; ?>>
                                             <?php echo esc_html($lbl); ?>
                                         </label>

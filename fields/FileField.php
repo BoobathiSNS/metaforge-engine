@@ -22,17 +22,20 @@ class MFE_FileField extends MFE_Field_Type {
 
         echo '<div class="mfe-field">';
             echo '<label>' . esc_html($field['label']) . '</label>';
-            echo '<div class="mfe-input mfe-file-wrap" style="display:flex; align-items:center; gap:10px;">';
+            echo '<div class="mfe-input mfe-file-wrap">';
                 
                 echo '<input type="hidden" name="'.esc_attr($name).'" class="mfe-file-id" value="'.esc_attr($value).'">';
                 
-                echo '<div class="mfe-file-preview" style="' . ($file_url ? '' : 'display:none;') . '">';
+                $preview_hidden = $file_url ? '' : ' mfe-hidden';
+                echo '<div class="mfe-file-preview' . esc_attr($preview_hidden) . '">';
                     echo '<a href="'.esc_url($file_url).'" target="_blank" class="mfe-filename">'.esc_html($filename).'</a>';
                 echo '</div>';
 
-                echo '<button type="button" class="button mfe-select-media" data-title="Select File" data-button="Use File" data-type="" style="' . ($file_url ? 'display:none;' : '') . '">Select File</button>';
+                $select_hidden = $file_url ? ' mfe-hidden' : '';
+                echo '<button type="button" class="button mfe-select-media' . esc_attr($select_hidden) . '" data-title="Select File" data-button="Use File" data-type="">Select File</button>';
                 
-                echo '<button type="button" class="button mfe-remove-media" style="' . ($file_url ? '' : 'display:none;') . '">Remove</button>';
+                $remove_hidden = $file_url ? '' : ' mfe-hidden';
+                echo '<button type="button" class="button mfe-remove-media' . esc_attr($remove_hidden) . '">Remove</button>';
 
             echo '</div>';
         echo '</div>';

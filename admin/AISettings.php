@@ -84,9 +84,6 @@ class MFE_AISettings
     public function sanitize_settings($input)
     {
         $sanitized = [];
-        if (isset($input['license_key'])) {
-            $sanitized['license_key'] = sanitize_text_field($input['license_key']);
-        }
         if (isset($input['api_key'])) {
             $raw_key = sanitize_text_field($input['api_key']);
             $sanitized['api_key'] = class_exists('MFE_APIClient') ? MFE_APIClient::encrypt_key($raw_key) : $raw_key;
@@ -121,7 +118,6 @@ class MFE_AISettings
         }
 
         $options = get_option('mfe_ai_settings', [
-            'license_key' => '',
             'api_key'     => '',
             'model'       => 'gemini-2.0-flash-lite',
             'detect_layout'   => '0',
@@ -136,8 +132,8 @@ class MFE_AISettings
         <div class="wrap mfe-wrap">
             <?php MFE_AdminHeader::render_top_bar('ai_settings'); ?>
             <?php
-            $docs_link = '<a href="https://github.com/BoobathiSNS/metaforge-engine#readme" target="_blank" class="mfe-btn-secondary" style="text-decoration:none;"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
-            MFE_AdminHeader::render_sub_header('AI Settings & License', '', $docs_link);
+            $docs_link = '<a href="https://github.com/BoobathiSNS/metaforge-engine#readme" target="_blank" class="mfe-btn-secondary"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
+            MFE_AdminHeader::render_sub_header('AI Settings', '', $docs_link);
             ?>
 
             <?php
@@ -147,7 +143,7 @@ class MFE_AISettings
                 echo '<div class="' . esc_attr($class) . '"><p>' . esc_html($error['message']) . '</p></div>';
             }
             if (!defined('AUTH_KEY')) {
-                echo '<div class="notice notice-warning inline" style="margin-bottom:16px;"><p><strong>🔒 Security Recommendation:</strong> <code>AUTH_KEY</code> is not explicitly set in <code>wp-config.php</code>. Define a unique <code>AUTH_KEY</code> or <code>MFE_AI_API_KEY</code> in <code>wp-config.php</code> for maximum API key encryption security.</p></div>';
+                echo '<div class="notice notice-warning inline mfe-mb-10"><p><strong>🔒 Security Recommendation:</strong> <code>AUTH_KEY</code> is not explicitly set in <code>wp-config.php</code>. Define a unique <code>AUTH_KEY</code> or <code>MFE_AI_API_KEY</code> in <code>wp-config.php</code> for maximum API key encryption security.</p></div>';
             }
             ?>
 
@@ -155,53 +151,8 @@ class MFE_AISettings
                 <form action="options.php" method="post">
                     <?php settings_fields('mfe_ai_settings_group'); ?>
 
-                    <!-- MetaForge Pro Add-on License Key -->
-                    <?php
-                    $license_key = $options['license_key'] ?? '';
-                    $has_license = !empty($license_key);
-                    ?>
-                    <div class="mfe-card" style="margin-bottom: 20px; border-left: 4px solid #2563eb; background:#fff; border-radius:8px; border-top:1px solid #e2e8f0; border-right:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-                        <div class="mfe-card-header" style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:#f8fafc; border-bottom:1px solid #e2e8f0; border-top-right-radius:8px;">
-                            <div class="mfe-card-header-left" style="font-weight:700; font-size:1rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
-                                <span class="dashicons dashicons-shield-alt" style="color:#2563eb;"></span> MetaForge Pro Add-on
-                            </div>
-                        </div>
-                        <div class="mfe-card-body">
-                            <table class="form-table">
-                                <tr valign="top">
-                                    <th scope="row">Pro License Key</th>
-                                    <td>
-                                        <div style="display:flex; align-items:center; max-width:600px; gap:8px;">
-                                            <div style="position:relative; flex-grow:1; display:flex; align-items:center;">
-                                                <input type="password" name="mfe_ai_settings[license_key]" id="mfe-license-key"
-                                                    value="<?php echo esc_attr($license_key); ?>" class="regular-text"
-                                                    placeholder="Enter your MetaForge Pro license key"
-                                                    style="width: 100%; font-family: monospace; font-weight: bold; letter-spacing: 1px; padding-right: 36px; <?php echo $has_license ? 'background:#f3f4f6; cursor:not-allowed;' : ''; ?>" <?php echo $has_license ? 'readonly="readonly"' : ''; ?> />
-                                                
-                                                <button type="button" class="mfe-toggle-eye-btn" data-target="#mfe-license-key" title="Toggle visibility"
-                                                    style="position:absolute; right:8px; background:none; border:none; cursor:pointer; color:#64748b; padding:4px; display:flex; align-items:center;">
-                                                    <span class="dashicons dashicons-visibility" style="font-size:1.1rem; width:1.1rem; height:1.1rem;"></span>
-                                                </button>
-                                            </div>
-
-                                            <?php if ($has_license): ?>
-                                                <button type="button" class="button mfe-edit-license-btn">Edit</button>
-                                            <?php else: ?>
-                                                <button type="button" class="button mfe-edit-license-btn" style="display:none;">Edit</button>
-                                            <?php endif; ?>
-                                        </div>
-                                        <p class="description" style="margin-top: 8px; font-size: 0.85rem; color: #6b7280;">
-                                            Optional. If you have purchased the <strong>MetaForge Pro</strong> add-on, enter your license key here for Pro feature activation and updates.
-                                            All MetaForge Engine features are 100% free and fully functional without a license key.
-                                        </p>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-
                     <!-- AI API Key Configuration Card -->
-                    <div class="mfe-card" style="margin-bottom: 20px;">
+                    <div class="mfe-card mfe-mb-20">
                         <div class="mfe-card-header">
                             <div class="mfe-card-header-left">
                                 <span class="dashicons dashicons-admin-network"></span> AI Provider API Configuration
@@ -209,8 +160,8 @@ class MFE_AISettings
                         </div>
                         <div class="mfe-card-body">
                             <?php if (function_exists('wp_ai_client_prompt')) : ?>
-                                <div style="margin-bottom:18px; padding:12px 16px; background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #2563eb; border-radius:6px; font-size:13px; color:#1e40af; display:flex; align-items:flex-start; gap:10px;">
-                                    <span class="dashicons dashicons-admin-generic" style="color:#2563eb; font-size:20px; width:20px; height:20px; flex-shrink:0; margin-top:2px;"></span>
+                                <div class="mfe-ai-core-notice">
+                                    <span class="dashicons dashicons-admin-generic mfe-ai-core-notice-icon"></span>
                                     <div>
                                         <strong>WordPress Core AI Client Active (WordPress 7.0+)</strong><br>
                                         Your site supports centralized AI providers via <strong>Settings &gt; Connectors</strong>. MetaForge can automatically use your site's default AI provider without requiring you to enter an API key below. Direct API keys below are optional and serve as a custom fallback.
@@ -225,30 +176,28 @@ class MFE_AISettings
                                         $has_key = !empty($options['api_key']); 
                                         $display_api_key = class_exists('MFE_APIClient') ? MFE_APIClient::decrypt_key($options['api_key']) : $options['api_key'];
                                         ?>
-                                        <div style="display:flex; align-items:center; max-width:600px; gap:8px;">
-                                            <div style="position:relative; flex-grow:1; display:flex; align-items:center;">
+                                        <div class="mfe-ai-key-container">
+                                            <div class="mfe-ai-key-input-wrap">
                                                 <input type="password" name="mfe_ai_settings[api_key]" id="mfe-ai-api-key"
-                                                    value="<?php echo esc_attr($display_api_key); ?>" class="regular-text"
-                                                    style="width: 100%; padding-right: 36px; <?php echo $has_key ? 'background:#f3f4f6; cursor:not-allowed;' : ''; ?>" <?php echo $has_key ? 'readonly="readonly"' : ''; ?> />
+                                                    value="<?php echo esc_attr($display_api_key); ?>" class="regular-text mfe-ai-key-input <?php echo $has_key ? 'is-configured' : ''; ?>" <?php echo $has_key ? 'readonly="readonly"' : ''; ?> />
                                                 
-                                                <button type="button" class="mfe-toggle-eye-btn" data-target="#mfe-ai-api-key" title="Toggle visibility"
-                                                    style="position:absolute; right:8px; background:none; border:none; cursor:pointer; color:#64748b; padding:4px; display:flex; align-items:center;">
-                                                    <span class="dashicons dashicons-visibility" style="font-size:1.1rem; width:1.1rem; height:1.1rem;"></span>
+                                                <button type="button" class="mfe-toggle-eye-btn mfe-ai-eye-btn" data-target="#mfe-ai-api-key" title="Toggle visibility">
+                                                    <span class="dashicons dashicons-visibility mfe-ai-eye-icon"></span>
                                                 </button>
                                             </div>
 
                                             <?php if ($has_key): ?>
                                                 <button type="button" class="button mfe-edit-api-btn">Edit</button>
-                                                <button type="button" class="button mfe-ai-test-btn" style="display:none;">Test Connection</button>
+                                                <button type="button" class="button mfe-ai-test-btn is-hidden">Test Connection</button>
                                             <?php else: ?>
-                                                <button type="button" class="button mfe-edit-api-btn" style="display:none;">Edit</button>
+                                                <button type="button" class="button mfe-edit-api-btn is-hidden">Edit</button>
                                                 <button type="button" class="button mfe-ai-test-btn">Test Connection</button>
                                             <?php endif; ?>
                                         </div>
 
-                                        <div id="mfe-ai-test-result" style="margin-top: 10px; <?php echo $has_key ? 'display:block;' : 'display:none;'; ?>">
+                                        <div id="mfe-ai-test-result" class="mfe-ai-test-status <?php echo $has_key ? '' : 'is-hidden'; ?>">
                                             <?php if ($has_key): ?>
-                                                <span style="color: #10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> API Key Configured</span>
+                                                <span class="mfe-ai-test-success"><span class="dashicons dashicons-yes-alt"></span> API Key Configured</span>
                                             <?php endif; ?>
                                         </div>
                                         <p class="description">
@@ -268,7 +217,7 @@ class MFE_AISettings
                                 <tr valign="top">
                                     <th scope="row">AI Model Selection</th>
                                     <td>
-                                        <select name="mfe_ai_settings[model]" style="width: 100%; max-width: 600px;" id="mfe-ai-model-select">
+                                        <select name="mfe_ai_settings[model]" class="mfe-ai-model-select" id="mfe-ai-model-select">
                                             <?php if (function_exists('wp_ai_client_prompt')) : ?>
                                                 <optgroup label="— WordPress Core AI Client (WordPress 7.0+)">
                                                     <option value="auto_wp_ai" <?php selected($options['model'], 'auto_wp_ai'); ?>>Default Site AI Provider (Settings &gt; Connectors)</option>
@@ -314,7 +263,7 @@ class MFE_AISettings
                         </div>
                     </div>
 
-                    <div class="mfe-card" style="margin-bottom: 20px;">
+                    <div class="mfe-card mfe-mb-20">
                         <div class="mfe-card-header">
                             <div class="mfe-card-header-left">
                                 <span class="dashicons dashicons-admin-generic"></span> Feature Toggles

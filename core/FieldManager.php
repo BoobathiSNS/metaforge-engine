@@ -222,10 +222,10 @@ class MFE_FieldManager {
 
         $conditions = (!empty($field['conditional_logic']) && !empty($field['conditions'])) ? $field['conditions'] : [];
         $cond_attr  = '';
-        $cond_style = '';
+        $cond_class = '';
         if (!empty($conditions)) {
             $cond_attr = " data-conditions='" . esc_attr(wp_json_encode($conditions)) . "'";
-            $cond_style = " style='display:none;'";
+            $cond_class = ' mfe-condition-hidden';
         }
 
         $width = isset($field['width']) ? intval($field['width']) : 100;
@@ -234,7 +234,7 @@ class MFE_FieldManager {
         }
         $width_class = " mfe-width-{$width}";
 
-        echo '<div class="' . esc_attr('mfe-condition-watcher' . $width_class) . '" data-field-name="' . esc_attr($field['name']) . '"' . $cond_attr . $cond_style . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '<div class="' . esc_attr('mfe-condition-watcher' . $width_class . $cond_class) . '" data-field-name="' . esc_attr($field['name']) . '"' . $cond_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         $type = $field['type'] ?? 'text';
         $registry_instance = MFE_Field_Registry::get_field_type($type);

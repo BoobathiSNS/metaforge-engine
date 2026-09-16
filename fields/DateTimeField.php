@@ -16,7 +16,7 @@ class MFE_DateTimeField extends MFE_Field_Type {
         echo '<div class="mfe-field">';
             echo '<label>' . esc_html($field['label']) . '</label>';
             echo '<div class="mfe-input">';
-                echo '<input type="datetime-local" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '" class="mfe-datetime-input" style="max-width:260px; height:32px; border-radius:6px; border:1px solid #d1d5db; padding:0 8px; font-size:13px;">';
+                echo '<input type="datetime-local" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '" class="mfe-datetime-input">';
             echo '</div>';
         echo '</div>';
     }

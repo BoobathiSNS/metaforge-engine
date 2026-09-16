@@ -129,17 +129,17 @@ class MFE_TaxonomyOrderManager
 
 
 
-                <div class="mfe-builder-wrap" style="margin-top:20px;">
+                <div class="mfe-builder-wrap mfe-mt-20">
                     <div class="mfe-card">
                         <div class="mfe-card-header"><div class="mfe-card-header-left"><span class="dashicons dashicons-category"></span> Enable Taxonomy Ordering</div></div>
                         <div class="mfe-card-body">
                             <div class="mfe-setting-row">
                                 <div class="mfe-setting-label">Taxonomies<small>Select taxonomies to enable drag-and-drop taxonomy ordering.</small></div>
                                 <div class="mfe-setting-input">
-                                    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px;">
+                                    <div class="mfe-order-grid">
                                         <?php foreach ($all_taxs as $slug => $tax_obj): ?>
-                                        <label style="display:flex; align-items:center; cursor:pointer; font-weight:500; color:#334155; white-space:nowrap;">
-                                            <input type="checkbox" name="enabled_taxonomies[]" value="<?php echo esc_attr($slug); ?>" style="margin-right:10px;" <?php checked(in_array($slug, $enabled_taxs)); ?>>
+                                        <label class="mfe-order-check-label">
+                                            <input type="checkbox" name="enabled_taxonomies[]" value="<?php echo esc_attr($slug); ?>" class="mfe-order-check-input" <?php checked(in_array($slug, $enabled_taxs)); ?>>
                                             <?php echo esc_html($tax_obj->labels->name ?? $slug); ?>
                                         </label>
                                         <?php endforeach; ?>
@@ -148,15 +148,15 @@ class MFE_TaxonomyOrderManager
                             </div>
 
                             <?php if (!empty($enabled_taxs)): ?>
-                            <div class="mfe-setting-row" style="border-bottom:none;">
+                            <div class="mfe-setting-row mfe-border-none">
                                 <div class="mfe-setting-label">Quick Links</div>
-                                <div class="mfe-setting-input" style="display:flex; flex-wrap:wrap; gap:10px;">
+                                <div class="mfe-setting-input mfe-quick-links-wrap">
                                     <?php foreach ($enabled_taxs as $slug):
                                         $tax_obj = get_taxonomy($slug);
                                         if (!$tax_obj) continue;
                                     ?>
-                                    <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=' . $slug . '&page=mfe_term_reorder_' . $slug)); ?>" class="mfe-btn-secondary" style="text-decoration:none;">
-                                        <span class="dashicons dashicons-move" style="vertical-align:middle;"></span>
+                                    <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=' . $slug . '&page=mfe_term_reorder_' . $slug)); ?>" class="mfe-btn-secondary">
+                                        <span class="dashicons dashicons-move"></span>
                                         Reorder <?php echo esc_html($tax_obj->labels->name ?? $slug); ?>
                                     </a>
                                     <?php endforeach; ?>
@@ -203,13 +203,13 @@ class MFE_TaxonomyOrderManager
                 <div class="mfe-top-bar-right">
                     <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=' . $tax_slug)); ?>" class="mfe-btn-secondary">← Back</a>
                     <button id="mfe-save-term-order-btn" class="mfe-btn-primary" data-taxonomy="<?php echo esc_attr($tax_slug); ?>">
-                        <span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order
+                        <span class="dashicons dashicons-saved"></span> Save Order
                     </button>
                 </div>
             </div>
-            <div class="mfe-builder-wrap" style="margin-top:20px;">
+            <div class="mfe-builder-wrap mfe-mt-20">
                 <div class="mfe-card">
-                    <div class="mfe-card-body" style="padding:0;">
+                    <div class="mfe-card-body mfe-p-0">
                         <ul id="mfe-term-reorder-list" class="mfe-sortable-list">
                             <?php if (empty($terms) || is_wp_error($terms)): ?>
                                 <li class="mfe-no-items">No terms found.</li>

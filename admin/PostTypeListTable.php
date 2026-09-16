@@ -80,10 +80,10 @@ class MFE_PostTypeListTable extends WP_List_Table {
         
         $actions = [
             'edit'   => '<a href="' . $edit_url . '">Edit</a>',
-            'delete' => '<a href="#" style="color:#ef4444;" onclick="mfeDeleteCpt(event, \'' . esc_js($slug) . '\')">Delete</a>',
+            'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteCpt(event, \'' . esc_js($slug) . '\')">Delete</a>',
         ];
     
-        return '<strong><a href="' . $edit_url . '"><span class="dashicons ' . $icon . '" style="vertical-align:text-bottom;"></span> ' . esc_html($item['plural_label']) . '</a></strong>'
+        return '<strong><a href="' . $edit_url . '"><span class="dashicons ' . $icon . ' mfe-row-icon"></span> ' . esc_html($item['plural_label']) . '</a></strong>'
             . $this->row_actions($actions);
     }
     
@@ -93,10 +93,10 @@ class MFE_PostTypeListTable extends WP_List_Table {
 
     public function column_supports($item) {
         $supports = $item['supports'] ?? [];
-        if (empty($supports)) return '<span style="color:#94a3b8;">—</span>';
+        if (empty($supports)) return '<span class="mfe-dash-empty">—</span>';
         $html = '';
         foreach ($supports as $s) {
-            $html .= '<span class="mfe-location-tag" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#16a34a;border-color:#bbf7d0;">' . esc_html($s) . '</span>';
+            $html .= '<span class="mfe-location-tag mfe-tag-green">' . esc_html($s) . '</span>';
         }
         return $html;
     }
@@ -104,10 +104,8 @@ class MFE_PostTypeListTable extends WP_List_Table {
     public function column_rest_api($item) {
         $yes = !empty($item['show_in_rest']);
         $label = $yes ? 'Yes' : 'No';
-        $style = $yes
-            ? 'background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#16a34a;border-color:#bbf7d0;'
-            : 'background:#f1f5f9;color:#94a3b8;border-color:#e2e8f0;';
-        return '<span class="mfe-location-tag" style="' . $style . '">' . $label . '</span>';
+        $tag_class = $yes ? 'mfe-tag-green' : 'mfe-tag-gray';
+        return '<span class="mfe-location-tag ' . $tag_class . '">' . $label . '</span>';
     }
 
     public function prepare_items() {

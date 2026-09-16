@@ -87,7 +87,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         $actions = [
             'view'   => '<a href="' . esc_url($view_url) . '">View</a>',
             'edit'   => '<a href="' . esc_url($edit_url) . '">Edit</a>',
-            'delete' => '<a href="' . esc_url($delete_url) . '" style="color:#ef4444;" onclick="event.preventDefault(); var u = this.href; if (typeof mfeSafeConfirm === \'function\') { mfeSafeConfirm(\'Delete Options Page\', \'Are you sure you want to delete this options page?\', \'Delete\', function() { window.location.href = u; }); } else if (confirm(\'Are you sure you want to delete this options page?\')) { window.location.href = u; }">Delete</a>',
+            'delete' => '<a href="' . esc_url($delete_url) . '" class="mfe-action-delete" onclick="event.preventDefault(); var u = this.href; if (typeof mfeSafeConfirm === \'function\') { mfeSafeConfirm(\'Delete Options Page\', \'Are you sure you want to delete this options page?\', \'Delete\', function() { window.location.href = u; }); } else if (confirm(\'Are you sure you want to delete this options page?\')) { window.location.href = u; }">Delete</a>',
         ];
     
         return sprintf(
@@ -99,7 +99,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
     }
     
     public function column_slug($item) {
-        return '<code style="font-size:11.5px;color:#64748b;">mfe_opts_' . esc_html($item['slug'] ?? '') . '</code>';
+        return '<code class="mfe-code-muted">mfe_opts_' . esc_html($item['slug'] ?? '') . '</code>';
     }
 
     public function column_parent($item) {
@@ -135,10 +135,8 @@ class MFE_OptionsPageListTable extends WP_List_Table {
 
     public function column_fields($item) {
         $count = $item['fields_count'] ?? 0;
-        $color = $count > 0 ? '#1d4ed8' : '#94a3b8';
-        $bg    = $count > 0 ? 'linear-gradient(135deg,#eff6ff,#dbeafe)' : '#f1f5f9';
-        $bdr   = $count > 0 ? '#bfdbfe' : '#e2e8f0';
-        return '<span class="mfe-location-tag" style="background:' . $bg . ';color:' . $color . ';border-color:' . $bdr . ';font-size:12px;">'
+        $tag_class = $count > 0 ? 'mfe-tag-blue' : 'mfe-tag-gray';
+        return '<span class="mfe-location-tag ' . $tag_class . '">'
             . $count . ' field' . ($count !== 1 ? 's' : '') . '</span>';
     }
 

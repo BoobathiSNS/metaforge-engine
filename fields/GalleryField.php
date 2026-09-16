@@ -33,27 +33,27 @@ class MFE_GalleryField extends MFE_Field_Type
         echo '<div class="mfe-gallery-wrap ' . ($has_images ? 'has-value' : 'is-empty') . '">';
         echo '<input type="hidden" name="' . esc_attr($name) . '" value="' . esc_attr($ids_string) . '" class="mfe-gallery-ids">';
 
-        echo '<div class="mfe-gallery-thumbnails" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">';
+        echo '<div class="mfe-gallery-thumbnails">';
         if ($has_images) {
             foreach ($ids as $attachment_id) {
                 $thumb_url = wp_get_attachment_image_url($attachment_id, 'thumbnail') ?: wp_get_attachment_url($attachment_id);
                 if ($thumb_url) {
-                    echo '<div class="mfe-gallery-thumb" data-id="' . esc_attr($attachment_id) . '" style="position:relative; width:80px; height:80px; border-radius:6px; overflow:hidden; border:1px solid #cbd5e1; background:#f8fafc;">';
-                    echo '<img src="' . esc_url($thumb_url) . '" style="width:100%; height:100%; object-fit:cover;">';
-                    echo '<a href="#" class="mfe-gallery-remove" title="Remove" style="position:absolute; top:2px; right:2px; background:rgba(0,0,0,0.6); color:#fff; border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:12px;">&times;</a>';
+                    echo '<div class="mfe-gallery-thumb" data-id="' . esc_attr($attachment_id) . '">';
+                    echo '<img src="' . esc_url($thumb_url) . '">';
+                    echo '<a href="#" class="mfe-gallery-remove" title="Remove">&times;</a>';
                     echo '</div>';
                 }
             }
         }
         echo '</div>';
 
-        echo '<div class="mfe-gallery-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">';
-        echo '<button type="button" class="button mfe-gallery-add-btn" style="display:inline-flex; align-items:center; gap:5px;">'
-            . '<span class="dashicons dashicons-images-alt2" style="font-size:16px; width:16px; height:16px; flex-shrink:0;line-height: normal;"></span>'
+        echo '<div class="mfe-gallery-actions">';
+        echo '<button type="button" class="button mfe-gallery-add-btn">'
+            . '<span class="dashicons dashicons-images-alt2"></span>'
             . esc_html__('Add / Edit Gallery', 'metaforge-engine')
             . '</button>';
         if ($has_images) {
-            echo '<button type="button" class="button button-link-delete mfe-gallery-clear-btn" style="display:inline-flex; align-items:center;">' . esc_html__('Clear All', 'metaforge-engine') . '</button>';
+            echo '<button type="button" class="button button-link-delete mfe-gallery-clear-btn">' . esc_html__('Clear All', 'metaforge-engine') . '</button>';
         }
         echo '</div>';
 

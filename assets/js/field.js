@@ -376,10 +376,10 @@ jQuery(document).ready(function ($) {
             $wrapper.find('.mfe-file-id').val(att.id);
 
             var $preview = $wrapper.find('.mfe-file-preview');
-            $preview.html('<a href="' + att.url + '" target="_blank" class="mfe-filename">' + att.filename + '</a>').show();
+            $preview.html('<a href="' + att.url + '" target="_blank" class="mfe-filename">' + att.filename + '</a>').removeClass('mfe-hidden').show();
 
-            $button.hide();
-            $wrapper.find('.mfe-remove-media').show();
+            $button.addClass('mfe-hidden').hide();
+            $wrapper.find('.mfe-remove-media').removeClass('mfe-hidden').show();
         });
 
         fileFrame.open();
@@ -391,10 +391,10 @@ jQuery(document).ready(function ($) {
         var $wrapper = $button.closest('.mfe-file-wrap');
 
         $wrapper.find('.mfe-file-id').val('');
-        $wrapper.find('.mfe-file-preview').hide().empty();
+        $wrapper.find('.mfe-file-preview').addClass('mfe-hidden').hide().empty();
 
-        $button.hide();
-        $wrapper.find('.mfe-select-media').show();
+        $button.addClass('mfe-hidden').hide();
+        $wrapper.find('.mfe-select-media').removeClass('mfe-hidden').show();
     });
 
     // --- LINK PICKER ---------------------------------------------------------
@@ -1396,14 +1396,14 @@ jQuery(document).ready(function ($) {
                         var isSelected = selectedIds.indexOf(parseInt(item.id, 10)) !== -1;
                         var selClass = isSelected ? ' is-selected' : '';
                         $list.append(
-                            '<li class="mfe-relationship-item' + selClass + '" data-id="' + item.id + '" data-title="' + escapeHtml(item.title) + '" data-type="' + escapeHtml(item.post_type) + '" style="padding:6px 10px; border-bottom:1px solid #f3f4f6; cursor:pointer; font-size:12px; display:flex; justify-content:space-between; align-items:center; user-select:none;">' +
-                            '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.title) + '</span>' +
-                            '<span style="font-size:10px; color:#6b7280; background:#e5e7eb; padding:2px 6px; border-radius:10px; margin-left:8px; white-space:nowrap;">' + escapeHtml(item.post_type) + '</span>' +
+                            '<li class="mfe-relationship-item' + selClass + '" data-id="' + item.id + '" data-title="' + escapeHtml(item.title) + '" data-type="' + escapeHtml(item.post_type) + '">' +
+                            '<span class="mfe-relationship-item-title">' + escapeHtml(item.title) + '</span>' +
+                            '<span class="mfe-relationship-item-type">' + escapeHtml(item.post_type) + '</span>' +
                             '</li>'
                         );
                     });
                 } else {
-                    $list.html('<li style="padding:10px; font-size:12px; color:#ef4444; text-align:center;">Error loading posts.</li>');
+                    $list.html('<li class="mfe-relationship-error">Error loading posts.</li>');
                 }
             });
         }, 400);
@@ -1432,14 +1432,14 @@ jQuery(document).ready(function ($) {
         $item.addClass('is-selected');
 
         $selectedList.append(
-            '<li class="mfe-relationship-item-selected" data-id="' + id + '" style="padding:6px 10px; border-bottom:1px solid #f3f4f6; cursor:grab; font-size:12px; display:flex; justify-content:space-between; align-items:center; background:#f9fafb;">' +
-            '<div style="display:flex; align-items:center; flex:1; overflow:hidden;">' +
-            '<span class="dashicons dashicons-menu" style="font-size:14px; width:14px; height:14px; color:#9ca3af; margin-right:8px; cursor:grab;"></span>' +
-            '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(title) + '</span>' +
+            '<li class="mfe-relationship-item-selected" data-id="' + id + '">' +
+            '<div class="mfe-relationship-selected-left">' +
+            '<span class="dashicons dashicons-menu"></span>' +
+            '<span class="mfe-relationship-item-title">' + escapeHtml(title) + '</span>' +
             '</div>' +
-            '<div style="display:flex; align-items:center;">' +
-            '<span style="font-size:10px; color:#6b7280; background:#e5e7eb; padding:2px 6px; border-radius:10px; margin-left:8px; margin-right:8px; white-space:nowrap;">' + escapeHtml(type) + '</span>' +
-            '<span class="dashicons dashicons-dismiss mfe-relationship-remove" style="font-size:14px; width:14px; height:14px; color:#ef4444; cursor:pointer;" title="Remove"></span>' +
+            '<div class="mfe-relationship-selected-right">' +
+            '<span class="mfe-relationship-item-type">' + escapeHtml(type) + '</span>' +
+            '<span class="dashicons dashicons-dismiss mfe-relationship-remove" title="Remove"></span>' +
             '</div>' +
             '</li>'
         );

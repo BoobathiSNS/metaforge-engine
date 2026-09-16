@@ -665,9 +665,8 @@ class MFE_RoleManager
                 </div>
             <?php endif; ?>
 
-            <div class="mfe-card mfe-notice-warning"
-                style="margin-bottom: 20px; border-left-color: #eab308; background-color: #fefce8; border: 1px solid #fef08a; padding: 15px; border-radius: 6px;">
-                <p style="margin:0; font-size:13px; color: #854d0e;">
+            <div class="mfe-card mfe-notice-warning mfe-role-notice-box">
+                <p class="mfe-role-notice-text">
                     <strong>Security Notice:</strong> The <strong>Administrator</strong> role cannot be restricted. For other
                     roles, enabling restrictions elevations are applied automatically so users can access allowed modules
                     correctly, and blocks access to unselected modules.
@@ -718,18 +717,15 @@ class MFE_RoleManager
                             <form method="post" action="" class="mfe-creator-form">
                                 <?php wp_nonce_field('mfe_create_role_action', 'mfe_create_role_nonce'); ?>
 
-                                <label style="display:block; margin-bottom:4px; font-weight:600; font-size:12px;">Role
-                                    Name</label>
+                                <label class="mfe-field-sm-label">Role Name</label>
                                 <input type="text" name="new_role_name" id="mfe-new-role-name" placeholder="e.g. Sales Agent"
                                     required>
 
-                                <label style="display:block; margin-bottom:4px; font-weight:600; font-size:12px;">Role ID
-                                    (Slug)</label>
+                                <label class="mfe-field-sm-label">Role ID (Slug)</label>
                                 <input type="text" name="new_role_slug" id="mfe-new-role-slug" placeholder="e.g. sales_agent"
                                     required>
 
-                                <button type="submit" name="mfe_create_role" class="mfe-btn-primary"
-                                    style="width:100%; justify-content:center; padding:8px 0; font-size:12px;">
+                                <button type="submit" name="mfe_create_role" class="mfe-btn-primary mfe-btn-full-width">
                                     <span class="dashicons dashicons-plus-alt"></span> Add Role
                                 </button>
                             </form>
@@ -750,15 +746,13 @@ class MFE_RoleManager
                                         <span class="dashicons dashicons-admin-tools"></span> Configure Access:
                                         <?php echo esc_html($editable_roles[$selected_role]['name']); ?>
                                     </div>
-                                    <div class="mfe-top-bar-right" style="gap:10px;">
+                                    <div class="mfe-top-bar-right mfe-gap-10">
                                         <?php if (!in_array($selected_role, ['editor', 'author', 'contributor', 'subscriber'], true)): ?>
-                                            <button type="button" id="mfe-delete-role-trigger" class="mfe-btn-secondary"
-                                                style="border-color:#fca5a5; color:#ef4444 !important; background:#fef2f2; padding: 6px 14px; font-size: 13px;">
+                                            <button type="button" id="mfe-delete-role-trigger" class="mfe-btn-secondary mfe-btn-danger">
                                                 <span class="dashicons dashicons-trash"></span> Delete Role
                                             </button>
                                         <?php endif; ?>
-                                        <button type="submit" name="mfe_save_role_restrictions" class="mfe-btn-primary"
-                                            style="padding: 6px 16px; font-size: 13px;">
+                                        <button type="submit" name="mfe_save_role_restrictions" class="mfe-btn-primary mfe-btn-pad-md">
                                             <span class="dashicons dashicons-saved"></span> Save Restrictions
                                         </button>
                                     </div>
@@ -781,7 +775,7 @@ class MFE_RoleManager
                                     <!-- Module Checkbox Tree -->
                                     <div id="mfe-modules-container"
                                         class="<?php echo $role_restriction['enabled'] ? '' : 'mfe-disabled-overlay'; ?>">
-                                        <div class="mfe-quick-actions" style="margin-top: 20px;">
+                                        <div class="mfe-quick-actions mfe-mt-20">
                                             <button type="button" id="mfe-select-all">Select All</button>
                                             <button type="button" id="mfe-deselect-all">Deselect All</button>
                                         </div>
@@ -830,7 +824,7 @@ class MFE_RoleManager
                         </form>
 
                         <!-- Hidden Delete Form -->
-                        <form method="post" action="" id="mfe-delete-role-form" style="display:none;">
+                        <form method="post" action="" id="mfe-delete-role-form" class="mfe-hidden">
                             <?php wp_nonce_field('mfe_delete_role_action', 'mfe_delete_role_nonce'); ?>
                             <input type="hidden" name="role_to_delete" value="<?php echo esc_attr($selected_role); ?>">
                             <input type="hidden" name="mfe_delete_role" value="1">

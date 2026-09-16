@@ -18,24 +18,24 @@ class MFE_ButtonField extends MFE_Field_Type {
 
         echo '<div class="mfe-field mfe-button-field-wrap" data-name="' . esc_attr($name) . '">';
         echo '<label>' . esc_html($field['label']) . '</label>';
-        echo '<div class="mfe-input" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;background:#f8fafc;padding:12px;border:1px solid #e2e8f0;border-radius:8px;">';
+        echo '<div class="mfe-input mfe-button-grid">';
 
         // Button Text
         echo '<div>';
-        echo '<label style="font-size:11px;color:#64748b;font-weight:600;display:block;margin-bottom:4px;">Button Text</label>';
-        echo '<input type="text" name="' . esc_attr($name) . '[text]" value="' . esc_attr($text) . '" placeholder="e.g. Get Started Now" class="mfe-text" style="width:100%;">';
+        echo '<label class="mfe-sub-label">Button Text</label>';
+        echo '<input type="text" name="' . esc_attr($name) . '[text]" value="' . esc_attr($text) . '" placeholder="e.g. Get Started Now" class="mfe-text mfe-select-full">';
         echo '</div>';
 
         // Target URL
         echo '<div>';
-        echo '<label style="font-size:11px;color:#64748b;font-weight:600;display:block;margin-bottom:4px;">Target URL</label>';
-        echo '<input type="url" name="' . esc_attr($name) . '[url]" value="' . esc_attr($url) . '" placeholder="https://example.com" class="mfe-text" style="width:100%;">';
+        echo '<label class="mfe-sub-label">Target URL</label>';
+        echo '<input type="url" name="' . esc_attr($name) . '[url]" value="' . esc_attr($url) . '" placeholder="https://example.com" class="mfe-text mfe-select-full">';
         echo '</div>';
 
         // Target Window
         echo '<div>';
-        echo '<label style="font-size:11px;color:#64748b;font-weight:600;display:block;margin-bottom:4px;">Open In</label>';
-        echo '<select name="' . esc_attr($name) . '[target]" class="mfe-select" style="width:100%;">';
+        echo '<label class="mfe-sub-label">Open In</label>';
+        echo '<select name="' . esc_attr($name) . '[target]" class="mfe-select mfe-select-full">';
         echo '<option value="_self"' . selected($target, '_self', false) . '>Same Tab (_self)</option>';
         echo '<option value="_blank"' . selected($target, '_blank', false) . '>New Window (_blank)</option>';
         echo '</select>';
@@ -43,8 +43,8 @@ class MFE_ButtonField extends MFE_Field_Type {
 
         // Button Style
         echo '<div>';
-        echo '<label style="font-size:11px;color:#64748b;font-weight:600;display:block;margin-bottom:4px;">Style</label>';
-        echo '<select name="' . esc_attr($name) . '[style]" class="mfe-select" style="width:100%;">';
+        echo '<label class="mfe-sub-label">Style</label>';
+        echo '<select name="' . esc_attr($name) . '[style]" class="mfe-select mfe-select-full">';
         echo '<option value="primary"' . selected($style, 'primary', false) . '>Primary Solid</option>';
         echo '<option value="secondary"' . selected($style, 'secondary', false) . '>Secondary Solid</option>';
         echo '<option value="outline"' . selected($style, 'outline', false) . '>Outline / Border</option>';

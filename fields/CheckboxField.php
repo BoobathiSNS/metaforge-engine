@@ -28,9 +28,9 @@ class MFE_CheckboxField extends MFE_Field_Type {
                         
                         // name is an array because Checkboxes accept multiple selections
                         $layout = isset($field['layout']) ? $field['layout'] : 'vertical';
-                        $label_style = ($layout === 'horizontal') ? 'display: inline-block; margin-right: 15px; margin-bottom: 5px;' : 'display: block; margin-bottom: 5px;';
+                        $label_class = ($layout === 'horizontal') ? 'mfe-choice-layout-horizontal' : 'mfe-choice-layout-vertical';
                         
-                        echo '<label style="' . esc_attr($label_style) . '">';
+                        echo '<label class="' . esc_attr($label_class) . '">';
                         echo '<input type="checkbox" name="' . esc_attr($name) . '[]" value="' . esc_attr($key) . '" ' . checked(!empty($is_checked), true, false) . '> ';
                         echo esc_html($display_label);
                         echo '</label>';

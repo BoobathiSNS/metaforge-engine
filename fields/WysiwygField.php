@@ -20,14 +20,14 @@ class MFE_WysiwygField extends MFE_Field_Type {
             echo '<div class="mfe-input">';
 
             if ($allow_embed) {
-                echo '<div class="mfe-wysiwyg-embed-toolbar" style="margin-bottom:6px;">';
+                echo '<div class="mfe-wysiwyg-embed-toolbar">';
                     echo '<button type="button" class="button button-small mfe-insert-code-btn mfe-insert-code-wysiwyg" data-editor="' . esc_attr($editor_id) . '">';
-                        echo '<span class="dashicons dashicons-editor-code" style="font-size:14px;width:14px;height:14px;vertical-align:middle;"></span> Insert Embed Code';
+                        echo '<span class="dashicons dashicons-editor-code"></span> Insert Embed Code';
                     echo '</button>';
                 echo '</div>';
             }
 
-            echo '<textarea class="mfe-wysiwyg-textarea" id="' . esc_attr($editor_id) . '" name="' . esc_attr($name) . '" rows="8" style="width:100%;">';
+            echo '<textarea class="mfe-wysiwyg-textarea" id="' . esc_attr($editor_id) . '" name="' . esc_attr($name) . '" rows="8">';
             echo esc_textarea($value);
             echo '</textarea>';
 

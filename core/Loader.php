@@ -330,7 +330,7 @@ class MFE_Loader
             <?php
             ob_start();
             ?>
-            <form method="get" class="mfe-search-form" style="width:260px;">
+            <form method="get" class="mfe-search-form">
                 <input type="hidden" name="page" value="metaforge">
                 <div class="mfe-search-wrap">
                     <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
@@ -348,19 +348,19 @@ class MFE_Loader
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['deleted']) && sanitize_text_field(wp_unslash($_GET['deleted'])) === 'true'):
             ?>
-                <div class="notice notice-success is-dismissible" style="margin-top:10px;"><p><span class="dashicons dashicons-yes"></span> Field group deleted.</p></div>
+                <div class="notice notice-success is-dismissible mfe-mt-10"><p><span class="dashicons dashicons-yes"></span> Field group deleted.</p></div>
             <?php endif; ?>
             <?php
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['duplicated']) && sanitize_text_field(wp_unslash($_GET['duplicated'])) === 'true'):
             ?>
-                <div class="notice notice-success is-dismissible" style="margin-top:10px;"><p><span class="dashicons dashicons-yes"></span> Field group duplicated.</p></div>
+                <div class="notice notice-success is-dismissible mfe-mt-10"><p><span class="dashicons dashicons-yes"></span> Field group duplicated.</p></div>
             <?php endif; ?>
             <?php
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['synced']) && intval(wp_unslash($_GET['synced'])) > 0):
             ?>
-                <div class="notice notice-success is-dismissible" style="margin-top:10px;"><p><span class="dashicons dashicons-yes"></span> Field group synchronized.</p></div>
+                <div class="notice notice-success is-dismissible mfe-mt-10"><p><span class="dashicons dashicons-yes"></span> Field group synchronized.</p></div>
             <?php endif; ?>
 
             <?php if ($is_empty): ?>
@@ -930,7 +930,7 @@ class MFE_Loader
                 // translators: %d: Number of placeholder images.
                 esc_html__('MetaForge detected %d AI placeholder attachments. If some images are showing as broken due to the deprecated Unsplash service, you can repair them automatically.', 'metaforge-engine'),
                 intval($count)
-            ) . ' <a href="' . esc_url($repair_url) . '" class="button button-secondary" style="margin-left: 10px;">' . esc_html__('Repair Images Now', 'metaforge-engine') . '</a></p>';
+            ) . ' <a href="' . esc_url($repair_url) . '" class="button button-secondary mfe-btn-repair">' . esc_html__('Repair Images Now', 'metaforge-engine') . '</a></p>';
             echo '</div>';
         }
     }
@@ -1152,7 +1152,7 @@ class MFE_Loader
         wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
         $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
         if (empty($groups)) {
-            echo '<p style="color:#9ca3af;">No field groups assigned to this post type.</p>';
+            echo '<p class="mfe-no-groups-notice">No field groups assigned to this post type.</p>';
             return;
         }
         foreach ($groups as $group) {

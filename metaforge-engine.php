@@ -22,6 +22,9 @@ define('MFE_VERSION', '1.0.0');
 // WordPress-compliant: warn the user, then auto-deactivate Pro if Engine is turned off
 register_deactivation_hook( __FILE__, 'mfe_on_engine_deactivation' );
 function mfe_on_engine_deactivation() {
+    if (!function_exists('is_plugin_active')) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
     if ( is_plugin_active( 'metaforge-pro/metaforge-pro.php' ) ) {
         deactivate_plugins( 'metaforge-pro/metaforge-pro.php' );
         set_transient( 'mfe_pro_auto_deactivated', true, 30 );
@@ -75,8 +78,14 @@ if (defined('WP_CLI') && WP_CLI && file_exists(MFE_PATH . 'core/CLICommand.php')
     require_once MFE_PATH . 'core/CLICommand.php';
 }
 
-// Instantiate License Manager
-MFE_LicenseManager::get_instance();
+/**
+ * Extensible helper for Pro add-on activation check.
+ */
+if (!function_exists('mfe_is_pro_active')) {
+    function mfe_is_pro_active() {
+        return defined('MFE_PRO_VERSION') || (bool) apply_filters('mfe_is_pro_active', false);
+    }
+}
 
 // --- CAPABILITY BOOTSTRAP --- 
 // Idempotent function: safely grants manage_metaforge to administrators

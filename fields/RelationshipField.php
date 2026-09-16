@@ -58,36 +58,36 @@ class MFE_RelationshipField extends MFE_Field_Type {
             echo '<div class="mfe-input">';
                 echo '<input type="hidden" name="' . esc_attr($name) . '" value="' . esc_attr(is_array($value) ? implode(',', $value) : $value) . '" class="mfe-relationship-value">';
                 
-                echo '<div class="mfe-relationship-container" style="display:flex; gap:16px; border:1px solid #d1d5db; border-radius:8px; background:#fff; padding:12px; max-width:680px; box-sizing:border-box;">';
+                echo '<div class="mfe-relationship-container">';
                     
                     // Left Column: Available
-                    echo '<div class="mfe-relationship-col mfe-relationship-col-available" style="flex:1; display:flex; flex-direction:column; gap:8px; width:50%;">';
-                        echo '<div style="font-weight:600; font-size:12px; color:#4b5563;">Available Posts</div>';
-                        echo '<input type="text" class="mfe-relationship-search" placeholder="Search posts..." style="width:100%; height:30px; border-radius:4px; border:1px solid #d1d5db; padding:0 8px; font-size:12px; box-sizing:border-box;">';
-                        echo '<ul class="mfe-relationship-list mfe-relationship-available-list" style="margin:0; padding:0; list-style:none; height:200px; overflow-y:auto; border:1px solid #e5e7eb; border-radius:4px; background:#f9fafb;">';
+                    echo '<div class="mfe-relationship-col mfe-relationship-col-available">';
+                        echo '<div class="mfe-relationship-col-title">Available Posts</div>';
+                        echo '<input type="text" class="mfe-relationship-search" placeholder="Search posts...">';
+                        echo '<ul class="mfe-relationship-list mfe-relationship-available-list">';
                             foreach ($default_posts as $dp) {
                                 $selected_class = in_array($dp['id'], $selected_ids) ? ' is-selected' : '';
-                                echo '<li class="mfe-relationship-item' . esc_attr($selected_class) . '" data-id="' . absint($dp['id']) . '" data-title="' . esc_attr($dp['title']) . '" data-type="' . esc_attr($dp['post_type']) . '" style="padding:6px 10px; border-bottom:1px solid #f3f4f6; cursor:pointer; font-size:12px; display:flex; justify-content:space-between; align-items:center; user-select:none;">';
-                                    echo '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' . esc_html($dp['title']) . '</span>';
-                                    echo '<span style="font-size:10px; color:#6b7280; background:#e5e7eb; padding:2px 6px; border-radius:10px; margin-left:8px; white-space:nowrap;">' . esc_html($dp['post_type']) . '</span>';
+                                echo '<li class="mfe-relationship-item' . esc_attr($selected_class) . '" data-id="' . absint($dp['id']) . '" data-title="' . esc_attr($dp['title']) . '" data-type="' . esc_attr($dp['post_type']) . '">';
+                                    echo '<span class="mfe-relationship-item-title">' . esc_html($dp['title']) . '</span>';
+                                    echo '<span class="mfe-relationship-item-type">' . esc_html($dp['post_type']) . '</span>';
                                 echo '</li>';
                             }
                         echo '</ul>';
                     echo '</div>';
 
                     // Right Column: Selected
-                    echo '<div class="mfe-relationship-col mfe-relationship-col-selected" style="flex:1; display:flex; flex-direction:column; gap:8px; width:50%;">';
-                        echo '<div style="font-weight:600; font-size:12px; color:#4b5563;">Selected Posts (Drag to reorder)</div>';
-                        echo '<ul class="mfe-relationship-list mfe-relationship-selected-list mfe-sortable-list" style="margin:0; padding:0; list-style:none; height:238px; overflow-y:auto; border:1px solid #e5e7eb; border-radius:4px; background:#fff;">';
+                    echo '<div class="mfe-relationship-col mfe-relationship-col-selected">';
+                        echo '<div class="mfe-relationship-col-title">Selected Posts (Drag to reorder)</div>';
+                        echo '<ul class="mfe-relationship-list mfe-relationship-selected-list mfe-sortable-list">';
                             foreach ($selected_posts as $sp) {
-                                echo '<li class="mfe-relationship-item-selected" data-id="' . absint($sp['id']) . '" style="padding:6px 10px; border-bottom:1px solid #f3f4f6; cursor:grab; font-size:12px; display:flex; justify-content:space-between; align-items:center; background:#f9fafb;">';
-                                    echo '<div style="display:flex; align-items:center; flex:1; overflow:hidden;">';
-                                        echo '<span class="dashicons dashicons-menu" style="font-size:14px; width:14px; height:14px; color:#9ca3af; margin-right:8px; cursor:grab;"></span>';
-                                        echo '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' . esc_html($sp['title']) . '</span>';
+                                echo '<li class="mfe-relationship-item-selected" data-id="' . absint($sp['id']) . '">';
+                                    echo '<div class="mfe-relationship-selected-left">';
+                                        echo '<span class="dashicons dashicons-menu"></span>';
+                                        echo '<span class="mfe-relationship-item-title">' . esc_html($sp['title']) . '</span>';
                                     echo '</div>';
-                                    echo '<div style="display:flex; align-items:center;">';
-                                        echo '<span style="font-size:10px; color:#6b7280; background:#e5e7eb; padding:2px 6px; border-radius:10px; margin-left:8px; margin-right:8px; white-space:nowrap;">' . esc_html($sp['post_type']) . '</span>';
-                                        echo '<span class="dashicons dashicons-dismiss mfe-relationship-remove" style="font-size:14px; width:14px; height:14px; color:#ef4444; cursor:pointer;" title="Remove"></span>';
+                                    echo '<div class="mfe-relationship-selected-right">';
+                                        echo '<span class="mfe-relationship-item-type">' . esc_html($sp['post_type']) . '</span>';
+                                        echo '<span class="dashicons dashicons-dismiss mfe-relationship-remove" title="Remove"></span>';
                                     echo '</div>';
                                 echo '</li>';
                             }

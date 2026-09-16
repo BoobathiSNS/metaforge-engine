@@ -33,7 +33,7 @@ class MFE_UserField extends MFE_Field_Type {
         $input_name = $multiple ? esc_attr($name) . '[]' : esc_attr($name);
         $multi_attr = $multiple ? ' multiple="multiple"' : '';
 
-        echo '<select name="' . esc_attr($input_name) . '" class="mfe-select2 mfe-user-select" style="width:100%; max-width:400px;"' . $multi_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '<select name="' . esc_attr($input_name) . '" class="mfe-select2 mfe-user-select"' . $multi_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         if (!$multiple) {
             echo '<option value="">— Select User —</option>';
         }

@@ -129,7 +129,7 @@ class MFE_PostOrderManager
                 <?php endif; ?>
 
 
-                <div class="mfe-builder-wrap" style="margin-top: 20px;">
+                <div class="mfe-builder-wrap mfe-mt-20">
                     <div class="mfe-card">
                         <div class="mfe-card-header">
                             <div class="mfe-card-header-left">General Settings</div>
@@ -142,12 +142,12 @@ class MFE_PostOrderManager
                                     <small>Select post types to enable re-ordering.</small>
                                 </div>
                                 <div class="mfe-setting-input">
-                                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px;">
+                                    <div class="mfe-order-grid">
                                         <?php foreach ($post_types as $pt): ?>
-                                            <label style="display: flex; align-items: center; cursor: pointer; font-weight: 500; color: #334155;">
+                                            <label class="mfe-order-check-label">
                                                 <input type="checkbox" name="mfe_post_order_settings[enabled_post_types][]" 
                                                     value="<?php echo esc_attr($pt->name); ?>" 
-                                                    style="margin-right: 10px;"
+                                                    class="mfe-order-check-input"
                                                     <?php checked(in_array($pt->name, $settings['enabled_post_types'])); ?> />
                                                 <?php echo esc_html($pt->label); ?>
                                             </label>
@@ -157,21 +157,21 @@ class MFE_PostOrderManager
                             </div>
 
                             <!-- Options -->
-                            <div class="mfe-setting-row" style="border-bottom:none;">
+                            <div class="mfe-setting-row mfe-border-none">
                                 <div class="mfe-setting-label">
                                     Options
                                     <small>Configure how order is applied.</small>
                                 </div>
                                 <div class="mfe-setting-input">
-                                    <label class="mfe-switch" style="margin-bottom: 12px; display: flex; align-items: center; cursor: pointer; font-weight: 500; color: #334155;">
+                                    <label class="mfe-order-check-label mfe-mb-10">
                                         <input type="checkbox" name="mfe_post_order_settings[auto_apply]" value="1" 
-                                            style="margin-right: 10px;"
+                                            class="mfe-order-check-input"
                                             <?php checked($settings['auto_apply'], '1'); ?> />
                                         <span>Auto Apply to Frontend Queries</span>
                                     </label>
-                                    <label class="mfe-switch" style="display: flex; align-items: center; cursor: pointer; font-weight: 500; color: #334155;">
+                                    <label class="mfe-order-check-label">
                                         <input type="checkbox" name="mfe_post_order_settings[admin_auto_apply]" value="1" 
-                                            style="margin-right: 10px;"
+                                            class="mfe-order-check-input"
                                             <?php checked($settings['admin_auto_apply'], '1'); ?> />
                                         <span>Auto Apply to WordPress Admin Lists</span>
                                     </label>
@@ -209,14 +209,14 @@ class MFE_PostOrderManager
                 </div>
                 <div class="mfe-top-bar-right">
                     <button id="mfe-save-order-btn" class="mfe-btn-primary">
-                        <span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order
+                        <span class="dashicons dashicons-saved"></span> Save Order
                     </button>
                 </div>
             </div>
 
             <div class="mfe-builder-wrap">
                 <div class="mfe-card">
-                    <div class="mfe-card-body" style="padding:0;">
+                    <div class="mfe-card-body mfe-p-0">
                         <ul id="mfe-reorder-list" class="mfe-sortable-list">
                             <?php if (empty($posts)): ?>
                                 <li class="mfe-no-items">No items found for this post type.</li>

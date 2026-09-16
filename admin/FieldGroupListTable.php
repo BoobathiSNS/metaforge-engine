@@ -35,7 +35,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             if ($sync_count > 0) {
                 $sync_class = ($current === 'sync') ? 'class="current"' : '';
                 $views['sync'] = sprintf(
-                    '<a href="%s" %s>%s <span class="count" style="background:#e0f2fe;color:#0369a1;padding:1px 6px;border-radius:10px;font-size:11px;">(%d)</span></a>',
+                    '<a href="%s" %s>%s <span class="count mfe-views-count">(%d)</span></a>',
                     admin_url('admin.php?page=metaforge&status=sync'),
                     $sync_class,
                     __('Sync Available', 'metaforge-engine'),
@@ -135,7 +135,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                     'mfe_sync_one'
                 );
                 $actions = [
-                    'sync' => '<a href="' . esc_url($sync_url) . '" style="color:#1d4ed8;font-weight:600;">Sync Now</a>',
+                    'sync' => '<a href="' . esc_url($sync_url) . '" class="mfe-action-sync">Sync Now</a>',
                 ];
                 return sprintf(
                     '<div class="mfe-title-row">%s<div class="mfe-title-content"><strong>%s</strong> %s</div></div>',
@@ -150,8 +150,8 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             $delete_url = wp_nonce_url(admin_url('admin.php?page=metaforge&action=delete&index=' . $item['index']), 'mfe_delete_group_get');
             $actions = [
                 'edit'      => '<a href="' . esc_url($edit_url) . '">Edit</a>',
-                'duplicate' => '<a href="' . esc_url($duplicate_url) . '" style="color:#2563eb;" onclick="mfeConfirmDuplicateGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($duplicate_url) . '\')">Duplicate</a>',
-                'delete'    => '<a href="' . esc_url($delete_url) . '" style="color:#ef4444;" onclick="mfeConfirmDeleteGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($delete_url) . '\')">Delete</a>',
+                'duplicate' => '<a href="' . esc_url($duplicate_url) . '" class="mfe-action-duplicate" onclick="mfeConfirmDuplicateGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($duplicate_url) . '\')">Duplicate</a>',
+                'delete'    => '<a href="' . esc_url($delete_url) . '" class="mfe-action-delete" onclick="mfeConfirmDeleteGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($delete_url) . '\')">Delete</a>',
             ];
 
             return sprintf(
@@ -173,7 +173,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
         public function column_key($item)
         {
             $key = !empty($item['group_key']) ? $item['group_key'] : (!empty($item['config']['group_key']) ? $item['config']['group_key'] : ('group_' . substr(md5($item['group_name'] . ($item['index'] ?? '')), 0, 12)));
-            return '<code style="font-size:11px;color:#64748b;">' . esc_html($key) . '</code>';
+            return '<code class="mfe-code-muted">' . esc_html($key) . '</code>';
         }
 
 
@@ -201,7 +201,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             }
 
             if (empty($locations)) {
-                return '<span style="color:#94a3b8;">—</span>';
+                return '<span class="mfe-dash-empty">—</span>';
             }
 
             $html = '';
@@ -214,10 +214,8 @@ if (!class_exists('MFE_FieldGroupListTable')) {
         public function column_fields($item)
         {
             $count = count($item['fields']);
-            $color = $count > 0 ? '#1d4ed8' : '#94a3b8';
-            $bg    = $count > 0 ? 'linear-gradient(135deg,#eff6ff,#dbeafe)' : '#f1f5f9';
-            $bdr   = $count > 0 ? '#bfdbfe' : '#e2e8f0';
-            return '<span class="mfe-location-tag" style="background:' . $bg . ';color:' . $color . ';border-color:' . $bdr . ';font-size:12px;">'
+            $tag_class = $count > 0 ? 'mfe-tag-blue' : 'mfe-tag-gray';
+            return '<span class="mfe-location-tag ' . $tag_class . '">'
                 . $count . ' field' . ($count !== 1 ? 's' : '') . '</span>';
         }
 

@@ -30,7 +30,7 @@ if (!defined('ABSPATH')) exit;
     <div class="<?php echo esc_attr($header_class . ' mfe-toggle'); ?>">
         <!-- Drag handle -->
         <div class="mfe-cell-drag">
-            <span class="mfe-drag-handle" title="Drag to reorder" style="display:inline-flex; align-items:center; justify-content:center; color:#9ca3af; cursor:grab; width:20px; height:20px;">
+            <span class="mfe-drag-handle" title="Drag to reorder">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="2" cy="2" r="1.5"/><circle cx="7" cy="2" r="1.5"/><circle cx="12" cy="2" r="1.5"/>
                     <circle cx="2" cy="7" r="1.5"/><circle cx="7" cy="7" r="1.5"/><circle cx="12" cy="7" r="1.5"/>
@@ -60,7 +60,7 @@ if (!defined('ABSPATH')) exit;
             $is_endpoint = ($type === 'tab' && !empty($field['endpoint']));
             $display_type_text = $is_endpoint ? 'Tab (Endpoint)' : ($type ?: 'text');
             ?>
-            <span class="mfe-type-badge mfe-head-type <?php echo $is_endpoint ? 'mfe-badge-endpoint' : ''; ?>" <?php if ($is_endpoint) echo 'style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;"'; ?>>
+            <span class="mfe-type-badge mfe-head-type <?php echo $is_endpoint ? 'mfe-badge-endpoint' : ''; ?>">
                 <span class="dashicons <?php echo esc_attr($icon); ?>"></span>
                 <span class="mfe-head-type-text"><?php echo esc_html($display_type_text); ?></span>
             </span>
@@ -80,21 +80,20 @@ if (!defined('ABSPATH')) exit;
             </button>
             <button type="button"
                 class="mfe-remove-field-header <?php echo $is_sub ? 'mfe-delete-sub' : 'mfe-delete'; ?>"
-                title="Remove field"
-                style="background:transparent; border:none; cursor:pointer; color:#ef4444; padding:0 5px;">
-                <span class="dashicons dashicons-trash" style="font-size:14px;width:14px;height:14px;"></span>
+                title="Remove field">
+                <span class="dashicons dashicons-trash"></span>
             </button>
         </div>
     </div>
 
-    <div class="mfe-field-body" style="<?php echo $is_template ? '' : 'display:none;'; ?>">
+    <div class="mfe-field-body<?php echo $is_template ? '' : ' mfe-hidden'; ?>">
 
         <ul class="mfe-field-tabs">
             <li class="active" data-tab="general">General</li>
             <li data-tab="validation">Validation</li>
             <li data-tab="presentation">Presentation</li>
             <li data-tab="conditional-logic">Conditional Logic</li>
-            <li data-tab="layout" style="<?php echo in_array($type, ['repeater', 'group', 'flexible_content']) ? '' : 'display:none;'; ?>">
+            <li data-tab="layout" class="<?php echo in_array($type, ['repeater', 'group', 'flexible_content']) ? '' : 'mfe-hidden'; ?>">
                 Layout</li>
         </ul>
 
@@ -167,8 +166,8 @@ if (!defined('ABSPATH')) exit;
                         </optgroup>
                     </select>
                     <?php if ($is_pro_type && $is_pro_inactive && !$is_template) : ?>
-                        <div class="mfe-pro-field-warning" style="margin-top:8px; padding:8px 12px; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:4px; font-size:12px; color:#92400e; display:flex; align-items:center; gap:8px;">
-                            <span class="dashicons dashicons-warning" style="color:#d97706; font-size:16px; width:16px; height:16px; flex-shrink:0;"></span>
+                        <div class="mfe-pro-field-warning">
+                            <span class="dashicons dashicons-warning"></span>
                             <span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. If you change this field type, its sub-fields will be removed.</span>
                         </div>
                     <?php endif; ?>
@@ -193,20 +192,18 @@ if (!defined('ABSPATH')) exit;
 
             <!-- Tab Endpoint Setting (tab type only) -->
             <?php $is_tab_endpoint = !empty($field['endpoint']); ?>
-            <div class="mfe-setting-row mfe-tab-endpoint-row"
-                style="<?php echo ($type === 'tab') ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-tab-endpoint-row<?php echo ($type === 'tab') ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Endpoint <small>Define an endpoint for the previous tabs to stop.<br>Fields added after this will appear below the tabs.</small></div>
                 <div class="mfe-setting-input">
-                    <label class="mfe-checkbox-label" style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; background:#f8fafc; padding:8px 12px; border:1px solid #cbd5e1; border-radius:6px;">
-                        <input type="checkbox" name="<?php echo esc_attr($name_prefix . '[endpoint]'); ?>" value="1" <?php checked($is_tab_endpoint); ?> class="mfe-tab-endpoint-checkbox" style="margin:0;">
-                        <span style="font-size:13px; font-weight:600; color:#1e40af;">Close previous tab group (Endpoint)</span>
+                    <label class="mfe-checkbox-label mfe-tab-endpoint-label">
+                        <input type="checkbox" name="<?php echo esc_attr($name_prefix . '[endpoint]'); ?>" value="1" <?php checked($is_tab_endpoint); ?> class="mfe-tab-endpoint-checkbox">
+                        <span class="mfe-tab-endpoint-text">Close previous tab group (Endpoint)</span>
                     </label>
                 </div>
             </div>
 
             <!-- Image return format (only for image type) -->
-            <div class="mfe-setting-row mfe-image-return-row"
-                style="<?php echo ($type === 'image') ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-image-return-row<?php echo ($type === 'image') ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Return Format <small>What gets saved</small></div>
                 <div class="mfe-setting-input">
                     <div class="mfe-radio-pill-group">
@@ -223,22 +220,19 @@ if (!defined('ABSPATH')) exit;
             </div>
 
             <!-- Choices (select / radio / checkbox) -->
-            <div class="mfe-setting-row mfe-options-row"
-                style="<?php echo in_array($type, ['select', 'radio', 'checkbox']) ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-options-row<?php echo in_array($type, ['select', 'radio', 'checkbox']) ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">
                     Choices <small>Enter each choice on a new line.<br>Slugs are auto-generated.</small>
-                    <button type="button" class="button button-small mfe-sync-layouts-btn" style="margin-top:6px; font-size:11px; display:inline-flex; align-items:center; gap:4px; padding:0 8px; height:24px; line-height:22px; cursor:pointer;" title="Auto-fill choices from sibling layout blocks in this repeater">
-                        <span class="dashicons dashicons-update" style="font-size:13px; width:13px; height:13px; margin-top:2px;"></span> Re-sync Choices
+                    <button type="button" class="button button-small mfe-sync-layouts-btn" title="Auto-fill choices from sibling layout blocks in this repeater">
+                        <span class="dashicons dashicons-update"></span> Re-sync Choices
                     </button>
                 </div>
-                <div class="mfe-setting-input mfe-choices-wrap" style="position:relative; max-height:250px; overflow-y:auto; overflow-x:hidden; border:1px solid #dcdcde; border-radius:4px; background:#fff; box-sizing:border-box;">
-                    <div style="display:flex; gap:12px; min-height:120px; box-sizing:border-box;">
+                <div class="mfe-setting-input mfe-choices-wrap">
+                    <div class="mfe-choices-inner">
                         <textarea name="<?php echo esc_attr($name_prefix . '[options]'); ?>" class="mfe-choices-textarea"
                             placeholder="Title&#10;Short Description"
-                            style="flex:1; border:none; box-sizing:border-box; box-shadow:none; outline:none; line-height:28px; font-size:13px; padding:8px 8px; font-family:monospace; white-space:pre; overflow:hidden; resize:none; background:transparent; margin:0; height:auto;"
                             wrap="off"><?php echo esc_textarea($field['options_raw'] ?? ''); ?></textarea>
-                        <div class="mfe-choices-badges"
-                            style="width:40px; box-sizing:border-box; padding:8px 0; font-family:monospace; font-size:13px; line-height:28px; border-left:1px dashed #e2e8f0; pointer-events:auto; text-align:center;">
+                        <div class="mfe-choices-copy-col">
                             <?php
                             $raw_opts = $field['options_raw'] ?? '';
                             if (!empty($raw_opts)) {
@@ -246,13 +240,13 @@ if (!defined('ABSPATH')) exit;
                                 foreach ($lines as $line) {
                                     $line = trim($line);
                                     if (empty($line)) {
-                                        echo '<div style="height:28px;"></div>';
+                                        echo '<div class="mfe-choices-spacer"></div>';
                                         continue;
                                     }
                                     $slug = strpos($line, ':') !== false 
                                         ? trim(explode(':', $line)[0]) 
                                         : trim(preg_replace('/(^_|_$)/', '', preg_replace('/[^a-z0-9]+/', '_', strtolower($line))));
-                                    echo '<div style="height:28px; display:flex; align-items:center; justify-content:center;"><span class="mfe-choice-badge icon-only" data-slug="' . esc_attr($slug) . '" title="Copy: ' . esc_attr($slug) . '" style="cursor:pointer; color:#6b7280; display:inline-flex;"><span class="dashicons dashicons-admin-page"></span></span></div>';
+                                    echo '<div class="mfe-choices-badge-wrap"><span class="mfe-choice-badge icon-only" data-slug="' . esc_attr($slug) . '" title="Copy: ' . esc_attr($slug) . '"><span class="dashicons dashicons-admin-page"></span></span></div>';
                                 }
                             }
                             ?>
@@ -270,11 +264,10 @@ if (!defined('ABSPATH')) exit;
                 $saved_tax_slug = sanitize_key(trim(explode("\n", $field['options_raw'])[0]));
             }
             ?>
-            <div class="mfe-setting-row mfe-taxonomy-slug-row"
-                style="<?php echo $type === 'taxonomy' ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-taxonomy-slug-row<?php echo $type === 'taxonomy' ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Taxonomy <small>Select the taxonomy to use</small></div>
                 <div class="mfe-setting-input">
-                    <select name="<?php echo esc_attr($name_prefix . '[taxonomy_slug]'); ?>" style="min-width:220px;">
+                    <select name="<?php echo esc_attr($name_prefix . '[taxonomy_slug]'); ?>" class="mfe-tax-slug-select">
                         <option value="">— Select Taxonomy —</option>
                         <?php foreach ($all_taxonomies as $tax): ?>
                             <option value="<?php echo esc_attr($tax->name); ?>" <?php selected($saved_tax_slug, $tax->name); ?>>
@@ -286,22 +279,19 @@ if (!defined('ABSPATH')) exit;
             </div>
 
             <!-- Dynamic Source (taxonomy only) -->
-            <div class="mfe-setting-row mfe-dynamic-source-row"
-                style="<?php echo $type === 'taxonomy' ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-dynamic-source-row<?php echo $type === 'taxonomy' ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Dynamic Source <small>Field Name of a post_type_selector field to auto-filter this taxonomy.</small></div>
                 <div class="mfe-setting-input">
                     <select name="<?php echo esc_attr($name_prefix . '[dynamic_source]'); ?>"
                         class="mfe-dynamic-source-select"
-                        data-value="<?php echo esc_attr($field['dynamic_source'] ?? ''); ?>"
-                        style="max-width:300px; width:100%;">
+                        data-value="<?php echo esc_attr($field['dynamic_source'] ?? ''); ?>">
                         <option value="">— None —</option>
                     </select>
                 </div>
             </div>
 
             <!-- Appearance (taxonomy/select/post_type_selector) -->
-            <div class="mfe-setting-row mfe-appearance-row"
-                style="<?php echo in_array($type, ['select', 'taxonomy', 'post_type_selector']) ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-appearance-row<?php echo in_array($type, ['select', 'taxonomy', 'post_type_selector']) ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Appearance <small>Select the input appearance</small></div>
                 <div class="mfe-setting-input">
                     <?php
@@ -327,10 +317,9 @@ if (!defined('ABSPATH')) exit;
             </div>
 
             <!-- Sub-fields (repeater / group / flexible_content) — sortable -->
-            <div class="mfe-setting-row mfe-subfields-row"
-                style="<?php echo in_array($type, ['repeater', 'group', 'flexible_content']) ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-subfields-row<?php echo in_array($type, ['repeater', 'group', 'flexible_content']) ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Sub Fields</div>
-                <div class="mfe-setting-input" style="padding:0;border:none;background:transparent;">
+                <div class="mfe-setting-input mfe-setting-input-transparent">
                     <div class="mfe-sub-fields-table mfe-sub-fields mfe-fields-box">
                         <div class="mfe-sf-head mfe-fields-table-header">
                             <div class="mfe-cell-drag"></div>
@@ -357,9 +346,9 @@ if (!defined('ABSPATH')) exit;
             <?php
             $fc_layouts = $field['layouts'] ?? [];
             ?>
-            <div class="mfe-setting-row mfe-fc-layouts-row" style="<?php echo ($type === 'flexible_content') ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-fc-layouts-row<?php echo ($type === 'flexible_content') ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Layouts <small>Define section types</small></div>
-                <div class="mfe-setting-input" style="padding:0;border:none;background:transparent;">
+                <div class="mfe-setting-input mfe-setting-input-transparent">
                     <div class="mfe-fc-layouts-builder">
 
                         <?php foreach ($fc_layouts as $li => $fc_layout): ?>
@@ -369,17 +358,17 @@ if (!defined('ABSPATH')) exit;
                             $lsfs   = $fc_layout['sub_fields'] ?? [];
                             $lpfx   = $name_prefix . '[layouts][' . $li . ']';
                             ?>
-                            <div class="mfe-fc-layout-block" style="border:1px solid #cbd5e1; border-radius:6px; margin-bottom:10px; overflow:hidden;">
-                                <div class="mfe-fc-layout-header" style="background:#f1f5f9; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
-                                    <div style="display:flex; align-items:center; gap:8px; flex:1;">
-                                        <span class="dashicons dashicons-menu" style="color:#94a3b8; font-size:16px; width:16px; height:16px; flex-shrink:0;"></span>
-                                        <input type="text" name="<?php echo esc_attr($lpfx . '[label]'); ?>" value="<?php echo esc_attr($llabel); ?>" placeholder="Layout Label (e.g. Hero Section)" class="mfe-fc-layout-label-input" style="border:none; background:transparent; font-weight:600; font-size:13px; color:#334155; width:180px; outline:none;" onclick="event.stopPropagation();">
-                                        <span style="color:#94a3b8; font-size:11px;">slug:</span>
-                                        <input type="text" name="<?php echo esc_attr($lpfx . '[name]'); ?>" value="<?php echo esc_attr($lname); ?>" placeholder="layout_slug" class="mfe-fc-layout-name-input" style="border:none; background:transparent; font-size:11px; color:#64748b; width:120px; outline:none; font-family:monospace;" onclick="event.stopPropagation();">
+                            <div class="mfe-fc-layout-block">
+                                <div class="mfe-fc-layout-header">
+                                    <div class="mfe-fc-layout-header-left">
+                                        <span class="dashicons dashicons-menu"></span>
+                                        <input type="text" name="<?php echo esc_attr($lpfx . '[label]'); ?>" value="<?php echo esc_attr($llabel); ?>" placeholder="Layout Label (e.g. Hero Section)" class="mfe-fc-layout-label-input" onclick="event.stopPropagation();">
+                                        <span class="mfe-fc-slug-label">slug:</span>
+                                        <input type="text" name="<?php echo esc_attr($lpfx . '[name]'); ?>" value="<?php echo esc_attr($lname); ?>" placeholder="layout_slug" class="mfe-fc-layout-name-input" onclick="event.stopPropagation();">
                                     </div>
-                                    <a href="#" class="mfe-fc-remove-layout" title="Remove Layout" style="color:#ef4444; text-decoration:none;" onclick="event.stopPropagation(); event.preventDefault(); $(this).closest('.mfe-fc-layout-block').remove(); if(typeof mfeRenumberAllFields==='function') mfeRenumberAllFields();"><span class="dashicons dashicons-trash"></span></a>
+                                    <a href="#" class="mfe-fc-remove-layout" title="Remove Layout" onclick="event.stopPropagation(); event.preventDefault(); $(this).closest('.mfe-fc-layout-block').remove(); if(typeof mfeRenumberAllFields==='function') mfeRenumberAllFields();"><span class="dashicons dashicons-trash"></span></a>
                                 </div>
-                                <div class="mfe-fc-layout-body" style="padding:10px;">
+                                <div class="mfe-fc-layout-body">
                                     <div class="mfe-sub-fields-table mfe-fields-box">
                                         <div class="mfe-sf-head mfe-fields-table-header">
                                             <div class="mfe-cell-drag"></div>
@@ -402,14 +391,13 @@ if (!defined('ABSPATH')) exit;
                             </div>
                         <?php endforeach; ?>
 
-                        <button type="button" class="mfe-btn-add mfe-fc-add-layout-block" data-prefix="<?php echo esc_attr($name_prefix); ?>" style="margin-top:4px;">+ Add Layout</button>
+                        <button type="button" class="mfe-btn-add mfe-fc-add-layout-block" data-prefix="<?php echo esc_attr($name_prefix); ?>">+ Add Layout</button>
                     </div>
                 </div>
             </div>
 
             <!-- Allow Embed Code (text / textarea / wysiwyg only) -->
-            <div class="mfe-setting-row mfe-allow-embed-row"
-                style="<?php echo in_array($type, ['text', 'textarea', 'wysiwyg']) ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-allow-embed-row<?php echo in_array($type, ['text', 'textarea', 'wysiwyg']) ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Allow Embed Code <small>Enables iframe/script insertion in this field</small></div>
                 <div class="mfe-setting-input">
                     <label class="mfe-switch">
@@ -422,29 +410,28 @@ if (!defined('ABSPATH')) exit;
             </div>
 
             <!-- Number Field Settings (Min, Max, Step, Placeholder) -->
-            <div class="mfe-setting-row mfe-number-settings-row"
-                style="<?php echo ($type === 'number') ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-number-settings-row<?php echo ($type === 'number') ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Number Constraints <small>Min, Max, Step, Placeholder</small></div>
-                <div class="mfe-setting-input" style="display:flex; gap:10px; align-items:center;">
+                <div class="mfe-setting-input mfe-number-settings-grid">
                     <div>
-                        <span style="font-size:11px; color:#64748b; display:block;">Min</span>
+                        <span class="mfe-mini-label">Min</span>
                         <input type="number" name="<?php echo esc_attr($name_prefix . '[min]'); ?>"
-                            value="<?php echo esc_attr($field['min'] ?? ''); ?>" placeholder="-1" style="width:75px;">
+                            value="<?php echo esc_attr($field['min'] ?? ''); ?>" placeholder="-1" class="mfe-input-sm">
                     </div>
                     <div>
-                        <span style="font-size:11px; color:#64748b; display:block;">Max</span>
+                        <span class="mfe-mini-label">Max</span>
                         <input type="number" name="<?php echo esc_attr($name_prefix . '[max]'); ?>"
-                            value="<?php echo esc_attr($field['max'] ?? ''); ?>" placeholder="Any" style="width:75px;">
+                            value="<?php echo esc_attr($field['max'] ?? ''); ?>" placeholder="Any" class="mfe-input-sm">
                     </div>
                     <div>
-                        <span style="font-size:11px; color:#64748b; display:block;">Step</span>
+                        <span class="mfe-mini-label">Step</span>
                         <input type="text" name="<?php echo esc_attr($name_prefix . '[step]'); ?>"
-                            value="<?php echo esc_attr($field['step'] ?? ''); ?>" placeholder="1 or 0.01" style="width:75px;">
+                            value="<?php echo esc_attr($field['step'] ?? ''); ?>" placeholder="1 or 0.01" class="mfe-input-sm">
                     </div>
                     <div>
-                        <span style="font-size:11px; color:#64748b; display:block;">Placeholder</span>
+                        <span class="mfe-mini-label">Placeholder</span>
                         <input type="text" name="<?php echo esc_attr($name_prefix . '[placeholder]'); ?>"
-                            value="<?php echo esc_attr($field['placeholder'] ?? ''); ?>" placeholder="e.g. 100" style="width:110px;">
+                            value="<?php echo esc_attr($field['placeholder'] ?? ''); ?>" placeholder="e.g. 100" class="mfe-input-md">
                     </div>
                 </div>
             </div>
@@ -452,7 +439,7 @@ if (!defined('ABSPATH')) exit;
         </div><!-- /general -->
 
         <!-- VALIDATION -->
-        <div class="mfe-tab-content mfe-tab-validation" style="display:none;">
+        <div class="mfe-tab-content mfe-tab-validation">
             <div class="mfe-setting-row">
                 <div class="mfe-setting-label">Required?</div>
                 <div class="mfe-setting-input">
@@ -465,7 +452,7 @@ if (!defined('ABSPATH')) exit;
         </div>
 
         <!-- PRESENTATION -->
-        <div class="mfe-tab-content mfe-tab-presentation" style="display:none;">
+        <div class="mfe-tab-content mfe-tab-presentation">
             <div class="mfe-setting-row">
                 <div class="mfe-setting-label">Layout <small>Inline or stacked</small></div>
                 <div class="mfe-setting-input">
@@ -479,16 +466,16 @@ if (!defined('ABSPATH')) exit;
             </div>
 
             <!-- Textarea Rows (textarea field only) -->
-            <div class="mfe-setting-row mfe-textarea-rows-row" style="<?php echo ($type === 'textarea') ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-textarea-rows-row<?php echo ($type === 'textarea') ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Rows <small>Height of text area in lines</small></div>
                 <div class="mfe-setting-input">
                     <input type="number" name="<?php echo esc_attr($name_prefix . '[rows]'); ?>"
-                        value="<?php echo esc_attr($field['rows'] ?? '4'); ?>" placeholder="4" min="1" max="50" style="width:75px;">
+                        value="<?php echo esc_attr($field['rows'] ?? '4'); ?>" placeholder="4" min="1" max="50" class="mfe-input-sm">
                 </div>
             </div>
 
             <!-- Textarea New Lines (textarea field only) -->
-            <div class="mfe-setting-row mfe-textarea-newlines-row" style="<?php echo ($type === 'textarea') ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-textarea-newlines-row<?php echo ($type === 'textarea') ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">New Lines <small>Controls how new lines are formatted on output</small></div>
                 <div class="mfe-setting-input">
                     <?php $nl = $field['new_lines'] ?? 'br'; ?>
@@ -501,8 +488,7 @@ if (!defined('ABSPATH')) exit;
             </div>
 
             <!-- Accept Empty Rows (repeater type only) -->
-            <div class="mfe-setting-row mfe-repeater-empty-row"
-                style="<?php echo ($type === 'repeater') ? '' : 'display:none;'; ?>">
+            <div class="mfe-setting-row mfe-repeater-empty-row<?php echo ($type === 'repeater') ? '' : ' mfe-hidden'; ?>">
                 <div class="mfe-setting-label">Accept Empty Rows? <small>If checked, 0 rows can be saved. If unchecked, min 1 row is required.</small></div>
                 <div class="mfe-setting-input">
                     <label class="mfe-switch">
@@ -514,7 +500,7 @@ if (!defined('ABSPATH')) exit;
                 </div>
             </div>
 
-            <div class="mfe-setting-row" style="border-bottom:none;">
+            <div class="mfe-setting-row mfe-no-border-bottom">
                 <div class="mfe-setting-label">Wrapper Width <small>Explicit width on edit screen</small></div>
                 <div class="mfe-setting-input">
                     <select name="<?php echo esc_attr($name_prefix . '[width]'); ?>">
@@ -530,14 +516,14 @@ if (!defined('ABSPATH')) exit;
         </div>
 
         <!-- LAYOUT (for group and repeater) -->
-        <div class="mfe-tab-content mfe-tab-layout" style="display:none;">
-            <div class="mfe-setting-row" style="border-bottom:none;">
+        <div class="mfe-tab-content mfe-tab-layout">
+            <div class="mfe-setting-row mfe-no-border-bottom">
                 <div class="mfe-setting-label">Display View</div>
                 <div class="mfe-setting-input">
                     <?php $l = $field['sub_layout'] ?? 'block'; ?>
-                    <label style="margin-right:15px;"><input type="radio"
+                    <label class="mfe-radio-label-spaced"><input type="radio"
                             name="<?php echo esc_attr($name_prefix . '[sub_layout]'); ?>" value="block" <?php checked($l, 'block'); ?>> Block</label>
-                    <label style="margin-right:15px;"><input type="radio"
+                    <label class="mfe-radio-label-spaced"><input type="radio"
                             name="<?php echo esc_attr($name_prefix . '[sub_layout]'); ?>" value="table" <?php checked($l, 'table'); ?>> Table</label>
                     <label><input type="radio" name="<?php echo esc_attr($name_prefix . '[sub_layout]'); ?>" value="row"
                             <?php checked($l, 'row'); ?>> Row</label>
@@ -546,8 +532,8 @@ if (!defined('ABSPATH')) exit;
         </div>
 
         <!-- CONDITIONAL LOGIC -->
-        <div class="mfe-tab-content mfe-tab-conditional-logic" style="display:none;">
-            <div class="mfe-setting-row" style="border-bottom:none;">
+        <div class="mfe-tab-content mfe-tab-conditional-logic">
+            <div class="mfe-setting-row mfe-no-border-bottom">
                 <div class="mfe-setting-label">Conditional Logic <small>Show/hide based on other fields</small></div>
                 <div class="mfe-setting-input">
                     <label class="mfe-switch">
@@ -556,8 +542,7 @@ if (!defined('ABSPATH')) exit;
                         <span>Enable Conditional Logic</span>
                     </label>
 
-                    <div class="mfe-condition-rules-wrap"
-                        style="<?php echo empty($conditional_logic) ? 'display:none;' : ''; ?>">
+                    <div class="mfe-condition-rules-wrap<?php echo empty($conditional_logic) ? ' mfe-hidden' : ''; ?>">
                         <div class="mfe-condition-rules">
                             <?php
                             if (!empty($conditions) && is_array($conditions)) {

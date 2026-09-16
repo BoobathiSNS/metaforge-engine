@@ -70,7 +70,7 @@ class MFE_TaxonomyField extends MFE_Field_Type {
                         echo '</select>';
                     }
 
-                    echo '<span class="mfe-tax-loading" style="display:none;margin-left:8px;font-size:12px;color:#888;">Loading&hellip;</span>';
+                    echo '<span class="mfe-tax-loading">Loading&hellip;</span>';
                 echo '</div>';
             echo '</div>';
             return;
