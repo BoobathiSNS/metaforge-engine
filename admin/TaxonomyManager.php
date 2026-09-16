@@ -429,6 +429,7 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
             wp_send_json_error(['message' => 'Failed to parse AI response.']);
         }
 
+        $decoded = map_deep($decoded, 'sanitize_text_field');
         wp_send_json_success($decoded);
     }
 

@@ -1540,11 +1540,6 @@ jQuery(document).ready(function ($) {
         mfeDoAiGenerate(prompt, groupName, btnObj, oldHtml);
     };
 
-    // Spin animation for the loading icon
-    if (!$('#mfe-spin-style').length) {
-        $('<style id="mfe-spin-style">@keyframes rotation{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>').appendTo('head');
-    }
-
     // --- AI SETTINGS : EYE TOGGLE & EDIT BUTTONS ----------------------------
     $(document).on('click', '.mfe-toggle-eye-btn', function (e) {
         e.preventDefault();

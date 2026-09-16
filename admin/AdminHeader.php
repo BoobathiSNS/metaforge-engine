@@ -24,28 +24,6 @@ class MFE_AdminHeader
         $is_pro = function_exists('mfe_is_pro_active') ? mfe_is_pro_active() : false;
         $pro_upgrade_url = 'https://searchnscore.com';
         ?>
-        <style id="mfe-nav-header-reset">
-            #wpcontent:has(.mfe-wrap),
-            body.toplevel_page_metaforge #wpcontent,
-            body[class*="page_metaforge"] #wpcontent,
-            body[class*="page_mfe_"] #wpcontent,
-            body.auto-fold[class*="page_metaforge"] #wpcontent,
-            body.auto-fold[class*="page_mfe_"] #wpcontent,
-            body.folded[class*="page_metaforge"] #wpcontent,
-            body.folded[class*="page_mfe_"] #wpcontent,
-            body:has(.mfe-wrap) #wpcontent {
-                padding-left: 0 !important;
-                padding-right: 0 !important;
-            }
-            .wrap.mfe-wrap,
-            .mfe-wrap {
-                margin: 0 !important;
-                padding: 0 !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                box-sizing: border-box !important;
-            }
-        </style>
         <div class="mfe-nav-header">
             <div class="mfe-nav-header-inner">
                 <div class="mfe-nav-header-left">

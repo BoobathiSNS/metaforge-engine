@@ -280,9 +280,10 @@ CRITICAL FORMATTING RULES:
         }
 
         $decoded = json_decode($response, true);
-        if (!$decoded || !isset($decoded['fields'])) {
+        if (!$decoded || !isset($decoded['fields']) || !is_array($decoded['fields'])) {
             wp_send_json_error(['message' => 'Failed to parse AI response.']);
         }
+        $decoded = map_deep($decoded, 'sanitize_textarea_field');
 
         if (!empty($schema_array)) {
             $decoded['fields'] = $this->restore_pruned_fields($decoded['fields'], $schema_array);

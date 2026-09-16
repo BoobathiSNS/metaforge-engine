@@ -87,8 +87,9 @@ Return ONLY valid JSON. Do not return markdown blocks or HTML tags.";
                 $response = trim($response);
             }
             
-            $decoded = json_decode($response);
-            if (json_last_error() === JSON_ERROR_NONE) {
+            $decoded = json_decode($response, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $decoded = map_deep($decoded, 'sanitize_textarea_field');
                 $clean_json = wp_json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
                 update_post_meta($post_id, '_mfe_ai_schema', $clean_json);
             }

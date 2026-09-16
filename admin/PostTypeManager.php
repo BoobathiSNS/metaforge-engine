@@ -461,6 +461,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
             wp_send_json_error(['message' => 'Failed to parse AI response.']);
         }
 
+        $decoded = map_deep($decoded, 'sanitize_text_field');
         wp_send_json_success($decoded);
     }
 

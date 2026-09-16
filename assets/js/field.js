@@ -1,6 +1,4 @@
 jQuery(document).ready(function ($) {
-    console.log('MetaForge Engine: Zen UI Loaded (v0.4.0-Zen)');
-
     // --- NOTICES CLOSE & AUTO DISMISS -----------------------------------------
     function mfeApplyNoticeDismiss($notices) {
         $notices.each(function () {

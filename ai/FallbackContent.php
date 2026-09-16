@@ -115,6 +115,7 @@ Example output:
 
         $decoded = json_decode($response, true);
         if ($decoded && is_array($decoded)) {
+            $decoded = map_deep($decoded, 'sanitize_textarea_field');
             foreach ($decoded as $key => $val) {
                 // Find matching field definition
                 $field_def = null;
