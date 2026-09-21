@@ -142,7 +142,7 @@ class MFE_PostTypeListTable extends WP_List_Table {
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        $per_page = 20;
+        $per_page = 10;
         $current_page = $this->get_pagenum();
         $total_items = count($data);
 

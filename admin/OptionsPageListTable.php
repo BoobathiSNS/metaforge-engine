@@ -87,7 +87,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         $actions = [
             'view'   => '<a href="' . esc_url($view_url) . '">View</a>',
             'edit'   => '<a href="' . esc_url($edit_url) . '">Edit</a>',
-            'delete' => '<a href="' . esc_url($delete_url) . '" class="mfe-action-delete" onclick="event.preventDefault(); var u = this.href; if (typeof mfeSafeConfirm === \'function\') { mfeSafeConfirm(\'Delete Options Page\', \'Are you sure you want to delete this options page?\', \'Delete\', function() { window.location.href = u; }); } else if (confirm(\'Are you sure you want to delete this options page?\')) { window.location.href = u; }">Delete</a>',
+            'delete' => '<a href="' . esc_url($delete_url) . '" class="mfe-action-delete-opts" data-title="' . esc_attr($item['title']) . '" data-url="' . esc_url($delete_url) . '">Delete</a>',
         ];
     
         return sprintf(
@@ -188,7 +188,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        $per_page = 20;
+        $per_page = 10;
         $current_page = $this->get_pagenum();
         $total_items = count($data);
 

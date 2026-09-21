@@ -454,17 +454,17 @@ class MFE_ImportExport
             <?php elseif ($active_tab === 'migrate'): ?>
                 <?php $this->render_migrate_tab(); ?>
             <?php else: ?>
+            <div class="mfe-tools-content-wrap">
+                <?php if ($status === 'invalid_json'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> Invalid JSON format.</p></div>
+                <?php elseif ($status === 'too_large'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> File too large (max 2 MB upload / 500 KB paste).</p></div>
+                <?php elseif ($status === 'bad_file_type'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> Only <code>.json</code> files accepted.</p></div>
+                <?php elseif ($status === 'upload_error'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> Upload failed. Check PHP <code>upload_max_filesize</code>.</p></div>
+                <?php elseif ($status === 'empty'): ?><div class="mfe-notice-warning"><p><strong>Notice:</strong> No data provided.</p></div>
+                <?php elseif ($status === 'no_valid_data'): ?><div class="mfe-notice-warning"><p><strong>Notice:</strong> No recognised MetaForge data keys found.</p></div>
+                <?php elseif ($status === 'success'): ?><div class="mfe-notice-success"><p><strong>Success:</strong> Data imported successfully.</p></div>
+                <?php endif; ?>
 
-            <?php if ($status === 'invalid_json'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> Invalid JSON format.</p></div>
-            <?php elseif ($status === 'too_large'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> File too large (max 2 MB upload / 500 KB paste).</p></div>
-            <?php elseif ($status === 'bad_file_type'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> Only <code>.json</code> files accepted.</p></div>
-            <?php elseif ($status === 'upload_error'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> Upload failed. Check PHP <code>upload_max_filesize</code>.</p></div>
-            <?php elseif ($status === 'empty'): ?><div class="mfe-notice-warning"><p><strong>Notice:</strong> No data provided.</p></div>
-            <?php elseif ($status === 'no_valid_data'): ?><div class="mfe-notice-warning"><p><strong>Notice:</strong> No recognised MetaForge data keys found.</p></div>
-            <?php elseif ($status === 'success'): ?><div class="mfe-notice-success"><p><strong>Success:</strong> Data imported successfully.</p></div>
-            <?php endif; ?>
-
-            <div class="mfe-builder-wrap mfe-tools-grid">
+                <div class="mfe-tools-grid">
 
                 <!-- ── EXPORT ─────────────────────────────────────────────── -->
                 <div class="mfe-card mfe-card-zero-margin">
@@ -721,7 +721,8 @@ class MFE_ImportExport
                     </div>
                 </div>
 
-            </div><!-- /.mfe-builder-wrap -->
+                </div><!-- /.mfe-tools-grid -->
+            </div><!-- /.mfe-tools-content-wrap -->
             <?php endif; ?>
             <?php MFE_AdminHeader::render_footer(); ?>
         </div><!-- /.wrap -->
@@ -738,14 +739,15 @@ class MFE_ImportExport
         $logs = MFE_Logger::get_logs(150, $filter);
         $raw_logs = MFE_Logger::get_raw_log_string();
         ?>
-        <?php
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query flag.
-        if (isset($_GET['mfe_logs_cleared'])):
-        ?>
-            <div class="mfe-notice-success"><p><strong>Success:</strong> System audit logs cleared successfully.</p></div>
-        <?php endif; ?>
+        <div class="mfe-tools-content-wrap">
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query flag.
+            if (isset($_GET['mfe_logs_cleared'])):
+            ?>
+                <div class="mfe-notice-success"><p><strong>Success:</strong> System audit logs cleared successfully.</p></div>
+            <?php endif; ?>
 
-        <div class="mfe-card mfe-mt-20">
+            <div class="mfe-card mfe-card-zero-margin">
             <div class="mfe-card-header mfe-card-header-flex">
                 <div class="mfe-card-header-left">
                     <span class="dashicons dashicons-visibility"></span>
@@ -815,6 +817,7 @@ class MFE_ImportExport
                 <?php endif; ?>
             </div>
         </div>
+        </div><!-- /.mfe-tools-content-wrap -->
         <?php
     }
 
@@ -832,56 +835,58 @@ class MFE_ImportExport
             'post_status'    => 'any',
         ]);
         ?>
-        <?php if ($migrated_status !== null): ?>
-            <div class="mfe-notice-success">
-                <p><strong>Migration Complete:</strong> Successfully migrated <?php echo esc_html($migrated_status); ?> field group(s) into native MetaForge Engine field groups! Your existing MetaForge field groups and data are 100% preserved.</p>
-            </div>
-        <?php endif; ?>
-
-        <div class="mfe-card mfe-mt-20">
-            <div class="mfe-card-header mfe-card-header-static">
-                <div class="mfe-card-header-left">
-                    <span class="dashicons dashicons-randomize"></span>
-                    <strong>Switch to MetaForge: Direct Field Group Migration</strong>
+        <div class="mfe-tools-content-wrap">
+            <?php if ($migrated_status !== null): ?>
+                <div class="mfe-notice-success">
+                    <p><strong>Migration Complete:</strong> Successfully migrated <?php echo esc_html($migrated_status); ?> field group(s) into native MetaForge Engine field groups! Your existing MetaForge field groups and data are 100% preserved.</p>
                 </div>
-            </div>
-            <div class="mfe-card-body mfe-card-body-padded">
-                <div class="mfe-migrate-banner">
-                    <span class="dashicons dashicons-shield-alt mfe-migrate-banner-icon"></span>
-                    <div>
-                        <h4 class="mfe-migrate-banner-title">Zero Lock-In &amp; Non-Destructive Migration</h4>
-                        <p class="mfe-migrate-banner-desc">
-                            This tool scans your database for external ACF (Advanced Custom Fields) field groups and converts them into native <strong>MetaForge Engine (MFE)</strong> field groups in 1 click.
-                            Your existing MetaForge field groups and database values will NOT be deleted or overwritten.
-                        </p>
+            <?php endif; ?>
+
+            <div class="mfe-card mfe-card-zero-margin">
+                <div class="mfe-card-header mfe-card-header-static">
+                    <div class="mfe-card-header-left">
+                        <span class="dashicons dashicons-randomize"></span>
+                        <strong>Switch to MetaForge: Direct Field Group Migration</strong>
                     </div>
                 </div>
+                <div class="mfe-card-body mfe-card-body-padded">
+                    <div class="mfe-migrate-banner">
+                        <span class="dashicons dashicons-shield-alt mfe-migrate-banner-icon"></span>
+                        <div>
+                            <h4 class="mfe-migrate-banner-title">Zero Lock-In &amp; Non-Destructive Migration</h4>
+                            <p class="mfe-migrate-banner-desc">
+                                This tool scans your database for external ACF (Advanced Custom Fields) field groups and converts them into native <strong>MetaForge Engine (MFE)</strong> field groups in 1 click.
+                                Your existing MetaForge field groups and database values will NOT be deleted or overwritten.
+                            </p>
+                        </div>
+                    </div>
 
-                <div class="mfe-migrate-box">
-                    <h3 class="mfe-migrate-box-title">Detected External Field Groups</h3>
-                    <?php if (empty($acf_posts)): ?>
-                        <p class="mfe-migrate-box-note">No external ACF field groups were detected in your database. You can build field groups natively in MetaForge Engine or import schemas via the Import &amp; Export tab.</p>
-                    <?php else: ?>
-                        <p class="mfe-migrate-box-found">Found <strong><?php echo count($acf_posts); ?></strong> external field group(s) ready for instant conversion:</p>
-                        <ul class="mfe-migrate-list">
-                            <?php foreach ($acf_posts as $ap): ?>
-                                <li class="mfe-migrate-item">
-                                    <strong><?php echo esc_html($ap->post_title ?: 'Untitled Group'); ?></strong> 
-                                    <span class="mfe-migrate-id">(ID: #<?php echo absint($ap->ID); ?>)</span>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                        <form method="post" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Convert ACF Field Groups', 'Convert all detected ACF field groups to native MetaForge field groups?', 'Convert Now', function() { f.submit(); }); } else if (confirm('Convert all detected ACF field groups to native MetaForge field groups?')) { f.submit(); }">
-                            <?php wp_nonce_field('mfe_migrate_acf_nonce', 'mfe_migrate_nonce_field'); ?>
-                            <input type="hidden" name="mfe_action" value="direct_acf_migrate">
-                            <button type="submit" class="mfe-btn-primary mfe-btn-migrate">
-                                <span class="dashicons dashicons-randomize"></span> Convert to MetaForge Field Groups Now
-                            </button>
-                        </form>
-                    <?php endif; ?>
+                    <div class="mfe-migrate-box">
+                        <h3 class="mfe-migrate-box-title">Detected External Field Groups</h3>
+                        <?php if (empty($acf_posts)): ?>
+                            <p class="mfe-migrate-box-note">No external ACF field groups were detected in your database. You can build field groups natively in MetaForge Engine or import schemas via the Import &amp; Export tab.</p>
+                        <?php else: ?>
+                            <p class="mfe-migrate-box-found">Found <strong><?php echo count($acf_posts); ?></strong> external field group(s) ready for instant conversion:</p>
+                            <ul class="mfe-migrate-list">
+                                <?php foreach ($acf_posts as $ap): ?>
+                                    <li class="mfe-migrate-item">
+                                        <strong><?php echo esc_html($ap->post_title ?: 'Untitled Group'); ?></strong> 
+                                        <span class="mfe-migrate-id">(ID: #<?php echo absint($ap->ID); ?>)</span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                            <form method="post" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Convert ACF Field Groups', 'Convert all detected ACF field groups to native MetaForge field groups?', 'Convert Now', function() { f.submit(); }); } else if (confirm('Convert all detected ACF field groups to native MetaForge field groups?')) { f.submit(); }">
+                                <?php wp_nonce_field('mfe_migrate_acf_nonce', 'mfe_migrate_nonce_field'); ?>
+                                <input type="hidden" name="mfe_action" value="direct_acf_migrate">
+                                <button type="submit" class="mfe-btn-primary mfe-btn-migrate">
+                                    <span class="dashicons dashicons-randomize"></span> Convert to MetaForge Field Groups Now
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
-        </div>
+        </div><!-- /.mfe-tools-content-wrap -->
         <?php
     }
 

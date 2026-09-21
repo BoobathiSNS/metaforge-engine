@@ -120,8 +120,9 @@ class MFE_JSONSyncManager
                 $json_modified = isset($config['modified']) ? intval($config['modified']) : filemtime($file);
                 $db_modified = intval($db_item['modified']);
 
-                // Compare serialised structures to avoid false modifications due to timestamps
-                $json_hash = md5(wp_json_encode($config['fields'] ?? []));
+                // Sanitize json config fields so default properties match DB structure
+                $sanitized_json = MFE_Loader::sanitize_group_config($config);
+                $json_hash = md5(wp_json_encode($sanitized_json['fields'] ?? []));
                 $db_hash   = md5(wp_json_encode($db_item['config']['fields'] ?? []));
 
                 if ($json_modified > $db_modified || $json_hash !== $db_hash) {
@@ -164,6 +165,7 @@ class MFE_JSONSyncManager
                 ]);
                 if ($pid && !is_wp_error($pid)) {
                     update_post_meta($pid, '_mfe_group_config', $sanitized);
+                    self::save_group($pid, $sanitized);
                     $synced_count++;
                 }
             } else {
@@ -173,10 +175,12 @@ class MFE_JSONSyncManager
                     'post_title' => $title,
                 ]);
                 update_post_meta($pid, '_mfe_group_config', $sanitized);
+                self::save_group($pid, $sanitized);
                 $synced_count++;
             }
         }
 
+        wp_cache_delete('mfe_field_group', 'counts');
         MFE_Loader::clear_cache();
         return $synced_count;
     }

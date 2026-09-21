@@ -501,24 +501,34 @@ jQuery(document).ready(function ($) {
     // --- REPEATER (Runtime) ------------------------------------------------
     function getDirectRows(repeater) {
         var repeaterName = repeater.data('repeater-name');
-        return repeater.find('.mfe-repeater-rows').children('.mfe-repeater-row[data-repeater-owner="' + repeaterName + '"]');
+        var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
+        if (repeaterName) {
+            var owned = rows.filter('[data-repeater-owner="' + repeaterName + '"]');
+            if (owned.length) return owned;
+        }
+        return rows;
     }
 
     function reindexRows(repeater) {
         var repeaterName = repeater.data('repeater-name');
-        var escaped = repeaterName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        var pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
         var rows = getDirectRows(repeater);
         var isTable = repeater.hasClass('mfe-layout-table');
+        var pattern = null;
+        if (repeaterName) {
+            var escaped = String(repeaterName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
+        }
         rows.each(function (newIndex) {
             var row = $(this);
             row.attr('data-row-index', newIndex);
             // ONLY update index badge inside the direct handle of this row
             row.children('.mfe-repeater-row-handle').find('.mfe-row-index').text(newIndex + 1);
-            row.find('[name]').each(function () {
-                var nm = $(this).attr('name');
-                if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
-            });
+            if (pattern) {
+                row.find('[name]').each(function () {
+                    var nm = $(this).attr('name');
+                    if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
+                });
+            }
         });
         // In table layout always keep remove button visible (no single-row auto-hide)
         var allowEmpty = repeater.data('allow-empty') == 1 || repeater.hasClass('mfe-allow-empty');
@@ -533,9 +543,14 @@ jQuery(document).ready(function ($) {
         var repeater = $(this).closest('.mfe-repeater');
         var repeaterName = repeater.data('repeater-name');
         var rowsContainer = repeater.children('.mfe-repeater-rows');
-        var templateRow = repeater.children('.mfe-repeater-template').children('.mfe-repeater-row[data-repeater-owner="' + repeaterName + '"]').first();
+        var templateContainer = repeater.children('.mfe-repeater-template');
+        var templateRow = templateContainer.children('.mfe-repeater-row[data-repeater-owner="' + repeaterName + '"]').first();
 
+        if (!templateRow.length) {
+            templateRow = templateContainer.children('.mfe-repeater-row').first();
+        }
         if (!templateRow.length) return;
+
         var newIndex = getDirectRows(repeater).length;
         var newRow = templateRow.clone(false);
 
@@ -546,20 +561,38 @@ jQuery(document).ready(function ($) {
         newRow.attr('data-row-index', newIndex);
         newRow.children('.mfe-repeater-row-handle').find('.mfe-row-index').text(newIndex + 1);
 
-        var escaped = repeaterName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        var pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
-        newRow.find('[name]').each(function () {
-            var nm = $(this).attr('name');
-            if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
-        });
+        if (repeaterName) {
+            var escaped = String(repeaterName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            var pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
+            newRow.find('[name]').each(function () {
+                var nm = $(this).attr('name');
+                if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
+            });
+        }
+
+        // Ensure newly added row is expanded and visible
+        newRow.removeClass('mfe-row-collapsed');
+        var isTable = repeater.hasClass('mfe-layout-table');
+        if (isTable) {
+            newRow.find('.mfe-row-table-summary').hide();
+            newRow.find('.mfe-repeater-row-fields-wrapper').show();
+        } else {
+            newRow.children('.mfe-repeater-row-fields-wrapper').show();
+        }
+        setMfeCollapsedState(newRow, false);
 
         rowsContainer.append(newRow);
         reindexRows(repeater);
+        mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [newRow]);
         setTimeout(function () { if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions(); }, 60);
     });
 
     $(document).on('click', '.mfe-remove-row', function () {
+        // Prevent deleting the template row!
+        if ($(this).closest('.mfe-repeater-template').length) {
+            return false;
+        }
         var repeater = $(this).closest('.mfe-repeater');
         var allowEmpty = repeater.data('allow-empty') == 1 || repeater.hasClass('mfe-allow-empty');
         var directRows = getDirectRows(repeater);
@@ -732,22 +765,6 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    $(document).on('click', '.mfe-add-row', function () {
-        setTimeout(function () {
-            mfeInitRepeaterSortables();
-            var allRows = $('.mfe-repeater-row:not([data-row-index="999"])');
-            var newRow = allRows.last();
-            var isTable = newRow.closest('.mfe-repeater').hasClass('mfe-layout-table');
-            newRow.removeClass('mfe-row-collapsed');
-            setMfeCollapsedState(newRow, false);
-            if (isTable) {
-                newRow.find('.mfe-row-table-summary').hide();
-                newRow.find('.mfe-repeater-row-fields-wrapper').show();
-            } else {
-                newRow.children('.mfe-repeater-row-fields-wrapper').show();
-            }
-        }, 100);
-    });
 
     // --- REPEATER GLOBAL ACTIONS & TITLE SYNC ---
     $(document).on('click', '.mfe-expand-all', function (e) {
@@ -791,13 +808,22 @@ jQuery(document).ready(function ($) {
     });
 
     // Live Title Sync — updates block layout handle title AND table summary title
-    $(document).on('input change', '.mfe-repeater-row-fields input, .mfe-repeater-row-fields textarea', function () {
+    $(document).on('input change', '.mfe-repeater-row-fields input, .mfe-repeater-row-fields textarea, .mfe-repeater-row-fields select', function () {
         var input = $(this);
         var row = input.closest('.mfe-repeater-row');
-        var firstInput = row.find('input[type="text"], input[type="url"], input[type="email"], textarea').first();
+        if (row.closest('.mfe-repeater-template').length) return;
+        var firstInput = row.find('.mfe-repeater-row-fields input[type="text"], .mfe-repeater-row-fields input[type="url"], .mfe-repeater-row-fields input[type="email"], .mfe-repeater-row-fields textarea, .mfe-repeater-row-fields select').first();
 
         if (firstInput.length) {
-            var val = firstInput.val().trim();
+            var val = '';
+            if (firstInput.is('select')) {
+                val = firstInput.find('option:selected').text().trim();
+                if (val === firstInput.find('option').first().text().trim() && !firstInput.val()) {
+                    val = '';
+                }
+            } else {
+                val = (firstInput.val() || '').trim();
+            }
             var label = val || (row.closest('.mfe-repeater').attr('data-repeater-label') || 'Row');
             // Block layout: update handle title text
             row.find('.mfe-row-title-text').first().text(label);

@@ -7,7 +7,7 @@ class MFE_Migrations {
     // The current active database schema version for the plugin.
     // Increment this whenever you add/change DB tables or option structures.
     // Keep this in sync with the plugin version defined in MFE_VERSION.
-    const DB_VERSION = '0.5.4';
+    const DB_VERSION = '1.0.0';
 
     public function __construct() {
         add_action('init', [$this, 'check_migrations'], 11);
@@ -32,8 +32,11 @@ class MFE_Migrations {
             $this->migrate_0_4_0_cpt_architecture();
         }
 
-        // Clear field group caches on version bump to ensure new metadata registration runs
-        if (version_compare($current_version, '0.5.4', '<')) {
+        // Clear field group caches and ensure capabilities on 1.0.0 upgrade
+        if (version_compare($current_version, '1.0.0', '<')) {
+            if (function_exists('mfe_sync_capabilities')) {
+                mfe_sync_capabilities();
+            }
             MFE_Loader::clear_cache();
         }
     }

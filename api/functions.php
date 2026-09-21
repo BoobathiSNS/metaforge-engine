@@ -317,21 +317,88 @@ function _mfe_format_group_value( $value, array $sub_field_configs ) {
 // │  PUBLIC API                                                             │
 // └─────────────────────────────────────────────────────────────────────────┘
 
+/**
+ * Internal: Resolve raw database value from post, term, user, comment, or options store.
+ * Supports string entity formats such as 'term_12', 'taxonomy_term_12', 'user_4', 'comment_9', 'options'.
+ *
+ * @param string $field_name Field name.
+ * @param mixed  $post_id    Post ID or object identifier string.
+ * @return mixed
+ */
+function _mfe_resolve_raw_meta( $field_name, $post_id = null ) {
+    if ( $post_id === null || $post_id === false || $post_id === '' ) {
+        $post_id = get_the_ID();
+    }
+
+    if ( ! $post_id ) {
+        return null;
+    }
+
+    // Handle string identifier formats
+    if ( is_string( $post_id ) ) {
+        $post_id_trimmed = trim( $post_id );
+        $post_id_lower   = strtolower( $post_id_trimmed );
+
+        if ( $post_id_lower === 'options' || $post_id_lower === 'option' ) {
+            $opt_posts = get_posts( array(
+                'post_type'      => 'mfe_options_store',
+                'post_status'    => 'publish',
+                'posts_per_page' => -1,
+                'fields'         => 'ids',
+            ) );
+            if ( ! empty( $opt_posts ) ) {
+                foreach ( $opt_posts as $oid ) {
+                    $v = get_post_meta( $oid, $field_name, true );
+                    if ( $v !== '' && $v !== null ) return $v;
+                }
+            }
+            return null;
+        }
+
+        if ( strpos( $post_id_lower, 'term_' ) === 0 ) {
+            $term_id = absint( substr( $post_id_lower, 5 ) );
+            return $term_id ? get_term_meta( $term_id, $field_name, true ) : null;
+        }
+
+        if ( strpos( $post_id_lower, 'taxonomy_term_' ) === 0 ) {
+            $term_id = absint( substr( $post_id_lower, 14 ) );
+            return $term_id ? get_term_meta( $term_id, $field_name, true ) : null;
+        }
+
+        if ( strpos( $post_id_lower, 'user_' ) === 0 ) {
+            $user_id = absint( substr( $post_id_lower, 5 ) );
+            return $user_id ? get_user_meta( $user_id, $field_name, true ) : null;
+        }
+
+        if ( strpos( $post_id_lower, 'comment_' ) === 0 ) {
+            $comment_id = absint( substr( $post_id_lower, 8 ) );
+            return $comment_id ? get_comment_meta( $comment_id, $field_name, true ) : null;
+        }
+    }
+
+    $numeric_id = absint( $post_id );
+    if ( ! $numeric_id ) {
+        return null;
+    }
+
+    return get_post_meta( $numeric_id, $field_name, true );
+}
+
 if ( ! function_exists( 'mfe_get_field' ) ) {
     /**
      * mfe_get_field( $field_name, $post_id )
      *
      * Get any single field value — auto-formatted by type.
+     * Supports post IDs, 'term_12', 'user_5', 'comment_3', or 'options'.
      *
-     *   mfe_get_field('hero_image')  → image array (or url/id per builder setting)
-     *   mfe_get_field('layouts')     → fully formatted repeater rows
-     *   mfe_get_field('page_title')  → plain string
+     *   mfe_get_field('hero_image')           → image array (or url/id per builder setting)
+     *   mfe_get_field('category_icon', 'term_15') → formatted field for term
+     *   mfe_get_field('bio_link', 'user_2')       → formatted field for user
+     *   mfe_get_field('layouts')              → fully formatted repeater rows
+     *   mfe_get_field('page_title')           → plain string
      */
     function mfe_get_field( $field_name, $post_id = null ) {
-        if ( ! $post_id ) $post_id = get_the_ID();
-        if ( ! $post_id ) return null;
-
-        $value = get_post_meta( $post_id, $field_name, true );
+        $value = _mfe_resolve_raw_meta( $field_name, $post_id );
         $field = mfe_find_field_config( $field_name );
 
         return $field ? _mfe_format_value( $value, $field ) : $value;
@@ -360,18 +427,9 @@ if ( ! function_exists( 'mfe_get_repeater' ) ) {
      *
      * Get a repeater field as fully-formatted rows.
      * Every sub-field in every row is auto-formatted — no manual conversion needed.
-     *
-     *   $rows = mfe_get_repeater('repeater_image');
-     *   foreach ($rows as $row) {
-     *       echo $row['image']['url'];   // ready to use directly
-     *       echo $row['image']['alt'];
-     *   }
      */
     function mfe_get_repeater( $field_name, $post_id = null ) {
-        if ( ! $post_id ) $post_id = get_the_ID();
-        if ( ! $post_id ) return [];
-
-        $raw   = get_post_meta( $post_id, $field_name, true );
+        $raw = _mfe_resolve_raw_meta( $field_name, $post_id );
         if ( ! is_array( $raw ) ) return [];
 
         $field = mfe_find_field_config( $field_name );

@@ -220,7 +220,9 @@ class MFE_OptionsPageManager
                 <div class="mfe-top-bar">
                     <div class="mfe-top-bar-left">
                         <h1><?php echo $is_edit ? 'Edit Options Page' : 'Add Options Page'; ?></h1>
-                        <?php if (isset($_GET['mfe_error']) && sanitize_text_field(wp_unslash($_GET['mfe_error'])) === 'duplicate'): ?>
+                        <?php
+                        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameter.
+                        if (isset($_GET['mfe_error']) && sanitize_text_field(wp_unslash($_GET['mfe_error'])) === 'duplicate'): ?>
                             <span class="mfe-badge-warn">
                                 <span class="dashicons dashicons-warning"></span>
                                 An options page with that slug already exists.

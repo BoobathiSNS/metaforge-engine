@@ -90,7 +90,7 @@ class MFE_AdminHeader
                                     <span class="dashicons dashicons-database-export"></span> Tools &amp; Sync
                                 </a>
                                 <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_ai_settings')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'ai_settings' ? 'is-active' : ''; ?>">
-                                    <span class="dashicons dashicons-admin-settings"></span> AI Settings &amp; License
+                                    <span class="dashicons dashicons-admin-settings"></span> AI Settings
                                 </a>
                             </div>
                         </div>
@@ -142,6 +142,7 @@ class MFE_AdminHeader
                         <span>Add new</span>
                     </a>
                 <?php endif; ?>
+                <hr class="wp-header-end" style="display:none;margin:0;border:0;">
             </div>
             <?php if (!empty($extra_html)): ?>
                 <div class="mfe-sub-header-right">

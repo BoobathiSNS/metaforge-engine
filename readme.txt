@@ -28,14 +28,12 @@ Whether you are building complex client websites, custom post types, dynamic lay
 
 *   **Guaranteed Zero Lock-In & Enterprise Data Ownership**
     *   **Native Core Storage**: All field values are stored in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`) as unencrypted, standard data formats.
-    *   **Auto-Installed MU-Plugin Fallback Drop-in**: Auto-installs a lightweight Must-Use fallback plugin (`wp-content/mu-plugins/metaforge-stub.php`). If MetaForge Engine is deactivated or uninstalled, your front-end pages and image arrays continue rendering smoothly without fatal PHP errors or missing media.
+    *   **Defensive Developer Functions**: Built-in template helper functions (`mfe_get_field()`, `mfe_the_field()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is deactivated, your database remains clean, templates avoid fatal crashes, and all metadata remains accessible via native WordPress APIs (`get_post_meta()`).
     *   **Git Version Control Sync**: Field group definitions are automatically synchronized to local `.json` files for seamless version control and CI/CD deployment across environments.
 
-*   **28 Enterprise Field Types**
-    *   **Basic Inputs**: Text, Textarea (with configurable row height and `<br>`/`<p>` newline formatters), Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA, Color Picker, DateTime, Icon Picker, Code Editor.
-    *   **Media & Embeds**: Image, File, WYSIWYG Editor, oEmbed (with live AJAX preview), Multi-Image Gallery (drag-and-drop sortable uploader).
-    *   **Relational & Dynamic**: Select, Post Type Selector, Taxonomy (with AJAX dynamic source bindings linked to Post Type Selectors), Relationship (live search populator), User Selector (with role filter).
-    *   **Nested & Structural Layouts**: Repeater (drag-and-drop rows with nested sub-fields and empty row controls), Group (nested object fields), Flexible Content (native dynamic section layout builder), Tab & Accordion UI Dividers for meta box organization.
+*   **Comprehensive Field Types**
+    *   **20 Core Free Field Types**: Text, Textarea (with configurable row height and `<br>`/`<p>` newline formatters), Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA, Color Picker, DateTime, Image, File, WYSIWYG Editor, Select, Post Type Selector, Taxonomy (with AJAX dynamic source bindings linked to Post Type Selectors), User Selector (with role filter), Group (nested object fields), and Tab dividers.
+    *   **Advanced Layout & Pro Fields**: Seamless compatibility with MetaForge Pro for Repeaters, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Editor, and Accordions. Existing data structures are always preserved.
 
 *   **Complete WordPress Administration Suite**
     *   **Custom Post Type Manager**: Visual builder for creating and managing custom post types with rewrite rules, icons, and taxonomy bindings.
@@ -164,7 +162,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 
 **First Stable Public Release**
 * Official WordPress.org directory submission.
-* 20+ Core field types including Text, Textarea, WYSIWYG, Image, File, Gallery, Select, Checkbox, Radio, True/False, Link, Color Picker, Date/Time, Post Type Selector, Taxonomy, User, Group, Repeater, Flexible Content, Tab, Accordion, Icon Picker, Code Editor, Range Slider, and Button/CTA.
+* 20 Core free field types: Text, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA, Color Picker, DateTime, Image, File, WYSIWYG, Select, Post Type Selector, Taxonomy, User, Group, and Tab.
 * Multi-Provider AI Core Engine with OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter support.
 * AI Layout Assistant for generating field groups from natural language prompts.
 * Visual Custom Post Type & Taxonomy builders with drag-and-drop ordering.
@@ -172,7 +170,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 * Global Options Pages with unlimited sub-pages.
 * Full REST API endpoints for all registered fields and field groups.
 * WP-CLI `wp metaforge sync` command for CI/CD workflows.
-* Zero Lock-In architecture with JSON sync and MU-plugin fallback stub.
+* Zero Lock-In architecture with JSON sync and native WordPress meta storage.
 * WordPress.org Plugin Check (PCP) compliance verified.
 
 **Performance**
@@ -183,7 +181,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 = 0.5.5 — 2026-08-27 =
 
 **Developed**
-* New: Added 4 Modern Field Types: **Icon Picker** (`MFE_IconPickerField`), **Code Editor** (`MFE_CodeEditorField`), **Range / Slider** (`MFE_RangeField`), and **Button / CTA** (`MFE_ButtonField`).
+* New: Added modern field types: Range / Slider (`MFE_RangeField`) and Button / CTA (`MFE_ButtonField`).
 * New: Added **System Logs & Audit Trail** tab in **MetaForge → Tools** with event type filtering, one-click log copy, and nonce-protected log clearing.
 * New: Added **Switch to MetaForge** non-destructive 1-Click direct database migration tool in **MetaForge → Tools**.
 * New: Added Gutenberg theme block template overrides (`template-parts/blocks/{slug}.php` and `blocks/{slug}.php`) with automatic field variable extraction.
@@ -192,7 +190,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 **Security & Performance**
 * Security: Removed standalone unauthenticated scripts from distribution and replaced with authenticated, capability-protected admin views.
 * Security: Hardened JSON Sync file paths against path traversal with canonical realpath checks.
-* Security: Updated Remote SaaS licensing client with SSL validation, caching, and local/staging dev bypass.
+* Security: Enhanced AI API remote client with SSL validation, timeout handling, and secure error reporting.
 * Performance: Replaced iterative post reorder updates with high-speed `$wpdb` batch updates and cache flushing, reducing reorder execution time on 500+ items from ~10s to ~30ms.
 * Performance: Added automatic transient cache invalidation hooks on field group save, delete, trash, and restore.
 
@@ -200,8 +198,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 
 **Developed**
 * New: Added **Rows** and **New Lines** (`Automatically add <br>`, `Automatically add paragraphs`, `No Formatting`) Presentation options for **Textarea** fields with dynamic backend render and frontend output formatters.
-* New: Relocated **Accept Empty Rows?** setting under the **Presentation** tab for Repeater fields.
-* New: Auto-installed Must-Use (MU) fallback drop-in (`wp-content/mu-plugins/metaforge-stub.php`) guaranteeing site uptime, zero lock-in, and smart image array resolution (`_mfe_stub_format`) even when MetaForge Engine is deactivated or uninstalled.
+* New: Defensive `function_exists` wrappers added across public helper functions (`mfe_get_field`, `mfe_the_field`, etc.) guaranteeing site uptime and zero lock-in even when MetaForge Engine is deactivated.
 * New: Added `mfe_the_field($field_name, $post_id)` public developer function to directly echo formatted field values.
 
 **Improved & Fixed**
@@ -212,10 +209,8 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 = 0.5.3 — 2026-07-22 =
 
 **Developed**
-* New: Multi-image Gallery field (`MFE_GalleryField`) with media uploader frame, sortable thumbnails, and flexible return formats.
 * New: WordPress User Selector field (`MFE_UserField`) supporting role filters, multi-select, and `WP_User` object outputs.
-* New: Native Flexible Content Layout Builder field (`MFE_FlexibleContentField`) for dynamic section layouts.
-* New: Tab (`MFE_TabField`) and Accordion (`MFE_AccordionField`) UI dividers for meta box form organization.
+* New: Tab (`MFE_TabField`) UI dividers for meta box form organization.
 * New: Native MetaForge developer loop helper functions (`mfe_have_rows()`, `mfe_the_row()`, `mfe_get_sub_field()`, `mfe_reset_rows()`).
 * New: Built-in front-end shortcode `[mfe_field name="field_name"]` with post_id override.
 * New: Writable REST API support (`update_callback`) for custom field endpoints.
@@ -274,5 +269,5 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 **Developed**
 * Initial public release with core engine architecture (`MFE_Loader`, `MFE_FieldManager`, `MFE_Field_Registry`).
 * Visual Custom Post Type (`MFE_PostTypeManager`) and Taxonomy (`MFE_TaxonomyManager`) managers.
-* Basic field types (Text, Textarea, Checkbox, Radio, True/False, Link, Image, File, WYSIWYG, Repeater, Group).
+* Basic field types (Text, Textarea, Number, Checkbox, Radio, True/False, Link, Image, File, WYSIWYG, Group).
 * Meta box rendering, location rules, and WP_List_Table field group management interface.

@@ -58,9 +58,10 @@ class MFE_APIClient {
 
     public function generate($system_prompt, $user_prompt, $json_mode = false) {
         // ── Primary Layer: Official WordPress 7.0+ Core AI Client ───────────────
-        // Plugins are encouraged to use WordPress Core AI Client when available
+        // Used when 'auto_wp_ai' is selected or when no direct API key is configured
         // to leverage centralized credentials configured under Settings > Connectors.
-        if (function_exists('wp_ai_client_prompt')) {
+        $use_core_ai = ($this->model === 'auto_wp_ai' || empty($this->api_key)) && function_exists('wp_ai_client_prompt');
+        if ($use_core_ai) {
             try {
                 $builder = wp_ai_client_prompt($user_prompt)
                     ->using_system_instruction($system_prompt)
@@ -79,9 +80,23 @@ class MFE_APIClient {
                     if (!is_wp_error($result) && !empty($result)) {
                         return is_string($result) ? $result : wp_json_encode($result);
                     }
+                    if (is_wp_error($result)) {
+                        $err_msg = $result->get_error_message();
+                        if (strpos($err_msg, 'has not been approved') !== false) {
+                            $connector_url = admin_url('options-general.php?page=connectors');
+                            $hint = '<strong>Connector Approval Required:</strong> ' . esc_html($err_msg) . '<br><br>'
+                                . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>, click <strong>"Edit"</strong> on the Google connector, check the box for <strong>MetaForge Engine</strong>, and click Save.';
+                            return new WP_Error('mfe_connector_approval', $hint);
+                        }
+                        if ($this->model === 'auto_wp_ai') {
+                            return $result;
+                        }
+                    }
                 }
             } catch (\Throwable $e) {
-                // Graceful fallback to direct provider requests below
+                if ($this->model === 'auto_wp_ai') {
+                    return new WP_Error('mfe_wp_ai_error', $e->getMessage());
+                }
             }
         }
 
@@ -96,15 +111,21 @@ class MFE_APIClient {
             return new WP_Error('mfe_ai_connectors_error', 'WordPress Core AI Client is not configured. Please configure an AI provider in WordPress under Settings > Connectors, or select a direct provider in MetaForge AI Settings.');
         }
 
+        $decrypted_key = trim(self::decrypt_key($this->api_key));
+        $is_groq_key   = (strpos($decrypted_key, 'gsk_') === 0);
+        $is_gemini_key = (strpos($decrypted_key, 'AIzaSy') === 0 || strpos($decrypted_key, 'AQ.') === 0);
+        $is_claude_key = (strpos($decrypted_key, 'sk-ant-') === 0);
+        $is_or_key     = (strpos($decrypted_key, 'sk-or-v1-') === 0);
+
         if (strpos($model, 'deepseek') !== false && strpos($model, 'distill') === false) {
             return $this->call_deepseek($system_prompt, $user_prompt, $json_mode);
-        } elseif (strpos($model, 'openrouter') !== false) {
+        } elseif ($is_or_key || strpos($model, 'openrouter') !== false) {
             return $this->call_openrouter($system_prompt, $user_prompt, $json_mode);
-        } elseif (strpos($model, 'claude') !== false) {
+        } elseif ($is_claude_key || strpos($model, 'claude') !== false) {
             return $this->call_anthropic($system_prompt, $user_prompt, $json_mode);
-        } elseif (strpos($model, 'gemini') !== false) {
+        } elseif ($is_gemini_key || strpos($model, 'gemini') !== false) {
             return $this->call_gemini($system_prompt, $user_prompt, $json_mode);
-        } elseif (strpos($model, 'llama') !== false || strpos($model, 'distill') !== false) {
+        } elseif ($is_groq_key || strpos($model, 'llama') !== false || strpos($model, 'distill') !== false || strpos($model, 'qwen') !== false || strpos($model, 'gpt-oss') !== false || strpos($model, 'groq') !== false) {
             return $this->call_groq($system_prompt, $user_prompt, $json_mode);
         } elseif (in_array($this->model, $this->responses_api_models, true)) {
             return $this->call_openai_responses($system_prompt, $user_prompt, $json_mode);
@@ -263,6 +284,9 @@ class MFE_APIClient {
         $data = json_decode(wp_remote_retrieve_body($response), true);
         if (isset($data['error'])) {
             $msg = $data['error']['message'] ?? 'DeepSeek API Error';
+            if (strpos(strtolower($msg), 'insufficient balance') !== false || strpos(strtolower($msg), 'balance') !== false) {
+                $msg = 'Your DeepSeek account has insufficient balance. Please top up credits at <a href="https://platform.deepseek.com/top_up" target="_blank">platform.deepseek.com/top_up</a>.';
+            }
             return new WP_Error('mfe_deepseek_error', $msg);
         }
 
@@ -313,14 +337,24 @@ class MFE_APIClient {
         return $data['choices'][0]['message']['content'] ?? '';
     }
 
-    // ── Groq API (Llama 3 / DeepSeek R1 Distill) ─────────────────────────────
+    // ── Groq API ────────────────────────────────────────────────────────────
     private function call_groq($system_prompt, $user_prompt, $json_mode) {
         // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Direct integration required for user-supplied Groq keys and WP < 7.0 compatibility.
         $url = 'https://api.groq.com/openai/v1/chat/completions';
         $decrypted_key = self::decrypt_key($this->api_key);
 
+        $model = $this->model;
+        $groq_migration = [
+            'llama-3.1-8b-instant'         => 'openai/gpt-oss-120b',
+            'llama-3.3-70b-versatile'      => 'openai/gpt-oss-120b',
+            'deepseek-r1-distill-qwen-32b' => 'openai/gpt-oss-120b',
+        ];
+        if (isset($groq_migration[$model])) {
+            $model = $groq_migration[$model];
+        }
+
         $body = [
-            'model'    => $this->model,
+            'model'    => $model,
             'messages' => [
                 ['role' => 'system', 'content' => $system_prompt],
                 ['role' => 'user',   'content' => $user_prompt]
@@ -352,6 +386,38 @@ class MFE_APIClient {
         if (isset($data['error'])) {
             $err = $data['error'];
             $msg = $err['message'] ?? 'Unknown Groq API error.';
+
+            // If the model does not exist or has been decommissioned, automatically query Groq's active models catalog
+            if (strpos($msg, 'does not exist') !== false || strpos($msg, 'decommissioned') !== false || strpos($msg, 'do not have access') !== false) {
+                // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Direct integration required for user-supplied Groq keys and WP < 7.0 compatibility.
+                $models_url = str_replace('/chat/completions', '/models', $url);
+                $models_res = wp_remote_get($models_url, [
+                    'headers' => ['Authorization' => 'Bearer ' . $decrypted_key],
+                    'timeout' => 15,
+                ]);
+                if (!is_wp_error($models_res)) {
+                    $models_data = json_decode(wp_remote_retrieve_body($models_res), true);
+                    if (!empty($models_data['data']) && is_array($models_data['data'])) {
+                        foreach ($models_data['data'] as $m_item) {
+                            $mid = $m_item['id'] ?? '';
+                            // Pick first active text-generation model
+                            if ($mid && strpos($mid, 'whisper') === false && strpos($mid, 'guard') === false && $mid !== $model) {
+                                $body['model'] = $mid;
+                                $args['body']  = wp_json_encode($body);
+                                $retry_res     = wp_remote_post($url, $args);
+                                if (!is_wp_error($retry_res)) {
+                                    $retry_data = json_decode(wp_remote_retrieve_body($retry_res), true);
+                                    if (isset($retry_data['choices'][0]['message']['content'])) {
+                                        return $retry_data['choices'][0]['message']['content'];
+                                    }
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
             return new WP_Error('mfe_groq_error', $msg);
         }
 
@@ -363,12 +429,16 @@ class MFE_APIClient {
         $decrypted_key = self::decrypt_key($this->api_key);
 
         $model_map = [
-            'claude-3-7-sonnet' => 'claude-3-7-sonnet-20250219',
-            'claude-3-5-sonnet' => 'claude-3-5-sonnet-20241022',
-            'claude-3-5-haiku'  => 'claude-3-5-haiku-20241022',
-            'claude-3-opus'     => 'claude-3-opus-20240229',
+            'claude-3-7-sonnet'          => 'claude-3-7-sonnet-20250219',
+            'claude-3-7-sonnet-20250219' => 'claude-3-7-sonnet-20250219',
+            'claude-3-5-sonnet'          => 'claude-3-5-sonnet-20241022',
+            'claude-3-5-sonnet-20241022' => 'claude-3-5-sonnet-20241022',
+            'claude-3-5-haiku'           => 'claude-3-5-haiku-20241022',
+            'claude-3-5-haiku-20241022'  => 'claude-3-5-haiku-20241022',
+            'claude-3-opus'              => 'claude-3-opus-20240229',
+            'claude-3-opus-20240229'     => 'claude-3-opus-20240229',
         ];
-        $model_string = $model_map[$this->model] ?? 'claude-3-5-sonnet-20241022';
+        $model_string = $model_map[$this->model] ?? ($this->model ?: 'claude-3-5-sonnet-20241022');
 
         // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Direct integration required for user-supplied Anthropic keys and WP < 7.0 compatibility.
         $url = 'https://api.anthropic.com/v1/messages';
@@ -424,19 +494,29 @@ class MFE_APIClient {
     // ── Google Gemini API (SECURE HEADER AUTH) ──────────────────────────────
     private function call_gemini($system_prompt, $user_prompt, $json_mode) {
         $model_map = [
-            'gemini-2.5-pro'        => 'gemini-2.5-pro',
-            'gemini-2.5-flash'      => 'gemini-2.5-flash',
-            'gemini-2.0-flash-lite' => 'gemini-2.0-flash-lite',
-            'gemini-2.0-flash'      => 'gemini-2.0-flash',
-            'gemini-1.5-flash'      => 'gemini-1.5-flash',
-            'gemini-1.5-pro'        => 'gemini-1.5-pro',
+            'gemini-3.5-flash-lite' => 'gemini-3.5-flash-lite',
+            'gemini-3.6-flash'      => 'gemini-3.5-flash-lite', // fallback to active 3.5-flash-lite (avoids 60s timeout)
+            'gemini-2.5-flash'      => 'gemini-3.5-flash-lite', // decommissioned for new users -> auto-upgrade to 3.5-flash-lite
+            'gemini-2.0-flash'      => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
+            'gemini-2.0-flash-lite' => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
+            'gemini-1.5-flash'      => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
+            'gemini-1.5-pro'        => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
         ];
-        $model_name = $model_map[$this->model] ?? 'gemini-2.0-flash';
-        $decrypted_key = self::decrypt_key($this->api_key);
+        $model_name = $model_map[$this->model] ?? 'gemini-3.5-flash-lite';
+        if (empty($model_name) || strpos($model_name, 'gemini') === false) {
+            $model_name = 'gemini-3.5-flash-lite';
+        }
+        $model_name = str_replace('models/', '', $model_name);
+        $decrypted_key = trim(self::decrypt_key($this->api_key));
 
-        // Secure Header-Based Authorization to avoid leaking key in URL parameters
+        if (empty($decrypted_key)) {
+            return new WP_Error('mfe_gemini_no_key', 'Google Gemini API key is missing. Please enter your API key in MetaForge AI Settings.');
+        }
+
+        // Pass API key via URL query parameter (standard REST API) and x-goog-api-key header
+        // to guarantee authorization even if the host server strips custom request headers.
         // phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Direct integration required for user-supplied Gemini keys and WP < 7.0 compatibility.
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $model_name . ':generateContent';
+        $url = add_query_arg('key', rawurlencode($decrypted_key), 'https://generativelanguage.googleapis.com/v1beta/models/' . $model_name . ':generateContent');
 
         $body = [
             'system_instruction' => [
@@ -508,6 +588,12 @@ class MFE_APIClient {
                     'retry_after' => $retry_seconds,
                     'raw'         => $message,
                 ]);
+            }
+
+            if (strpos($message, 'unregistered callers') !== false) {
+                $hint = '<strong>Gemini API Key Authentication Failed:</strong> Google rejected the caller as unregistered.<br><br>'
+                    . '👉 <strong>To fix:</strong> Ensure you copied your complete Gemini API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> and saved it in MetaForge AI Settings.';
+                return new WP_Error('mfe_gemini_unregistered', $hint);
             }
 
             return new WP_Error('mfe_gemini_error', $message, ['code' => $code]);

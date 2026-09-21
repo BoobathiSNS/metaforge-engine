@@ -658,6 +658,7 @@ class MFE_Loader
     {
         delete_transient('mfe_all_field_groups_cache');
         delete_transient('mfe_field_flat_map');
+        wp_cache_delete('mfe_field_group', 'counts');
         do_action('mfe/clear_cache');
     }
 
@@ -711,7 +712,9 @@ class MFE_Loader
                 if ($post && $post->post_type === 'mfe_field_group') {
                     $config = get_post_meta($index, '_mfe_group_config', true);
                     if (is_array($config)) {
-                        $new_name = ($config['group_name'] ?? $post->post_title) . ' (Copy)';
+                        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above via check_admin_referer.
+                        $requested_name = isset($_GET['new_name']) ? sanitize_text_field(wp_unslash($_GET['new_name'])) : '';
+                        $new_name = !empty($requested_name) ? $requested_name : (($config['group_name'] ?? $post->post_title) . ' (Copy)');
                         $config['group_name'] = $new_name;
                         $config['group_key']  = 'group_' . substr(md5($new_name . time()), 0, 12);
                         

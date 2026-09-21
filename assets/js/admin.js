@@ -281,6 +281,215 @@ jQuery(document).ready(function ($) {
     }
     window.mfeSafeConfirm = mfeSafeConfirm;
 
+    // ── Global Field Group Duplication with Name Prompt ────────────────────────
+    window.mfeConfirmDuplicateGroup = function (e, index, title, duplicateUrl) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+
+        var defaultTitle = (title ? title : 'Field Group') + ' (Copy)';
+        window.mfeConfirm(
+            'Duplicate Field Group',
+            'Enter a name for the duplicated field group:',
+            'Duplicate',
+            false,
+            function (newName) {
+                if (newName === null || newName === undefined) return;
+                var finalName = newName.trim();
+                if (!finalName) {
+                    window.mfeAlert('Error', 'Field group title cannot be empty.', 'error');
+                    return;
+                }
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var nonce = (window.mfeAiConfig && window.mfeAiConfig.duplicateGroupNonce)
+                    ? window.mfeAiConfig.duplicateGroupNonce
+                    : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
+
+                jQuery.post(ajaxEndpoint, {
+                    action: 'mfe_duplicate_group',
+                    index: index,
+                    new_name: finalName,
+                    nonce: nonce
+                }, function (response) {
+                    if (response && response.success) {
+                        window.location.href = 'admin.php?page=metaforge&duplicated=true';
+                    } else {
+                        var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
+                        window.mfeAlert('Duplication Failed', msg, 'error');
+                    }
+                }).fail(function () {
+                    if (duplicateUrl) {
+                        var sep = duplicateUrl.indexOf('?') !== -1 ? '&' : '?';
+                        window.location.href = duplicateUrl + sep + 'new_name=' + encodeURIComponent(finalName);
+                    } else {
+                        window.mfeAlert('Error', 'Unable to duplicate field group. Please try again.', 'error');
+                    }
+                });
+            },
+            defaultTitle
+        );
+    };
+
+    // ── Global Field Group Deletion with Danger Confirmation ────────────────────
+    window.mfeConfirmDeleteGroup = function (e, index, title, deleteUrl) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+
+        var displayTitle = title ? ' "' + title + '"' : '';
+        window.mfeConfirm(
+            'Delete Field Group',
+            'Are you sure you want to delete' + displayTitle + '?This action will delete all fields inside this group and cannot be undone.',
+            'Delete',
+            true,
+            function () {
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var nonce = (window.mfeAiConfig && window.mfeAiConfig.deleteGroupNonce)
+                    ? window.mfeAiConfig.deleteGroupNonce
+                    : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
+
+                jQuery.post(ajaxEndpoint, {
+                    action: 'mfe_delete_group',
+                    index: index,
+                    nonce: nonce
+                }, function (response) {
+                    if (response && response.success) {
+                        var $row = jQuery('#mfe-group-row-' + index);
+                        if ($row.length) {
+                            $row.fadeOut(350, function () {
+                                $row.remove();
+                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
+                                    window.location.href = 'admin.php?page=metaforge&deleted=true';
+                                }
+                            });
+                        } else {
+                            window.location.href = 'admin.php?page=metaforge&deleted=true';
+                        }
+                    } else {
+                        if (deleteUrl) {
+                            window.location.href = deleteUrl;
+                        } else {
+                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting field group.';
+                            window.mfeAlert('Error', msg, 'error');
+                        }
+                    }
+                }).fail(function () {
+                    if (deleteUrl) {
+                        window.location.href = deleteUrl;
+                    } else {
+                        window.mfeAlert('Error', 'Unable to delete field group.', 'error');
+                    }
+                });
+            }
+        );
+    };
+
+    // ── Delegated Click Handlers for Field Groups ──────────────────────────────
+    $(document).on('click', '.mfe-action-duplicate', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $btn = $(this);
+        var index = $btn.data('index');
+        var title = $btn.data('title');
+        var fallbackUrl = $btn.data('fallback-url') || $btn.attr('href');
+        window.mfeConfirmDuplicateGroup(e, index, title, fallbackUrl);
+        return false;
+    });
+
+    $(document).on('click', '.mfe-action-delete', function (e) {
+        var $btn = $(this);
+        var index = $btn.data('index');
+        if (index !== undefined && index !== null && index !== '') {
+            e.preventDefault();
+            e.stopPropagation();
+            var title = $btn.data('title');
+            var fallbackUrl = $btn.data('fallback-url') || $btn.attr('href');
+            window.mfeConfirmDeleteGroup(e, index, title, fallbackUrl);
+            return false;
+        }
+    });
+
+    // ── Delegated Click Handler for Options Pages Delete ─────────────────────────
+    $(document).on('click', '.mfe-action-delete-opts', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var targetUrl = $(this).data('url') || $(this).attr('href');
+        var title = $(this).data('title') || 'this options page';
+        window.mfeConfirm(
+            'Delete Options Page',
+            'Are you sure you want to delete "' + title + '"?This action cannot be undone.',
+            'Delete',
+            true,
+            function () {
+                window.location.href = targetUrl;
+            }
+        );
+        return false;
+    });
+
+    // ── List Table Checkbox Select All & Synchronization ─────────────────────────
+    $(document).on('click change', '.mfe-list-form .wp-list-table thead .check-column input[type="checkbox"], .mfe-list-form .wp-list-table thead .column-cb input[type="checkbox"], .mfe-list-form .wp-list-table tfoot .check-column input[type="checkbox"], .mfe-list-form .wp-list-table tfoot .column-cb input[type="checkbox"], .mfe-list-form #cb-select-all-1, .mfe-list-form #cb-select-all-2', function () {
+        var isChecked = $(this).prop('checked');
+        var $table = $(this).closest('table');
+        $table.find('tbody .check-column input[type="checkbox"], tbody .column-cb input[type="checkbox"]').prop('checked', isChecked);
+        $table.find('thead .check-column input[type="checkbox"], thead .column-cb input[type="checkbox"], tfoot .check-column input[type="checkbox"], tfoot .column-cb input[type="checkbox"]').prop('checked', isChecked);
+    });
+
+    $(document).on('change click', '.mfe-list-form .wp-list-table tbody .check-column input[type="checkbox"], .mfe-list-form .wp-list-table tbody .column-cb input[type="checkbox"]', function () {
+        var $table = $(this).closest('table');
+        var $rowChecks = $table.find('tbody .check-column input[type="checkbox"], tbody .column-cb input[type="checkbox"]');
+        var total = $rowChecks.length;
+        var checked = $rowChecks.filter(':checked').length;
+        $table.find('thead .check-column input[type="checkbox"], thead .column-cb input[type="checkbox"], tfoot .check-column input[type="checkbox"], tfoot .column-cb input[type="checkbox"]').prop('checked', total > 0 && total === checked);
+    });
+
+    $(document).on('click', '.mfe-list-form .wp-list-table tbody th.check-column, .mfe-list-form .wp-list-table tbody td.check-column, .mfe-list-form .wp-list-table tbody td.column-cb', function (e) {
+        if ($(e.target).is('input[type="checkbox"]')) return;
+        var $cb = $(this).find('input[type="checkbox"]');
+        if ($cb.length) {
+            $cb.prop('checked', !$cb.prop('checked')).trigger('change');
+        }
+    });
+
+    // ── Smooth Pagination & Stability (Anti-Jerk) ─────────────────────────────────
+    $(document).on('click', '.mfe-list-form .tablenav-pages a', function () {
+        var $form = $(this).closest('.mfe-list-form');
+        if ($form.length) {
+            $form.css('min-height', Math.max($form.outerHeight(), 520) + 'px');
+            $form.css('opacity', '0.75');
+        }
+    });
+
+    // ── Bulk Actions Confirmation Guard ─────────────────────────────────────────
+    $(document).on('submit', '.mfe-list-form', function (e) {
+        var action = $(this).find('select[name="action"]').val() || $(this).find('select[name="action2"]').val();
+        if (action === 'bulk-delete') {
+            var $checks = $(this).find('tbody td.check-column input[type="checkbox"]:checked, tbody td.column-cb input[type="checkbox"]:checked, tbody th.check-column input[type="checkbox"]:checked');
+            if ($checks.length === 0) {
+                e.preventDefault();
+                window.mfeAlert('No Items Selected', 'Please select at least one item using the checkboxes before applying a bulk action.', 'info');
+                return false;
+            }
+            if (!$(this).data('bulk-confirmed')) {
+                e.preventDefault();
+                var $form = $(this);
+                window.mfeConfirm(
+                    'Delete Selected Items',
+                    'Are you sure you want to delete the ' + $checks.length + ' selected item(s)?\nThis action cannot be undone.',
+                    'Delete All Selected',
+                    true,
+                    function () {
+                        $form.data('bulk-confirmed', true);
+                        $form.submit();
+                    }
+                );
+                return false;
+            }
+        }
+    });
+
     $(document).on('focus mousedown', '.mfe-type-input', function () {
         var val = $(this).val();
         if (!$(this).data('prev-val')) {
@@ -1711,6 +1920,34 @@ jQuery(document).ready(function ($) {
 
         // Hide success text
         $('#mfe-ai-test-result').hide().empty();
+    });
+
+    // Auto-detect provider and model based on API key prefix
+    $(document).on('input paste', '#mfe-ai-api-key', function () {
+        var key = $(this).val().trim();
+        var $select = $('#mfe-ai-model-select');
+        if (!key || !$select.length) return;
+
+        if (key.indexOf('gsk_') === 0) {
+            $select.val('openai/gpt-oss-120b');
+            if (!$select.val()) {
+                $select.val('llama-3.1-8b-instant');
+            }
+        } else if (key.indexOf('AIzaSy') === 0 || key.indexOf('AQ.') === 0) {
+            $select.val('gemini-3.5-flash-lite');
+            if (!$select.val()) {
+                $select.val('gemini-2.0-flash');
+            }
+        } else if (key.indexOf('sk-ant-') === 0) {
+            $select.val('claude-3-5-sonnet-20241022');
+            if (!$select.val()) {
+                $select.val('claude-3-5-sonnet');
+            }
+        } else if (key.indexOf('sk-or-v1-') === 0) {
+            $select.val('openrouter/auto');
+        } else if (key.indexOf('sk-proj-') === 0 || (key.indexOf('sk-') === 0 && key.indexOf('sk-ant-') === -1 && key.indexOf('sk-or-v1-') === -1)) {
+            $select.val('gpt-4o-mini');
+        }
     });
 
     $(document).on('click', '.mfe-ai-test-btn', function (e) {
@@ -3852,7 +4089,9 @@ jQuery(document).ready(function ($) {
         if (typeof mfeRenumberAllFields === 'function') {
             mfeRenumberAllFields();
         }
-        // --- GLOBAL DELETION & MANAGEMENT HANDLERS ---
+    });
+
+    // --- GLOBAL DELETION & MANAGEMENT HANDLERS ---
         window.mfeDeleteCpt = function (e, slug, nonce) {
             if (e) e.preventDefault();
             mfeSafeConfirm('Delete Post Type', 'Are you sure you want to delete this custom post type?', 'Delete', function () {
@@ -3887,96 +4126,6 @@ jQuery(document).ready(function ($) {
             });
         };
 
-        window.mfeConfirmDuplicateGroup = function (e, index, title, duplicateUrl) {
-            if (e && typeof e.preventDefault === 'function') e.preventDefault();
-            var defaultTitle = (title ? title : 'Field Group') + ' (Copy)';
-            window.mfeConfirm(
-                'Duplicate Field Group',
-                'Enter a unique title for the duplicated field group:',
-                'Duplicate',
-                false,
-                function (newName) {
-                    if (newName === null || newName === undefined) return;
-                    var finalName = newName.trim();
-                    if (!finalName) {
-                        window.mfeAlert('Error', 'Field group title cannot be empty.', 'error');
-                        return;
-                    }
-                    var nonce = (window.mfeAiConfig && window.mfeAiConfig.duplicateGroupNonce)
-                        ? window.mfeAiConfig.duplicateGroupNonce
-                        : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
-                    jQuery.post(ajaxurl, {
-                        action: 'mfe_duplicate_group',
-                        index: index,
-                        new_name: finalName,
-                        nonce: nonce
-                    }, function (response) {
-                        if (response && response.success) {
-                            window.location.href = 'admin.php?page=metaforge&duplicated=true';
-                        } else {
-                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
-                            window.mfeAlert('Duplication Failed', msg, 'error');
-                        }
-                    }).fail(function () {
-                        if (duplicateUrl) {
-                            window.location.href = duplicateUrl;
-                        } else {
-                            window.mfeAlert('Error', 'Unable to duplicate field group. Please try again.', 'error');
-                        }
-                    });
-                },
-                defaultTitle
-            );
-        };
-
-        window.mfeConfirmDeleteGroup = function (e, index, title, deleteUrl) {
-            if (e && typeof e.preventDefault === 'function') e.preventDefault();
-            var displayTitle = title ? ' "' + title + '"' : '';
-            window.mfeConfirm(
-                'Delete Field Group',
-                'Are you sure you want to delete' + displayTitle + '?\nThis action will delete all fields inside this group and cannot be undone.',
-                'Delete',
-                true,
-                function () {
-                    var nonce = (window.mfeAiConfig && window.mfeAiConfig.deleteGroupNonce)
-                        ? window.mfeAiConfig.deleteGroupNonce
-                        : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
-                    jQuery.post(ajaxurl, {
-                        action: 'mfe_delete_group',
-                        index: index,
-                        nonce: nonce
-                    }, function (response) {
-                        if (response && response.success) {
-                            var $row = jQuery('#mfe-group-row-' + index);
-                            if ($row.length) {
-                                $row.fadeOut(350, function () {
-                                    $row.remove();
-                                    if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
-                                        window.location.href = 'admin.php?page=metaforge&deleted=true';
-                                    }
-                                });
-                            } else {
-                                window.location.href = 'admin.php?page=metaforge&deleted=true';
-                            }
-                        } else {
-                            if (deleteUrl) {
-                                window.location.href = deleteUrl;
-                            } else {
-                                var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting field group.';
-                                window.mfeAlert('Error', msg, 'error');
-                            }
-                        }
-                    }).fail(function () {
-                        if (deleteUrl) {
-                            window.location.href = deleteUrl;
-                        } else {
-                            window.mfeAlert('Error', 'Unable to delete field group.', 'error');
-                        }
-                    });
-                }
-            );
-        };
-
         // --- REGISTER AS BLOCK TOGGLE ---
         $(document).on('change', '#mfe-register-as-block', function () {
             var wrap = $('.mfe-block-settings-fields');
@@ -3986,18 +4135,41 @@ jQuery(document).ready(function ($) {
         // --- IMPORT & EXPORT DROPZONE ---
         $(document).on('change', '#mfe_import_file', function () {
             if (this.files && this.files[0]) {
-                $('#mfe-file-name').text('Selected: ' + this.files[0].name).show();
+                var f = this.files[0];
+                var sizeStr = f.size > 1048576 ? (f.size / 1048576).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
+                $('#mfe-file-name').html('<strong>Selected:</strong> ' + $('<div>').text(f.name).html() + ' <span class="mfe-file-size-tag">(' + sizeStr + ')</span>').css('display', 'block');
                 $('#mfe-drop-zone').css('border-color', '#059669');
+            } else {
+                $('#mfe-file-name').empty().hide();
+                $('#mfe-drop-zone').css('border-color', '#cbd5e1');
             }
         });
 
         $(document).on('dragover dragenter', '#mfe-drop-zone', function (e) {
             e.preventDefault();
+            e.stopPropagation();
             $(this).css({ 'border-color': '#6366f1', 'background': '#f0f0ff' });
         });
 
-        $(document).on('dragleave drop', '#mfe-drop-zone', function (e) {
+        $(document).on('dragleave', '#mfe-drop-zone', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
             $(this).css({ 'border-color': '#cbd5e1', 'background': '#f8fafc' });
+        });
+
+        $(document).on('drop', '#mfe-drop-zone', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).css({ 'border-color': '#cbd5e1', 'background': '#f8fafc' });
+
+            var dt = e.originalEvent && e.originalEvent.dataTransfer;
+            if (dt && dt.files && dt.files.length > 0) {
+                var fileInput = document.getElementById('mfe_import_file');
+                if (fileInput) {
+                    fileInput.files = dt.files;
+                    $(fileInput).trigger('change');
+                }
+            }
         });
 
         // --- ROLE MANAGER HANDLERS ---
@@ -4339,4 +4511,3 @@ jQuery(document).ready(function ($) {
         });
 
     });
-});

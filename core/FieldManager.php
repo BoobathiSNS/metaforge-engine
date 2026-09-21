@@ -171,6 +171,27 @@ class MFE_FieldManager {
                             } else {
                                 $match = true;
                             }
+                        } elseif ($param === 'page_type') {
+                            $current_post_id = absint($context['post_id'] ?? 0);
+                            $front_page_id   = absint(get_option('page_on_front'));
+                            $posts_page_id   = absint(get_option('page_for_posts'));
+                            if ($value === 'front_page') {
+                                $match = ($current_post_id && $current_post_id === $front_page_id);
+                            } elseif ($value === 'posts_page') {
+                                $match = ($current_post_id && $current_post_id === $posts_page_id);
+                            } elseif ($value === 'top_level') {
+                                $parent_id = $current_post_id ? wp_get_post_parent_id($current_post_id) : 0;
+                                $match = ($parent_id === 0);
+                            } elseif ($value === 'parent') {
+                                $children = $current_post_id ? get_children(['post_parent' => $current_post_id, 'post_type' => 'page']) : [];
+                                $match = !empty($children);
+                            } elseif ($value === 'child') {
+                                $parent_id = $current_post_id ? wp_get_post_parent_id($current_post_id) : 0;
+                                $match = ($parent_id > 0);
+                            }
+                        } elseif ($param === 'page' || $param === 'post') {
+                            $current_post_id = absint($context['post_id'] ?? 0);
+                            $match = ($current_post_id === absint($value));
                         } elseif ($param === 'taxonomy' && isset($context['taxonomy'])) {
                             $match = ($value === $context['taxonomy']);
                         } elseif ($param === 'user_role' && isset($context['user_role'])) {

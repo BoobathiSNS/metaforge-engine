@@ -4784,3 +4784,8 @@ input.select2-search__field {
 .mfe-hidden {
     display: none;
 }
+
+/* Repeater Template */
+.mfe-repeater-template {
+    display: none !important;
+}

@@ -470,7 +470,7 @@ if (!defined('ABSPATH'))
 </div><!-- /.mfe-wrap -->
 
 <!-- Code Generator Modal -->
-<div id="mfe-code-modal" class="mfe-code-modal-overlay">
+<div id="mfe-code-modal" class="mfe-code-modal-overlay" style="display:none;">
     <div class="mfe-code-modal-box">
         <div class="mfe-code-modal-header">
             <div class="mfe-code-modal-title">

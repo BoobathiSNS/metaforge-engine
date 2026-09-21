@@ -17,8 +17,9 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status filter.
             $current = isset($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all';
 
+            wp_cache_delete('mfe_field_group', 'counts');
             $total_posts = wp_count_posts('mfe_field_group');
-            $all_count = $total_posts->publish ?? 0;
+            $all_count = (int) ($total_posts->publish ?? 0);
 
             $pending = MFE_JSONSyncManager::get_sync_status();
             $sync_count = count($pending);
@@ -145,13 +146,14 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                 );
             }
 
-            $edit_url = '?page=metaforge&action=edit&index=' . $item['index'];
-            $duplicate_url = wp_nonce_url(admin_url('admin.php?page=metaforge&action=duplicate&index=' . $item['index']), 'mfe_duplicate_group');
-            $delete_url = wp_nonce_url(admin_url('admin.php?page=metaforge&action=delete&index=' . $item['index']), 'mfe_delete_group_get');
+            $plain_title    = !empty($item['group_name']) ? $item['group_name'] : '(no title)';
+            $edit_url       = '?page=metaforge&action=edit&index=' . $item['index'];
+            $duplicate_url  = wp_nonce_url(admin_url('admin.php?page=metaforge&action=duplicate&index=' . $item['index']), 'mfe_duplicate_group');
+            $delete_url     = wp_nonce_url(admin_url('admin.php?page=metaforge&action=delete&index=' . $item['index']), 'mfe_delete_group_get');
             $actions = [
                 'edit'      => '<a href="' . esc_url($edit_url) . '">Edit</a>',
-                'duplicate' => '<a href="' . esc_url($duplicate_url) . '" class="mfe-action-duplicate" onclick="mfeConfirmDuplicateGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($duplicate_url) . '\')">Duplicate</a>',
-                'delete'    => '<a href="' . esc_url($delete_url) . '" class="mfe-action-delete" onclick="mfeConfirmDeleteGroup(event, ' . $item['index'] . ', \'' . esc_js($title) . '\', \'' . esc_url($delete_url) . '\')">Delete</a>',
+                'duplicate' => '<a href="#" class="mfe-action-duplicate" data-index="' . esc_attr($item['index']) . '" data-title="' . esc_attr($plain_title) . '" data-fallback-url="' . esc_url($duplicate_url) . '">Duplicate</a>',
+                'delete'    => '<a href="#" class="mfe-action-delete" data-index="' . esc_attr($item['index']) . '" data-title="' . esc_attr($plain_title) . '" data-fallback-url="' . esc_url($delete_url) . '">Delete</a>',
             ];
 
             return sprintf(
@@ -195,6 +197,24 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                             $locations[] = 'Template: ' . ucwords(str_replace(['_', '-'], ' ', $value));
                         } elseif ($param === 'post_status') {
                             $locations[] = 'Status: ' . ucfirst($value);
+                        } elseif ($param === 'page_type') {
+                            $page_type_labels = [
+                                'front_page' => 'Front Page',
+                                'posts_page' => 'Posts Page',
+                                'top_level'  => 'Top Level Page',
+                                'parent'     => 'Parent Page',
+                                'child'      => 'Child Page',
+                            ];
+                            $locations[] = $page_type_labels[$value] ?? ('Page: ' . ucwords(str_replace(['_', '-'], ' ', $value)));
+                        } elseif ($param === 'page' || $param === 'post') {
+                            $post_title = get_the_title(absint($value));
+                            $locations[] = ucfirst($param) . ': ' . ($post_title ? $post_title : ('#' . absint($value)));
+                        } elseif ($param === 'taxonomy') {
+                            $locations[] = 'Taxonomy: ' . ucwords(str_replace(['_', '-'], ' ', $value));
+                        } elseif ($param === 'user_role') {
+                            $locations[] = 'Role: ' . ucfirst($value);
+                        } else {
+                            $locations[] = ucwords(str_replace(['_', '-'], ' ', $param)) . ': ' . ucwords(str_replace(['_', '-'], ' ', $value));
                         }
                     }
                 }
@@ -249,12 +269,17 @@ if (!class_exists('MFE_FieldGroupListTable')) {
 
                 foreach ($posts as $post) {
                     $group = get_post_meta($post->ID, '_mfe_group_config', true);
-                    if (is_array($group)) {
-                        $group['index']      = $post->ID;
-                        $group['menu_order'] = (int) $post->menu_order;
-                        $group['group_name'] = $post->post_title;
-                        $data[] = $group;
+                    if (!is_array($group)) {
+                        $group = [
+                            'group_name'     => $post->post_title,
+                            'fields'         => [],
+                            'location_rules' => [],
+                        ];
                     }
+                    $group['index']      = $post->ID;
+                    $group['menu_order'] = (int) $post->menu_order;
+                    $group['group_name'] = !empty($group['group_name']) ? $group['group_name'] : $post->post_title;
+                    $data[] = $group;
                 }
             }
 

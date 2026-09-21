@@ -18,27 +18,6 @@ define('MFE_PATH', plugin_dir_path(__FILE__));
 define('MFE_URL', plugin_dir_url(__FILE__));
 define('MFE_VERSION', '1.0.0');
 
-// --- AUTO-DEACTIVATE PRO WHEN ENGINE IS DEACTIVATED ---
-// WordPress-compliant: warn the user, then auto-deactivate Pro if Engine is turned off
-register_deactivation_hook( __FILE__, 'mfe_on_engine_deactivation' );
-function mfe_on_engine_deactivation() {
-    if (!function_exists('is_plugin_active')) {
-        require_once ABSPATH . 'wp-admin/includes/plugin.php';
-    }
-    if ( is_plugin_active( 'metaforge-pro/metaforge-pro.php' ) ) {
-        deactivate_plugins( 'metaforge-pro/metaforge-pro.php' );
-        set_transient( 'mfe_pro_auto_deactivated', true, 30 );
-    }
-}
-
-// Show notice after auto-deactivation
-function mfe_pro_deactivated_notice() {
-    if ( get_transient( 'mfe_pro_auto_deactivated' ) ) {
-        delete_transient( 'mfe_pro_auto_deactivated' );
-        echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('MetaForge Pro was automatically deactivated because it requires MetaForge Engine to function.', 'metaforge-engine') . '</p></div>';
-    }
-}
-add_action( 'admin_notices', 'mfe_pro_deactivated_notice' );
 
 // --- CLASS AUTOLOADER ---
 spl_autoload_register(function ($class) {
@@ -102,7 +81,6 @@ function mfe_sync_capabilities()
 
 
 register_activation_hook(__FILE__, 'mfe_sync_capabilities');
-add_action('init', 'mfe_sync_capabilities');
 
 register_deactivation_hook(__FILE__, function () {
     $admin = get_role('administrator');

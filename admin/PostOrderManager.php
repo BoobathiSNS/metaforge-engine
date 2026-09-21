@@ -260,16 +260,26 @@ class MFE_PostOrderManager
         }
 
         global $wpdb;
+
+        // Build single batched CASE WHEN query for high performance with 100+ items
+        $case_sql = [];
+        $ids      = [];
         foreach ($order as $index => $post_id) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Batch menu_order update for post ordering.
-            $wpdb->update(
-                $wpdb->posts,
-                ['menu_order' => $index],
-                ['ID' => $post_id],
-                ['%d'],
-                ['%d']
-            );
-            clean_post_cache($post_id);
+            $post_id = absint($post_id);
+            if ($post_id <= 0) continue;
+            $case_sql[] = $wpdb->prepare("WHEN ID = %d THEN %d", $post_id, (int) $index);
+            $ids[]      = $post_id;
+        }
+
+        if (!empty($case_sql) && !empty($ids)) {
+            $ids_placeholder = implode(',', $ids);
+            $cases_string    = implode(' ', $case_sql);
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Batched case update with prepared clauses and sanitized integer IDs.
+            $wpdb->query("UPDATE {$wpdb->posts} SET menu_order = CASE {$cases_string} ELSE menu_order END WHERE ID IN ({$ids_placeholder})");
+
+            foreach ($ids as $pid) {
+                clean_post_cache($pid);
+            }
         }
 
         wp_send_json_success(['message' => 'Order saved successfully!']);

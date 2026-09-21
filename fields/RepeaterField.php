@@ -87,7 +87,7 @@ class MFE_RepeaterField extends MFE_Field_Type
         self::render_block_row($field, [], 999, $name_prefix, $repeater_name);
         $template_html = ob_get_clean();
         $template_html = preg_replace('/\sname="([^"]*)"/', ' data-tpl-name="$1"', $template_html);
-        echo '<div class="mfe-repeater-template" aria-hidden="true">' . $template_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '<div class="mfe-repeater-template mfe-hidden" hidden aria-hidden="true">' . $template_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         $add_label = !empty($field['label']) ? 'Add ' . $field['label'] : 'Add Row';
         echo '<div class="mfe-add-row-wrap">';
@@ -156,7 +156,7 @@ class MFE_RepeaterField extends MFE_Field_Type
         self::render_table_row($field, [], 999, $name_prefix, $repeater_name);
         $template_html = ob_get_clean();
         $template_html = preg_replace('/\sname="([^"]*)"/', ' data-tpl-name="$1"', $template_html);
-        echo '<div class="mfe-repeater-template" aria-hidden="true">' . $template_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '<div class="mfe-repeater-template mfe-hidden" hidden aria-hidden="true">' . $template_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         echo '<div class="mfe-add-row-wrap mfe-table-add-row-wrap">';
         $add_label = !empty($field['label']) ? 'Add ' . $field['label'] : 'Add Row';
@@ -232,7 +232,7 @@ class MFE_RepeaterField extends MFE_Field_Type
         self::render_row_row($field, [], 999, $name_prefix, $repeater_name);
         $template_html = ob_get_clean();
         $template_html = preg_replace('/\sname="([^"]*)"/', ' data-tpl-name="$1"', $template_html);
-        echo '<div class="mfe-repeater-template" aria-hidden="true">' . $template_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '<div class="mfe-repeater-template mfe-hidden" hidden aria-hidden="true">' . $template_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         echo '<div class="mfe-add-row-wrap">';
         $add_label = !empty($field['label']) ? 'Add ' . $field['label'] : 'Add Row';
