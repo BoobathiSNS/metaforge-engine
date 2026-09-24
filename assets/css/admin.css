@@ -4041,6 +4041,21 @@ body.folded .mfe-wrap,
     flex-shrink: 0;
 }
 
+.mfe-brand-icon-img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+    border-radius: 3px;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.mfe-brand-badge:hover .mfe-brand-icon-img {
+    transform: scale(1.08);
+}
+
 .mfe-brand-name {
     color: #8da2b5;
     font-size: 13px;

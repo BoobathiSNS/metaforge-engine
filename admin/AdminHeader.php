@@ -131,13 +131,12 @@ class MFE_AdminHeader
                     <?php endif; ?>
 
                     <?php
-                    $agency_title = !empty($wl_settings['agency_name']) ? $wl_settings['agency_name'] : 'SearchNScore Solutions';
-                    $agency_href  = !empty($wl_settings['agency_url']) ? $wl_settings['agency_url'] : 'https://searchnscore.com';
+                    $agency_title    = !empty($wl_settings['agency_name']) ? $wl_settings['agency_name'] : 'SearchNScore Solutions';
+                    $agency_href     = !empty($wl_settings['agency_url']) ? $wl_settings['agency_url'] : 'https://searchnscore.com';
+                    $agency_logo_url = !empty($wl_settings['agency_logo_url']) ? esc_url($wl_settings['agency_logo_url']) : MFE_URL . 'assets/images/sns-logo.png';
                     ?>
                     <a href="<?php echo esc_url($agency_href); ?>" target="_blank" class="mfe-brand-badge" title="<?php echo esc_attr($agency_title); ?>">
-                        <svg class="mfe-brand-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                        </svg>
+                        <img src="<?php echo esc_url($agency_logo_url); ?>" alt="<?php echo esc_attr($agency_title); ?>" class="mfe-brand-icon-img" width="20" height="20">
                         <span class="mfe-brand-name"><?php echo esc_html($agency_title); ?></span>
                     </a>
                 </div>
