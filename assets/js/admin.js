@@ -1966,14 +1966,14 @@ jQuery(document).ready(function ($) {
             $apiKeyInput.prop('disabled', true).css({
                 'background': '#f1f5f9',
                 'cursor': 'not-allowed'
-            }).attr('placeholder', 'Already connected on connector WordPress AI (Direct key disabled)');
+            }).attr('placeholder', 'WordPress AI Connector mode (Direct key disabled)');
             $editBtn.hide();
             $testBtn.show().text('Test Connector');
         } else {
             $connectorBox.slideUp(200);
             $apiKeyInput.prop('disabled', false).css({
                 'cursor': ''
-            }).attr('placeholder', '');
+            }).attr('placeholder', 'Enter your API key');
             if ($apiKeyInput.hasClass('is-configured') && $apiKeyInput.attr('readonly')) {
                 $apiKeyInput.css('background', '');
                 $editBtn.show();
@@ -1987,6 +1987,7 @@ jQuery(document).ready(function ($) {
     }
 
     $(document).on('change', '#mfe-ai-model-select', updateConnectorUiState);
+    updateConnectorUiState();
 
     $(document).on('click', '.mfe-ai-test-btn', function (e) {
         e.preventDefault();

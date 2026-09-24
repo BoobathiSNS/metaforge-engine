@@ -165,7 +165,6 @@ class MFE_AdminHeader
                         <span>Add new</span>
                     </a>
                 <?php endif; ?>
-                <hr class="wp-header-end" style="display:none;margin:0;border:0;">
             </div>
             <?php if (!empty($extra_html)): ?>
                 <div class="mfe-sub-header-right">
@@ -173,6 +172,7 @@ class MFE_AdminHeader
                 </div>
             <?php endif; ?>
         </div>
+        <hr class="wp-header-end" style="display:none;margin:0;border:0;">
         <?php
     }
 

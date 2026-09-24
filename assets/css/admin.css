@@ -3943,7 +3943,7 @@ body.folded .mfe-wrap,
 }
 
 .mfe-btn-pro-cta {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%) !important;
+    background: linear-gradient(135deg, #241a4f 0%, #0c0d1f 50%, #22194b 100%) !important;
     color: #ffffff !important;
     text-decoration: none !important;
     font-size: 12.5px;
@@ -4098,29 +4098,6 @@ body.folded .mfe-wrap,
     border: 1px solid #2271b1;
     transition: all 0.15s ease;
     line-height: 1.4;
-}
-
-.mfe-sub-header-left .wp-header-end {
-    order: 2;
-    display: none !important;
-}
-
-.mfe-sub-header-left .notice,
-.mfe-sub-header-left .mfe-notice,
-.mfe-sub-header-left .mfe-notice-success,
-.mfe-sub-header-left .mfe-notice-error,
-.mfe-sub-header-left div.updated,
-.mfe-sub-header-left div.error {
-    order: 3 !important;
-    margin: 0 0 0 6px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-}
-
-.mfe-sub-header-left .notice p,
-.mfe-sub-header-left div.updated p {
-    margin: 0 !important;
-    padding: 2px 0 !important;
 }
 
 .mfe-btn-add-new .dashicons {

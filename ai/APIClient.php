@@ -41,8 +41,16 @@ class MFE_APIClient {
     }
 
     public function is_ready() {
-        if (function_exists('wp_ai_client_prompt')) {
-            return true;
+        if ($this->model === 'auto_wp_ai') {
+            if (function_exists('wp_ai_client_prompt')) {
+                try {
+                    $builder = wp_ai_client_prompt('test');
+                    return is_object($builder) && method_exists($builder, 'is_supported_for_text_generation') && $builder->is_supported_for_text_generation();
+                } catch (\Throwable $t) {
+                    return false;
+                }
+            }
+            return false;
         }
         return !empty($this->api_key);
     }
@@ -58,9 +66,9 @@ class MFE_APIClient {
 
     public function generate($system_prompt, $user_prompt, $json_mode = false) {
         // ── Primary Layer: Official WordPress 7.0+ Core AI Client ───────────────
-        // Used when 'auto_wp_ai' is selected or when no direct API key is configured
-        // to leverage centralized credentials configured under Settings > Connectors.
-        $use_core_ai = ($this->model === 'auto_wp_ai' || empty($this->api_key)) && function_exists('wp_ai_client_prompt');
+        // Used only when 'auto_wp_ai' is explicitly selected to leverage centralized credentials
+        // configured under Settings > Connectors.
+        $use_core_ai = ($this->model === 'auto_wp_ai') && function_exists('wp_ai_client_prompt');
         if ($use_core_ai) {
             try {
                 $builder = wp_ai_client_prompt($user_prompt)
@@ -83,20 +91,18 @@ class MFE_APIClient {
                     if (is_wp_error($result)) {
                         $err_msg = $result->get_error_message();
                         if (strpos($err_msg, 'has not been approved') !== false) {
-                            $connector_url = admin_url('options-general.php?page=connectors');
+                            $connector_url = admin_url('options-connectors.php');
                             $hint = '<strong>Connector Approval Required:</strong> ' . esc_html($err_msg) . '<br><br>'
-                                . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>, click <strong>"Edit"</strong> on the Google connector, check the box for <strong>MetaForge Engine</strong>, and click Save.';
+                                . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>, click <strong>"Edit"</strong> on the provider connector, check the box for <strong>MetaForge Engine</strong>, and click Save.';
                             return new WP_Error('mfe_connector_approval', $hint);
                         }
-                        if ($this->model === 'auto_wp_ai') {
-                            return $result;
-                        }
+                        return $result;
                     }
+                } else {
+                    return new WP_Error('mfe_ai_connectors_error', 'WordPress Core AI Client is not configured. Please configure an AI provider in WordPress under Settings > Connectors, or select a direct provider in MetaForge AI Settings.');
                 }
             } catch (\Throwable $e) {
-                if ($this->model === 'auto_wp_ai') {
-                    return new WP_Error('mfe_wp_ai_error', $e->getMessage());
-                }
+                return new WP_Error('mfe_wp_ai_error', $e->getMessage());
             }
         }
 
