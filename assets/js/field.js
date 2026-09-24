@@ -582,6 +582,7 @@ jQuery(document).ready(function ($) {
         setMfeCollapsedState(newRow, false);
 
         rowsContainer.append(newRow);
+        repeater.find('.mfe-repeater-empty-message').hide();
         reindexRows(repeater);
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [newRow]);
@@ -601,6 +602,9 @@ jQuery(document).ready(function ($) {
         mfeDestroyAllWysiwyg(row);
         row.remove();
         reindexRows(repeater);
+        if (getDirectRows(repeater).length === 0) {
+            repeater.find('.mfe-repeater-empty-message').slideDown(150);
+        }
         setTimeout(function () { if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions(); }, 60);
     });
 

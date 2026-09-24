@@ -3945,61 +3945,104 @@ input.select2-search__field {
 /* Table Header */
 .mfe-repeater-header.mfe-table-header {
     display: flex !important;
-    align-items: center !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
     background: #f8fafc !important;
     border-bottom: 1px solid #cbd5e1 !important;
     padding: 0 !important;
-    min-height: 38px !important;
+    min-height: 40px !important;
     font-size: 11px !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
+    letter-spacing: 0.6px !important;
     color: #475569 !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-table-header .mfe-table-col-drag {
-    width: 54px !important;
-    min-width: 54px !important;
-    flex-shrink: 0 !important;
+    width: 50px !important;
+    min-width: 50px !important;
+    max-width: 50px !important;
+    flex: 0 0 50px !important;
+    border-right: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #94a3b8 !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-table-header .mfe-table-col {
     flex: 1 1 0px !important;
     min-width: 0 !important;
-    padding: 10px 16px !important;
+    padding: 10px 14px !important;
     border-right: 1px solid #e2e8f0 !important;
     box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
     text-align: left !important;
 }
 
 .mfe-table-header .mfe-table-col:last-of-type {
-    border-right: none !important;
+    border-right: 1px solid #e2e8f0 !important;
 }
 
 .mfe-table-header .mfe-table-col-actions {
     width: 72px !important;
     min-width: 72px !important;
-    flex-shrink: 0 !important;
+    max-width: 72px !important;
+    flex: 0 0 72px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 4px !important;
+    box-sizing: border-box !important;
+    padding: 0 4px !important;
+}
+
+.mfe-table-header .mfe-action-btn {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 4px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #64748b !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    transition: all 0.15s ease !important;
+}
+
+.mfe-table-header .mfe-action-btn:hover {
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    border-color: #94a3b8 !important;
 }
 
 /* Table Rows Container */
 .mfe-repeater-rows {
     width: 100% !important;
     box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
 
 .mfe-repeater-row.mfe-repeater-table-row {
     display: flex !important;
+    flex-direction: row !important;
     align-items: stretch !important;
     border-bottom: 1px solid #e2e8f0 !important;
     background: #ffffff !important;
     transition: background 0.15s ease !important;
     margin: 0 !important;
+    padding: 0 !important;
     width: 100% !important;
+    min-height: 52px !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-repeater-row.mfe-repeater-table-row:last-child {
@@ -4007,41 +4050,50 @@ input.select2-search__field {
 }
 
 .mfe-repeater-row.mfe-repeater-table-row:hover {
-    background: #faf5ff !important;
+    background: #f8fafc !important;
 }
 
 /* Drag & Index Cell */
 .mfe-repeater-table-row .mfe-table-cell-drag {
-    width: 54px !important;
-    min-width: 54px !important;
-    flex-shrink: 0 !important;
+    width: 50px !important;
+    min-width: 50px !important;
+    max-width: 50px !important;
+    flex: 0 0 50px !important;
     display: flex !important;
-    flex-direction: row !important;
+    flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: 4px !important;
     background: #f8fafc !important;
     border-right: 1px solid #e2e8f0 !important;
     box-sizing: border-box !important;
-    padding: 0 4px !important;
+    padding: 6px 0 !important;
+    cursor: grab !important;
 }
 
 .mfe-repeater-table-row .mfe-row-drag-handle {
     cursor: grab !important;
     color: #94a3b8 !important;
+    display: inline-block !important;
+    width: 14px !important;
+    height: 16px !important;
+    margin: 0 !important;
 }
 
 .mfe-repeater-table-row .mfe-row-index {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 22px !important;
-    height: 22px !important;
+    min-width: 18px !important;
+    height: 18px !important;
     background: #e2e8f0 !important;
     color: #475569 !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    border-radius: 50% !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    padding: 0 4px !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
 }
 
 /* Row Fields Wrapper & Grid */
@@ -4062,42 +4114,129 @@ input.select2-search__field {
 
 .mfe-repeater-table-row .mfe-table-cell-field {
     flex: 1 1 0px !important;
-    width: 0 !important;
     min-width: 0 !important;
-    padding: 12px 16px !important;
+    padding: 10px 14px !important;
     border-right: 1px solid #e2e8f0 !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
+    position: relative !important;
 }
 
 .mfe-repeater-table-row .mfe-table-cell-field:last-child {
-    border-right: none !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-condition-watcher {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-repeater-table-row .mfe-table-cell-field .mfe-field {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* Hide labels in table cells since column header already shows label */
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-field > label,
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-field-label,
+.mfe-layout-table .mfe-table-cell-field .mfe-field > label,
+.mfe-layout-table .mfe-table-cell-field .mfe-field-label {
+    display: none !important;
+}
+
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-input {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-repeater-table-row .mfe-table-cell-field input[type="text"],
+.mfe-repeater-table-row .mfe-table-cell-field input[type="url"],
+.mfe-repeater-table-row .mfe-table-cell-field input[type="email"],
+.mfe-repeater-table-row .mfe-table-cell-field input[type="number"],
+.mfe-repeater-table-row .mfe-table-cell-field select {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    line-height: 36px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.mfe-repeater-table-row .mfe-table-cell-field input:focus,
+.mfe-repeater-table-row .mfe-table-cell-field select:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15) !important;
+    outline: none !important;
+}
+
+/* Icon picker inside table cell */
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-picker-control {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+}
+
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-preview {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-input {
+    flex: 1 1 0px !important;
+    min-width: 80px !important;
+}
+
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-quick-select {
+    flex: 1 1 0px !important;
+    min-width: 110px !important;
+    max-width: 180px !important;
 }
 
 /* Remove / Action Cell */
 .mfe-repeater-table-row .mfe-table-cell-remove {
     width: 72px !important;
     min-width: 72px !important;
-    flex-shrink: 0 !important;
+    max-width: 72px !important;
+    flex: 0 0 72px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     background: #f8fafc !important;
-    border-left: 1px solid #e2e8f0 !important;
     box-sizing: border-box !important;
+    padding: 0 4px !important;
 }
 
 .mfe-repeater-table-row .mfe-row-actions {
     display: flex !important;
     align-items: center !important;
+    justify-content: center !important;
     gap: 6px !important;
 }
 
@@ -4105,7 +4244,7 @@ input.select2-search__field {
     width: 28px !important;
     height: 28px !important;
     border-radius: 6px !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
     background: #ffffff !important;
     color: #64748b !important;
     display: inline-flex !important;
@@ -4113,6 +4252,14 @@ input.select2-search__field {
     justify-content: center !important;
     cursor: pointer !important;
     transition: all 0.15s ease !important;
+    padding: 0 !important;
+}
+
+.mfe-repeater-table-row .mfe-action-btn .dashicons {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 16px !important;
 }
 
 .mfe-repeater-table-row .mfe-action-btn:hover {
@@ -4131,34 +4278,58 @@ input.select2-search__field {
     color: #6366f1 !important;
 }
 
+/* Empty message when 0 rows */
+.mfe-repeater-empty-message {
+    padding: 24px 16px !important;
+    text-align: center !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-repeater-empty-message .dashicons {
+    color: #94a3b8 !important;
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+}
+
 /* Add Row Button Bar */
 .mfe-add-row-wrap {
     padding: 12px 16px !important;
     background: #f8fafc !important;
-    border-top: 1px solid #cbd5e1 !important;
+    border-top: none !important;
     display: flex !important;
     justify-content: flex-start !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-add-row-btn {
-    background: #6366f1 !important;
+    background: #2563eb !important;
     color: #ffffff !important;
     border: none !important;
     border-radius: 6px !important;
-    padding: 8px 18px !important;
+    padding: 9px 20px !important;
     font-size: 13px !important;
     font-weight: 600 !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
     cursor: pointer !important;
-    box-shadow: 0 1px 2px rgba(99, 102, 241, 0.2) !important;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25) !important;
     transition: all 0.15s ease !important;
 }
 
 .mfe-add-row-btn:hover {
-    background: #4f46e5 !important;
-    box-shadow: 0 2px 5px rgba(99, 102, 241, 0.35) !important;
+    background: #1d4ed8 !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.4) !important;
+    color: #ffffff !important;
 }
 
 /* Block Layout Repeater Enhancements */

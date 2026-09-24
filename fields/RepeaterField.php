@@ -131,9 +131,11 @@ class MFE_RepeaterField extends MFE_Field_Type
         $sub_fields = $field['sub_fields'] ?? [];
         if (!empty($sub_fields)) {
             echo '<div class="mfe-repeater-header mfe-table-header">';
-            echo '<div class="mfe-table-col-drag"></div>';
+            echo '<div class="mfe-table-col-drag" title="Order">#</div>';
             foreach ($sub_fields as $sub_field) {
-                echo '<div class="mfe-table-col">' . esc_html($sub_field['label'] ?? $sub_field['name']) . '</div>';
+                $width = !empty($sub_field['width']) ? intval($sub_field['width']) : 0;
+                $style = $width > 0 ? ' style="width:' . $width . '%;flex:0 0 ' . $width . '%;"' : '';
+                echo '<div class="mfe-table-col"' . $style . '>' . esc_html($sub_field['label'] ?? $sub_field['name']) . '</div>';
             }
             echo '<div class="mfe-table-col-actions">';
             echo '<button type="button" class="mfe-action-btn mfe-expand-all" title="Expand All"><span class="dashicons dashicons-arrow-down-alt2"></span></button>';
@@ -152,6 +154,14 @@ class MFE_RepeaterField extends MFE_Field_Type
         }
         echo '</div>';
 
+        $has_rows = !empty($value) || empty($field['allow_empty']);
+        $empty_style = $has_rows ? ' style="display:none;"' : '';
+        $add_label = !empty($field['label']) ? 'Add ' . $field['label'] : 'Add Row';
+        echo '<div class="mfe-repeater-empty-message"' . $empty_style . '>';
+        echo '<span class="dashicons dashicons-info-outline"></span> ';
+        echo '<span>' . esc_html(sprintf(__('No rows added yet. Click "+ %s" below to add a row.', 'metaforge-engine'), $add_label)) . '</span>';
+        echo '</div>';
+
         ob_start();
         self::render_table_row($field, [], 999, $name_prefix, $repeater_name);
         $template_html = ob_get_clean();
@@ -159,7 +169,6 @@ class MFE_RepeaterField extends MFE_Field_Type
         echo '<div class="mfe-repeater-template mfe-hidden" hidden aria-hidden="true">' . $template_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         echo '<div class="mfe-add-row-wrap mfe-table-add-row-wrap">';
-        $add_label = !empty($field['label']) ? 'Add ' . $field['label'] : 'Add Row';
         echo '<button type="button" class="mfe-add-row-btn mfe-add-row"><span class="dashicons dashicons-plus"></span> ' . esc_html($add_label) . '</button>';
         echo '</div>';
     }
@@ -175,7 +184,7 @@ class MFE_RepeaterField extends MFE_Field_Type
 
         /* Left drag cell */
         echo '<div class="mfe-repeater-row-handle mfe-table-cell-drag">';
-        echo '<span class="mfe-row-drag-handle"></span>';
+        echo '<span class="mfe-row-drag-handle" title="Drag to reorder"></span>';
         echo '<span class="mfe-row-index">' . esc_html($display_num) . '</span>';
         echo '</div>';
 
@@ -183,7 +192,9 @@ class MFE_RepeaterField extends MFE_Field_Type
         echo '<div class="mfe-repeater-row-fields-wrapper">';
         echo '<div class="mfe-repeater-row-fields">';
         foreach ($sub_fields as $sub_field) {
-            echo '<div class="mfe-table-cell-field">';
+            $width = !empty($sub_field['width']) ? intval($sub_field['width']) : 0;
+            $style = $width > 0 ? ' style="width:' . $width . '%;flex:0 0 ' . $width . '%;"' : '';
+            echo '<div class="mfe-table-cell-field"' . $style . '>';
             MFE_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
             echo '</div>';
         }

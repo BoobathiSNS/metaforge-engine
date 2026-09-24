@@ -200,7 +200,9 @@ class MFE_Loader
                 'admin_page_mfe_white_label',
                 'admin_page_mfe-pro-license',
             ], true);
-        $is_options_page = (strpos($hook, 'metaforge_page_mfe_opts_') !== false);
+        $is_options_page = (strpos($hook, 'mfe_opts_') !== false) 
+            || (strpos($hook, '_page_mfe_opts_') !== false) 
+            || (strpos($page, 'mfe_opts_') !== false);
         $is_post = in_array($hook, ['post.php', 'post-new.php'], true);
         $is_term = in_array($hook, ['term.php', 'edit-tags.php'], true);
         $is_user = in_array($hook, ['profile.php', 'user-edit.php'], true);

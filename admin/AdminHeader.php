@@ -53,6 +53,9 @@ class MFE_AdminHeader
                                 <span class="mfe-brand-pro-pill">PRO</span>
                             <?php endif; ?>
                         </div>
+                        <?php if (!empty($wl_settings['brand_name']) || !empty($custom_brand_name)): ?>
+                            <span class="mfe-header-brand-title"><?php echo esc_html($brand_display_name); ?></span>
+                        <?php endif; ?>
                     </a>
 
                     <!-- Navigation Tabs -->
