@@ -41,18 +41,23 @@ class MFE_APIClient {
     }
 
     public function is_ready() {
-        if ($this->model === 'auto_wp_ai') {
-            if (function_exists('wp_ai_client_prompt')) {
-                try {
-                    $builder = wp_ai_client_prompt('test');
-                    return is_object($builder) && method_exists($builder, 'is_supported_for_text_generation') && $builder->is_supported_for_text_generation();
-                } catch (\Throwable $t) {
-                    return false;
-                }
-            }
-            return false;
+        $decrypted_key = trim(self::decrypt_key($this->api_key));
+        if (!empty($decrypted_key)) {
+            return true;
         }
-        return !empty($this->api_key);
+
+        if (function_exists('wp_ai_client_prompt')) {
+            try {
+                $builder = wp_ai_client_prompt('test');
+                if (is_object($builder) && method_exists($builder, 'is_supported_for_text_generation')) {
+                    return (bool) $builder->is_supported_for_text_generation();
+                }
+            } catch (\Throwable $t) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     public function get_model() {
@@ -65,25 +70,53 @@ class MFE_APIClient {
     ];
 
     public function generate($system_prompt, $user_prompt, $json_mode = false) {
+        $decrypted_key = trim(self::decrypt_key($this->api_key));
+        $has_direct_key = !empty($decrypted_key);
+        $is_core_ai_available = function_exists('wp_ai_client_prompt');
+
         // ── Primary Layer: Official WordPress 7.0+ Core AI Client ───────────────
-        // Used only when 'auto_wp_ai' is explicitly selected to leverage centralized credentials
-        // configured under Settings > Connectors.
-        $use_core_ai = ($this->model === 'auto_wp_ai') && function_exists('wp_ai_client_prompt');
+        // Used when 'auto_wp_ai' is selected OR when no direct API key is entered
+        // but an active AI provider (like Google Gemini) is connected via Settings > Connectors.
+        $use_core_ai = $is_core_ai_available && ($this->model === 'auto_wp_ai' || !$has_direct_key);
+
         if ($use_core_ai) {
             try {
                 $builder = wp_ai_client_prompt($user_prompt)
                     ->using_system_instruction($system_prompt)
                     ->using_temperature(0.7);
 
-                if (!empty($this->model) && $this->model !== 'auto_wp_ai') {
-                    $builder->using_model_preference($this->model);
-                }
-
                 if ($json_mode) {
                     $builder->as_json_response();
                 }
 
-                if ($builder->is_supported_for_text_generation()) {
+                $pref_model = (!empty($this->model) && $this->model !== 'auto_wp_ai') ? $this->model : '';
+                if ($pref_model === 'gemini-3.5-flash-lite' || $pref_model === 'gemini-3.6-flash') {
+                    $pref_model = 'gemini-2.0-flash';
+                }
+
+                $supported = false;
+                if (!empty($pref_model)) {
+                    try {
+                        $builder_with_pref = clone $builder;
+                        $builder_with_pref->using_model_preference($pref_model);
+                        if (method_exists($builder_with_pref, 'is_supported_for_text_generation') && $builder_with_pref->is_supported_for_text_generation()) {
+                            $builder = $builder_with_pref;
+                            $supported = true;
+                        }
+                    } catch (\Throwable $t) {
+                        $supported = false;
+                    }
+                }
+
+                if (!$supported) {
+                    try {
+                        $supported = method_exists($builder, 'is_supported_for_text_generation') && $builder->is_supported_for_text_generation();
+                    } catch (\Throwable $t) {
+                        $supported = false;
+                    }
+                }
+
+                if ($supported) {
                     $result = $builder->generate_text();
                     if (!is_wp_error($result) && !empty($result)) {
                         return is_string($result) ? $result : wp_json_encode($result);
@@ -96,20 +129,27 @@ class MFE_APIClient {
                                 . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>, click <strong>"Edit"</strong> on the provider connector, check the box for <strong>MetaForge Engine</strong>, and click Save.';
                             return new WP_Error('mfe_connector_approval', $hint);
                         }
-                        return $result;
+                        if (!$has_direct_key) {
+                            return $result;
+                        }
                     }
-                } else {
-                    return new WP_Error('mfe_ai_connectors_error', 'WordPress Core AI Client is not configured. Please configure an AI provider in WordPress under Settings > Connectors, or select a direct provider in MetaForge AI Settings.');
+                } elseif (!$has_direct_key) {
+                    return new WP_Error(
+                        'mfe_ai_connectors_error',
+                        'WordPress Core AI Client is not configured or not supported for text generation. Please configure an AI provider in WordPress under Settings > Connectors, or enter a direct API key in MetaForge AI Settings.'
+                    );
                 }
             } catch (\Throwable $e) {
-                return new WP_Error('mfe_wp_ai_error', $e->getMessage());
+                if (!$has_direct_key) {
+                    return new WP_Error('mfe_wp_ai_error', $e->getMessage());
+                }
             }
         }
 
         // ── Secondary Layer: Direct Provider Integration (Fallback / WP < 7.0) ──
-        // Required for backwards compatibility with WordPress 6.x and user-supplied API keys.
+        // Required for backwards compatibility with user-supplied API keys.
         if (!$this->is_ready()) {
-            return new WP_Error('mfe_ai_error', 'API Key not configured in MetaForge AI Settings.');
+            return new WP_Error('mfe_ai_error', 'API Key not configured in MetaForge AI Settings, and no active WordPress AI Connector is available.');
         }
 
         $model = strtolower($this->model);
@@ -117,7 +157,6 @@ class MFE_APIClient {
             return new WP_Error('mfe_ai_connectors_error', 'WordPress Core AI Client is not configured. Please configure an AI provider in WordPress under Settings > Connectors, or select a direct provider in MetaForge AI Settings.');
         }
 
-        $decrypted_key = trim(self::decrypt_key($this->api_key));
         $is_groq_key   = (strpos($decrypted_key, 'gsk_') === 0);
         $is_gemini_key = (strpos($decrypted_key, 'AIzaSy') === 0 || strpos($decrypted_key, 'AQ.') === 0);
         $is_claude_key = (strpos($decrypted_key, 'sk-ant-') === 0);
@@ -500,23 +539,23 @@ class MFE_APIClient {
     // ── Google Gemini API (SECURE HEADER AUTH) ──────────────────────────────
     private function call_gemini($system_prompt, $user_prompt, $json_mode) {
         $model_map = [
-            'gemini-3.5-flash-lite' => 'gemini-3.5-flash-lite',
-            'gemini-3.6-flash'      => 'gemini-3.5-flash-lite', // fallback to active 3.5-flash-lite (avoids 60s timeout)
-            'gemini-2.5-flash'      => 'gemini-3.5-flash-lite', // decommissioned for new users -> auto-upgrade to 3.5-flash-lite
-            'gemini-2.0-flash'      => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
-            'gemini-2.0-flash-lite' => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
-            'gemini-1.5-flash'      => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
-            'gemini-1.5-pro'        => 'gemini-3.5-flash-lite', // auto-upgrade to 3.5-flash-lite
+            'gemini-3.5-flash-lite' => 'gemini-2.0-flash',
+            'gemini-3.6-flash'      => 'gemini-2.0-flash',
+            'gemini-2.5-flash'      => 'gemini-2.5-flash',
+            'gemini-2.0-flash'      => 'gemini-2.0-flash',
+            'gemini-2.0-flash-lite' => 'gemini-2.0-flash-lite',
+            'gemini-1.5-flash'      => 'gemini-1.5-flash',
+            'gemini-1.5-pro'        => 'gemini-1.5-pro',
         ];
-        $model_name = $model_map[$this->model] ?? 'gemini-3.5-flash-lite';
+        $model_name = $model_map[$this->model] ?? 'gemini-2.0-flash';
         if (empty($model_name) || strpos($model_name, 'gemini') === false) {
-            $model_name = 'gemini-3.5-flash-lite';
+            $model_name = 'gemini-2.0-flash';
         }
         $model_name = str_replace('models/', '', $model_name);
         $decrypted_key = trim(self::decrypt_key($this->api_key));
 
         if (empty($decrypted_key)) {
-            return new WP_Error('mfe_gemini_no_key', 'Google Gemini API key is missing. Please enter your API key in MetaForge AI Settings.');
+            return new WP_Error('mfe_gemini_no_key', 'Google Gemini API key is missing. Please enter your API key in MetaForge AI Settings or use Settings > Connectors.');
         }
 
         // Pass API key via URL query parameter (standard REST API) and x-goog-api-key header

@@ -39,9 +39,10 @@ class MFE_AISettings
         $test_key = sanitize_text_field(wp_unslash($_POST['api_key'] ?? ''));
         $test_model = sanitize_text_field(wp_unslash($_POST['model'] ?? ''));
 
-        $is_wp_ai = function_exists('wp_ai_client_prompt');
+        $is_connector_connected = self::is_wp_ai_connector_connected();
+
         if ($test_model === 'auto_wp_ai') {
-            if (!$is_wp_ai || !self::is_wp_ai_connector_connected()) {
+            if (!$is_connector_connected) {
                 wp_send_json_error([
                     'message' => 'WordPress AI Connector has no active provider connected. Please install/connect a provider under Settings > Connectors, or select a direct AI model from the dropdown.'
                 ]);
@@ -53,8 +54,10 @@ class MFE_AISettings
             $saved_settings = get_option('mfe_ai_settings', []);
             if (!empty($saved_settings['api_key'])) {
                 $test_key = $saved_settings['api_key'];
-            } elseif ($test_model !== 'auto_wp_ai') {
-                wp_send_json_error(['message' => 'Please enter an API key to test.']);
+            } elseif ($is_connector_connected) {
+                $test_key = 'wp_ai_core';
+            } else {
+                wp_send_json_error(['message' => 'Please enter an API key to test, or connect an AI provider under Settings > Connectors.']);
             }
         }
 
@@ -62,20 +65,23 @@ class MFE_AISettings
         $trimmed_key = trim($clean_test_key);
         $model_lower = strtolower($test_model);
 
-        if (strpos($trimmed_key, 'gsk_') === 0 && strpos($model_lower, 'llama') === false && strpos($model_lower, 'distill') === false && strpos($model_lower, 'qwen') === false && strpos($model_lower, 'gpt-oss') === false && strpos($model_lower, 'groq') === false) {
-            wp_send_json_error(['message' => 'This key starts with "gsk_", which is a Groq API key. Please select a Groq model from the dropdown.']);
-        }
-        if ((strpos($trimmed_key, 'AIzaSy') === 0 || strpos($trimmed_key, 'AQ.') === 0) && strpos($model_lower, 'gemini') === false) {
-            wp_send_json_error(['message' => 'This key is a Google Gemini API key. Please select a Google Gemini model (e.g. Gemini 3.5 Flash Lite) from the dropdown.']);
-        }
-        if (strpos($trimmed_key, 'sk-ant-') === 0 && strpos($model_lower, 'claude') === false) {
-            wp_send_json_error(['message' => 'This key starts with "sk-ant-", which is an Anthropic Claude API key. Please select a Claude model from the dropdown.']);
-        }
-        if (strpos($trimmed_key, 'sk-or-v1-') === 0 && strpos($model_lower, 'openrouter') === false) {
-            wp_send_json_error(['message' => 'This key starts with "sk-or-v1-", which is an OpenRouter key. Please select OpenRouter from the dropdown.']);
-        }
-        if (strpos($trimmed_key, 'sk-proj-') === 0 && strpos($model_lower, 'gpt') === false && strpos($model_lower, 'o1') === false && strpos($model_lower, 'o3') === false) {
-            wp_send_json_error(['message' => 'This key starts with "sk-proj-", which is an OpenAI key. Please select an OpenAI model (e.g. GPT-4o Mini) from the dropdown.']);
+        // Only validate key prefixes if not testing through WordPress Core AI Client
+        if ($clean_test_key !== 'wp_ai_core') {
+            if (strpos($trimmed_key, 'gsk_') === 0 && strpos($model_lower, 'llama') === false && strpos($model_lower, 'distill') === false && strpos($model_lower, 'qwen') === false && strpos($model_lower, 'gpt-oss') === false && strpos($model_lower, 'groq') === false) {
+                wp_send_json_error(['message' => 'This key starts with "gsk_", which is a Groq API key. Please select a Groq model from the dropdown.']);
+            }
+            if ((strpos($trimmed_key, 'AIzaSy') === 0 || strpos($trimmed_key, 'AQ.') === 0) && strpos($model_lower, 'gemini') === false) {
+                wp_send_json_error(['message' => 'This key is a Google Gemini API key. Please select a Google Gemini model from the dropdown.']);
+            }
+            if (strpos($trimmed_key, 'sk-ant-') === 0 && strpos($model_lower, 'claude') === false) {
+                wp_send_json_error(['message' => 'This key starts with "sk-ant-", which is an Anthropic Claude API key. Please select a Claude model from the dropdown.']);
+            }
+            if (strpos($trimmed_key, 'sk-or-v1-') === 0 && strpos($model_lower, 'openrouter') === false) {
+                wp_send_json_error(['message' => 'This key starts with "sk-or-v1-", which is an OpenRouter key. Please select OpenRouter from the dropdown.']);
+            }
+            if (strpos($trimmed_key, 'sk-proj-') === 0 && strpos($model_lower, 'gpt') === false && strpos($model_lower, 'o1') === false && strpos($model_lower, 'o3') === false) {
+                wp_send_json_error(['message' => 'This key starts with "sk-proj-", which is an OpenAI key. Please select an OpenAI model (e.g. GPT-4o Mini) from the dropdown.']);
+            }
         }
 
         // Temporarily override the saved options so the client uses the unsaved ones
@@ -127,18 +133,14 @@ class MFE_AISettings
     public function sanitize_settings($input)
     {
         $sanitized = [];
-        $model = isset($input['model']) ? sanitize_text_field($input['model']) : 'gemini-3.5-flash-lite';
+        $model = isset($input['model']) ? sanitize_text_field($input['model']) : 'gemini-2.0-flash';
         $sanitized['model'] = $model;
 
-        // If using WordPress Core AI Connector, do NOT accept or store manual API keys
-        if ($model === 'auto_wp_ai') {
-            $sanitized['api_key'] = '';
-            add_settings_error('mfe_ai_messages', 'mfe_connector_auto', __('WordPress AI Connector is active. Centralized credentials from Settings > Connectors are used automatically. Manual API key was not accepted.', 'metaforge-engine'), 'updated');
+        if (isset($input['api_key'])) {
+            $raw_key = sanitize_text_field($input['api_key']);
+            $sanitized['api_key'] = !empty($raw_key) && class_exists('MFE_APIClient') ? MFE_APIClient::encrypt_key($raw_key) : $raw_key;
         } else {
-            if (isset($input['api_key'])) {
-                $raw_key = sanitize_text_field($input['api_key']);
-                $sanitized['api_key'] = class_exists('MFE_APIClient') ? MFE_APIClient::encrypt_key($raw_key) : $raw_key;
-            }
+            $sanitized['api_key'] = '';
         }
         $sanitized['detect_layout'] = isset($input['detect_layout']) ? '1' : '0';
         $sanitized['generate_schema'] = isset($input['generate_schema']) ? '1' : '0';
@@ -226,13 +228,13 @@ class MFE_AISettings
                                         <?php if ($is_wp_ai): ?>
                                             <div id="mfe-wp-connector-notice" class="mfe-connector-connected-box"
                                                 data-connected="<?php echo $connector_connected ? '1' : '0'; ?>"
-                                                style="margin-bottom: 14px; <?php echo $is_connector_selected ? 'display:flex;' : 'display:none;'; ?> align-items: flex-start; gap: 10px; border-radius: 6px; padding: 12px 16px; <?php echo $connector_connected ? 'background: #ecfdf5; border: 1px solid #6ee7b7; border-left: 4px solid #10b981;' : 'background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;'; ?>">
+                                                style="margin-bottom: 14px; <?php echo ($is_connector_selected || (!$has_key && $connector_connected)) ? 'display:flex;' : 'display:none;'; ?> align-items: flex-start; gap: 10px; border-radius: 6px; padding: 12px 16px; <?php echo $connector_connected ? 'background: #ecfdf5; border: 1px solid #6ee7b7; border-left: 4px solid #10b981;' : 'background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;'; ?>">
                                                 <?php if ($connector_connected): ?>
                                                     <span class="dashicons dashicons-yes-alt" style="color: #059669; font-size: 20px; line-height: 1.2; margin-top: 1px;"></span>
                                                     <div>
                                                         <strong style="color: #065f46; font-size: 13px;"><?php esc_html_e('Connected via WordPress AI Connector', 'metaforge-engine'); ?></strong>
                                                         <p style="margin: 4px 0 0; color: #047857; font-size: 12px; line-height: 1.4;">
-                                                            <?php esc_html_e('Your site uses centralized AI credentials configured in Settings > Connectors. Direct API key input is disabled and not needed.', 'metaforge-engine'); ?>
+                                                            <?php esc_html_e('Your site uses centralized AI credentials configured in Settings > Connectors. When no direct API key is entered, MetaForge automatically uses your connected AI provider.', 'metaforge-engine'); ?>
                                                             <a href="<?php echo esc_url(admin_url('options-connectors.php')); ?>" target="_blank" style="color: #065f46; font-weight: 600; text-decoration: underline; margin-left: 4px;">
                                                                 <?php esc_html_e('Settings > Connectors &rarr;', 'metaforge-engine'); ?>
                                                             </a>
@@ -247,7 +249,7 @@ class MFE_AISettings
                                                             <a href="<?php echo esc_url(admin_url('options-connectors.php')); ?>" target="_blank" style="color: #92400e; font-weight: 600; text-decoration: underline; margin-left: 4px;">
                                                                 <?php esc_html_e('Connect a provider in Settings > Connectors &rarr;', 'metaforge-engine'); ?>
                                                             </a>
-                                                            <?php esc_html_e('or select a direct AI model below.', 'metaforge-engine'); ?>
+                                                            <?php esc_html_e('or enter a direct API key below.', 'metaforge-engine'); ?>
                                                         </p>
                                                     </div>
                                                 <?php endif; ?>
@@ -339,8 +341,10 @@ class MFE_AISettings
                                             <optgroup label="— Google Gemini">
                                                 <option value="gemini-3.5-flash-lite" <?php selected($options['model'], 'gemini-3.5-flash-lite'); ?>>Gemini 3.5 Flash Lite (Fast &amp; Free Tier -
                                                     Recommended ⚡)</option>
-                                                <option value="gemini-2.0-flash" <?php selected($options['model'], 'gemini-2.0-flash'); ?>>Gemini 2.0 Flash</option>
-                                                <option value="gemini-2.0-flash-lite" <?php selected($options['model'], 'gemini-2.0-flash-lite'); ?>>Gemini 2.0 Flash Lite</option>
+                                                <option value="gemini-2.0-flash" <?php selected($options['model'], 'gemini-2.0-flash'); ?>>Gemini 2.0 Flash (Recommended ⚡)</option>
+                                                <option value="gemini-2.5-flash" <?php selected($options['model'], 'gemini-2.5-flash'); ?>>Gemini 2.5 Flash</option>
+                                                <option value="gemini-1.5-flash" <?php selected($options['model'], 'gemini-1.5-flash'); ?>>Gemini 1.5 Flash (Fast)</option>
+                                                <option value="gemini-1.5-pro" <?php selected($options['model'], 'gemini-1.5-pro'); ?>>Gemini 1.5 Pro</option>
                                             </optgroup>
                                             <optgroup label="— OpenAI">
                                                 <option value="gpt-4o-mini" <?php selected($options['model'], 'gpt-4o-mini'); ?>>GPT-4o Mini (Fast &amp; Cost-effective)</option>

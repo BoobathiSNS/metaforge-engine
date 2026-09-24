@@ -1957,7 +1957,9 @@ jQuery(document).ready(function ($) {
         var selectedModel = $select.val();
         var isConnector = (selectedModel === 'auto_wp_ai');
         var $connectorBox = $('#mfe-wp-connector-notice');
+        var isConnected = ($connectorBox.attr('data-connected') === '1');
         var $apiKeyInput = $('#mfe-ai-api-key');
+        var hasDirectKey = $apiKeyInput.val() && $apiKeyInput.val().trim().length > 0;
         var $editBtn = $('.mfe-edit-api-btn');
         var $testBtn = $('.mfe-ai-test-btn');
 
@@ -1969,8 +1971,18 @@ jQuery(document).ready(function ($) {
             }).attr('placeholder', 'WordPress AI Connector mode (Direct key disabled)');
             $editBtn.hide();
             $testBtn.show().text('Test Connector');
+        } else if (isConnected && !hasDirectKey) {
+            $connectorBox.slideDown(200);
+            $apiKeyInput.prop('disabled', false).css({
+                'cursor': '',
+                'background': '#fff'
+            }).attr('placeholder', 'Optional: Direct API key (Defaults to WordPress Connector)');
+            $editBtn.hide();
+            $testBtn.show().text('Test Connection');
         } else {
-            $connectorBox.slideUp(200);
+            if (!isConnected) {
+                $connectorBox.slideUp(200);
+            }
             $apiKeyInput.prop('disabled', false).css({
                 'cursor': ''
             }).attr('placeholder', 'Enter your API key');
@@ -1995,9 +2007,10 @@ jQuery(document).ready(function ($) {
         var resultDiv = $('#mfe-ai-test-result');
         var apiKey = $('#mfe-ai-api-key').val() ? $('#mfe-ai-api-key').val().trim() : '';
         var model = $('#mfe-ai-model-select').val();
+        var isConnected = ($('#mfe-wp-connector-notice').attr('data-connected') === '1');
 
-        if (!apiKey && model !== 'auto_wp_ai') {
-            resultDiv.html('<span style="color: #d63638;">Please enter an API key to test.</span>').show();
+        if (!apiKey && model !== 'auto_wp_ai' && !isConnected) {
+            resultDiv.html('<span style="color: #d63638;">Please enter an API key to test, or connect an AI provider under Settings > Connectors.</span>').show();
             return;
         }
 
