@@ -16,14 +16,7 @@ class MFE_AISettings
     public static function is_wp_ai_connector_connected()
     {
         if (function_exists('wp_ai_client_prompt')) {
-            try {
-                $prompt = wp_ai_client_prompt('test');
-                if (is_object($prompt) && method_exists($prompt, 'is_supported_for_text_generation')) {
-                    return (bool) $prompt->is_supported_for_text_generation();
-                }
-            } catch (\Throwable $t) {
-                return false;
-            }
+            return true;
         }
         return false;
     }
@@ -85,9 +78,10 @@ class MFE_AISettings
         }
 
         // Temporarily override the saved options so the client uses the unsaved ones
-        add_filter('pre_option_mfe_ai_settings', function () use ($clean_test_key, $test_model) {
+        $filter_key = ($clean_test_key === 'wp_ai_core') ? '' : $clean_test_key;
+        add_filter('pre_option_mfe_ai_settings', function () use ($filter_key, $test_model) {
             return [
-                'api_key' => $clean_test_key,
+                'api_key' => $filter_key,
                 'model' => $test_model
             ];
         });
@@ -172,7 +166,7 @@ class MFE_AISettings
         <div class="wrap mfe-wrap">
             <?php MFE_AdminHeader::render_top_bar('ai_settings'); ?>
             <?php
-            $docs_link = '<a href="https://github.com/BoobathiSNS/metaforge-engine#readme" target="_blank" class="mfe-btn-secondary"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
+            $docs_link = '<a href="https://github.com/BoobathiSNS/metaforge-engine/tree/dev" target="_blank" class="mfe-btn-secondary"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
             MFE_AdminHeader::render_sub_header('AI Settings', '', $docs_link);
             ?>
 

@@ -42,19 +42,12 @@ class MFE_APIClient {
 
     public function is_ready() {
         $decrypted_key = trim(self::decrypt_key($this->api_key));
-        if (!empty($decrypted_key)) {
+        if (!empty($decrypted_key) && $decrypted_key !== 'wp_ai_core') {
             return true;
         }
 
         if (function_exists('wp_ai_client_prompt')) {
-            try {
-                $builder = wp_ai_client_prompt('test');
-                if (is_object($builder) && method_exists($builder, 'is_supported_for_text_generation')) {
-                    return (bool) $builder->is_supported_for_text_generation();
-                }
-            } catch (\Throwable $t) {
-                return false;
-            }
+            return true;
         }
 
         return false;
@@ -71,7 +64,7 @@ class MFE_APIClient {
 
     public function generate($system_prompt, $user_prompt, $json_mode = false) {
         $decrypted_key = trim(self::decrypt_key($this->api_key));
-        $has_direct_key = !empty($decrypted_key);
+        $has_direct_key = !empty($decrypted_key) && $decrypted_key !== 'wp_ai_core';
         $is_core_ai_available = function_exists('wp_ai_client_prompt');
 
         // ── Primary Layer: Official WordPress 7.0+ Core AI Client ───────────────
@@ -94,50 +87,47 @@ class MFE_APIClient {
                     $pref_model = 'gemini-2.0-flash';
                 }
 
-                $supported = false;
+                $target_builder = $builder;
                 if (!empty($pref_model)) {
                     try {
                         $builder_with_pref = clone $builder;
                         $builder_with_pref->using_model_preference($pref_model);
-                        if (method_exists($builder_with_pref, 'is_supported_for_text_generation') && $builder_with_pref->is_supported_for_text_generation()) {
-                            $builder = $builder_with_pref;
-                            $supported = true;
-                        }
+                        $target_builder = $builder_with_pref;
                     } catch (\Throwable $t) {
-                        $supported = false;
+                        $target_builder = $builder;
                     }
                 }
 
-                if (!$supported) {
+                $result = $target_builder->generate_text();
+
+                // If error with preferred model, try base builder without model preference as fallback
+                if (is_wp_error($result) && $target_builder !== $builder) {
                     try {
-                        $supported = method_exists($builder, 'is_supported_for_text_generation') && $builder->is_supported_for_text_generation();
+                        $fallback_result = $builder->generate_text();
+                        if (!is_wp_error($fallback_result) && !empty($fallback_result)) {
+                            $result = $fallback_result;
+                        }
                     } catch (\Throwable $t) {
-                        $supported = false;
+                        // Keep original error
                     }
                 }
 
-                if ($supported) {
-                    $result = $builder->generate_text();
-                    if (!is_wp_error($result) && !empty($result)) {
-                        return is_string($result) ? $result : wp_json_encode($result);
+                if (!is_wp_error($result) && !empty($result)) {
+                    return is_string($result) ? $result : wp_json_encode($result);
+                }
+
+                if (is_wp_error($result)) {
+                    $err_msg = $result->get_error_message();
+                    if (stripos($err_msg, 'approved') !== false || stripos($err_msg, 'approval') !== false) {
+                        $connector_url = admin_url('options-connectors.php');
+                        $approval_url  = admin_url('tools.php?page=ai-connector-approval');
+                        $hint = '<strong>Connector Approval Required:</strong> ' . esc_html($err_msg) . '<br><br>'
+                            . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($approval_url) . '" target="_blank">Tools &gt; AI Connector Approval</a> (or <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>), approve <strong>MetaForge Engine</strong> for your connected provider, and try again.';
+                        return new WP_Error('mfe_connector_approval', $hint);
                     }
-                    if (is_wp_error($result)) {
-                        $err_msg = $result->get_error_message();
-                        if (strpos($err_msg, 'has not been approved') !== false) {
-                            $connector_url = admin_url('options-connectors.php');
-                            $hint = '<strong>Connector Approval Required:</strong> ' . esc_html($err_msg) . '<br><br>'
-                                . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>, click <strong>"Edit"</strong> on the provider connector, check the box for <strong>MetaForge Engine</strong>, and click Save.';
-                            return new WP_Error('mfe_connector_approval', $hint);
-                        }
-                        if (!$has_direct_key) {
-                            return $result;
-                        }
+                    if (!$has_direct_key) {
+                        return $result;
                     }
-                } elseif (!$has_direct_key) {
-                    return new WP_Error(
-                        'mfe_ai_connectors_error',
-                        'WordPress Core AI Client is not configured or not supported for text generation. Please configure an AI provider in WordPress under Settings > Connectors, or enter a direct API key in MetaForge AI Settings.'
-                    );
                 }
             } catch (\Throwable $e) {
                 if (!$has_direct_key) {
@@ -148,8 +138,8 @@ class MFE_APIClient {
 
         // ── Secondary Layer: Direct Provider Integration (Fallback / WP < 7.0) ──
         // Required for backwards compatibility with user-supplied API keys.
-        if (!$this->is_ready()) {
-            return new WP_Error('mfe_ai_error', 'API Key not configured in MetaForge AI Settings, and no active WordPress AI Connector is available.');
+        if (!$has_direct_key) {
+            return new WP_Error('mfe_ai_error', 'API Key not configured in MetaForge AI Settings. Please enter an API key under MetaForge -> AI Settings or connect an AI provider under Settings -> Connectors.');
         }
 
         $model = strtolower($this->model);
