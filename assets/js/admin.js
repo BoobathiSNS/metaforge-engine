@@ -136,7 +136,7 @@ jQuery(document).ready(function ($) {
                 '<p id="mfe-confirm-text" style="margin:0; color:#475569; font-size:14px; line-height:1.55; white-space:pre-line; text-align:center;"></p>' +
                 '<input type="text" id="mfe-confirm-input" style="display:none; width:100%; margin-top:16px; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:6px; font-size:14px; box-sizing:border-box; outline:none;">' +
                 '</div>' +
-                '<div class="mfe-confirm-footer" style="background:#f8fafc; padding:14px 24px; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #e2e8f0;">' +
+                '<div class="mfe-confirm-footer" style="background:#f8fafc; padding:14px 24px; display:flex; justify-content:center; align-items:center; gap:12px; border-top:1px solid #e2e8f0;">' +
                 '<button id="mfe-confirm-cancel" type="button" style="background:#fff; border:1px solid #cbd5e1; color:#475569; padding:8px 18px; border-radius:6px; cursor:pointer; font-size:13.5px; font-weight:600;">Cancel</button>' +
                 '<button id="mfe-confirm-ok" type="button" style="padding:8px 20px; border-radius:6px; cursor:pointer; font-size:13.5px; font-weight:600; border:none; color:#fff;"></button>' +
                 '</div>' +
@@ -1950,14 +1950,52 @@ jQuery(document).ready(function ($) {
         }
     });
 
+    // Toggle WordPress Connector UI vs Direct API Key
+    function updateConnectorUiState() {
+        var $select = $('#mfe-ai-model-select');
+        if (!$select.length) return;
+        var selectedModel = $select.val();
+        var isConnector = (selectedModel === 'auto_wp_ai');
+        var $connectorBox = $('#mfe-wp-connector-notice');
+        var $apiKeyInput = $('#mfe-ai-api-key');
+        var $editBtn = $('.mfe-edit-api-btn');
+        var $testBtn = $('.mfe-ai-test-btn');
+
+        if (isConnector) {
+            $connectorBox.slideDown(200);
+            $apiKeyInput.prop('disabled', true).css({
+                'background': '#f1f5f9',
+                'cursor': 'not-allowed'
+            }).attr('placeholder', 'Already connected on connector WordPress AI (Direct key disabled)');
+            $editBtn.hide();
+            $testBtn.show().text('Test Connector');
+        } else {
+            $connectorBox.slideUp(200);
+            $apiKeyInput.prop('disabled', false).css({
+                'cursor': ''
+            }).attr('placeholder', '');
+            if ($apiKeyInput.hasClass('is-configured') && $apiKeyInput.attr('readonly')) {
+                $apiKeyInput.css('background', '');
+                $editBtn.show();
+                $testBtn.hide().text('Test Connection');
+            } else {
+                $apiKeyInput.css('background', '#fff');
+                $editBtn.hide();
+                $testBtn.show().text('Test Connection');
+            }
+        }
+    }
+
+    $(document).on('change', '#mfe-ai-model-select', updateConnectorUiState);
+
     $(document).on('click', '.mfe-ai-test-btn', function (e) {
         e.preventDefault();
         var btn = $(this);
         var resultDiv = $('#mfe-ai-test-result');
-        var apiKey = $('#mfe-ai-api-key').val().trim();
+        var apiKey = $('#mfe-ai-api-key').val() ? $('#mfe-ai-api-key').val().trim() : '';
         var model = $('#mfe-ai-model-select').val();
 
-        if (!apiKey) {
+        if (!apiKey && model !== 'auto_wp_ai') {
             resultDiv.html('<span style="color: #d63638;">Please enter an API key to test.</span>').show();
             return;
         }
@@ -1975,7 +2013,7 @@ jQuery(document).ready(function ($) {
                 model: model
             },
             success: function (res) {
-                btn.attr('disabled', false).html('Test Connection');
+                btn.attr('disabled', false).html(model === 'auto_wp_ai' ? 'Test Connector' : 'Test Connection');
 
                 if (res.success) {
                     resultDiv.css({

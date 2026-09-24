@@ -28,7 +28,10 @@ class MFE_AdminHeader
             <div class="mfe-nav-header-inner">
                 <div class="mfe-nav-header-left">
                     <?php
-                    if ($is_pro) {
+                    $wl_settings = get_option('mfe_pro_white_label_settings', []);
+                    if (!empty($wl_settings['logo_url'])) {
+                        $header_icon_url = esc_url($wl_settings['logo_url']);
+                    } elseif ($is_pro) {
                         $header_icon_url = (defined('MFE_PRO_URL') && file_exists(MFE_PRO_PATH . 'assets/images/icon-pro.png'))
                             ? MFE_PRO_URL . 'assets/images/icon-pro.png'
                             : MFE_URL . 'assets/images/icon-pro.png';
@@ -36,11 +39,17 @@ class MFE_AdminHeader
                         $header_icon_url = MFE_URL . 'assets/images/icon.png';
                     }
                     ?>
+                    <?php
+                    $custom_brand_name = get_option('mfe_pro_custom_brand_name', '');
+                    $brand_display_name = !empty($wl_settings['brand_name']) 
+                        ? esc_attr($wl_settings['brand_name']) 
+                        : (!empty($custom_brand_name) ? esc_attr($custom_brand_name) : ($is_pro ? 'MetaForge Pro' : 'MetaForge Engine'));
+                    ?>
                     <!-- Brand Logo -->
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge')); ?>" class="mfe-header-brand" title="<?php echo $is_pro ? 'MetaForge Pro' : 'MetaForge Engine'; ?>">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge')); ?>" class="mfe-header-brand" title="<?php echo $brand_display_name; ?>">
                         <div class="mfe-brand-logo-wrap">
-                            <img src="<?php echo esc_url($header_icon_url); ?>" alt="<?php echo $is_pro ? 'MetaForge Pro' : 'MetaForge'; ?>" class="mfe-brand-logo-img">
-                            <?php if ($is_pro): ?>
+                            <img src="<?php echo esc_url($header_icon_url); ?>" alt="<?php echo $brand_display_name; ?>" class="mfe-brand-logo-img">
+                            <?php if ($is_pro && empty($wl_settings['hide_pro_badge'])): ?>
                                 <span class="mfe-brand-pro-pill">PRO</span>
                             <?php endif; ?>
                         </div>
@@ -71,7 +80,7 @@ class MFE_AdminHeader
 
                         <!-- More / Further Dropdown -->
                         <div class="mfe-main-nav-dropdown">
-                            <button type="button" class="mfe-main-nav-item mfe-dropdown-toggle <?php echo in_array($active_tab, ['options_pages', 'post_order', 'taxonomy_order', 'tools', 'ai_settings'], true) ? 'is-active' : ''; ?>" aria-expanded="false">
+                            <button type="button" class="mfe-main-nav-item mfe-dropdown-toggle <?php echo in_array($active_tab, ['options_pages', 'post_order', 'taxonomy_order', 'tools', 'ai_settings', 'white_label', 'license'], true) ? 'is-active' : ''; ?>" aria-expanded="false">
                                 <span class="dashicons dashicons-grid-view"></span>
                                 <span class="mfe-main-nav-text">Further</span>
                                 <span class="dashicons dashicons-arrow-down-alt2 mfe-dropdown-arrow"></span>
@@ -92,6 +101,14 @@ class MFE_AdminHeader
                                 <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_ai_settings')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'ai_settings' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-admin-settings"></span> AI Settings
                                 </a>
+                                <?php if ($is_pro): ?>
+                                    <a href="<?php echo esc_url(admin_url('admin.php?page=mfe-white-label')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'white_label' ? 'is-active' : ''; ?>">
+                                        <span class="dashicons dashicons-art"></span> White Label
+                                    </a>
+                                    <a href="<?php echo esc_url(admin_url('admin.php?page=mfe-pro-license')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'license' ? 'is-active' : ''; ?>">
+                                        <span class="dashicons dashicons-admin-network"></span> License
+                                    </a>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </nav>
@@ -99,10 +116,12 @@ class MFE_AdminHeader
 
                 <div class="mfe-nav-header-right">
                     <?php if ($is_pro): ?>
-                        <div class="mfe-pro-active-badge">
-                            <span class="mfe-pro-dot"></span>
-                            <span>MetaForge PRO Active</span>
-                        </div>
+                        <?php if (empty($wl_settings['hide_pro_badge'])): ?>
+                            <div class="mfe-pro-active-badge">
+                                <span class="mfe-pro-dot"></span>
+                                <span>MetaForge PRO Active</span>
+                            </div>
+                        <?php endif; ?>
                     <?php else: ?>
                         <a href="<?php echo esc_url($pro_upgrade_url); ?>" target="_blank" class="mfe-btn-pro-cta" title="Upgrade to MetaForge PRO">
                             <span class="mfe-pro-sparkle">✦</span>
@@ -111,11 +130,15 @@ class MFE_AdminHeader
                         </a>
                     <?php endif; ?>
 
-                    <a href="https://searchnscore.com" target="_blank" class="mfe-brand-badge" title="SearchNScore Solutions">
+                    <?php
+                    $agency_title = !empty($wl_settings['agency_name']) ? $wl_settings['agency_name'] : 'SearchNScore Solutions';
+                    $agency_href  = !empty($wl_settings['agency_url']) ? $wl_settings['agency_url'] : 'https://searchnscore.com';
+                    ?>
+                    <a href="<?php echo esc_url($agency_href); ?>" target="_blank" class="mfe-brand-badge" title="<?php echo esc_attr($agency_title); ?>">
                         <svg class="mfe-brand-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                         </svg>
-                        <span class="mfe-brand-name">SearchNScore Solutions</span>
+                        <span class="mfe-brand-name"><?php echo esc_html($agency_title); ?></span>
                     </a>
                 </div>
             </div>
@@ -243,16 +266,25 @@ class MFE_AdminHeader
         ?>
         <div class="mfe-admin-footer">
             <div class="mfe-footer-left">
-                <?php if ($is_pro): ?>
+                <?php
+                $wl_settings = get_option('mfe_pro_white_label_settings', []);
+                $has_agency  = !empty($wl_settings['agency_name']);
+                $agency_name = $has_agency ? esc_html($wl_settings['agency_name']) : 'SearchNScore Solutions Pvt Ltd';
+                $agency_url  = !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://searchnscore.com';
+                $brand_label = !empty($wl_settings['brand_name']) ? esc_html($wl_settings['brand_name']) : ($is_pro ? 'MetaForge Pro&reg;' : 'MetaForge Engine&reg;');
+                ?>
+                <?php if ($has_agency): ?>
+                    <?php echo $brand_label; ?> is developed and maintained by <a href="<?php echo $agency_url; ?>" target="_blank"><?php echo $agency_name; ?></a>.
+                <?php elseif ($is_pro): ?>
                     <a href="https://searchnscore.com" target="_blank">MetaForge Engine&reg;</a> and <a href="https://searchnscore.com" target="_blank">MetaForge Pro&reg;</a> are developed and maintained by <a href="https://searchnscore.com" target="_blank">SearchNScore Solutions Pvt Ltd</a>.
                 <?php else: ?>
                     <a href="https://searchnscore.com" target="_blank">MetaForge Engine&reg;</a> is developed and maintained by <a href="https://searchnscore.com" target="_blank">SearchNScore Solutions Pvt Ltd</a>.
                 <?php endif; ?>
             </div>
             <div class="mfe-footer-right">
-                <a href="https://github.com/BoobathiSNS/metaforge-engine#readme" target="_blank">Documentation</a> &middot;
-                <a href="https://searchnscore.com" target="_blank">Support</a> &middot;
-                <a href="https://searchnscore.com" target="_blank">Comments</a> &middot;
+                <a href="<?php echo !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://github.com/BoobathiSNS/metaforge-engine#readme'; ?>" target="_blank">Documentation</a> &middot;
+                <a href="<?php echo !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://searchnscore.com'; ?>" target="_blank">Support</a> &middot;
+                <a href="<?php echo !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://searchnscore.com'; ?>" target="_blank">Comments</a> &middot;
                 <span class="mfe-version"><?php echo esc_html($version_str); ?></span>
             </div>
         </div>

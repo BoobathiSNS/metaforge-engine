@@ -111,13 +111,18 @@ class MFE_Loader
             $target_post_types = [];
             foreach ($config['location_rules'] ?? [] as $rule_group) {
                 foreach ($rule_group as $rule) {
-                    if (($rule['param'] ?? '') === 'post_type') {
-                        $val = $rule['value'] ?? '';
+                    $param = $rule['param'] ?? '';
+                    $val   = $rule['value'] ?? '';
+                    if ($param === 'post_type') {
                         if ($val === 'all') {
                             $target_post_types = array_merge($target_post_types, get_post_types(['public' => true]));
                         } else {
                             $target_post_types[] = $val;
                         }
+                    } elseif (in_array($param, ['page_template', 'page_type', 'page_parent', 'page'], true)) {
+                        $target_post_types[] = 'page';
+                    } elseif (in_array($param, ['post', 'post_format', 'post_category'], true)) {
+                        $target_post_types[] = 'post';
                     }
                 }
             }
@@ -183,6 +188,8 @@ class MFE_Loader
             'metaforge_page_mfe_options_pages',
             'metaforge_page_mfe_term_order',
             'metaforge_page_mfe_role_manager',
+            'metaforge_page_mfe-pro-license',
+            'metaforge_page_mfe-white-label',
         ], true);
         $is_options_page = (strpos($hook, 'metaforge_page_mfe_opts_') !== false);
         $is_post = in_array($hook, ['post.php', 'post-new.php'], true);
@@ -272,9 +279,12 @@ class MFE_Loader
             return;
         }
 
+        $wl_settings = get_option('mfe_pro_white_label_settings', []);
+        $brand_name  = !empty($wl_settings['brand_name']) ? $wl_settings['brand_name'] : apply_filters('mfe_admin_plugin_name', 'MetaForge');
+
         add_menu_page(
-            'MetaForge',
-            'MetaForge',
+            $brand_name,
+            $brand_name,
             'manage_metaforge',
             'metaforge',
             [$this, 'admin_page'],
@@ -432,9 +442,14 @@ class MFE_Loader
             if (is_array($raw_field['options'])) {
                 $opt_lines = [];
                 foreach ($raw_field['options'] as $k => $v) {
-                    $key = is_int($k) ? strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', trim($v))) : trim($k);
-                    $key = trim($key, '_');
-                    $val = trim($v);
+                    if (is_array($v)) {
+                        $key = isset($v['key']) ? trim((string)$v['key']) : (isset($v['value']) ? trim((string)$v['value']) : trim((string)$k));
+                        $val = isset($v['value']) ? trim((string)$v['value']) : (isset($v['label']) ? trim((string)$v['label']) : (string)$key);
+                    } else {
+                        $key = is_int($k) ? strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', trim((string)$v))) : trim((string)$k);
+                        $key = trim($key, '_');
+                        $val = trim((string)$v);
+                    }
                     if ($key === $val || (strpos($val, '_') !== false && strpos($val, ' ') === false)) {
                         $val = ucwords(str_replace('_', ' ', $val));
                     }
@@ -812,9 +827,13 @@ class MFE_Loader
             if (!empty($location_rules)) {
                 foreach ($location_rules as $rg) {
                     foreach ($rg as $r) {
-                        if (($r['param'] ?? '') === 'post_type' && !empty($r['value'])) {
-                            $primary_post_type = $r['value'];
+                        $param = $r['param'] ?? '';
+                        $val   = $r['value'] ?? '';
+                        if ($param === 'post_type' && !empty($val)) {
+                            $primary_post_type = $val;
                             break 2;
+                        } elseif (in_array($param, ['page_template', 'page_type', 'page_parent', 'page'], true)) {
+                            $primary_post_type = 'page';
                         }
                     }
                 }
@@ -1112,11 +1131,12 @@ class MFE_Loader
         // one active MetaForge group assigned. Avoids a blank "No groups" box
         // on every unrelated post type. Uses the same transient as FieldManager.
         $all_groups = get_transient('mfe_all_field_groups_cache');
+        $public_pts = array_values(get_post_types(['public' => true], 'names'));
 
         if (false === $all_groups) {
             // Cache not yet built — register on all types as a safe fallback.
             // The box will self-filter inside render_meta_box() if no groups match.
-            $post_types = array_values(get_post_types(['public' => true], 'names'));
+            $post_types = $public_pts;
         } else {
             // Collect the set of post types that have at least one group.
             $post_types_with_groups = [];
@@ -1129,13 +1149,36 @@ class MFE_Loader
                 }
                 foreach ($group['location_rules'] as $rule_group) {
                     foreach ((array) $rule_group as $rule) {
-                        if (($rule['param'] ?? '') === 'post_type' && !empty($rule['value'])) {
-                            $post_types_with_groups[$rule['value']] = true;
+                        $param = $rule['param'] ?? '';
+                        $val   = $rule['value'] ?? '';
+
+                        if ($param === 'post_type' && !empty($val)) {
+                            if ($val === 'all') {
+                                foreach ($public_pts as $pt) {
+                                    $post_types_with_groups[$pt] = true;
+                                }
+                            } else {
+                                $post_types_with_groups[$val] = true;
+                            }
+                        } elseif (in_array($param, ['page_template', 'page_type', 'page_parent', 'page'], true)) {
+                            $post_types_with_groups['page'] = true;
+                        } elseif (in_array($param, ['post', 'post_format', 'post_category'], true)) {
+                            $post_types_with_groups['post'] = true;
+                        } elseif (in_array($param, ['post_status', 'taxonomy'], true)) {
+                            $post_types_with_groups['post'] = true;
+                            $post_types_with_groups['page'] = true;
                         }
                     }
                 }
             }
-            $post_types = array_keys($post_types_with_groups);
+
+            // Fallback: If groups exist but could not be mapped to specific post types,
+            // register across public post types so no valid assignments are missed.
+            if (empty($post_types_with_groups) && !empty($all_groups)) {
+                $post_types = $public_pts;
+            } else {
+                $post_types = array_keys($post_types_with_groups);
+            }
         }
 
         if (empty($post_types)) return;
@@ -1155,7 +1198,8 @@ class MFE_Loader
         wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
         $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
         if (empty($groups)) {
-            echo '<p class="mfe-no-groups-notice">No field groups assigned to this post type.</p>';
+            echo '<style>#mfe_meta_box { display: none !important; }</style>';
+            echo '<p class="mfe-no-groups-notice" style="display:none;">No field groups assigned to this post.</p>';
             return;
         }
         foreach ($groups as $group) {

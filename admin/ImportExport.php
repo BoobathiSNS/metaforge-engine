@@ -928,10 +928,24 @@ class MFE_ImportExport
                 }
             }
 
+            $primary_pt = 'post';
+            foreach ($location_rules as $rg) {
+                foreach ($rg as $r) {
+                    $param = $r['param'] ?? '';
+                    $val   = $r['value'] ?? '';
+                    if ($param === 'post_type' && !empty($val)) {
+                        $primary_pt = $val;
+                        break 2;
+                    } elseif (in_array($param, ['page_template', 'page_type', 'page_parent', 'page'], true)) {
+                        $primary_pt = 'page';
+                    }
+                }
+            }
+
             $mfe_groups[] = [
                 'group_name'     => $group_name,
                 'group_key'      => $group_key,
-                'post_type'      => 'post',
+                'post_type'      => $primary_pt,
                 'fields'         => $fields,
                 'location_rules' => $location_rules,
             ];
@@ -990,7 +1004,9 @@ class MFE_ImportExport
             if (!empty($f['choices']) && is_array($f['choices'])) {
                 $options_array = [];
                 foreach ($f['choices'] as $k => $v) {
-                    $options_array[] = ['key' => $k, 'value' => $v];
+                    $key = is_scalar($k) ? (string)$k : '';
+                    $val = is_scalar($v) ? (string)$v : (is_array($v) ? ($v['label'] ?? $v['value'] ?? $key) : $key);
+                    $options_array[$key] = $val;
                 }
                 $field['options'] = $options_array;
             }

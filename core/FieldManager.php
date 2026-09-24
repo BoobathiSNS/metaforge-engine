@@ -151,14 +151,47 @@ class MFE_FieldManager {
                         if ($param === 'post_type' && isset($context['post_type'])) {
                             $match = ($value === $context['post_type']);
                         } elseif ($param === 'page_template' && isset($context['post_type'])) {
-                            if ($context['post_type'] !== 'page') {
+                            if ($context['post_type'] !== 'page' && !post_type_supports($context['post_type'], 'page-attributes')) {
                                 $match = false;
                             } else {
                                 $current_post_id = absint($context['post_id'] ?? 0);
                                 if ($current_post_id) {
-                                    $current_template = get_post_meta($current_post_id, '_wp_page_template', true);
-                                    if (!$current_template) $current_template = 'default';
-                                    $match = ($value === $current_template);
+                                    $posted_template = !empty($_POST['page_template']) ? sanitize_text_field(wp_unslash($_POST['page_template'])) : '';
+                                    $current_template = $posted_template ?: get_page_template_slug($current_post_id);
+                                    if (!$current_template) {
+                                        $current_template = get_post_meta($current_post_id, '_wp_page_template', true);
+                                    }
+                                    if (!$current_template) {
+                                        $current_template = 'default';
+                                    }
+
+                                    $val_clean = str_replace('\\', '/', trim((string)$value));
+                                    $cur_clean = str_replace('\\', '/', trim((string)$current_template));
+
+                                    if ($val_clean === $cur_clean) {
+                                        $match = true;
+                                    } elseif ($val_clean === 'default' || $cur_clean === 'default') {
+                                        $match = false;
+                                    } else {
+                                        // 1. Compare basenames (e.g. "page-directory-listing.php" vs "templates/page-directory-listing.php")
+                                        if (basename($val_clean) === basename($cur_clean)) {
+                                            $match = true;
+                                        } elseif (sanitize_title(basename($val_clean, '.php')) === sanitize_title(basename($cur_clean, '.php'))) {
+                                            $match = true;
+                                        } else {
+                                            // 2. Cross-reference with theme's registered page templates
+                                            $theme_templates = wp_get_theme()->get_page_templates();
+                                            foreach ($theme_templates as $t_file => $t_name) {
+                                                $t_file_clean = str_replace('\\', '/', trim((string)$t_file));
+                                                $is_val = ($val_clean === $t_name || $val_clean === $t_file_clean || basename($val_clean) === basename($t_file_clean) || sanitize_title($val_clean) === sanitize_title($t_name));
+                                                $is_cur = ($cur_clean === $t_name || $cur_clean === $t_file_clean || basename($cur_clean) === basename($t_file_clean) || sanitize_title($cur_clean) === sanitize_title($t_name));
+                                                if ($is_val && $is_cur) {
+                                                    $match = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                    }
                                 } else {
                                     $match = true;
                                 }

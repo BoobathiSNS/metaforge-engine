@@ -107,12 +107,18 @@ class MFE_AISettings
     public function sanitize_settings($input)
     {
         $sanitized = [];
-        if (isset($input['api_key'])) {
-            $raw_key = sanitize_text_field($input['api_key']);
-            $sanitized['api_key'] = class_exists('MFE_APIClient') ? MFE_APIClient::encrypt_key($raw_key) : $raw_key;
-        }
-        if (isset($input['model'])) {
-            $sanitized['model'] = sanitize_text_field($input['model']);
+        $model = isset($input['model']) ? sanitize_text_field($input['model']) : 'gemini-3.5-flash-lite';
+        $sanitized['model'] = $model;
+
+        // If using WordPress Core AI Connector, do NOT accept or store manual API keys
+        if ($model === 'auto_wp_ai') {
+            $sanitized['api_key'] = '';
+            add_settings_error('mfe_ai_messages', 'mfe_connector_auto', __('WordPress AI Connector is active. Centralized credentials from Settings > Connectors are used automatically. Manual API key was not accepted.', 'metaforge-engine'), 'updated');
+        } else {
+            if (isset($input['api_key'])) {
+                $raw_key = sanitize_text_field($input['api_key']);
+                $sanitized['api_key'] = class_exists('MFE_APIClient') ? MFE_APIClient::encrypt_key($raw_key) : $raw_key;
+            }
         }
         $sanitized['detect_layout'] = isset($input['detect_layout']) ? '1' : '0';
         $sanitized['generate_schema'] = isset($input['generate_schema']) ? '1' : '0';
@@ -190,15 +196,34 @@ class MFE_AISettings
                                     <th scope="row">Provider API Key</th>
                                     <td>
                                         <?php
+                                        $is_wp_ai = function_exists('wp_ai_client_prompt');
+                                        $is_connector_mode = ($options['model'] === 'auto_wp_ai') || (empty($options['api_key']) && $is_wp_ai);
                                         $has_key = !empty($options['api_key']);
                                         $display_api_key = class_exists('MFE_APIClient') ? MFE_APIClient::decrypt_key($options['api_key']) : $options['api_key'];
                                         ?>
+
+                                        <?php if ($is_wp_ai): ?>
+                                            <div id="mfe-wp-connector-notice" class="mfe-connector-connected-box" style="margin-bottom: 14px; background: #ecfdf5; border: 1px solid #6ee7b7; border-left: 4px solid #10b981; border-radius: 6px; padding: 12px 16px; <?php echo ($options['model'] === 'auto_wp_ai' || (empty($options['api_key']) && $is_wp_ai)) ? 'display:flex;' : 'display:none;'; ?> align-items: flex-start; gap: 10px;">
+                                                <span class="dashicons dashicons-yes-alt" style="color: #059669; font-size: 20px; line-height: 1.2; margin-top: 1px;"></span>
+                                                <div>
+                                                    <strong style="color: #065f46; font-size: 13px;"><?php esc_html_e('Already Connected via WordPress AI Connector', 'metaforge-engine'); ?></strong>
+                                                    <p style="margin: 4px 0 0; color: #047857; font-size: 12px; line-height: 1.4;">
+                                                        <?php esc_html_e('Your site uses centralized AI credentials configured in Settings > Connectors. Direct API key input is disabled and not needed.', 'metaforge-engine'); ?>
+                                                        <a href="<?php echo esc_url(admin_url('options-connectors.php')); ?>" target="_blank" style="color: #065f46; font-weight: 600; text-decoration: underline; margin-left: 4px;">
+                                                            <?php esc_html_e('Settings > Connectors &rarr;', 'metaforge-engine'); ?>
+                                                        </a>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+
                                         <div class="mfe-ai-key-container">
                                             <div class="mfe-ai-key-input-wrap">
                                                 <input type="password" name="mfe_ai_settings[api_key]" id="mfe-ai-api-key"
-                                                    value="<?php echo esc_attr($display_api_key); ?>"
+                                                    value="<?php echo ($options['model'] === 'auto_wp_ai') ? '' : esc_attr($display_api_key); ?>"
                                                     class="regular-text mfe-ai-key-input <?php echo $has_key ? 'is-configured' : ''; ?>"
-                                                    <?php echo $has_key ? 'readonly="readonly"' : ''; ?> />
+                                                    <?php echo ($options['model'] === 'auto_wp_ai') ? 'disabled="disabled" style="background:#f1f5f9; cursor:not-allowed;"' : ($has_key ? 'readonly="readonly"' : ''); ?>
+                                                    placeholder="<?php echo ($options['model'] === 'auto_wp_ai') ? esc_attr__('Already connected on connector WordPress AI (Direct key disabled)', 'metaforge-engine') : ''; ?>" />
 
                                                 <button type="button" class="mfe-toggle-eye-btn mfe-ai-eye-btn"
                                                     data-target="#mfe-ai-api-key" title="Toggle visibility">
@@ -206,10 +231,12 @@ class MFE_AISettings
                                                 </button>
                                             </div>
 
-                                            <?php if ($has_key): ?>
+                                            <?php if ($options['model'] === 'auto_wp_ai'): ?>
+                                                <button type="button" class="button mfe-edit-api-btn is-hidden">Edit</button>
+                                                <button type="button" class="button mfe-ai-test-btn">Test Connector</button>
+                                            <?php elseif ($has_key): ?>
                                                 <button type="button" class="button mfe-edit-api-btn">Edit</button>
-                                                <button type="button" class="button mfe-ai-test-btn is-hidden">Test
-                                                    Connection</button>
+                                                <button type="button" class="button mfe-ai-test-btn is-hidden">Test Connection</button>
                                             <?php else: ?>
                                                 <button type="button" class="button mfe-edit-api-btn is-hidden">Edit</button>
                                                 <button type="button" class="button mfe-ai-test-btn">Test Connection</button>

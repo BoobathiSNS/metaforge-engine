@@ -194,7 +194,20 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                         } elseif ($param === 'options_page') {
                             $locations[] = 'Options: ' . ucwords(str_replace(['_', '-'], ' ', $value));
                         } elseif ($param === 'page_template') {
-                            $locations[] = 'Template: ' . ucwords(str_replace(['_', '-'], ' ', $value));
+                            $theme_templates = function_exists('wp_get_theme') ? wp_get_theme()->get_page_templates() : [];
+                            $tpl_label = $theme_templates[$value] ?? '';
+                            if (!$tpl_label) {
+                                foreach ($theme_templates as $f => $n) {
+                                    if (basename($f) === basename($value)) {
+                                        $tpl_label = $n;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!$tpl_label) {
+                                $tpl_label = ucwords(str_replace(['_', '-'], ' ', basename($value, '.php')));
+                            }
+                            $locations[] = 'Template: ' . $tpl_label;
                         } elseif ($param === 'post_status') {
                             $locations[] = 'Status: ' . ucfirst($value);
                         } elseif ($param === 'page_type') {
