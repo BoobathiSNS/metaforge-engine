@@ -415,31 +415,32 @@ class MFE_OptionsPageManager
         }
         ?>
         <div class="wrap mfe-wrap">
+            <?php MFE_AdminHeader::render_top_bar('options_pages'); ?>
+
             <?php if (empty($groups)): ?>
-                <div class="mfe-notice-warning">
-                    <p>No field groups are assigned to this options page yet. <a
-                            href="<?php echo esc_url(admin_url('admin.php?page=metaforge&action=add')); ?>">Create a Field Group</a>
-                        and set its Location to <strong>Options Page → <?php echo esc_html($title); ?></strong>.</p>
+                <?php
+                MFE_AdminHeader::render_sub_header(esc_html($page['title']), admin_url('admin.php?page=metaforge&action=add'));
+                ?>
+                <div class="mfe-builder-wrap">
+                    <div class="mfe-notice-warning" style="margin-top:20px;">
+                        <p>No field groups are assigned to this options page yet. <a
+                                href="<?php echo esc_url(admin_url('admin.php?page=metaforge&action=add')); ?>">Create a Field Group</a>
+                            and set its Location to <strong>Options Page &rarr; <?php echo esc_html($title); ?></strong>.</p>
+                    </div>
                 </div>
             <?php else: ?>
                 <form method="post">
                     <?php wp_nonce_field('mfe_options_save_' . $slug, 'mfe_options_nonce'); ?>
                     <input type="hidden" name="mfe_save_options" value="1">
 
-                    <div class="mfe-top-bar">
-                        <div class="mfe-top-bar-left">
-                            <h1><?php echo esc_html($title); ?></h1>
-                        </div>
-                        <div class="mfe-top-bar-right">
-                            <button type="submit" class="mfe-btn-primary">
-                                <span class="dashicons dashicons-saved"></span> Save Options
-                            </button>
-                        </div>
-                    </div>
+                    <?php
+                    $save_btn = '<button type="submit" class="mfe-btn-primary"><span class="dashicons dashicons-saved"></span> ' . esc_html__('Save Options', 'metaforge-engine') . '</button>';
+                    MFE_AdminHeader::render_sub_header(esc_html($page['title']), '', $save_btn);
+                    ?>
 
                     <?php if ($saved): ?>
-                        <div class="mfe-notice-success">
-                            <p>Options saved successfully.</p>
+                        <div class="mfe-notice-success" style="margin:16px 0 0;">
+                            <p><?php esc_html_e('Options saved successfully.', 'metaforge-engine'); ?></p>
                         </div>
                     <?php endif; ?>
 
@@ -476,14 +477,17 @@ class MFE_OptionsPageManager
 
                     <div class="mfe-bottom-bar">
                         <button type="submit" class="mfe-btn-primary">
-                            <span class="dashicons dashicons-saved"></span> Save Options
+                            <span class="dashicons dashicons-saved"></span> <?php esc_html_e('Save Options', 'metaforge-engine'); ?>
                         </button>
                     </div>
                 </form>
             <?php endif; ?>
+
+            <?php MFE_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
+
 
     /**
      * Save submitted options values to post meta on the store post.
