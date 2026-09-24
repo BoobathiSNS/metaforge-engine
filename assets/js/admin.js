@@ -4323,7 +4323,7 @@ jQuery(document).ready(function ($) {
                         prompt: prompt
                     },
                     success: function (res) {
-                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
                         if (res.success && res.data) {
                             var data = res.data;
                             $('input[name="plural_label"]').val(data.plural_label || '');
@@ -4346,7 +4346,7 @@ jQuery(document).ready(function ($) {
                         }
                     },
                     error: function () {
-                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
                         $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
                     }
                 });
@@ -4376,7 +4376,7 @@ jQuery(document).ready(function ($) {
                         prompt: prompt
                     },
                     success: function (res) {
-                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
                         if (res.success && res.data) {
                             var data = res.data;
                             $('input[name="plural_label"]').val(data.plural_label || '');
@@ -4393,7 +4393,7 @@ jQuery(document).ready(function ($) {
                         }
                     },
                     error: function () {
-                        $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
                         $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
                     }
                 });

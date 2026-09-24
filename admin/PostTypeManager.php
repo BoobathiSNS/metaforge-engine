@@ -305,7 +305,8 @@ class MFE_PostTypeManager
                                         placeholder="e.g., 'Real estate properties with thumbnail support, author, and public archives'..."
                                         class="mfe-ai-prompt-input">
                                     <button type="button" id="mfe-ai-cpt-generate-btn" class="mfe-btn-primary mfe-ai-prompt-btn">
-                                        <span class="dashicons dashicons-admin-network"></span> Generate Config
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg>
+                                        <span>Generate Config</span>
                                     </button>
                                 </div>
                                 <div id="mfe-ai-cpt-status" class="mfe-ai-status-text"></div>

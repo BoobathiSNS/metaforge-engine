@@ -67,84 +67,140 @@ class MFE_APIClient {
         $has_direct_key = !empty($decrypted_key) && $decrypted_key !== 'wp_ai_core';
         $is_core_ai_available = function_exists('wp_ai_client_prompt');
 
-        // ── Primary Layer: Official WordPress 7.0+ Core AI Client ───────────────
-        // Used when 'auto_wp_ai' is selected OR when no direct API key is entered
-        // but an active AI provider (like Google Gemini) is connected via Settings > Connectors.
-        $use_core_ai = $is_core_ai_available && ($this->model === 'auto_wp_ai' || !$has_direct_key);
+        if (!$has_direct_key && !$is_core_ai_available) {
+            return new WP_Error('mfe_ai_error', 'AI is not configured. Please enter an API key under MetaForge -> AI Settings or connect an AI provider under Settings -> Connectors.');
+        }
 
-        if ($use_core_ai) {
-            try {
-                $builder = wp_ai_client_prompt($user_prompt)
-                    ->using_system_instruction($system_prompt)
-                    ->using_temperature(0.7);
+        // Determine priority: if model is 'auto_wp_ai' or no direct key, try Core AI first.
+        // Otherwise, try the direct provider first.
+        $prefer_core_ai = $is_core_ai_available && ($this->model === 'auto_wp_ai' || !$has_direct_key);
 
-                if ($json_mode) {
-                    $builder->as_json_response();
-                }
+        if ($prefer_core_ai) {
+            $core_result = $this->call_core_ai($system_prompt, $user_prompt, $json_mode);
+            if (!is_wp_error($core_result) && !empty($core_result)) {
+                return $core_result;
+            }
 
-                $pref_model = (!empty($this->model) && $this->model !== 'auto_wp_ai') ? $this->model : '';
-                if ($pref_model === 'gemini-3.5-flash-lite' || $pref_model === 'gemini-3.6-flash') {
-                    $pref_model = 'gemini-2.0-flash';
-                }
-
-                $target_builder = $builder;
-                if (!empty($pref_model)) {
-                    try {
-                        $builder_with_pref = clone $builder;
-                        $builder_with_pref->using_model_preference($pref_model);
-                        $target_builder = $builder_with_pref;
-                    } catch (\Throwable $t) {
-                        $target_builder = $builder;
-                    }
-                }
-
-                $result = $target_builder->generate_text();
-
-                // If error with preferred model, try base builder without model preference as fallback
-                if (is_wp_error($result) && $target_builder !== $builder) {
-                    try {
-                        $fallback_result = $builder->generate_text();
-                        if (!is_wp_error($fallback_result) && !empty($fallback_result)) {
-                            $result = $fallback_result;
-                        }
-                    } catch (\Throwable $t) {
-                        // Keep original error
-                    }
-                }
-
-                if (!is_wp_error($result) && !empty($result)) {
-                    return is_string($result) ? $result : wp_json_encode($result);
-                }
-
-                if (is_wp_error($result)) {
-                    $err_msg = $result->get_error_message();
-                    if (stripos($err_msg, 'approved') !== false || stripos($err_msg, 'approval') !== false) {
-                        $connector_url = admin_url('options-connectors.php');
-                        $approval_url  = admin_url('tools.php?page=ai-connector-approval');
-                        $hint = '<strong>Connector Approval Required:</strong> ' . esc_html($err_msg) . '<br><br>'
-                            . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($approval_url) . '" target="_blank">Tools &gt; AI Connector Approval</a> (or <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>), approve <strong>MetaForge Engine</strong> for your connected provider, and try again.';
-                        return new WP_Error('mfe_connector_approval', $hint);
-                    }
-                    if (!$has_direct_key) {
-                        return $result;
-                    }
-                }
-            } catch (\Throwable $e) {
-                if (!$has_direct_key) {
-                    return new WP_Error('mfe_wp_ai_error', $e->getMessage());
+            // Fallback: If WordPress Connector returned an error and user entered an API key in AI Settings, use it!
+            if ($has_direct_key) {
+                $direct_result = $this->call_direct_provider($system_prompt, $user_prompt, $json_mode, $decrypted_key);
+                if (!is_wp_error($direct_result) && !empty($direct_result)) {
+                    return $direct_result;
                 }
             }
+
+            return $core_result;
+        } else {
+            // Direct provider is preferred
+            $direct_result = null;
+            if ($has_direct_key) {
+                $direct_result = $this->call_direct_provider($system_prompt, $user_prompt, $json_mode, $decrypted_key);
+                if (!is_wp_error($direct_result) && !empty($direct_result)) {
+                    return $direct_result;
+                }
+            }
+
+            // Fallback: If direct provider failed and WordPress AI Connector is available, try it!
+            if ($is_core_ai_available) {
+                $core_result = $this->call_core_ai($system_prompt, $user_prompt, $json_mode);
+                if (!is_wp_error($core_result) && !empty($core_result)) {
+                    return $core_result;
+                }
+            }
+
+            return is_wp_error($direct_result) ? $direct_result : new WP_Error('mfe_ai_error', 'Unable to complete AI generation. Please check your API settings or WordPress Connectors.');
+        }
+    }
+
+    /**
+     * Call WordPress Core AI Client (WordPress 7.0+ Connectors)
+     */
+    private function call_core_ai($system_prompt, $user_prompt, $json_mode) {
+        if (!function_exists('wp_ai_client_prompt')) {
+            return new WP_Error('mfe_core_ai_unavailable', 'WordPress Core AI Client is not available on this installation.');
         }
 
-        // ── Secondary Layer: Direct Provider Integration (Fallback / WP < 7.0) ──
-        // Required for backwards compatibility with user-supplied API keys.
-        if (!$has_direct_key) {
-            return new WP_Error('mfe_ai_error', 'API Key not configured in MetaForge AI Settings. Please enter an API key under MetaForge -> AI Settings or connect an AI provider under Settings -> Connectors.');
-        }
+        try {
+            $builder = wp_ai_client_prompt($user_prompt)
+                ->using_system_instruction($system_prompt)
+                ->using_temperature(0.7);
 
+            if ($json_mode) {
+                $builder->as_json_response();
+            }
+
+            $pref_model = (!empty($this->model) && $this->model !== 'auto_wp_ai') ? $this->model : '';
+            if ($pref_model === 'gemini-3.5-flash-lite' || $pref_model === 'gemini-3.6-flash') {
+                $pref_model = 'gemini-2.0-flash';
+            }
+
+            $target_builder = $builder;
+            if (!empty($pref_model)) {
+                try {
+                    $builder_with_pref = clone $builder;
+                    $builder_with_pref->using_model_preference($pref_model);
+                    $target_builder = $builder_with_pref;
+                } catch (\Throwable $t) {
+                    $target_builder = $builder;
+                }
+            }
+
+            $result = $target_builder->generate_text();
+
+            // Fallback to base builder without model preference if preferred model errors
+            if (is_wp_error($result) && $target_builder !== $builder) {
+                try {
+                    $fallback_result = $builder->generate_text();
+                    if (!is_wp_error($fallback_result) && !empty($fallback_result)) {
+                        $result = $fallback_result;
+                    }
+                } catch (\Throwable $t) {
+                    // Keep original error
+                }
+            }
+
+            if (!is_wp_error($result) && !empty($result)) {
+                return is_string($result) ? $result : wp_json_encode($result);
+            }
+
+            if (is_wp_error($result)) {
+                $err_msg = $result->get_error_message();
+                if (stripos($err_msg, 'approved') !== false || stripos($err_msg, 'approval') !== false) {
+                    $connector_url = admin_url('options-connectors.php');
+                    $approval_url  = admin_url('tools.php?page=ai-connector-approval');
+                    $hint = '<strong>Connector Approval Required:</strong> ' . esc_html($err_msg) . '<br><br>'
+                        . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($approval_url) . '" target="_blank">Tools &gt; AI Connector Approval</a> (or <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>), approve <strong>MetaForge Engine</strong> for your connected provider, and try again.';
+                    return new WP_Error('mfe_connector_approval', $hint);
+                }
+                return $result;
+            }
+
+            return new WP_Error('mfe_core_ai_empty', 'Empty response from WordPress AI Connector.');
+        } catch (\Throwable $e) {
+            return new WP_Error('mfe_wp_ai_error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Call direct AI provider with user-supplied API key
+     */
+    private function call_direct_provider($system_prompt, $user_prompt, $json_mode, $decrypted_key) {
         $model = strtolower($this->model);
-        if ($model === 'auto_wp_ai') {
-            return new WP_Error('mfe_ai_connectors_error', 'WordPress Core AI Client is not configured. Please configure an AI provider in WordPress under Settings > Connectors, or select a direct provider in MetaForge AI Settings.');
+
+        // Auto-detect provider if model was set to auto_wp_ai
+        if ($model === 'auto_wp_ai' || empty($model)) {
+            if (strpos($decrypted_key, 'AIzaSy') === 0 || strpos($decrypted_key, 'AQ.') === 0) {
+                $model = 'gemini-2.0-flash';
+            } elseif (strpos($decrypted_key, 'gsk_') === 0) {
+                $model = 'llama-3.3-70b-versatile';
+            } elseif (strpos($decrypted_key, 'sk-ant-') === 0) {
+                $model = 'claude-3-5-haiku-latest';
+            } elseif (strpos($decrypted_key, 'sk-or-v1-') === 0) {
+                $model = 'openrouter/auto';
+            } else {
+                $model = 'gpt-4o-mini';
+            }
+            $this->model = $model;
         }
 
         $is_groq_key   = (strpos($decrypted_key, 'gsk_') === 0);
