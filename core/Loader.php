@@ -178,19 +178,28 @@ class MFE_Loader
 
     public function enqueue_admin_assets($hook)
     {
-        $is_builder = (strpos($hook, 'metaforge') !== false) || (strpos($hook, 'mfe_') !== false) || in_array($hook, [
-            'toplevel_page_metaforge',
-            'metaforge_page_mfe_post_types',
-            'metaforge_page_mfe_taxonomies',
-            'metaforge_page_mfe_tools',
-            'metaforge_page_mfe_ai_settings',
-            'metaforge_page_mfe_post_order',
-            'metaforge_page_mfe_options_pages',
-            'metaforge_page_mfe_term_order',
-            'metaforge_page_mfe_role_manager',
-            'metaforge_page_mfe-pro-license',
-            'metaforge_page_mfe-white-label',
-        ], true);
+        $page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
+        $is_builder = (strpos($hook, 'metaforge') !== false) 
+            || (strpos($hook, 'mfe_') !== false) 
+            || (strpos($hook, 'mfe-') !== false)
+            || (strpos($page, 'metaforge') !== false)
+            || (strpos($page, 'mfe') !== false)
+            || in_array($hook, [
+                'toplevel_page_metaforge',
+                'metaforge_page_mfe_post_types',
+                'metaforge_page_mfe_taxonomies',
+                'metaforge_page_mfe_tools',
+                'metaforge_page_mfe_ai_settings',
+                'metaforge_page_mfe_post_order',
+                'metaforge_page_mfe_options_pages',
+                'metaforge_page_mfe_term_order',
+                'metaforge_page_mfe_role_manager',
+                'metaforge_page_mfe-pro-license',
+                'metaforge_page_mfe-white-label',
+                'admin_page_mfe-white-label',
+                'admin_page_mfe_white_label',
+                'admin_page_mfe-pro-license',
+            ], true);
         $is_options_page = (strpos($hook, 'metaforge_page_mfe_opts_') !== false);
         $is_post = in_array($hook, ['post.php', 'post-new.php'], true);
         $is_term = in_array($hook, ['term.php', 'edit-tags.php'], true);
