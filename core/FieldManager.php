@@ -331,9 +331,11 @@ class MetaForge_FieldManager {
             $field_types = apply_filters('metaforge/registered_field_types', $default_types);
 
             if (isset($field_types[$type]) && class_exists($field_types[$type])) {
-                call_user_func([$field_types[$type], 'render'], $field, $value, $name);
+                $renderer = new $field_types[$type]();
+                $renderer->render($field, $value, $name);
             } else {
-                MetaForge_TextField::render($field, $value, $name);
+                $renderer = new MetaForge_TextField();
+                $renderer->render($field, $value, $name);
             }
         }
 
