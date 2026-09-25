@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class MFE_RoleManager
+class MetaForge_RoleManager
 {
     public function __construct()
     {
@@ -109,9 +109,9 @@ class MFE_RoleManager
 
         // Save capability mapping in background so we can use it to elevate capabilities dynamically
         if (current_user_can('administrator') && !empty($cap_map)) {
-            $existing_map = get_option('mfe_menu_capabilities_map', []);
+            $existing_map = get_option('metaforge_menu_capabilities_map', []);
             $merged_map = array_merge($existing_map, $cap_map);
-            update_option('mfe_menu_capabilities_map', $merged_map);
+            update_option('metaforge_menu_capabilities_map', $merged_map);
         }
 
         return $result;
@@ -132,7 +132,7 @@ class MFE_RoleManager
             return;
         }
 
-        $restrictions = get_option('mfe_role_restrictions', []);
+        $restrictions = get_option('metaforge_role_restrictions', []);
         if (empty($restrictions)) {
             return;
         }
@@ -207,7 +207,7 @@ class MFE_RoleManager
             return;
         }
 
-        $restrictions = get_option('mfe_role_restrictions', []);
+        $restrictions = get_option('metaforge_role_restrictions', []);
         if (empty($restrictions)) {
             return;
         }
@@ -356,7 +356,7 @@ class MFE_RoleManager
             return $allcaps;
         }
 
-        $restrictions = get_option('mfe_role_restrictions', []);
+        $restrictions = get_option('metaforge_role_restrictions', []);
         if (empty($restrictions)) {
             return $allcaps;
         }
@@ -448,7 +448,7 @@ class MFE_RoleManager
         }
 
         // 3. Grant general menu capabilities
-        $cap_map = get_option('mfe_menu_capabilities_map', []);
+        $cap_map = get_option('metaforge_menu_capabilities_map', []);
         if (!empty($cap_map)) {
             foreach ($caps as $cap) {
                 // Find which menu slugs require this capability
@@ -492,7 +492,7 @@ class MFE_RoleManager
             return $caps;
         }
 
-        $restrictions = get_option('mfe_role_restrictions', []);
+        $restrictions = get_option('metaforge_role_restrictions', []);
         if (empty($restrictions)) {
             return $caps;
         }
@@ -527,7 +527,7 @@ class MFE_RoleManager
             return;
         }
 
-        check_admin_referer('mfe_save_role_restrictions_action', 'mfe_save_role_restrictions_nonce');
+        check_admin_referer('metaforge_save_role_restrictions_action', 'metaforge_save_role_restrictions_nonce');
 
         if (!current_user_can('manage_metaforge')) {
             wp_die('Unauthorized');
@@ -543,13 +543,13 @@ class MFE_RoleManager
             ? array_map('sanitize_text_field', wp_unslash($_POST['allowed_menus']))
             : [];
 
-        $restrictions = get_option('mfe_role_restrictions', []);
+        $restrictions = get_option('metaforge_role_restrictions', []);
         $restrictions[$role] = [
             'enabled' => $enabled,
             'allowed_menus' => $allowed
         ];
 
-        update_option('mfe_role_restrictions', $restrictions);
+        update_option('metaforge_role_restrictions', $restrictions);
 
         wp_safe_redirect(admin_url('admin.php?page=mfe_role_manager&role=' . $role . '&saved=1'));
         exit;
@@ -562,7 +562,7 @@ class MFE_RoleManager
     {
         // 1. Create Role
         if (isset($_POST['mfe_create_role'])) {
-            check_admin_referer('mfe_create_role_action', 'mfe_create_role_nonce');
+            check_admin_referer('metaforge_create_role_action', 'metaforge_create_role_nonce');
 
             if (!current_user_can('manage_metaforge')) {
                 wp_die('Unauthorized');
@@ -586,7 +586,7 @@ class MFE_RoleManager
 
         // 2. Delete Role
         if (isset($_POST['mfe_delete_role'])) {
-            check_admin_referer('mfe_delete_role_action', 'mfe_delete_role_nonce');
+            check_admin_referer('metaforge_delete_role_action', 'metaforge_delete_role_nonce');
 
             if (!current_user_can('manage_metaforge')) {
                 wp_die('Unauthorized');
@@ -600,10 +600,10 @@ class MFE_RoleManager
             remove_role($role);
 
             // Clean up restrictions
-            $restrictions = get_option('mfe_role_restrictions', []);
+            $restrictions = get_option('metaforge_role_restrictions', []);
             if (isset($restrictions[$role])) {
                 unset($restrictions[$role]);
-                update_option('mfe_role_restrictions', $restrictions);
+                update_option('metaforge_role_restrictions', $restrictions);
             }
 
             wp_safe_redirect(admin_url('admin.php?page=mfe_role_manager&role_deleted=1'));
@@ -627,7 +627,7 @@ class MFE_RoleManager
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI state parameters.
         $selected_role = isset($_GET['role']) ? sanitize_key(wp_unslash($_GET['role'])) : (!empty($role_keys) ? $role_keys[0] : '');
 
-        $restrictions = get_option('mfe_role_restrictions', []);
+        $restrictions = get_option('metaforge_role_restrictions', []);
         $role_restriction = $restrictions[$selected_role] ?? [
             'enabled' => 0,
             'allowed_menus' => []
@@ -641,8 +641,8 @@ class MFE_RoleManager
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('role_manager'); ?>
-            <?php MFE_AdminHeader::render_sub_header('Role Manager'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('role_manager'); ?>
+            <?php MetaForge_AdminHeader::render_sub_header('Role Manager'); ?>
 
             <?php if ($saved): ?>
                 <div class="mfe-notice-success">
@@ -715,7 +715,7 @@ class MFE_RoleManager
                         </div>
                         <div class="mfe-card-body">
                             <form method="post" action="" class="mfe-creator-form">
-                                <?php wp_nonce_field('mfe_create_role_action', 'mfe_create_role_nonce'); ?>
+                                <?php wp_nonce_field('metaforge_create_role_action', 'metaforge_create_role_nonce'); ?>
 
                                 <label class="mfe-field-sm-label">Role Name</label>
                                 <input type="text" name="new_role_name" id="mfe-new-role-name" placeholder="e.g. Sales Agent"
@@ -737,7 +737,7 @@ class MFE_RoleManager
                 <div class="mfe-role-content">
                     <?php if ($selected_role && isset($editable_roles[$selected_role])): ?>
                         <form method="post" action="">
-                            <?php wp_nonce_field('mfe_save_role_restrictions_action', 'mfe_save_role_restrictions_nonce'); ?>
+                            <?php wp_nonce_field('metaforge_save_role_restrictions_action', 'metaforge_save_role_restrictions_nonce'); ?>
                             <input type="hidden" name="role_to_restrict" value="<?php echo esc_attr($selected_role); ?>">
 
                             <div class="mfe-card">
@@ -825,14 +825,14 @@ class MFE_RoleManager
 
                         <!-- Hidden Delete Form -->
                         <form method="post" action="" id="mfe-delete-role-form" class="mfe-hidden">
-                            <?php wp_nonce_field('mfe_delete_role_action', 'mfe_delete_role_nonce'); ?>
+                            <?php wp_nonce_field('metaforge_delete_role_action', 'metaforge_delete_role_nonce'); ?>
                             <input type="hidden" name="role_to_delete" value="<?php echo esc_attr($selected_role); ?>">
                             <input type="hidden" name="mfe_delete_role" value="1">
                         </form>
                     <?php endif; ?>
                 </div>
             </div>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }

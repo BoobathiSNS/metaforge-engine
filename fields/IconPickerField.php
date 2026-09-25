@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_IconPickerField extends MFE_Field_Type {
+class MetaForge_IconPickerField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'icon_picker';
@@ -10,7 +10,7 @@ class MFE_IconPickerField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $current_icon = is_array($value) ? ($value['icon'] ?? 'dashicons-admin-generic') : ($value ?: 'dashicons-admin-generic');
         $icon_type = is_array($value) ? ($value['type'] ?? 'dashicons') : 'dashicons';
 

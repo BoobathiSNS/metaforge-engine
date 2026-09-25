@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_JSONSyncManager
+class MetaForge_JSONSyncManager
 {
     /**
      * Get the active directory path for local JSON configs.
@@ -11,7 +11,7 @@ class MFE_JSONSyncManager
     {
         $theme_dir = get_stylesheet_directory();
         $dir = $theme_dir . '/metaforge-json';
-        return apply_filters('mfe/settings/save_json', $dir);
+        return apply_filters('metaforge/settings/save_json', $dir);
     }
 
     /**
@@ -26,7 +26,7 @@ class MFE_JSONSyncManager
         $config['modified'] = time();
 
         // Save updated config with key to database meta (always save to database first)
-        update_post_meta($post_id, '_mfe_group_config', $config);
+        update_post_meta($post_id, '_metaforge_group_config', $config);
 
         $dir = self::get_sync_dir();
         if (!file_exists($dir)) {
@@ -54,7 +54,7 @@ class MFE_JSONSyncManager
      */
     public static function delete_group($post_id)
     {
-        $config = get_post_meta($post_id, '_mfe_group_config', true);
+        $config = get_post_meta($post_id, '_metaforge_group_config', true);
         if (!is_array($config) || empty($config['group_name'])) return;
         $dir = self::get_sync_dir();
         $filename = sanitize_file_name(sanitize_title($config['group_name']) . '.json');
@@ -84,13 +84,13 @@ class MFE_JSONSyncManager
 
         // Retrieve existing database groups indexed by group_key
         $db_posts = get_posts([
-            'post_type'      => 'mfe_field_group',
+            'post_type'      => 'metaforge_group',
             'posts_per_page' => -1,
             'post_status'    => 'any',
         ]);
         $db_groups = [];
         foreach ($db_posts as $post) {
-            $c = get_post_meta($post->ID, '_mfe_group_config', true);
+            $c = get_post_meta($post->ID, '_metaforge_group_config', true);
             if (is_array($c)) {
                 $key = $c['group_key'] ?? 'group_' . substr(md5($c['group_name']), 0, 12);
                 $meta_mod = isset($c['modified']) ? intval($c['modified']) : 0;
@@ -121,8 +121,8 @@ class MFE_JSONSyncManager
                 $db_item = $db_groups[$key];
 
                 // Sanitize and normalize both configs so data structures match exactly
-                $sanitized_json = MFE_Loader::sanitize_group_config($config);
-                $sanitized_db   = MFE_Loader::sanitize_group_config($db_item['config']);
+                $sanitized_json = MetaForge_Loader::sanitize_group_config($config);
+                $sanitized_db   = MetaForge_Loader::sanitize_group_config($db_item['config']);
 
                 $json_fields_hash = md5(wp_json_encode($sanitized_json['fields'] ?? []));
                 $db_fields_hash   = md5(wp_json_encode($sanitized_db['fields'] ?? []));
@@ -172,7 +172,7 @@ class MFE_JSONSyncManager
         if ($real_dir && $real_file && strpos($real_file, $real_dir) === 0 && file_exists($real_file)) {
             $deleted = @unlink($real_file);
             if ($deleted) {
-                MFE_Loader::clear_cache();
+                MetaForge_Loader::clear_cache();
             }
             return $deleted;
         }
@@ -193,7 +193,7 @@ class MFE_JSONSyncManager
             if (!empty($keys) && !in_array($key, $keys, true)) continue;
 
             $config = $item['json_config'];
-            $sanitized = MFE_Loader::sanitize_group_config($config);
+            $sanitized = MetaForge_Loader::sanitize_group_config($config);
             if (!$sanitized) continue;
             // Inject persistent key
             $sanitized['group_key'] = $key;
@@ -216,13 +216,13 @@ class MFE_JSONSyncManager
             if ($item['type'] === 'new') {
                 $pid = wp_insert_post([
                     'post_title'        => $title,
-                    'post_type'         => 'mfe_field_group',
+                    'post_type'         => 'metaforge_group',
                     'post_status'       => 'publish',
                     'post_modified'     => current_time('mysql'),
                     'post_modified_gmt' => current_time('mysql', 1),
                 ]);
                 if ($pid && !is_wp_error($pid)) {
-                    update_post_meta($pid, '_mfe_group_config', $sanitized);
+                    update_post_meta($pid, '_metaforge_group_config', $sanitized);
                     self::save_group($pid, $sanitized);
                     $synced_count++;
                 }
@@ -234,14 +234,14 @@ class MFE_JSONSyncManager
                     'post_modified'     => current_time('mysql'),
                     'post_modified_gmt' => current_time('mysql', 1),
                 ]);
-                update_post_meta($pid, '_mfe_group_config', $sanitized);
+                update_post_meta($pid, '_metaforge_group_config', $sanitized);
                 self::save_group($pid, $sanitized);
                 $synced_count++;
             }
         }
 
-        wp_cache_delete('mfe_field_group', 'counts');
-        MFE_Loader::clear_cache();
+        wp_cache_delete('metaforge_group', 'counts');
+        MetaForge_Loader::clear_cache();
         return $synced_count;
     }
 }

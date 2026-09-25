@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_GroupField extends MFE_Field_Type {
+class MetaForge_GroupField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'group';
@@ -12,7 +12,7 @@ class MFE_GroupField extends MFE_Field_Type {
 
     public function render($field, $value = [], $name = null) {
         $is_subfield = ($name !== null);
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $sub_fields = $field['sub_fields'] ?? [];
         $sub_layout = $field['sub_layout'] ?? 'block';
 
@@ -38,7 +38,7 @@ class MFE_GroupField extends MFE_Field_Type {
                 $sub_name = $sub_field['name'];
                 $sub_value = isset($value[$sub_name]) ? $value[$sub_name] : '';
                 echo '<div class="mfe-table-cell-field">';
-                MFE_FieldManager::render_field($sub_field, $sub_value, "{$name}[{$sub_name}]");
+                MetaForge_FieldManager::render_field($sub_field, $sub_value, "{$name}[{$sub_name}]");
                 echo '</div>';
             }
             echo '</div>';
@@ -50,7 +50,7 @@ class MFE_GroupField extends MFE_Field_Type {
                 $sub_name = $sub_field['name'];
                 $sub_value = isset($value[$sub_name]) ? $value[$sub_name] : '';
                 echo '<div class="mfe-row-cell-field">';
-                MFE_FieldManager::render_field($sub_field, $sub_value, "{$name}[{$sub_name}]");
+                MetaForge_FieldManager::render_field($sub_field, $sub_value, "{$name}[{$sub_name}]");
                 echo '</div>';
             }
             echo '</div>';
@@ -61,7 +61,7 @@ class MFE_GroupField extends MFE_Field_Type {
             foreach ($sub_fields as $sub_field) {
                 $sub_name = $sub_field['name'];
                 $sub_value = isset($value[$sub_name]) ? $value[$sub_name] : '';
-                MFE_FieldManager::render_field($sub_field, $sub_value, "{$name}[{$sub_name}]");
+                MetaForge_FieldManager::render_field($sub_field, $sub_value, "{$name}[{$sub_name}]");
             }
             echo '</div>';
         }
@@ -75,7 +75,7 @@ class MFE_GroupField extends MFE_Field_Type {
     }
 
     public function format_value($value, $post_id, $field) {
-        return _mfe_format_group_value($value, $field['sub_fields'] ?? []);
+        return metaforge_format_group_value($value, $field['sub_fields'] ?? []);
     }
 
     public function sanitize($value, $field) {
@@ -86,7 +86,7 @@ class MFE_GroupField extends MFE_Field_Type {
             $sub_key = $sub['name'];
             if (isset($value[$sub_key])) {
                 $sub_type = $sub['type'] ?? 'text';
-                $registry_instance = MFE_Field_Registry::get_field_type($sub_type);
+                $registry_instance = MetaForge_Field_Registry::get_field_type($sub_type);
                 if ($registry_instance) {
                     $sanitized[$sub_key] = $registry_instance->sanitize($value[$sub_key], $sub);
                 } else {

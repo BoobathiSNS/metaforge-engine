@@ -6,19 +6,19 @@
  * MetaForge field groups to them (e.g., "Theme Settings", "Footer Config").
  *
  * Values are stored as individual post meta keys under a dedicated options post.
- * Use `mfe_get_option($field_name)` to retrieve values in templates.
+ * Use `metaforge_get_option($field_name)` to retrieve values in templates.
  */
 
 if (!defined('ABSPATH'))
     exit;
 
-class MFE_OptionsPageManager
+class MetaForge_OptionsPageManager
 {
     /** The option key storing user-defined options pages config. */
-    const OPTION_KEY = 'mfe_options_pages';
+    const OPTION_KEY = 'metaforge_options_pages';
 
     /** Hidden WP post type used to store options values. */
-    const STORAGE_POST_TYPE = 'mfe_options_store';
+    const STORAGE_POST_TYPE = 'metaforge_options';
 
     public function __construct()
     {
@@ -37,7 +37,7 @@ class MFE_OptionsPageManager
             'Options Pages',
             'Options Pages',
             'manage_metaforge',
-            'mfe_options_pages',
+            'metaforge_options_pages',
             [$this, 'render_manager_page']
         );
 
@@ -58,8 +58,8 @@ class MFE_OptionsPageManager
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
         if ($action !== 'add' && $action !== 'edit') {
-            require_once MFE_PATH . 'admin/OptionsPageListTable.php';
-            $this->list_table = new MFE_OptionsPageListTable();
+            require_once METAFORGE_PATH . 'admin/OptionsPageListTable.php';
+            $this->list_table = new MetaForge_OptionsPageListTable();
 
             $screen = get_current_screen();
             if ($screen) {
@@ -69,7 +69,7 @@ class MFE_OptionsPageManager
             add_screen_option('per_page', [
                 'label'   => __('Options Pages', 'metaforge-engine'),
                 'default' => 20,
-                'option'  => 'mfe_options_pages_per_page',
+                'option'  => 'metaforge_options_pages_per_page',
             ]);
         }
     }
@@ -86,11 +86,11 @@ class MFE_OptionsPageManager
         foreach ($pages as $page) {
             $slug = sanitize_key($page['slug'] ?? '');
             $title = sanitize_text_field($page['title'] ?? 'Options');
-            $parent = $page['parent'] ?? 'mfe_options_pages';
+            $parent = $page['parent'] ?? 'metaforge_options_pages';
             if (!$slug)
                 continue;
 
-            $wp_parent = ($parent === 'mfe_options_pages') ? 'metaforge' : $parent;
+            $wp_parent = ($parent === 'metaforge_options_pages') ? 'metaforge' : $parent;
 
             if ($wp_parent === 'none') {
                 // Register as a new top-level menu page
@@ -149,8 +149,8 @@ class MFE_OptionsPageManager
         if (isset($this->list_table)) {
             $list_table = $this->list_table;
         } else {
-            require_once MFE_PATH . 'admin/OptionsPageListTable.php';
-            $list_table = new MFE_OptionsPageListTable();
+            require_once METAFORGE_PATH . 'admin/OptionsPageListTable.php';
+            $list_table = new MetaForge_OptionsPageListTable();
         }
         $list_table->prepare_items();
 
@@ -160,12 +160,12 @@ class MFE_OptionsPageManager
         $is_empty = empty($list_table->items) && empty($s_val);
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('options_pages'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('options_pages'); ?>
             <?php
             ob_start();
             ?>
             <form method="get" class="mfe-search-form">
-                <input type="hidden" name="page" value="mfe_options_pages">
+                <input type="hidden" name="page" value="metaforge_options_pages">
                 <div class="mfe-search-wrap">
                     <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
                     <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search options pages...">
@@ -174,7 +174,7 @@ class MFE_OptionsPageManager
             </form>
             <?php
             $search_html = ob_get_clean();
-            MFE_AdminHeader::render_sub_header('Options Pages', $add_url, $search_html);
+            MetaForge_AdminHeader::render_sub_header('Options Pages', $add_url, $search_html);
 
             // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only error notice flag.
             if (isset($_GET['mfe_error']) && sanitize_text_field(wp_unslash($_GET['mfe_error'])) === 'duplicate'):
@@ -188,16 +188,16 @@ class MFE_OptionsPageManager
             ?>
 
             <?php if ($is_empty): ?>
-                <?php MFE_AdminHeader::render_empty_state('options_pages', $add_url); ?>
+                <?php MetaForge_AdminHeader::render_empty_state('options_pages', $add_url); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
-                    <input type="hidden" name="page" value="mfe_options_pages">
-                    <?php wp_nonce_field('mfe_bulk_options_pages', 'mfe_bulk_options_pages_nonce'); ?>
+                    <input type="hidden" name="page" value="metaforge_options_pages">
+                    <?php wp_nonce_field('metaforge_bulk_options_pages', 'metaforge_bulk_options_pages_nonce'); ?>
                     <?php $list_table->views(); ?>
                     <?php $list_table->display(); ?>
                 </form>
             <?php endif; ?>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -211,7 +211,7 @@ class MFE_OptionsPageManager
 
         $title = '';
         $slug = '';
-        $parent = 'mfe_options_pages';
+        $parent = 'metaforge_options_pages';
         $is_edit = $edit_index !== null;
 
         if ($is_edit) {
@@ -219,7 +219,7 @@ class MFE_OptionsPageManager
             if (isset($pages[$edit_index])) {
                 $title = $pages[$edit_index]['title'] ?? '';
                 $slug = $pages[$edit_index]['slug'] ?? '';
-                $parent = $pages[$edit_index]['parent'] ?? 'mfe_options_pages';
+                $parent = $pages[$edit_index]['parent'] ?? 'metaforge_options_pages';
             }
         }
 
@@ -235,9 +235,9 @@ class MFE_OptionsPageManager
         }
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('options_pages'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('options_pages'); ?>
             <form method="post" action="" data-existing-slugs="<?php echo esc_attr(wp_json_encode($existing_slugs)); ?>">
-                <?php wp_nonce_field('mfe_save_opts_page', 'mfe_opts_page_nonce'); ?>
+                <?php wp_nonce_field('metaforge_save_opts_page', 'metaforge_opts_page_nonce'); ?>
                 <input type="hidden" name="mfe_action" value="save_options_page">
                 <?php if ($is_edit): ?>
                     <input type="hidden" name="mfe_edit_index" value="<?php echo intval($edit_index); ?>">
@@ -292,7 +292,7 @@ class MFE_OptionsPageManager
                                 <div class="mfe-setting-label">Parent Menu <small>Where this page appears in the WordPress sidebar</small></div>
                                 <div class="mfe-setting-input">
                                     <select name="mfe_opts_parent" id="mfe_opts_parent">
-                                        <option value="mfe_options_pages" <?php selected($parent, 'mfe_options_pages'); ?>>MetaForge Menu</option>
+                                        <option value="metaforge_options_pages" <?php selected($parent, 'metaforge_options_pages'); ?>>MetaForge Menu</option>
                                         <option value="none" <?php selected($parent, 'none'); ?>>Top-level Menu Page (Standalone)</option>
                                         <option value="options-general.php" <?php selected($parent, 'options-general.php'); ?>>Settings Menu</option>
                                         <option value="tools.php" <?php selected($parent, 'tools.php'); ?>>Tools Menu</option>
@@ -305,7 +305,7 @@ class MFE_OptionsPageManager
                     </div>
                 </div>
             </form>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -319,11 +319,11 @@ class MFE_OptionsPageManager
             return;
 
         if (isset($_POST['mfe_action']) && $_POST['mfe_action'] === 'save_options_page') {
-            check_admin_referer('mfe_save_opts_page', 'mfe_opts_page_nonce');
+            check_admin_referer('metaforge_save_opts_page', 'metaforge_opts_page_nonce');
 
             $title = sanitize_text_field(wp_unslash($_POST['mfe_opts_title'] ?? ''));
             $slug = sanitize_key(wp_unslash($_POST['mfe_opts_slug'] ?? ''));
-            $parent = sanitize_text_field(wp_unslash($_POST['mfe_opts_parent'] ?? 'mfe_options_pages'));
+            $parent = sanitize_text_field(wp_unslash($_POST['mfe_opts_parent'] ?? 'metaforge_options_pages'));
 
             $edit_index = isset($_POST['mfe_edit_index']) ? intval($_POST['mfe_edit_index']) : null;
             $old_slug = isset($_POST['mfe_old_slug']) ? sanitize_key($_POST['mfe_old_slug']) : '';
@@ -365,7 +365,7 @@ class MFE_OptionsPageManager
         }
 
         if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['index'])) {
-            check_admin_referer('mfe_delete_opts_page');
+            check_admin_referer('metaforge_delete_opts_page');
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
@@ -384,18 +384,18 @@ class MFE_OptionsPageManager
     private function update_field_groups_options_page_slug($old_slug, $new_slug)
     {
         $posts = get_posts([
-            'post_type' => 'mfe_field_group',
+            'post_type' => 'metaforge_group',
             'posts_per_page' => -1,
             'post_status' => 'any',
         ]);
 
         foreach ($posts as $post) {
-            $rules = get_post_meta($post->ID, 'rules', true);
-            if (!is_array($rules))
+            $config = get_post_meta($post->ID, '_metaforge_group_config', true);
+            if (!is_array($config) || empty($config['location_rules']))
                 continue;
 
             $updated = false;
-            foreach ($rules as &$group_rules) {
+            foreach ($config['location_rules'] as &$group_rules) {
                 if (!is_array($group_rules))
                     continue;
                 foreach ($group_rules as &$rule) {
@@ -407,11 +407,11 @@ class MFE_OptionsPageManager
             }
 
             if ($updated) {
-                update_post_meta($post->ID, 'rules', $rules);
+                update_post_meta($post->ID, '_metaforge_group_config', $config);
             }
         }
 
-        MFE_Loader::clear_cache();
+        MetaForge_Loader::clear_cache();
     }
 
     /**
@@ -428,7 +428,7 @@ class MFE_OptionsPageManager
 
         $saved = false;
         if (isset($_POST['mfe_save_options'])) {
-            check_admin_referer('mfe_options_save_' . $slug, 'mfe_options_nonce');
+            check_admin_referer('metaforge_options_save_' . $slug, 'metaforge_options_nonce');
             if (current_user_can('manage_metaforge')) {
                 if (!empty($_POST['mfe_opts_json'])) {
                     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload unslashed and sanitized via map_deep below.
@@ -445,11 +445,11 @@ class MFE_OptionsPageManager
         }
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('options_pages'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('options_pages'); ?>
 
             <?php if (empty($groups)): ?>
                 <?php
-                MFE_AdminHeader::render_sub_header(esc_html($page['title']), admin_url('admin.php?page=metaforge&action=add'));
+                MetaForge_AdminHeader::render_sub_header(esc_html($page['title']), admin_url('admin.php?page=metaforge&action=add'));
                 ?>
                 <div class="mfe-builder-wrap">
                     <div class="mfe-notice-warning" style="margin-top:20px;">
@@ -460,12 +460,12 @@ class MFE_OptionsPageManager
                 </div>
             <?php else: ?>
                 <form method="post">
-                    <?php wp_nonce_field('mfe_options_save_' . $slug, 'mfe_options_nonce'); ?>
+                    <?php wp_nonce_field('metaforge_options_save_' . $slug, 'metaforge_options_nonce'); ?>
                     <input type="hidden" name="mfe_save_options" value="1">
 
                     <?php
                     $save_btn = '<button type="submit" class="mfe-btn-primary"><span class="dashicons dashicons-saved"></span> ' . esc_html__('Save Options', 'metaforge-engine') . '</button>';
-                    MFE_AdminHeader::render_sub_header(esc_html($page['title']), '', $save_btn);
+                    MetaForge_AdminHeader::render_sub_header(esc_html($page['title']), '', $save_btn);
                     ?>
 
                     <?php if ($saved): ?>
@@ -498,7 +498,7 @@ class MFE_OptionsPageManager
                                             }
                                         }
                                     }
-                                    MFE_FieldManager::render_field($field, $value, 'mfe_option[' . esc_attr($field_name) . ']');
+                                    MetaForge_FieldManager::render_field($field, $value, 'mfe_option[' . esc_attr($field_name) . ']');
                                     ?>
                                 <?php endforeach; ?>
                             </div>
@@ -513,7 +513,7 @@ class MFE_OptionsPageManager
                 </form>
             <?php endif; ?>
 
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -563,7 +563,7 @@ class MFE_OptionsPageManager
                 }
 
                 // Sanitize based on field type to preserve data integrity
-                $registry_instance = MFE_Field_Registry::get_field_type($type);
+                $registry_instance = MetaForge_Field_Registry::get_field_type($type);
                 if ($registry_instance) {
                     $clean = $registry_instance->sanitize($raw, $field);
                     if (is_array($clean) && in_array($type, ['repeater', 'group'], true)) {
@@ -657,13 +657,13 @@ class MFE_OptionsPageManager
      */
     public function get_groups_for_options_page(string $slug): array
     {
-        // Re-use the same transient populated by MFE_FieldManager::get_groups_by_post_type().
-        $all_groups = get_transient('mfe_all_field_groups_cache');
+        // Re-use the same transient populated by MetaForge_FieldManager::get_groups_by_post_type().
+        $all_groups = get_transient('metaforge_all_field_groups_cache');
 
         if (false === $all_groups) {
             // Cache miss: hydrate it the same way FieldManager does.
             $posts = get_posts([
-                'post_type' => 'mfe_field_group',
+                'post_type' => 'metaforge_group',
                 'posts_per_page' => -1,
                 'post_status' => 'publish',
                 'orderby' => 'menu_order',
@@ -671,12 +671,12 @@ class MFE_OptionsPageManager
             ]);
             $all_groups = [];
             foreach ($posts as $post) {
-                $config = get_post_meta($post->ID, '_mfe_group_config', true);
+                $config = get_post_meta($post->ID, '_metaforge_group_config', true);
                 if (is_array($config)) {
                     $all_groups[] = $config;
                 }
             }
-            set_transient('mfe_all_field_groups_cache', $all_groups, HOUR_IN_SECONDS * 24);
+            set_transient('metaforge_all_field_groups_cache', $all_groups, HOUR_IN_SECONDS * 24);
         }
 
         $result = [];

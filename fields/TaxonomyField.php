@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_TaxonomyField extends MFE_Field_Type {
+class MetaForge_TaxonomyField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'taxonomy';
@@ -11,7 +11,7 @@ class MFE_TaxonomyField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name           = $name ?: "mfe[{$field['name']}]";
+        $name           = $name ?: "metaforge[{$field['name']}]";
         $dynamic_source = sanitize_key($field['dynamic_source'] ?? '');
         $appearance     = $field['appearance'] ?? 'select';
 

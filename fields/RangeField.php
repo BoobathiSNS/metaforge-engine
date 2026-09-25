@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_RangeField extends MFE_Field_Type {
+class MetaForge_RangeField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'range';
@@ -10,7 +10,7 @@ class MFE_RangeField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $min  = isset($field['min']) && $field['min'] !== '' ? floatval($field['min']) : 0;
         $max  = isset($field['max']) && $field['max'] !== '' ? floatval($field['max']) : 100;
         $step = isset($field['step']) && $field['step'] !== '' ? floatval($field['step']) : 1;

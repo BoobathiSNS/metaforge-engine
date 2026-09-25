@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_CheckboxField extends MFE_Field_Type {
+class MetaForge_CheckboxField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'checkbox';
@@ -11,7 +11,7 @@ class MFE_CheckboxField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         // $value could be an array of selected keys if saved previously
         $selected_values = is_array($value) ? $value : (array) $value;
     

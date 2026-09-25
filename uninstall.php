@@ -25,5 +25,5 @@ if ($role && $role->has_cap('manage_metaforge')) {
 }
 
 // 3. Clear transient caches
-delete_transient('mfe_all_field_groups_cache');
-delete_transient('mfe_github_updater');
+delete_transient('metaforge_all_field_groups_cache');
+delete_transient('metaforge_github_updater');

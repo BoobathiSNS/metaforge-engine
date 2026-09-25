@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_ColorPickerField extends MFE_Field_Type {
+class MetaForge_ColorPickerField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'color_picker';
@@ -10,7 +10,7 @@ class MFE_ColorPickerField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name  = $name ?: "mfe[{$field['name']}]";
+        $name  = $name ?: "metaforge[{$field['name']}]";
         $value = $value ?: '#ffffff';
 
         echo '<div class="mfe-field mfe-color-picker-field" data-name="' . esc_attr($field['name']) . '">';

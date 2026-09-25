@@ -28,7 +28,7 @@ Whether you are building complex enterprise content models, repeatable UI compon
 *   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`mfe_post_order`, `mfe_term_order`).
 *   **Gutenberg Block Bridge**: Transform any field group into a native WordPress block (`mfe/` block registry) with zero React or JavaScript boilerplate. Customize block rendering using standard PHP template overrides (`template-parts/blocks/{slug}.php`).
 *   **Enterprise Multi-Provider AI Core**: Integrate OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, or OpenRouter to generate field groups, schemas, and realistic mock data from natural language prompts.
-*   **Guaranteed Zero Lock-In**: Built-in template functions (`mfe_get_field()`, `mfe_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
+*   **Guaranteed Zero Lock-In**: Built-in template functions (`metaforge_get_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
 
 ---
 
@@ -40,8 +40,8 @@ MetaForge Engine provides a developer-friendly PHP template API designed for fas
 ```php
 <?php
 // Retrieve a formatted custom field
-$hero_title = mfe_get_field('hero_title');
-$hero_image = mfe_get_field('hero_image'); // Returns formatted image array
+$hero_title = metaforge_get_field('hero_title');
+$hero_image = metaforge_get_field('hero_image'); // Returns formatted image array
 
 if ($hero_title) : ?>
     <div class="hero-banner">
@@ -57,17 +57,17 @@ if ($hero_title) : ?>
 ```php
 <?php
 // Loop through a repeater field using standard row syntax
-if (mfe_have_rows('pricing_features')) : ?>
+if (metaforge_have_rows('pricing_features')) : ?>
     <ul class="features-list">
-        <?php while (mfe_have_rows('pricing_features')) : mfe_the_row(); ?>
+        <?php while (metaforge_have_rows('pricing_features')) : metaforge_the_row(); ?>
             <li>
-                <span class="icon"><?php echo esc_html(mfe_get_sub_field('icon_class')); ?></span>
-                <strong><?php echo esc_html(mfe_get_sub_field('feature_title')); ?></strong>:
-                <?php echo esc_html(mfe_get_sub_field('feature_description')); ?>
+                <span class="icon"><?php echo esc_html(metaforge_get_sub_field('icon_class')); ?></span>
+                <strong><?php echo esc_html(metaforge_get_sub_field('feature_title')); ?></strong>:
+                <?php echo esc_html(metaforge_get_sub_field('feature_description')); ?>
             </li>
         <?php endwhile; ?>
     </ul>
-    <?php mfe_reset_rows(); ?>
+    <?php metaforge_reset_rows(); ?>
 <?php endif; ?>
 ```
 
@@ -75,22 +75,22 @@ if (mfe_have_rows('pricing_features')) : ?>
 ```php
 <?php
 // 3-Level nested hierarchy: Conference Days > Track Sessions > Speakers
-if (mfe_have_rows('conference_days')) : ?>
+if (metaforge_have_rows('conference_days')) : ?>
     <div class="conference-schedule">
-        <?php while (mfe_have_rows('conference_days')) : mfe_the_row(); ?>
-            <h3><?php echo esc_html(mfe_get_sub_field('day_label')); ?></h3>
+        <?php while (metaforge_have_rows('conference_days')) : metaforge_the_row(); ?>
+            <h3><?php echo esc_html(metaforge_get_sub_field('day_label')); ?></h3>
             
-            <?php if (mfe_have_rows('sessions')) : ?>
+            <?php if (metaforge_have_rows('sessions')) : ?>
                 <div class="sessions-grid">
-                    <?php while (mfe_have_rows('sessions')) : mfe_the_row(); ?>
+                    <?php while (metaforge_have_rows('sessions')) : metaforge_the_row(); ?>
                         <div class="session-card">
-                            <h4><?php echo esc_html(mfe_get_sub_field('session_title')); ?></h4>
-                            <span class="time"><?php echo esc_html(mfe_get_sub_field('start_time')); ?></span>
+                            <h4><?php echo esc_html(metaforge_get_sub_field('session_title')); ?></h4>
+                            <span class="time"><?php echo esc_html(metaforge_get_sub_field('start_time')); ?></span>
 
-                            <?php if (mfe_have_rows('speakers')) : ?>
+                            <?php if (metaforge_have_rows('speakers')) : ?>
                                 <ul class="speakers-list">
-                                    <?php while (mfe_have_rows('speakers')) : mfe_the_row(); ?>
-                                        <li><?php echo esc_html(mfe_get_sub_field('speaker_name')); ?></li>
+                                    <?php while (metaforge_have_rows('speakers')) : metaforge_the_row(); ?>
+                                        <li><?php echo esc_html(metaforge_get_sub_field('speaker_name')); ?></li>
                                     <?php endwhile; ?>
                                 </ul>
                             <?php endif; ?>
@@ -100,7 +100,7 @@ if (mfe_have_rows('conference_days')) : ?>
             <?php endif; ?>
         <?php endwhile; ?>
     </div>
-    <?php mfe_reset_rows(); ?>
+    <?php metaforge_reset_rows(); ?>
 <?php endif; ?>
 ```
 
@@ -108,13 +108,13 @@ if (mfe_have_rows('conference_days')) : ?>
 ```php
 <?php
 // Modular flexible layout builder dispatcher
-if (mfe_have_rows('page_sections')) :
-    while (mfe_have_rows('page_sections')) : mfe_the_row();
+if (metaforge_have_rows('page_sections')) :
+    while (metaforge_have_rows('page_sections')) : metaforge_the_row();
         $layout = mfe_get_row_layout();
         // Dispatches to template-parts/blocks/{layout}.php
         get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
     endwhile;
-    mfe_reset_rows();
+    metaforge_reset_rows();
 endif;
 ?>
 ```
@@ -124,8 +124,8 @@ endif;
 <?php
 // Register field groups locally in theme or plugin functions.php
 add_action('init', function () {
-    if (function_exists('mfe_add_local_field_group')) {
-        mfe_add_local_field_group([
+    if (function_exists('metaforge_add_local_field_group')) {
+        metaforge_add_local_field_group([
             'key'      => 'group_property_details',
             'title'    => 'Property Specifications',
             'location' => [
@@ -280,7 +280,7 @@ MetaForge Engine bundles the following open-source third-party libraries:
 
 == Post-Activation Setup ==
 
-1. **Configure AI Settings**: Navigate to **MetaForge → AI Settings** and enter your API key (OpenAI, Anthropic, Gemini, Groq, DeepSeek, or OpenRouter), or define `MFE_AI_API_KEY` in `wp-config.php`.
+1. **Configure AI Settings**: Navigate to **MetaForge → AI Settings** and enter your API key (OpenAI, Anthropic, Gemini, Groq, DeepSeek, or OpenRouter), or define `MetaForge_AI_API_KEY` in `wp-config.php`.
 2. **Create Custom Post Types & Taxonomies**: Use the **MetaForge → Post Types** and **MetaForge → Taxonomies** menus to register custom content structures.
 3. **Build Field Groups**: Go to **MetaForge → Field Groups** to create new field groups or use the **AI Layout Assistant** to generate them from natural language.
 4. **Setup Git JSON Sync**: Enable JSON Sync under settings to commit field group definitions directly into your Git repository.
@@ -291,7 +291,7 @@ MetaForge Engine bundles the following open-source third-party libraries:
 Yes! MetaForge Engine is 100% GPL-licensed open source software. All 28 field types, post type builders, taxonomy tools, and developer API functions are completely free.
 
 = How does MetaForge Engine compare as an ACF alternative? =
-MetaForge Engine was designed from the ground up as a modern, lightweight alternative to Advanced Custom Fields (ACF). It provides familiar developer workflows (`mfe_get_field()`, `mfe_have_rows()`, `mfe_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click ACF migration tool under MetaForge → Tools.
+MetaForge Engine was designed from the ground up as a modern, lightweight alternative to Advanced Custom Fields (ACF). It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click ACF migration tool under MetaForge → Tools.
 
 = Where are my custom field values stored? =
 All field data is stored unencrypted in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`). There is zero proprietary data lock-in. Field values can be retrieved at any time using native WordPress functions like `get_post_meta($post_id, 'field_name', true)`.
@@ -300,10 +300,10 @@ All field data is stored unencrypted in standard WordPress database tables (`wp_
 Traditional WordPress custom field plugins often execute one database query per subfield per row, creating severe performance degradation (hundreds of SQL queries per page). MetaForge Engine bundles repeater rows and multidimensional nested fields into optimized JSON structures while indexing searchable keys, resolving entire repeater trees in a single database read with memory-safe loops.
 
 = How does the Flexible Content field builder work? =
-MetaForge Engine's Flexible Content field allows content creators to stack customizable layouts (e.g. Hero Banner, Two Columns, Quote, Feature Grid) in any order. In theme templates, developers use `mfe_have_rows('page_sections')` and `mfe_get_row_layout()` to dynamically include semantic template parts via `get_template_part('template-parts/blocks/' . $layout)`.
+MetaForge Engine's Flexible Content field allows content creators to stack customizable layouts (e.g. Hero Banner, Two Columns, Quote, Feature Grid) in any order. In theme templates, developers use `metaforge_have_rows('page_sections')` and `mfe_get_row_layout()` to dynamically include semantic template parts via `get_template_part('template-parts/blocks/' . $layout)`.
 
 = Can I register field groups locally in PHP instead of the database? =
-Yes! MetaForge Engine includes full support for programmatic field group registration via `mfe_add_local_field_group()`. You can define field groups in your theme's `functions.php` or a custom functionality plugin, making them completely version-controlled without database dependencies.
+Yes! MetaForge Engine includes full support for programmatic field group registration via `metaforge_add_local_field_group()`. You can define field groups in your theme's `functions.php` or a custom functionality plugin, making them completely version-controlled without database dependencies.
 
 = How does the 1-click migration from Advanced Custom Fields (ACF) work? =
 Under MetaForge → Tools → Switch to MetaForge, the plugin automatically detects existing `acf-field-group` and `acf-field` posts in your database and converts their configuration schemas into native MetaForge format. Your existing template code can either use MetaForge's template compatibility mode or be migrated to `mfe_*` functions at your own pace.
@@ -312,10 +312,10 @@ Under MetaForge → Tools → Switch to MetaForge, the plugin automatically dete
 Yes. MetaForge Engine includes full location rule targeting for Custom Post Types, Pages, Posts, Categories, Tags, Custom Taxonomies, User Profile screens, and custom Global Options Pages registered via the Options Page Manager.
 
 = What happens if MetaForge Engine is deactivated? Will my site crash? =
-No. MetaForge Engine enforces a strict Zero Lock-In architecture. All public helper functions (`mfe_get_field()`, `mfe_the_field()`, `mfe_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If the plugin is ever deactivated, your site templates will continue executing without fatal PHP errors, and all your raw custom meta remains accessible via standard WordPress `get_post_meta()` calls.
+No. MetaForge Engine enforces a strict Zero Lock-In architecture. All public helper functions (`metaforge_get_field()`, `metaforge_the_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If the plugin is ever deactivated, your site templates will continue executing without fatal PHP errors, and all your raw custom meta remains accessible via standard WordPress `get_post_meta()` calls.
 
 = How does the AI Assistant work? =
-MetaForge Engine includes multi-provider support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under MetaForge → AI Settings, or define `MFE_AI_API_KEY` in `wp-config.php`.
+MetaForge Engine includes multi-provider support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under MetaForge → AI Settings, or define `MetaForge_AI_API_KEY` in `wp-config.php`.
 
 = Is user data tracked or sent remotely? =
 No. MetaForge Engine does not track site users, collect telemetry, or transmit any background phone-home data. All AI conversational memory is stored strictly within your local WordPress database (`wp_mfe_ai_memory`).
@@ -357,7 +357,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 = 0.5.5 — 2026-08-27 =
 
 **Developed**
-* New: Added modern field types: Range / Slider (`MFE_RangeField`) and Button / CTA (`MFE_ButtonField`).
+* New: Added modern field types: Range / Slider (`MetaForge_RangeField`) and Button / CTA (`MetaForge_ButtonField`).
 * New: Added **System Logs & Audit Trail** tab in **MetaForge → Tools** with event type filtering, one-click log copy, and nonce-protected log clearing.
 * New: Added **Switch to MetaForge** non-destructive 1-Click direct database migration tool in **MetaForge → Tools**.
 * New: Added Gutenberg theme block template overrides (`template-parts/blocks/{slug}.php` and `blocks/{slug}.php`) with automatic field variable extraction.
@@ -374,8 +374,8 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 
 **Developed**
 * New: Added **Rows** and **New Lines** (`Automatically add <br>`, `Automatically add paragraphs`, `No Formatting`) Presentation options for **Textarea** fields with dynamic backend render and frontend output formatters.
-* New: Defensive `function_exists` wrappers added across public helper functions (`mfe_get_field`, `mfe_the_field`, etc.) guaranteeing site uptime and zero lock-in even when MetaForge Engine is deactivated.
-* New: Added `mfe_the_field($field_name, $post_id)` public developer function to directly echo formatted field values.
+* New: Defensive `function_exists` wrappers added across public helper functions (`metaforge_get_field`, `metaforge_the_field`, etc.) guaranteeing site uptime and zero lock-in even when MetaForge Engine is deactivated.
+* New: Added `metaforge_the_field($field_name, $post_id)` public developer function to directly echo formatted field values.
 
 **Improved & Fixed**
 * Improved: Defensive `if (!function_exists(...))` wrappers added across all public developer API functions in `api/functions.php`.
@@ -385,10 +385,10 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 = 0.5.3 — 2026-07-22 =
 
 **Developed**
-* New: WordPress User Selector field (`MFE_UserField`) supporting role filters, multi-select, and `WP_User` object outputs.
-* New: Tab (`MFE_TabField`) UI dividers for meta box form organization.
-* New: Native MetaForge developer loop helper functions (`mfe_have_rows()`, `mfe_the_row()`, `mfe_get_sub_field()`, `mfe_reset_rows()`).
-* New: Built-in front-end shortcode `[mfe_field name="field_name"]` with post_id override.
+* New: WordPress User Selector field (`MetaForge_UserField`) supporting role filters, multi-select, and `WP_User` object outputs.
+* New: Tab (`MetaForge_TabField`) UI dividers for meta box form organization.
+* New: Native MetaForge developer loop helper functions (`metaforge_have_rows()`, `metaforge_the_row()`, `metaforge_get_sub_field()`, `metaforge_reset_rows()`).
+* New: Built-in front-end shortcode `[metaforge_field name="field_name"]` with post_id override.
 * New: Writable REST API support (`update_callback`) for custom field endpoints.
 * New: WP-CLI integration command (`wp metaforge sync`) for CI/CD environments.
 
@@ -401,9 +401,9 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 = 0.5.0 — 2026-07-01 =
 
 **Developed**
-* New: Drag-and-drop Visual Reordering Engine for Custom Post Types (`MFE_PostOrderManager`) and Taxonomy terms (`MFE_TaxonomyOrderManager`).
-* New: Color Picker (`MFE_ColorPickerField`) and DateTime (`MFE_DateTimeField`) field types.
-* New: User Role & Capability Manager (`MFE_RoleManager`) for administrative capability control (`manage_metaforge`).
+* New: Drag-and-drop Visual Reordering Engine for Custom Post Types (`MetaForge_PostOrderManager`) and Taxonomy terms (`MetaForge_TaxonomyOrderManager`).
+* New: Color Picker (`MetaForge_ColorPickerField`) and DateTime (`MetaForge_DateTimeField`) field types.
+* New: User Role & Capability Manager (`MetaForge_RoleManager`) for administrative capability control (`manage_metaforge`).
 
 **Improved**
 * Improved: Enhanced location rule matcher for taxonomy pages and user profile edit screens.
@@ -425,9 +425,9 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 = 0.3.0 — 2026-05-10 =
 
 **Developed**
-* New: Enterprise REST API Controller (`MFE_RestController`) for field schema inspection and value endpoints.
-* New: Global Options Page Manager (`MFE_OptionsPageManager`) backed by the `mfe_options_store` post type.
-* New: Gutenberg Block Bridge (`MFE_BlockBridge`) converting field groups to native Gutenberg blocks (`mfe/` block registry).
+* New: Enterprise REST API Controller (`MetaForge_RestController`) for field schema inspection and value endpoints.
+* New: Global Options Page Manager (`MetaForge_OptionsPageManager`) backed by the `mfe_options_store` post type.
+* New: Gutenberg Block Bridge (`MetaForge_BlockBridge`) converting field groups to native Gutenberg blocks (`mfe/` block registry).
 * New: AI Chat Panel with Layout Assistant Wizard and Fresh Layout Wizard.
 * New: JSON Import/Export via AI chat interface and admin settings.
 
@@ -435,15 +435,15 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 = 0.2.0 — 2026-04-01 =
 
 **Developed**
-* New: Multi-provider AI API Client (`MFE_APIClient`) supporting OpenAI (Completions & Responses API), Anthropic Claude, Google Gemini, and Groq (Llama).
+* New: Multi-provider AI API Client (`MetaForge_APIClient`) supporting OpenAI (Completions & Responses API), Anthropic Claude, Google Gemini, and Groq (Llama).
 * New: Dynamic relational fields (Post Type Selector, Taxonomy field with dynamic AJAX dependencies, Relationship field with live search populator).
-* New: Local JSON Sync Manager (`MFE_JSONSyncManager`) for Git version control.
+* New: Local JSON Sync Manager (`MetaForge_JSONSyncManager`) for Git version control.
 
 
 = 0.1.0 — 2026-02-15 =
 
 **Developed**
-* Initial public release with core engine architecture (`MFE_Loader`, `MFE_FieldManager`, `MFE_Field_Registry`).
-* Visual Custom Post Type (`MFE_PostTypeManager`) and Taxonomy (`MFE_TaxonomyManager`) managers.
+* Initial public release with core engine architecture (`MetaForge_Loader`, `MetaForge_FieldManager`, `MetaForge_Field_Registry`).
+* Visual Custom Post Type (`MetaForge_PostTypeManager`) and Taxonomy (`MetaForge_TaxonomyManager`) managers.
 * Basic field types (Text, Textarea, Number, Checkbox, Radio, True/False, Link, Image, File, WYSIWYG, Group).
 * Meta box rendering, location rules, and WP_List_Table field group management interface.

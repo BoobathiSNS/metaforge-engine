@@ -4,9 +4,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class MFE_PostOrderManager
+class MetaForge_PostOrderManager
 {
-    private $settings_key = 'mfe_post_order_settings';
+    private $settings_key = 'metaforge_post_order_settings';
 
     public function __construct()
     {
@@ -15,7 +15,7 @@ class MFE_PostOrderManager
         add_action('admin_enqueue_scripts', [$this, 'enqueue_scripts']);
         
         // AJAX for saving the order
-        add_action('wp_ajax_mfe_update_post_order', [$this, 'ajax_update_post_order']);
+        add_action('wp_ajax_metaforge_update_post_order', [$this, 'ajax_update_post_order']);
         
         // Frontend/Backend sorting filter
         add_action('pre_get_posts', [$this, 'apply_custom_order'], 99);
@@ -27,11 +27,11 @@ class MFE_PostOrderManager
             return;
         }
 
-        wp_enqueue_script('mfe-sortable-js');
-        wp_enqueue_script('mfe-post-order-js', MFE_URL . 'assets/js/post-order.js', ['jquery', 'mfe-sortable-js'], MFE_VERSION, true);
-        wp_localize_script('mfe-post-order-js', 'mfeOrderConfig', [
+        wp_enqueue_script('metaforge-sortable-js');
+        wp_enqueue_script('metaforge-post-order-js', METAFORGE_URL . 'assets/js/post-order.js', ['jquery', 'metaforge-sortable-js'], METAFORGE_VERSION, true);
+        wp_localize_script('metaforge-post-order-js', 'metaforgeOrderConfig', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce'   => wp_create_nonce('mfe_post_order_nonce')
+            'nonce'   => wp_create_nonce('metaforge_post_order_nonce')
         ]);
     }
 
@@ -105,11 +105,11 @@ class MFE_PostOrderManager
         $saved = (isset($_GET['settings-updated']) && sanitize_text_field(wp_unslash($_GET['settings-updated'])) === 'true');
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('post_order'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('post_order'); ?>
             <form action="options.php" method="post">
                 <?php 
                 settings_fields('mfe_post_order_group');
-                wp_nonce_field('mfe_post_order_nonce', 'mfe_post_order_nonce_field');
+                wp_nonce_field('metaforge_post_order_nonce', 'metaforge_post_order_nonce_field');
                 ?>
 
                 <div class="mfe-top-bar">
@@ -181,7 +181,7 @@ class MFE_PostOrderManager
                     </div>
                 </div>
             </form>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -202,7 +202,7 @@ class MFE_PostOrderManager
         ]);
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('post_order'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('post_order'); ?>
             <div class="mfe-top-bar">
                 <div class="mfe-top-bar-left">
                     <h1>Re-order <?php echo esc_html($pt_obj->labels->name); ?></h1>
@@ -237,7 +237,7 @@ class MFE_PostOrderManager
                     </div>
                 </div>
             </div>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -247,7 +247,7 @@ class MFE_PostOrderManager
      */
     public function ajax_update_post_order()
     {
-        check_ajax_referer('mfe_post_order_nonce', 'nonce');
+        check_ajax_referer('metaforge_post_order_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
             wp_send_json_error(['message' => 'Permission denied.']);

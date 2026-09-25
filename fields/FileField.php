@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_FileField extends MFE_Field_Type {
+class MetaForge_FileField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'file';
@@ -11,7 +11,7 @@ class MFE_FileField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $file_url = '';
         $filename = '';
 
@@ -42,7 +42,7 @@ class MFE_FileField extends MFE_Field_Type {
     }
 
     public function format_value($value, $post_id, $field) {
-        return _mfe_format_file($value);
+        return metaforge_format_file($value);
     }
 
     public function sanitize($value, $field) {

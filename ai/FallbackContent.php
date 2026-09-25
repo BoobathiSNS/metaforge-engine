@@ -2,16 +2,16 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_FallbackContent {
+class MetaForge_FallbackContent {
     private $enabled;
 
     public function __construct() {
-        $settings = get_option('mfe_ai_settings', []);
+        $settings = get_option('metaforge_ai_settings', []);
         $this->enabled = !empty($settings['fallback_ai']);
         
         if ($this->enabled) {
             add_action('save_post', [$this, 'schedule_fallback_generation'], 99, 3);
-            add_action('mfe_async_fallback_generation', [$this, 'process_fallback_generation']);
+            add_action('metaforge_async_fallback_generation', [$this, 'process_fallback_generation']);
         }
     }
 
@@ -21,8 +21,8 @@ class MFE_FallbackContent {
         }
 
         // Schedule async event to avoid blocking UI during post save
-        if (!wp_next_scheduled('mfe_async_fallback_generation', [$post_id])) {
-            wp_schedule_single_event(time(), 'mfe_async_fallback_generation', [$post_id]);
+        if (!wp_next_scheduled('metaforge_async_fallback_generation', [$post_id])) {
+            wp_schedule_single_event(time(), 'metaforge_async_fallback_generation', [$post_id]);
         }
     }
 
@@ -30,10 +30,10 @@ class MFE_FallbackContent {
         $post = get_post($post_id);
         if (!$post) return;
 
-        $client = new MFE_APIClient();
+        $client = new MetaForge_APIClient();
         if (!$client->is_ready()) return;
 
-        $fm = new MFE_FieldManager();
+        $fm = new MetaForge_FieldManager();
         $groups = $fm->get_groups_by_post_type($post->post_type, $post_id);
         if (empty($groups)) return;
 

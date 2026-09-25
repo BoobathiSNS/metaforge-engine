@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_ImageField extends MFE_Field_Type {
+class MetaForge_ImageField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'image';
@@ -10,7 +10,7 @@ class MFE_ImageField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name          = $name ?: "mfe[{$field['name']}]";
+        $name          = $name ?: "metaforge[{$field['name']}]";
         $attachment_id = !empty($value) ? intval($value) : '';
         // Fetch 'medium' size instead of 'thumbnail' to prevent WP from hard-cropping logos/banners
         $image_url     = $attachment_id ? wp_get_attachment_image_url($attachment_id, 'medium') : '';
@@ -57,7 +57,7 @@ class MFE_ImageField extends MFE_Field_Type {
 
     public function format_value($value, $post_id, $field) {
         $format = $field['image_return_format'] ?? 'array';
-        return _mfe_format_image($value, $format);
+        return metaforge_format_image($value, $format);
     }
 
     public function sanitize($value, $field) {

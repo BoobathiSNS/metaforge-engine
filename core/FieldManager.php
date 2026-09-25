@@ -1,19 +1,19 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_FieldManager {
+class MetaForge_FieldManager {
 
     public function __construct() {
-        add_action('wp_ajax_mfe_get_dynamic_taxonomies', [$this, 'ajax_get_dynamic_taxonomies']);
-        add_action('wp_ajax_mfe_relationship_search', [$this, 'ajax_relationship_search']);
-        add_action('wp_ajax_mfe_get_oembed_preview', [$this, 'ajax_get_oembed_preview']);
+        add_action('wp_ajax_metaforge_get_dynamic_taxonomies', [$this, 'ajax_get_dynamic_taxonomies']);
+        add_action('wp_ajax_metaforge_relationship_search', [$this, 'ajax_relationship_search']);
+        add_action('wp_ajax_metaforge_get_oembed_preview', [$this, 'ajax_get_oembed_preview']);
     }
 
     /**
      * AJAX: Fetch oEmbed iframe HTML for oEmbed preview fields.
      */
     public function ajax_get_oembed_preview() {
-        check_ajax_referer('mfe_oembed_nonce', 'nonce');
+        check_ajax_referer('metaforge_oembed_nonce', 'nonce');
         if (!current_user_can('edit_posts')) {
             wp_send_json_error();
         }
@@ -33,7 +33,7 @@ class MFE_FieldManager {
      * AJAX: Search posts/pages for relationship fields.
      */
     public function ajax_relationship_search() {
-        check_ajax_referer('mfe_relationship_search_nonce', 'nonce');
+        check_ajax_referer('metaforge_relationship_search_nonce', 'nonce');
         if (!current_user_can('edit_posts')) {
             wp_send_json_error('Forbidden');
         }
@@ -66,7 +66,7 @@ class MFE_FieldManager {
      * Used by the dynamic taxonomy field feature in field.js.
      */
     public function ajax_get_dynamic_taxonomies() {
-        check_ajax_referer('mfe_dynamic_tax_nonce', 'nonce');
+        check_ajax_referer('metaforge_dynamic_tax_nonce', 'nonce');
         if (!current_user_can('edit_posts')) {
             wp_send_json_error('Forbidden');
         }
@@ -110,10 +110,10 @@ class MFE_FieldManager {
     }
 
     public function get_groups_by_context(array $context) {
-        $db_groups = get_transient('mfe_all_field_groups_cache');
+        $db_groups = get_transient('metaforge_all_field_groups_cache');
         if (false === $db_groups) {
             $posts = get_posts([
-                'post_type' => 'mfe_field_group',
+                'post_type' => 'metaforge_group',
                 'posts_per_page' => -1,
                 'post_status' => 'publish',
                 'orderby' => 'menu_order',
@@ -121,16 +121,16 @@ class MFE_FieldManager {
             ]);
             $db_groups = [];
             foreach ($posts as $post) {
-                $config = get_post_meta($post->ID, '_mfe_group_config', true);
+                $config = get_post_meta($post->ID, '_metaforge_group_config', true);
                 if (is_array($config)) {
                     $db_groups[] = $config;
                 }
             }
-            set_transient('mfe_all_field_groups_cache', $db_groups, HOUR_IN_SECONDS * 24);
+            set_transient('metaforge_all_field_groups_cache', $db_groups, HOUR_IN_SECONDS * 24);
         }
 
-        global $mfe_local_field_groups;
-        $local_groups = is_array($mfe_local_field_groups) ? array_values($mfe_local_field_groups) : [];
+        global $metaforge_local_field_groups;
+        $local_groups = is_array($metaforge_local_field_groups) ? array_values($metaforge_local_field_groups) : [];
 
         $groups = array_merge($db_groups, $local_groups);
 
@@ -272,7 +272,7 @@ class MFE_FieldManager {
     }
 
     public static function render_field($field, $value = '', $custom_name = null) {
-        $name = $custom_name ?: "mfe[{$field['name']}]";
+        $name = $custom_name ?: "metaforge[{$field['name']}]";
 
         $conditions = (!empty($field['conditional_logic']) && !empty($field['conditions'])) ? $field['conditions'] : [];
         $cond_attr  = '';
@@ -291,48 +291,48 @@ class MFE_FieldManager {
         echo '<div class="' . esc_attr('mfe-condition-watcher' . $width_class . $cond_class) . '" data-field-name="' . esc_attr($field['name']) . '"' . $cond_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         $type = $field['type'] ?? 'text';
-        $registry_instance = MFE_Field_Registry::get_field_type($type);
+        $registry_instance = MetaForge_Field_Registry::get_field_type($type);
 
         if ($registry_instance) {
             $registry_instance->render($field, $value, $name);
         } else {
             $default_types = [
-                'text'               => 'MFE_TextField',
-                'textarea'           => 'MFE_TextareaField',
-                'number'             => 'MFE_NumberField',
-                'select'             => 'MFE_SelectField',
-                'image'              => 'MFE_ImageField',
-                'repeater'           => 'MFE_RepeaterField',
-                'file'               => 'MFE_FileField',
-                'wysiwyg'            => 'MFE_WysiwygField',
-                'checkbox'           => 'MFE_CheckboxField',
-                'radio'              => 'MFE_RadioField',
-                'true_false'         => 'MFE_TrueFalseField',
-                'link'               => 'MFE_LinkField',
-                'post_type_selector' => 'MFE_PostTypeSelectorField',
-                'taxonomy'           => 'MFE_TaxonomyField',
-                'group'              => 'MFE_GroupField',
-                'color_picker'       => 'MFE_ColorPickerField',
-                'date_time'          => 'MFE_DateTimeField',
-                'oembed'             => 'MFE_OembedField',
-                'relationship'       => 'MFE_RelationshipField',
-                'gallery'            => 'MFE_GalleryField',
-                'user'               => 'MFE_UserField',
-                'flexible_content'   => 'MFE_FlexibleContentField',
-                'tab'                => 'MFE_TabField',
-                'accordion'          => 'MFE_AccordionField',
-                'icon_picker'        => 'MFE_IconPickerField',
-                'code_editor'        => 'MFE_CodeEditorField',
-                'range'              => 'MFE_RangeField',
-                'button'             => 'MFE_ButtonField',
+                'text'               => 'MetaForge_TextField',
+                'textarea'           => 'MetaForge_TextareaField',
+                'number'             => 'MetaForge_NumberField',
+                'select'             => 'MetaForge_SelectField',
+                'image'              => 'MetaForge_ImageField',
+                'repeater'           => 'MetaForge_RepeaterField',
+                'file'               => 'MetaForge_FileField',
+                'wysiwyg'            => 'MetaForge_WysiwygField',
+                'checkbox'           => 'MetaForge_CheckboxField',
+                'radio'              => 'MetaForge_RadioField',
+                'true_false'         => 'MetaForge_TrueFalseField',
+                'link'               => 'MetaForge_LinkField',
+                'post_type_selector' => 'MetaForge_PostTypeSelectorField',
+                'taxonomy'           => 'MetaForge_TaxonomyField',
+                'group'              => 'MetaForge_GroupField',
+                'color_picker'       => 'MetaForge_ColorPickerField',
+                'date_time'          => 'MetaForge_DateTimeField',
+                'oembed'             => 'MetaForge_OembedField',
+                'relationship'       => 'MetaForge_RelationshipField',
+                'gallery'            => 'MetaForge_GalleryField',
+                'user'               => 'MetaForge_UserField',
+                'flexible_content'   => 'MetaForge_FlexibleContentField',
+                'tab'                => 'MetaForge_TabField',
+                'accordion'          => 'MetaForge_AccordionField',
+                'icon_picker'        => 'MetaForge_IconPickerField',
+                'code_editor'        => 'MetaForge_CodeEditorField',
+                'range'              => 'MetaForge_RangeField',
+                'button'             => 'MetaForge_ButtonField',
             ];
 
-            $field_types = apply_filters('mfe/registered_field_types', $default_types);
+            $field_types = apply_filters('metaforge/registered_field_types', $default_types);
 
             if (isset($field_types[$type]) && class_exists($field_types[$type])) {
                 call_user_func([$field_types[$type], 'render'], $field, $value, $name);
             } else {
-                MFE_TextField::render($field, $value, $name);
+                MetaForge_TextField::render($field, $value, $name);
             }
         }
 

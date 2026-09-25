@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_TabField extends MFE_Field_Type {
+class MetaForge_TabField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'tab';

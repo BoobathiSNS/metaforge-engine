@@ -2,7 +2,7 @@
 if (!defined('ABSPATH'))
     exit;
 
-class MFE_PostTypeManager
+class MetaForge_PostTypeManager
 {
     private $form_error = null;
 
@@ -11,13 +11,13 @@ class MFE_PostTypeManager
         add_action('init', [$this, 'register_post_types']);
         add_action('admin_menu', [$this, 'admin_menu'], 15);
         add_action('admin_init', [$this, 'handle_submission']);
-        add_action('wp_ajax_mfe_delete_post_type', [$this, 'ajax_delete']);
-        add_action('wp_ajax_mfe_ai_generate_cpt', [$this, 'ajax_generate_cpt']);
+        add_action('wp_ajax_metaforge_delete_post_type', [$this, 'ajax_delete']);
+        add_action('wp_ajax_metaforge_ai_generate_cpt', [$this, 'ajax_generate_cpt']);
     }
 
     public function register_post_types()
     {
-        $cpts = get_option('mfe_post_types', []);
+        $cpts = get_option('metaforge_post_types', []);
         foreach ($cpts as $cpt) {
             $slug = sanitize_key($cpt['slug'] ?? '');
             if (empty($slug))
@@ -71,7 +71,7 @@ class MFE_PostTypeManager
             'Post Types',
             'Post Types',
             'manage_metaforge',
-            'mfe_post_types',
+            'metaforge_post_types',
             [$this, 'admin_page']
         );
 
@@ -92,8 +92,8 @@ class MFE_PostTypeManager
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
         if ($action !== 'add' && $action !== 'edit') {
-            require_once MFE_PATH . 'admin/PostTypeListTable.php';
-            $this->list_table = new MFE_PostTypeListTable();
+            require_once METAFORGE_PATH . 'admin/PostTypeListTable.php';
+            $this->list_table = new MetaForge_PostTypeListTable();
 
             $screen = get_current_screen();
             if ($screen) {
@@ -103,7 +103,7 @@ class MFE_PostTypeManager
             add_screen_option('per_page', [
                 'label'   => __('Post Types', 'metaforge-engine'),
                 'default' => 20,
-                'option'  => 'mfe_post_types_per_page',
+                'option'  => 'metaforge_post_types_per_page',
             ]);
         }
     }
@@ -126,8 +126,8 @@ class MFE_PostTypeManager
         if (isset($this->list_table)) {
             $list_table = $this->list_table;
         } else {
-            require_once MFE_PATH . 'admin/PostTypeListTable.php';
-            $list_table = new MFE_PostTypeListTable();
+            require_once METAFORGE_PATH . 'admin/PostTypeListTable.php';
+            $list_table = new MetaForge_PostTypeListTable();
         }
         $list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -135,13 +135,13 @@ class MFE_PostTypeManager
         $is_empty = empty($list_table->items) && empty($search_val);
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('post_types'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('post_types'); ?>
 
             <?php
             ob_start();
             ?>
             <form method="get" class="mfe-search-form">
-                <input type="hidden" name="page" value="mfe_post_types">
+                <input type="hidden" name="page" value="metaforge_post_types">
                 <div class="mfe-search-wrap">
                     <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
                     <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>" placeholder="Search post types...">
@@ -151,38 +151,38 @@ class MFE_PostTypeManager
             <?php
             $search_html = ob_get_clean();
 
-            MFE_AdminHeader::render_sub_header('Post Types', admin_url('admin.php?page=mfe_post_types&action=add'), $search_html);
+            MetaForge_AdminHeader::render_sub_header('Post Types', admin_url('admin.php?page=mfe_post_types&action=add'), $search_html);
             ?>
 
             <?php if ($is_empty): ?>
-                <?php MFE_AdminHeader::render_empty_state('post_types', admin_url('admin.php?page=mfe_post_types&action=add')); ?>
+                <?php MetaForge_AdminHeader::render_empty_state('post_types', admin_url('admin.php?page=mfe_post_types&action=add')); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
-                    <input type="hidden" name="page" value="mfe_post_types">
-                    <?php wp_nonce_field('mfe_bulk_post_types', 'mfe_bulk_post_types_nonce'); ?>
+                    <input type="hidden" name="page" value="metaforge_post_types">
+                    <?php wp_nonce_field('metaforge_bulk_post_types', 'metaforge_bulk_post_types_nonce'); ?>
                     <?php $list_table->views(); ?>
                     <?php $list_table->display(); ?>
                 </form>
             <?php endif; ?>
 
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
 
     public function handle_submission()
     {
-        if (!isset($_GET['page']) || $_GET['page'] !== 'mfe_post_types')
+        if (!isset($_GET['page']) || $_GET['page'] !== 'metaforge_post_types')
             return;
 
         if (isset($_POST['mfe_save_cpt'])) {
-            check_admin_referer('mfe_save_cpt_action', 'mfe_save_cpt_nonce');
+            check_admin_referer('metaforge_save_cpt_action', 'metaforge_save_cpt_nonce');
 
             if (!current_user_can('manage_metaforge')) {
                 wp_die('You do not have sufficient permissions to access this page.');
             }
 
-            $cpts = get_option('mfe_post_types', []);
+            $cpts = get_option('metaforge_post_types', []);
             $index = null;
             if (isset($_GET['slug']) && !empty($_GET['slug'])) {
                 $search_slug = sanitize_key($_GET['slug']);
@@ -228,7 +228,7 @@ class MFE_PostTypeManager
                     $cpts[] = $new_cpt;
                     $index = array_key_last($cpts);
                 }
-                update_option('mfe_post_types', $cpts);
+                update_option('metaforge_post_types', $cpts);
                 flush_rewrite_rules();
                 wp_safe_redirect(admin_url('admin.php?page=mfe_post_types&action=edit&slug=' . urlencode($new_cpt['slug']) . '&saved=true'));
                 exit;
@@ -238,7 +238,7 @@ class MFE_PostTypeManager
 
     private function render_form()
     {
-        $cpts = get_option('mfe_post_types', []);
+        $cpts = get_option('metaforge_post_types', []);
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
         if (isset($_GET['slug']) && !empty($_GET['slug'])) {
             $search_slug = sanitize_key(wp_unslash($_GET['slug']));
@@ -284,9 +284,9 @@ class MFE_PostTypeManager
         $is_edit = $index !== null;
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('post_types'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('post_types'); ?>
             <form method="post">
-                <?php wp_nonce_field('mfe_save_cpt_action', 'mfe_save_cpt_nonce'); ?>
+                <?php wp_nonce_field('metaforge_save_cpt_action', 'metaforge_save_cpt_nonce'); ?>
 
                 <div class="mfe-top-bar">
                     <div class="mfe-top-bar-left">
@@ -427,14 +427,14 @@ class MFE_PostTypeManager
                     </div>
                 </div>
             </form>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
 
     public function ajax_generate_cpt()
     {
-        check_ajax_referer('mfe_cpt_generation_nonce', 'nonce');
+        check_ajax_referer('metaforge_cpt_generation_nonce', 'nonce');
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);
         }
@@ -444,7 +444,7 @@ class MFE_PostTypeManager
             wp_send_json_error(['message' => 'Please provide a prompt.']);
         }
 
-        $client = new MFE_APIClient();
+        $client = new MetaForge_APIClient();
         if (!$client->is_ready()) {
             wp_send_json_error(['message' => 'AI is not configured. Please set your API key in MetaForge -> AI Settings.']);
         }
@@ -495,7 +495,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
         }
 
         // 1. Remove from mfe_post_types option
-        $cpts = get_option('mfe_post_types', []);
+        $cpts = get_option('metaforge_post_types', []);
         $found = false;
         foreach ($cpts as $index => $cpt) {
             if (isset($cpt['slug']) && $cpt['slug'] === $slug) {
@@ -506,7 +506,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
         }
 
         if ($found) {
-            update_option('mfe_post_types', array_values($cpts));
+            update_option('metaforge_post_types', array_values($cpts));
         }
 
         // 2. Unregister post type if active in WP runtime
@@ -515,7 +515,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
         }
 
         // 3. Remove post_type from registered taxonomies in mfe_taxonomies option
-        $taxs = get_option('mfe_taxonomies', []);
+        $taxs = get_option('metaforge_taxonomies', []);
         $tax_updated = false;
         foreach ($taxs as &$tax) {
             if (isset($tax['post_types']) && is_array($tax['post_types'])) {
@@ -526,26 +526,26 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
             }
         }
         if ($tax_updated) {
-            update_option('mfe_taxonomies', $taxs);
+            update_option('metaforge_taxonomies', $taxs);
         }
 
         // 4. Remove post_type from mfe_post_order_settings
-        $order_settings = get_option('mfe_post_order_settings', []);
+        $order_settings = get_option('metaforge_post_order_settings', []);
         if (isset($order_settings['enabled_post_types']) && is_array($order_settings['enabled_post_types'])) {
             if (in_array($slug, $order_settings['enabled_post_types'], true)) {
                 $order_settings['enabled_post_types'] = array_values(array_diff($order_settings['enabled_post_types'], [$slug]));
-                update_option('mfe_post_order_settings', $order_settings);
+                update_option('metaforge_post_order_settings', $order_settings);
             }
         }
 
         // 5. Clean up Field Group location rules referencing this post_type
         $field_groups = get_posts([
-            'post_type' => 'mfe_field_group',
+            'post_type' => 'metaforge_group',
             'posts_per_page' => -1,
             'post_status' => 'any',
         ]);
         foreach ($field_groups as $fg) {
-            $config = get_post_meta($fg->ID, '_mfe_group_config', true);
+            $config = get_post_meta($fg->ID, '_metaforge_group_config', true);
             if (is_array($config) && !empty($config['location_rules'])) {
                 $rule_groups_changed = false;
                 $new_location_rules = [];
@@ -564,13 +564,13 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
                 }
                 if ($rule_groups_changed) {
                     $config['location_rules'] = $new_location_rules;
-                    update_post_meta($fg->ID, '_mfe_group_config', $config);
+                    update_post_meta($fg->ID, '_metaforge_group_config', $config);
                 }
             }
         }
 
         // 6. Clear field groups cache transient
-        delete_transient('mfe_all_field_groups_cache');
+        delete_transient('metaforge_all_field_groups_cache');
 
         // 7. Flush rewrite rules
         flush_rewrite_rules();
@@ -580,7 +580,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
 
     public function ajax_delete()
     {
-        if (!check_ajax_referer('mfe_delete_cpt_nonce', 'nonce', false) && !check_ajax_referer('mfe_cpt_generation_nonce', 'nonce', false)) {
+        if (!check_ajax_referer('metaforge_delete_cpt_nonce', 'nonce', false) && !check_ajax_referer('metaforge_cpt_generation_nonce', 'nonce', false)) {
             wp_send_json_error(['message' => 'Security check failed. Please refresh the page and try again.']);
         }
 

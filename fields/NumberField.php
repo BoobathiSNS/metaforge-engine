@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_NumberField extends MFE_Field_Type {
+class MetaForge_NumberField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'number';
@@ -11,7 +11,7 @@ class MFE_NumberField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name        = $name ?: "mfe[{$field['name']}]";
+        $name        = $name ?: "metaforge[{$field['name']}]";
         $placeholder = $field['placeholder'] ?? '';
         $min         = isset($field['min']) && $field['min'] !== '' ? ' min="' . esc_attr($field['min']) . '"' : ' min="-1"';
         $max         = isset($field['max']) && $field['max'] !== '' ? ' max="' . esc_attr($field['max']) . '"' : '';

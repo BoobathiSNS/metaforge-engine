@@ -6,10 +6,10 @@ if (!class_exists('WP_List_Table')) {
     require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-class MFE_PostTypeListTable extends WP_List_Table {
+class MetaForge_PostTypeListTable extends WP_List_Table {
 
     protected function get_views() {
-        $cpts = get_option('mfe_post_types', []);
+        $cpts = get_option('metaforge_post_types', []);
         $count = is_array($cpts) ? count($cpts) : 0;
         return [
             'all' => sprintf(
@@ -39,14 +39,14 @@ class MFE_PostTypeListTable extends WP_List_Table {
 
     public function process_bulk_action() {
         if ('bulk-delete' === $this->current_action()) {
-            check_admin_referer('mfe_bulk_post_types', 'mfe_bulk_post_types_nonce');
+            check_admin_referer('metaforge_bulk_post_types', 'metaforge_bulk_post_types_nonce');
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
             $delete_slugs = isset($_GET['bulk-delete']) ? array_map('sanitize_key', wp_unslash((array)$_GET['bulk-delete'])) : [];
             if (!empty($delete_slugs)) {
-                require_once MFE_PATH . 'admin/PostTypeManager.php';
-                $manager = new MFE_PostTypeManager();
+                require_once METAFORGE_PATH . 'admin/PostTypeManager.php';
+                $manager = new MetaForge_PostTypeManager();
                 foreach ($delete_slugs as $slug) {
                     $manager->delete_post_type_completely($slug);
                 }
@@ -80,7 +80,7 @@ class MFE_PostTypeListTable extends WP_List_Table {
         
         $actions = [
             'edit'   => '<a href="' . $edit_url . '">Edit</a>',
-            'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteCpt(event, \'' . esc_js($slug) . '\', \'' . wp_create_nonce('mfe_delete_cpt_nonce') . '\')">Delete</a>',
+            'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteCpt(event, \'' . esc_js($slug) . '\', \'' . wp_create_nonce('metaforge_delete_cpt_nonce') . '\')">Delete</a>',
         ];
     
         return '<strong><a href="' . $edit_url . '"><span class="dashicons ' . $icon . ' mfe-row-icon"></span> ' . esc_html($item['plural_label']) . '</a></strong>'
@@ -111,7 +111,7 @@ class MFE_PostTypeListTable extends WP_List_Table {
     public function prepare_items() {
         $this->process_bulk_action();
 
-        $cpts = get_option('mfe_post_types', []);
+        $cpts = get_option('metaforge_post_types', []);
         $data = [];
 
         foreach ($cpts as $index => $cpt) {
@@ -142,7 +142,7 @@ class MFE_PostTypeListTable extends WP_List_Table {
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        $per_page = $this->get_items_per_page('mfe_post_types_per_page', 20);
+        $per_page = $this->get_items_per_page('metaforge_post_types_per_page', 20);
         $current_page = $this->get_pagenum();
         $total_items = count($data);
 

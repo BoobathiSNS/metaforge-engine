@@ -4,13 +4,13 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class MFE_AISettings
+class MetaForge_AISettings
 {
     public function __construct()
     {
         add_action('admin_menu', [$this, 'admin_menu'], 50);
         add_action('admin_init', [$this, 'register_settings']);
-        add_action('wp_ajax_mfe_ai_test_connection', [$this, 'test_connection']);
+        add_action('wp_ajax_metaforge_ai_test_connection', [$this, 'test_connection']);
     }
 
     public static function is_wp_ai_connector_connected()
@@ -23,7 +23,7 @@ class MFE_AISettings
 
     public function test_connection()
     {
-        check_ajax_referer('mfe_ai_test_connection_nonce', 'nonce');
+        check_ajax_referer('metaforge_ai_test_connection_nonce', 'nonce');
 
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);
@@ -44,7 +44,7 @@ class MFE_AISettings
         }
 
         if (empty($test_key)) {
-            $saved_settings = get_option('mfe_ai_settings', []);
+            $saved_settings = get_option('metaforge_ai_settings', []);
             if (!empty($saved_settings['api_key'])) {
                 $test_key = $saved_settings['api_key'];
             } elseif ($is_connector_connected) {
@@ -54,7 +54,7 @@ class MFE_AISettings
             }
         }
 
-        $clean_test_key = class_exists('MFE_APIClient') ? MFE_APIClient::decrypt_key($test_key) : $test_key;
+        $clean_test_key = class_exists('MetaForge_APIClient') ? MetaForge_APIClient::decrypt_key($test_key) : $test_key;
         $trimmed_key = trim($clean_test_key);
         $model_lower = strtolower($test_model);
 
@@ -79,7 +79,7 @@ class MFE_AISettings
 
         // Temporarily override the saved options so the client uses the unsaved ones
         $filter_key = ($clean_test_key === 'wp_ai_core') ? '' : $clean_test_key;
-        add_filter('pre_option_mfe_ai_settings', function () use ($filter_key, $test_model) {
+        add_filter('pre_option_metaforge_ai_settings', function () use ($filter_key, $test_model) {
             return [
                 'api_key' => $filter_key,
                 'model' => $test_model
@@ -87,7 +87,7 @@ class MFE_AISettings
         });
 
         // This is a dry run with minimal tokens
-        $client = new MFE_APIClient();
+        $client = new MetaForge_APIClient();
 
         $system = "You are a test script. Respond with exactly 'OK'.";
         $user = "Test connection.";
@@ -114,14 +114,14 @@ class MFE_AISettings
             'AI Settings',
             'AI Settings',
             'manage_metaforge',
-            'mfe_ai_settings',
+            'metaforge_ai_settings',
             [$this, 'admin_page']
         );
     }
 
     public function register_settings()
     {
-        register_setting('mfe_ai_settings_group', 'mfe_ai_settings', [$this, 'sanitize_settings']);
+        register_setting('mfe_ai_settings_group', 'metaforge_ai_settings', [$this, 'sanitize_settings']);
     }
 
     public function sanitize_settings($input)
@@ -132,7 +132,7 @@ class MFE_AISettings
 
         if (isset($input['api_key'])) {
             $raw_key = sanitize_text_field($input['api_key']);
-            $sanitized['api_key'] = !empty($raw_key) && class_exists('MFE_APIClient') ? MFE_APIClient::encrypt_key($raw_key) : $raw_key;
+            $sanitized['api_key'] = !empty($raw_key) && class_exists('MetaForge_APIClient') ? MetaForge_APIClient::encrypt_key($raw_key) : $raw_key;
         } else {
             $sanitized['api_key'] = '';
         }
@@ -154,7 +154,7 @@ class MFE_AISettings
             add_settings_error('mfe_ai_messages', 'mfe_ai_message', 'Settings Saved Successfully', 'updated');
         }
 
-        $options = get_option('mfe_ai_settings', [
+        $options = get_option('metaforge_ai_settings', [
             'api_key' => '',
             'model' => 'gemini-3.5-flash-lite',
             'detect_layout' => '0',
@@ -164,10 +164,10 @@ class MFE_AISettings
 
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('ai_settings'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('ai_settings'); ?>
             <?php
             $docs_link = '<a href="https://github.com/BoobathiSNS/metaforge-engine/tree/dev" target="_blank" class="mfe-btn-secondary"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
-            MFE_AdminHeader::render_sub_header('AI Settings', '', $docs_link);
+            MetaForge_AdminHeader::render_sub_header('AI Settings', '', $docs_link);
             ?>
 
             <?php
@@ -177,7 +177,7 @@ class MFE_AISettings
                 echo '<div class="' . esc_attr($class) . '"><p>' . esc_html($error['message']) . '</p></div>';
             }
             if (!defined('AUTH_KEY')) {
-                echo '<div class="notice notice-warning inline mfe-mb-10"><p><strong>🔒 Security Recommendation:</strong> <code>AUTH_KEY</code> is not explicitly set in <code>wp-config.php</code>. Define a unique <code>AUTH_KEY</code> or <code>MFE_AI_API_KEY</code> in <code>wp-config.php</code> for maximum API key encryption security.</p></div>';
+                echo '<div class="notice notice-warning inline mfe-mb-10"><p><strong>🔒 Security Recommendation:</strong> <code>AUTH_KEY</code> is not explicitly set in <code>wp-config.php</code>. Define a unique <code>AUTH_KEY</code> or <code>MetaForge_AI_API_KEY</code> in <code>wp-config.php</code> for maximum API key encryption security.</p></div>';
             }
             ?>
 
@@ -216,7 +216,7 @@ class MFE_AISettings
                                         $is_connector_selected = ($options['model'] === 'auto_wp_ai');
                                         $connector_connected = self::is_wp_ai_connector_connected();
                                         $has_key = !empty($options['api_key']);
-                                        $display_api_key = class_exists('MFE_APIClient') ? MFE_APIClient::decrypt_key($options['api_key']) : $options['api_key'];
+                                        $display_api_key = class_exists('MetaForge_APIClient') ? MetaForge_APIClient::decrypt_key($options['api_key']) : $options['api_key'];
                                         ?>
 
                                         <?php if ($is_wp_ai): ?>
@@ -412,7 +412,7 @@ class MFE_AISettings
                     </p>
                 </form>
             </div>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }

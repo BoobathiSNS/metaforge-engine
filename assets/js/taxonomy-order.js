@@ -27,7 +27,7 @@
             $.ajax({
                 url:  mfeTaxOrderConfig.ajaxUrl,
                 type: 'POST',
-                data: { action: 'mfe_save_term_order', nonce: mfeTaxOrderConfig.nonce, taxonomy: taxonomy, order: order },
+                data: { action: 'metaforge_save_term_order', nonce: mfeTaxOrderConfig.nonce, taxonomy: taxonomy, order: order },
                 success: function (response) {
                     if (response.success) {
                         $btn.html('<span class="dashicons dashicons-yes" style="margin-top:4px;"></span> Saved!');

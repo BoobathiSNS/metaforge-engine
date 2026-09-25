@@ -2,11 +2,11 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_Migrations {
+class MetaForge_Migrations {
     
     // The current active database schema version for the plugin.
     // Increment this whenever you add/change DB tables or option structures.
-    // Keep this in sync with the plugin version defined in MFE_VERSION.
+    // Keep this in sync with the plugin version defined in METAFORGE_VERSION.
     const DB_VERSION = '1.0.0';
 
     public function __construct() {
@@ -14,11 +14,11 @@ class MFE_Migrations {
     }
 
     public function check_migrations() {
-        $installed_ver = get_option('mfe_db_version', '0.0.0');
+        $installed_ver = get_option('metaforge_db_version', '0.0.0');
 
         if (version_compare($installed_ver, self::DB_VERSION, '<')) {
             $this->run_migrations($installed_ver);
-            update_option('mfe_db_version', self::DB_VERSION);
+            update_option('metaforge_db_version', self::DB_VERSION);
         }
     }
 
@@ -34,22 +34,22 @@ class MFE_Migrations {
 
         // Clear field group caches and ensure capabilities on 1.0.0 upgrade
         if (version_compare($current_version, '1.0.0', '<')) {
-            if (function_exists('mfe_sync_capabilities')) {
-                mfe_sync_capabilities();
+            if (function_exists('metaforge_sync_capabilities')) {
+                metaforge_sync_capabilities();
             }
-            MFE_Loader::clear_cache();
+            MetaForge_Loader::clear_cache();
         }
     }
 
     private function migrate_0_4_0_cpt_architecture() {
-        $legacy_groups = get_option('mfe_field_groups');
+        $legacy_groups = get_option('metaforge_field_groups');
         if (empty($legacy_groups) || !is_array($legacy_groups)) {
             return;
         }
 
         // Ensure post type is registered for wp_insert_post
-        if (!post_type_exists('mfe_field_group')) {
-            mfe_register_core_cpts();
+        if (!post_type_exists('metaforge_group')) {
+            metaforge_register_core_cpts();
         }
 
         foreach ($legacy_groups as $index => $group) {
@@ -57,21 +57,21 @@ class MFE_Migrations {
             
             $post_id = wp_insert_post([
                 'post_title'  => $title,
-                'post_type'   => 'mfe_field_group',
+                'post_type'   => 'metaforge_group',
                 'post_status' => 'publish',
                 'menu_order'  => $index,
             ]);
 
             if ($post_id && !is_wp_error($post_id)) {
                 // Save the exact array structure directly as meta
-                update_post_meta($post_id, '_mfe_group_config', $group);
+                update_post_meta($post_id, '_metaforge_group_config', $group);
             }
         }
 
         // Delete the old option to free up autoloaded memory
-        delete_option('mfe_field_groups');
+        delete_option('metaforge_field_groups');
         // Clear transient
-        MFE_Loader::clear_cache();
+        MetaForge_Loader::clear_cache();
     }
 
     private function migrate_0_3_0_ai_memory() {

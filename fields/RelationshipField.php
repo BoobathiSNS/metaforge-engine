@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_RelationshipField extends MFE_Field_Type {
+class MetaForge_RelationshipField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'relationship';
@@ -11,7 +11,7 @@ class MFE_RelationshipField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         
         $selected_ids = [];
         if (!empty($value)) {
@@ -35,7 +35,7 @@ class MFE_RelationshipField extends MFE_Field_Type {
 
         $default_posts = [];
         $pts = get_post_types(['public' => true], 'names');
-        unset($pts['attachment'], $pts['mfe_field_group'], $pts['mfe_options_store']);
+        unset($pts['attachment'], $pts['metaforge_group'], $pts['metaforge_options']);
         
         $posts_query = get_posts([
             'post_type'      => array_values($pts),
@@ -51,7 +51,7 @@ class MFE_RelationshipField extends MFE_Field_Type {
             ];
         }
 
-        $nonce = wp_create_nonce('mfe_relationship_search_nonce');
+        $nonce = wp_create_nonce('metaforge_relationship_search_nonce');
 
         echo '<div class="mfe-field mfe-relationship-field-wrap" data-nonce="' . esc_attr($nonce) . '" data-post-types="' . esc_attr(wp_json_encode(array_values($pts))) . '">';
             echo '<label>' . esc_html($field['label']) . '</label>';

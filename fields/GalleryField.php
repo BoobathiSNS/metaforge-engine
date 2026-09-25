@@ -2,7 +2,7 @@
 if (!defined('ABSPATH'))
     exit;
 
-class MFE_GalleryField extends MFE_Field_Type
+class MetaForge_GalleryField extends MetaForge_Field_Type
 {
 
     public function __construct()
@@ -14,7 +14,7 @@ class MFE_GalleryField extends MFE_Field_Type
 
     public function render($field, $value = '', $name = null)
     {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
 
         $ids = [];
         if (!empty($value)) {
@@ -73,7 +73,7 @@ class MFE_GalleryField extends MFE_Field_Type
         $format = $field['image_return_format'] ?? 'array';
         $formatted = [];
         foreach ($ids as $id) {
-            $img = _mfe_format_image($id, $format);
+            $img = metaforge_format_image($id, $format);
             if ($img) {
                 $formatted[] = $img;
             }

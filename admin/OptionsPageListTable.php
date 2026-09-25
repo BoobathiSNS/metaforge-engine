@@ -6,10 +6,10 @@ if (!class_exists('WP_List_Table')) {
     require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-class MFE_OptionsPageListTable extends WP_List_Table {
+class MetaForge_OptionsPageListTable extends WP_List_Table {
 
     protected function get_views() {
-        $pages = get_option('mfe_options_pages', []);
+        $pages = get_option('metaforge_options_pages', []);
         $count = is_array($pages) ? count($pages) : 0;
         return [
             'all' => sprintf(
@@ -43,17 +43,17 @@ class MFE_OptionsPageListTable extends WP_List_Table {
 
     public function process_bulk_action() {
         if ('bulk-delete' === $this->current_action()) {
-            check_admin_referer('mfe_bulk_options_pages', 'mfe_bulk_options_pages_nonce');
+            check_admin_referer('metaforge_bulk_options_pages', 'metaforge_bulk_options_pages_nonce');
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
             $delete_ids = isset($_GET['bulk-delete']) ? array_map('intval', wp_unslash((array)$_GET['bulk-delete'])) : [];
             if (!empty($delete_ids)) {
-                $pages = get_option('mfe_options_pages', []);
+                $pages = get_option('metaforge_options_pages', []);
                 foreach ($delete_ids as $id) {
                     unset($pages[$id]);
                 }
-                update_option('mfe_options_pages', array_values($pages));
+                update_option('metaforge_options_pages', array_values($pages));
                 echo '<div class="mfe-notice-success"><p>Options pages deleted.</p></div>';
             }
         }
@@ -82,7 +82,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
     public function column_title($item) {
         $view_url = admin_url('admin.php?page=mfe_opts_' . $item['slug']);
         $edit_url = admin_url('admin.php?page=mfe_options_pages&action=edit&index=' . $item['index']);
-        $delete_url = wp_nonce_url(admin_url('admin.php?page=mfe_options_pages&action=delete&index=' . $item['index']), 'mfe_delete_opts_page');
+        $delete_url = wp_nonce_url(admin_url('admin.php?page=mfe_options_pages&action=delete&index=' . $item['index']), 'metaforge_delete_opts_page');
         
         $actions = [
             'view'   => '<a href="' . esc_url($view_url) . '">View</a>',
@@ -103,10 +103,10 @@ class MFE_OptionsPageListTable extends WP_List_Table {
     }
 
     public function column_parent($item) {
-        $parent = $item['parent'] ?? 'mfe_options_pages';
+        $parent = $item['parent'] ?? 'metaforge_options_pages';
         
         $labels = [
-            'mfe_options_pages'       => 'Options Pages (Default)',
+            'metaforge_options_pages'       => 'Options Pages (Default)',
             'metaforge'               => 'MetaForge',
             'options-general.php'     => 'Settings',
             'themes.php'              => 'Appearance',
@@ -121,7 +121,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         
         if (strpos($parent, 'mfe_opts_') === 0) {
             $parent_slug = substr($parent, 9);
-            $pages = get_option('mfe_options_pages', []);
+            $pages = get_option('metaforge_options_pages', []);
             foreach ($pages as $p) {
                 if (($p['slug'] ?? '') === $parent_slug) {
                     $label = 'Child of ' . ($p['title'] ?? '');
@@ -143,12 +143,12 @@ class MFE_OptionsPageListTable extends WP_List_Table {
     public function prepare_items() {
         $this->process_bulk_action();
 
-        $pages = get_option('mfe_options_pages', []);
+        $pages = get_option('metaforge_options_pages', []);
         $data = [];
 
         $mgr = null;
-        if (class_exists('MFE_OptionsPageManager')) {
-            $mgr = new MFE_OptionsPageManager();
+        if (class_exists('MetaForge_OptionsPageManager')) {
+            $mgr = new MetaForge_OptionsPageManager();
         }
 
         foreach ($pages as $index => $page) {
@@ -188,7 +188,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        $per_page = $this->get_items_per_page('mfe_options_pages_per_page', 20);
+        $per_page = $this->get_items_per_page('metaforge_options_pages_per_page', 20);
         $current_page = $this->get_pagenum();
         $total_items = count($data);
 

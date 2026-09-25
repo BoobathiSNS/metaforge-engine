@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_Memory {
+class MetaForge_Memory {
 
     // Log a new chat interaction into the local database
     public static function log_interaction($user_id, $context_group, $prompt, $response_json) {

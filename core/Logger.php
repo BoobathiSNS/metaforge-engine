@@ -2,11 +2,11 @@
 if (!defined('ABSPATH')) exit;
 
 /**
- * MFE_Logger — Lightweight audit trail for MetaForge Engine.
+ * MetaForge_Logger — Lightweight audit trail for MetaForge Engine.
  * All events are written to the WP debug log and optionally
  * to a custom DB table for future UI display.
  */
-class MFE_Logger {
+class MetaForge_Logger {
 
     /**
      * Log an audit event.
@@ -38,7 +38,7 @@ class MFE_Logger {
         error_log($message);
 
         // Optionally persist to wp_options for a future admin UI
-        $log_history = get_option('mfe_audit_log', []);
+        $log_history = get_option('metaforge_audit_log', []);
         $log_history[] = [
             'time'  => $time,
             'event' => $event,
@@ -51,7 +51,7 @@ class MFE_Logger {
             $log_history = array_slice($log_history, -200);
         }
 
-        update_option('mfe_audit_log', $log_history, false);
+        update_option('metaforge_audit_log', $log_history, false);
     }
 
     /**
@@ -62,7 +62,7 @@ class MFE_Logger {
      * @return array
      */
     public static function get_logs( $limit = 100, $event_filter = '' ) {
-        $log_history = get_option('mfe_audit_log', []);
+        $log_history = get_option('metaforge_audit_log', []);
         if (!is_array($log_history)) {
             $log_history = [];
         }
@@ -83,7 +83,7 @@ class MFE_Logger {
      * @return bool
      */
     public static function clear_logs() {
-        return update_option('mfe_audit_log', [], false);
+        return update_option('metaforge_audit_log', [], false);
     }
 
     /**

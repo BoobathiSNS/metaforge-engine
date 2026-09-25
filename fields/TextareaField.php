@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_TextareaField extends MFE_Field_Type {
+class MetaForge_TextareaField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'textarea';
@@ -11,7 +11,7 @@ class MFE_TextareaField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name        = $name ?: "mfe[{$field['name']}]";
+        $name        = $name ?: "metaforge[{$field['name']}]";
         $allow_embed = !empty($field['allow_embed']);
         $rows        = !empty($field['rows']) ? intval($field['rows']) : 4;
         $uid         = 'mfe_embed_' . substr(md5($name), 0, 8);

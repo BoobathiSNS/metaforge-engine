@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_AccordionField extends MFE_Field_Type {
+class MetaForge_AccordionField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'accordion';

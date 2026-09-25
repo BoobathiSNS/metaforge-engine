@@ -19,7 +19,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_RestController
+class MetaForge_RestController
 {
     public function __construct()
     {
@@ -72,7 +72,7 @@ class MFE_RestController
         // on every REST response — the transient cache inside FieldManager is shared.
         static $field_manager = null;
         if ( $field_manager === null ) {
-            $field_manager = new MFE_FieldManager();
+            $field_manager = new MetaForge_FieldManager();
         }
         $groups = $field_manager->get_groups_by_post_type($post_type, $post_id);
 
@@ -109,15 +109,15 @@ class MFE_RestController
             $field_name = $field['name'];
             $raw_value  = isset($all_meta[$field_name][0]) ? maybe_unserialize($all_meta[$field_name][0]) : '';
 
-            // Use the existing _mfe_format_value pipeline (images, repeaters, groups, etc.)
-            $formatted = _mfe_format_value($raw_value, $field);
+            // Use the existing metaforge_format_value pipeline (images, repeaters, groups, etc.)
+            $formatted = metaforge_format_value($raw_value, $field);
 
             $output[$field_name] = $formatted;
         }
     }
 
     /**
-     * Update callback: accepts an associative array of meta fields and saves them using MFE_Loader.
+     * Update callback: accepts an associative array of meta fields and saves them using MetaForge_Loader.
      */
     public function update_meta_fields($value, $post, $field_name)
     {
@@ -131,18 +131,18 @@ class MFE_RestController
 
         static $field_manager = null;
         if ( $field_manager === null ) {
-            $field_manager = new MFE_FieldManager();
+            $field_manager = new MetaForge_FieldManager();
         }
         $groups = $field_manager->get_groups_by_post_type(get_post_type($post_id), $post_id);
         if ( empty($groups) ) return true;
 
-        global $mfe_loader;
-        if ( empty($mfe_loader) ) {
-            $mfe_loader = new MFE_Loader();
+        global $metaforge_loader;
+        if ( empty($metaforge_loader) ) {
+            $metaforge_loader = new MetaForge_Loader();
         }
 
-        $_POST['mfe'] = $value;
-        $mfe_loader->save_fields($post_id, 'post', $groups);
+        $_POST['metaforge'] = $value;
+        $metaforge_loader->save_fields($post_id, 'post', $groups);
         return true;
     }
 }

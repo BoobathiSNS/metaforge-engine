@@ -2,14 +2,14 @@
 if (!defined('ABSPATH'))
     exit;
 
-class MFE_Loader
+class MetaForge_Loader
 {
 
     private $field_manager;
 
     public function __construct()
     {
-        $this->field_manager = new MFE_FieldManager();
+        $this->field_manager = new MetaForge_FieldManager();
         $this->init_hooks();
     }
 
@@ -20,9 +20,9 @@ class MFE_Loader
         add_filter('parent_file', [$this, 'filter_parent_file']);
         add_action('add_meta_boxes', [$this, 'register_meta_box']);
         add_action('save_post', [$this, 'save_meta_box']);
-        add_action('wp_ajax_mfe_update_group_order', [$this, 'ajax_update_group_order']);
-        add_action('wp_ajax_mfe_delete_group', [$this, 'ajax_delete_group']);
-        add_action('wp_ajax_mfe_duplicate_group', [$this, 'ajax_duplicate_group']);
+        add_action('wp_ajax_metaforge_update_group_order', [$this, 'ajax_update_group_order']);
+        add_action('wp_ajax_metaforge_delete_group', [$this, 'ajax_delete_group']);
+        add_action('wp_ajax_metaforge_duplicate_group', [$this, 'ajax_duplicate_group']);
         add_filter('set-screen-option', [$this, 'set_screen_option'], 10, 3);
 
         // Taxonomy term hooks
@@ -46,19 +46,19 @@ class MFE_Loader
         add_filter('_wp_post_revision_fields', [$this, 'add_revision_fields_to_diff']);
 
         // Cache invalidation hooks
-        add_action('save_post_mfe_field_group', [__CLASS__, 'clear_cache']);
+        add_action('save_post_metaforge_group', [__CLASS__, 'clear_cache']);
         add_action('deleted_post', function($post_id) {
-            if (get_post_type($post_id) === 'mfe_field_group') {
+            if (get_post_type($post_id) === 'metaforge_group') {
                 self::clear_cache();
             }
         });
         add_action('trashed_post', function($post_id) {
-            if (get_post_type($post_id) === 'mfe_field_group') {
+            if (get_post_type($post_id) === 'metaforge_group') {
                 self::clear_cache();
             }
         });
         add_action('untrashed_post', function($post_id) {
-            if (get_post_type($post_id) === 'mfe_field_group') {
+            if (get_post_type($post_id) === 'metaforge_group') {
                 self::clear_cache();
             }
         });
@@ -69,7 +69,7 @@ class MFE_Loader
         add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_assets']);
 
         // Register the options store post type globally so options can be queried on the front-end
-        register_post_type('mfe_options_store', [
+        register_post_type('metaforge_options', [
             'public'          => false,
             'show_ui'         => false,
             'capability_type' => 'post',
@@ -87,21 +87,21 @@ class MFE_Loader
      */
     private function register_dynamic_post_meta()
     {
-        $all_groups = get_transient('mfe_all_field_groups_cache');
+        $all_groups = get_transient('metaforge_all_field_groups_cache');
         if (false === $all_groups) {
             $posts = get_posts([
-                'post_type'      => 'mfe_field_group',
+                'post_type'      => 'metaforge_group',
                 'posts_per_page' => -1,
                 'post_status'    => 'publish',
             ]);
             $all_groups = [];
             foreach ($posts as $post) {
-                $config = get_post_meta($post->ID, '_mfe_group_config', true);
+                $config = get_post_meta($post->ID, '_metaforge_group_config', true);
                 if (is_array($config)) {
                     $all_groups[] = $config;
                 }
             }
-            set_transient('mfe_all_field_groups_cache', $all_groups, HOUR_IN_SECONDS * 24);
+            set_transient('metaforge_all_field_groups_cache', $all_groups, HOUR_IN_SECONDS * 24);
         }
 
         if (empty($all_groups)) return;
@@ -163,10 +163,10 @@ class MFE_Loader
                     }
                 }
 
-                add_filter("_wp_post_revision_field_mfe_field_{$name}", function ($value, $field_key, $post, $direction) use ($name) {
+                add_filter("_wp_post_revision_field_metaforge_field_{$name}", function ($value, $field_key, $post, $direction) use ($name) {
                     $post_id = $post->ID;
                     $val = wp_is_post_revision($post_id)
-                        ? get_post_meta($post_id, '_mfe_rev_' . $name, true)
+                        ? get_post_meta($post_id, '_metaforge_rev_' . $name, true)
                         : get_post_meta($post_id, $name, true);
                     if (is_array($val)) {
                         return wp_json_encode($val, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -214,18 +214,18 @@ class MFE_Loader
         if (!$is_builder && !$is_post && !$is_reorder && !$is_options_page && !$is_term && !$is_user && !$is_comment)
             return;
 
-        $admin_js_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/js/admin.js') ? filemtime(MFE_PATH . 'assets/js/admin.js') : '1');
-        $field_js_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/js/field.js') ? filemtime(MFE_PATH . 'assets/js/field.js') : '1');
+        $admin_js_ver = METAFORGE_VERSION . '.' . (file_exists(METAFORGE_PATH . 'assets/js/admin.js') ? filemtime(METAFORGE_PATH . 'assets/js/admin.js') : '1');
+        $field_js_ver = METAFORGE_VERSION . '.' . (file_exists(METAFORGE_PATH . 'assets/js/field.js') ? filemtime(METAFORGE_PATH . 'assets/js/field.js') : '1');
         $vendor_ver = '1.15.2.14';
-        $admin_css_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/css/admin.css') ? filemtime(MFE_PATH . 'assets/css/admin.css') : '1');
-        $field_css_ver = MFE_VERSION . '.' . (file_exists(MFE_PATH . 'assets/css/field.css') ? filemtime(MFE_PATH . 'assets/css/field.css') : '1');
+        $admin_css_ver = METAFORGE_VERSION . '.' . (file_exists(METAFORGE_PATH . 'assets/css/admin.css') ? filemtime(METAFORGE_PATH . 'assets/css/admin.css') : '1');
+        $field_css_ver = METAFORGE_VERSION . '.' . (file_exists(METAFORGE_PATH . 'assets/css/field.css') ? filemtime(METAFORGE_PATH . 'assets/css/field.css') : '1');
 
         wp_enqueue_media();
 
         // Vendor scripts
-        wp_register_script('mfe-sortable-js', MFE_URL . 'assets/js/vendor/sortable.min.js', [], '1.15.7', true);
-        wp_register_script('mfe-select2-js', MFE_URL . 'assets/js/vendor/select2.min.js', ['jquery'], '4.1.0', true);
-        wp_register_style('mfe-select2-css', MFE_URL . 'assets/css/vendor/select2.min.css', [], '4.1.0');
+        wp_register_script('metaforge-sortable-js', METAFORGE_URL . 'assets/js/vendor/sortable.min.js', [], '1.15.7', true);
+        wp_register_script('metaforge-select2-js', METAFORGE_URL . 'assets/js/vendor/select2.min.js', ['jquery'], '4.1.0', true);
+        wp_register_style('metaforge-select2-css', METAFORGE_URL . 'assets/css/vendor/select2.min.css', [], '4.1.0');
 
         // WP color picker (needed on both screens for color fields)
         wp_enqueue_style('wp-color-picker');
@@ -233,35 +233,35 @@ class MFE_Loader
 
         // Register Manager Hooks
         // Register separated scripts
-        wp_register_script('mfe-field-js', MFE_URL . 'assets/js/field.js', ['jquery', 'mfe-sortable-js', 'mfe-select2-js', 'wp-color-picker'], $field_js_ver, true);
-        wp_localize_script('mfe-field-js', 'mfeFieldConfig', [
+        wp_register_script('metaforge-field-js', METAFORGE_URL . 'assets/js/field.js', ['jquery', 'metaforge-sortable-js', 'metaforge-select2-js', 'wp-color-picker'], $field_js_ver, true);
+        wp_localize_script('metaforge-field-js', 'metaforgeFieldConfig', [
             'ajaxUrl'     => admin_url('admin-ajax.php'),
-            'nonce'       => wp_create_nonce('mfe_dynamic_tax_nonce'),
-            'oembedNonce' => wp_create_nonce('mfe_oembed_nonce')
+            'nonce'       => wp_create_nonce('metaforge_dynamic_tax_nonce'),
+            'oembedNonce' => wp_create_nonce('metaforge_oembed_nonce')
         ]);
-        wp_register_script('mfe-admin-js', MFE_URL . 'assets/js/admin.js', ['jquery', 'mfe-field-js', 'jquery-ui-sortable'], $admin_js_ver, true);
+        wp_register_script('metaforge-admin-js', METAFORGE_URL . 'assets/js/admin.js', ['jquery', 'metaforge-field-js', 'jquery-ui-sortable'], $admin_js_ver, true);
 
         // Enqueue correctly based on screen
         if ($is_builder) {
-            wp_enqueue_script('mfe-admin-js');
-            wp_localize_script('mfe-admin-js', 'mfeAiConfig', [
+            wp_enqueue_script('metaforge-admin-js');
+            wp_localize_script('metaforge-admin-js', 'metaforgeAiConfig', [
                 'ajaxUrl'             => admin_url('admin-ajax.php'),
-                'nonce'               => wp_create_nonce('mfe_ai_layout_nonce'),
-                'reorderNonce'        => wp_create_nonce('mfe_reorder_nonce'),
-                'deleteGroupNonce'    => wp_create_nonce('mfe_delete_group_nonce'),
-                'duplicateGroupNonce' => wp_create_nonce('mfe_duplicate_group_nonce'),
-                'deleteCptNonce'      => wp_create_nonce('mfe_delete_cpt_nonce'),
-                'deleteTaxNonce'      => wp_create_nonce('mfe_delete_tax_nonce'),
-                'cptNonce'            => wp_create_nonce('mfe_cpt_generation_nonce'),
-                'taxNonce'            => wp_create_nonce('mfe_taxonomy_generation_nonce'),
-                'testConnectionNonce' => wp_create_nonce('mfe_ai_test_connection_nonce'),
+                'nonce'               => wp_create_nonce('metaforge_ai_layout_nonce'),
+                'reorderNonce'        => wp_create_nonce('metaforge_reorder_nonce'),
+                'deleteGroupNonce'    => wp_create_nonce('metaforge_delete_group_nonce'),
+                'duplicateGroupNonce' => wp_create_nonce('metaforge_duplicate_group_nonce'),
+                'deleteCptNonce'      => wp_create_nonce('metaforge_delete_cpt_nonce'),
+                'deleteTaxNonce'      => wp_create_nonce('metaforge_delete_tax_nonce'),
+                'cptNonce'            => wp_create_nonce('metaforge_cpt_generation_nonce'),
+                'taxNonce'            => wp_create_nonce('metaforge_taxonomy_generation_nonce'),
+                'testConnectionNonce' => wp_create_nonce('metaforge_ai_test_connection_nonce'),
             ]);
         }
 
         if ($is_post || $is_options_page || $is_term || $is_user || $is_comment) {
             wp_enqueue_editor();
-            wp_enqueue_script('mfe-field-js');
-            wp_enqueue_style('mfe-select2-css');
+            wp_enqueue_script('metaforge-field-js');
+            wp_enqueue_style('metaforge-select2-css');
             wp_enqueue_script('wplink');
             wp_enqueue_style('editor-buttons');
             add_action('admin_footer', [$this, 'output_link_dialog']);
@@ -269,12 +269,12 @@ class MFE_Loader
 
         // admin.css — builder UI only (field group list + builder form) and options pages
         if ($is_builder || $is_reorder || $is_options_page) {
-            wp_enqueue_style('mfe-admin-css', MFE_URL . 'assets/css/admin.css', [], $admin_css_ver);
+            wp_enqueue_style('metaforge-admin-css', METAFORGE_URL . 'assets/css/admin.css', [], $admin_css_ver);
         }
 
         // field.css — post/page edit meta box and options pages
         if ($is_post || $is_options_page || $is_term || $is_user || $is_comment) {
-            wp_enqueue_style('mfe-field-css', MFE_URL . 'assets/css/field.css', ['mfe-select2-css'], $field_css_ver);
+            wp_enqueue_style('metaforge-field-css', METAFORGE_URL . 'assets/css/field.css', ['metaforge-select2-css'], $field_css_ver);
         }
     }
 
@@ -293,8 +293,8 @@ class MFE_Loader
             return;
         }
 
-        $wl_settings = get_option('mfe_pro_white_label_settings', []);
-        $brand_name  = !empty($wl_settings['brand_name']) ? $wl_settings['brand_name'] : apply_filters('mfe_admin_plugin_name', 'MetaForge');
+        $wl_settings = get_option('metaforge_pro_white_label_settings', []);
+        $brand_name  = !empty($wl_settings['brand_name']) ? $wl_settings['brand_name'] : apply_filters('metaforge_admin_plugin_name', 'MetaForge');
 
         $main_hook = add_menu_page(
             $brand_name,
@@ -318,7 +318,7 @@ class MFE_Loader
 
     public function set_screen_option($status, $option, $value)
     {
-        if (in_array($option, ['mfe_field_groups_per_page', 'mfe_post_types_per_page', 'mfe_taxonomies_per_page', 'mfe_options_pages_per_page'], true)) {
+        if (in_array($option, ['metaforge_field_groups_per_page', 'metaforge_post_types_per_page', 'metaforge_taxonomies_per_page', 'metaforge_options_pages_per_page'], true)) {
             return (int) $value;
         }
         return $status;
@@ -329,8 +329,8 @@ class MFE_Loader
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
         if ($action !== 'add' && $action !== 'edit') {
-            require_once MFE_PATH . 'admin/FieldGroupListTable.php';
-            $this->field_group_list_table = new MFE_FieldGroupListTable();
+            require_once METAFORGE_PATH . 'admin/FieldGroupListTable.php';
+            $this->field_group_list_table = new MetaForge_FieldGroupListTable();
 
             $screen = get_current_screen();
             if ($screen) {
@@ -340,7 +340,7 @@ class MFE_Loader
             add_screen_option('per_page', [
                 'label'   => __('Field Groups', 'metaforge-engine'),
                 'default' => 20,
-                'option'  => 'mfe_field_groups_per_page',
+                'option'  => 'metaforge_field_groups_per_page',
             ]);
         }
     }
@@ -376,8 +376,8 @@ class MFE_Loader
         if (isset($this->field_group_list_table)) {
             $list_table = $this->field_group_list_table;
         } else {
-            require_once MFE_PATH . 'admin/FieldGroupListTable.php';
-            $list_table = new MFE_FieldGroupListTable();
+            require_once METAFORGE_PATH . 'admin/FieldGroupListTable.php';
+            $list_table = new MetaForge_FieldGroupListTable();
         }
         $list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -385,7 +385,7 @@ class MFE_Loader
         $is_empty = empty($list_table->items) && empty($search_val);
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('field_groups'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('field_groups'); ?>
 
             <?php
             ob_start();
@@ -401,7 +401,7 @@ class MFE_Loader
             <?php
             $search_html = ob_get_clean();
 
-            MFE_AdminHeader::render_sub_header('Field groups', admin_url('admin.php?page=metaforge&action=add'), $search_html);
+            MetaForge_AdminHeader::render_sub_header('Field groups', admin_url('admin.php?page=metaforge&action=add'), $search_html);
             ?>
 
             <?php
@@ -428,17 +428,17 @@ class MFE_Loader
             <?php endif; ?>
 
             <?php if ($is_empty): ?>
-                <?php MFE_AdminHeader::render_empty_state('field_groups', admin_url('admin.php?page=metaforge&action=add')); ?>
+                <?php MetaForge_AdminHeader::render_empty_state('field_groups', admin_url('admin.php?page=metaforge&action=add')); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
                     <input type="hidden" name="page" value="metaforge">
-                    <?php wp_nonce_field('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce'); ?>
+                    <?php wp_nonce_field('metaforge_bulk_field_groups', 'metaforge_bulk_field_groups_nonce'); ?>
                     <?php $list_table->views(); ?>
                     <?php $list_table->display(); ?>
                 </form>
             <?php endif; ?>
 
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
@@ -480,10 +480,10 @@ class MFE_Loader
                 $raw_type = 'flexible_content';
             }
         }
-        $allowed = apply_filters('mfe/allowed_field_types', self::$allowed_field_types);
+        $allowed = apply_filters('metaforge/allowed_field_types', self::$allowed_field_types);
         if (!in_array($raw_type, $allowed, true)) {
             // Log the invalid attempt for forensic visibility
-            MFE_Logger::log('invalid_field_type', [
+            MetaForge_Logger::log('invalid_field_type', [
                 'rejected_type' => $raw_type,
                 'field_name'    => $raw_field['name'] ?? 'unknown',
             ]);
@@ -719,16 +719,16 @@ class MFE_Loader
         return [
             'title'  => sanitize_text_field($opt['title'] ?? ''),
             'slug'   => sanitize_key($opt['slug'] ?? ''),
-            'parent' => sanitize_text_field($opt['parent'] ?? 'mfe_options_pages'),
+            'parent' => sanitize_text_field($opt['parent'] ?? 'metaforge_options_pages'),
         ];
     }
 
     public static function clear_cache()
     {
-        delete_transient('mfe_all_field_groups_cache');
-        delete_transient('mfe_field_flat_map');
-        wp_cache_delete('mfe_field_group', 'counts');
-        do_action('mfe/clear_cache');
+        delete_transient('metaforge_all_field_groups_cache');
+        delete_transient('metaforge_field_flat_map');
+        wp_cache_delete('metaforge_group', 'counts');
+        do_action('metaforge/clear_cache');
     }
 
     // ── Field group form (Add / Edit) ─────────────────────────────────────────
@@ -741,8 +741,8 @@ class MFE_Loader
         }
 
         // Handle Repairing Broken Images
-        if (isset($_GET['mfe_repair_images']) && $_GET['mfe_repair_images'] === '1') {
-            check_admin_referer('mfe_repair_images');
+        if (isset($_GET['metaforge_repair_images']) && $_GET['metaforge_repair_images'] === '1') {
+            check_admin_referer('metaforge_repair_images');
             $repaired = $this->repair_broken_images();
             wp_safe_redirect(admin_url('admin.php?page=metaforge&mfe_repaired=' . $repaired));
             exit;
@@ -750,10 +750,10 @@ class MFE_Loader
 
         // Handle Single Group Sync
         if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'sync_one') {
-            check_admin_referer('mfe_sync_one', '_wpnonce');
+            check_admin_referer('metaforge_sync_one', '_wpnonce');
             $key = sanitize_key($_GET['key'] ?? '');
             if ($key) {
-                $count = MFE_JSONSyncManager::sync_groups([$key]);
+                $count = MetaForge_JSONSyncManager::sync_groups([$key]);
                 wp_safe_redirect(admin_url('admin.php?page=metaforge&status=sync&synced=' . $count));
                 exit;
             }
@@ -761,13 +761,13 @@ class MFE_Loader
 
         // Handle Single Group Sync File Deletion
         if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'delete_sync_file') {
-            check_admin_referer('mfe_delete_sync_file', '_wpnonce');
+            check_admin_referer('metaforge_delete_sync_file', '_wpnonce');
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
             $key = sanitize_text_field(wp_unslash($_GET['key'] ?? ''));
             if ($key) {
-                MFE_JSONSyncManager::delete_sync_file_by_key($key);
+                MetaForge_JSONSyncManager::delete_sync_file_by_key($key);
             }
             wp_safe_redirect(admin_url('admin.php?page=metaforge&status=sync&sync_deleted=1'));
             exit;
@@ -775,10 +775,10 @@ class MFE_Loader
 
         // 1. Handle Field Group Deletion
         if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'delete') {
-            check_admin_referer('mfe_delete_group_get', '_wpnonce');
+            check_admin_referer('metaforge_delete_group_get', '_wpnonce');
             $index = intval($_GET['index'] ?? 0);
             if ($index > 0) {
-                MFE_JSONSyncManager::delete_group($index);
+                MetaForge_JSONSyncManager::delete_group($index);
                 wp_delete_post($index, true);
                 self::clear_cache();
             }
@@ -788,12 +788,12 @@ class MFE_Loader
 
         // 1b. Handle Field Group Duplication
         if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'duplicate') {
-            check_admin_referer('mfe_duplicate_group', '_wpnonce');
+            check_admin_referer('metaforge_duplicate_group', '_wpnonce');
             $index = intval($_GET['index'] ?? 0);
             if ($index > 0) {
                 $post = get_post($index);
-                if ($post && $post->post_type === 'mfe_field_group') {
-                    $config = get_post_meta($index, '_mfe_group_config', true);
+                if ($post && $post->post_type === 'metaforge_group') {
+                    $config = get_post_meta($index, '_metaforge_group_config', true);
                     if (is_array($config)) {
                         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verified above via check_admin_referer.
                         $requested_name = isset($_GET['new_name']) ? sanitize_text_field(wp_unslash($_GET['new_name'])) : '';
@@ -803,13 +803,13 @@ class MFE_Loader
                         
                         $new_post_id = wp_insert_post([
                             'post_title'  => $new_name,
-                            'post_type'   => 'mfe_field_group',
+                            'post_type'   => 'metaforge_group',
                             'post_status' => 'publish',
                             'menu_order'  => $post->menu_order + 1,
                         ]);
 
                         if ($new_post_id && !is_wp_error($new_post_id)) {
-                            MFE_JSONSyncManager::save_group($new_post_id, $config);
+                            MetaForge_JSONSyncManager::save_group($new_post_id, $config);
                             self::clear_cache();
                             wp_safe_redirect(admin_url('admin.php?page=metaforge&duplicated=true'));
                             exit;
@@ -822,15 +822,15 @@ class MFE_Loader
         }
 
         // 2. Handle Field Group Saving
-        if (isset($_POST['mfe_save_fields'])) {
-            check_admin_referer('mfe_save_group', 'mfe_save_group_nonce');
+        if (isset($_POST['metaforge_save_fields'])) {
+            check_admin_referer('metaforge_save_group', 'metaforge_save_group_nonce');
 
             $post_id = isset($_GET['index']) ? intval($_GET['index']) : null;
 
             // Check for JSON-based payload first (to bypass max_input_vars limits)
-            if (!empty($_POST['mfe_group_json'])) {
+            if (!empty($_POST['metaforge_group_json'])) {
                 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and sanitized via map_deep below.
-                $raw_json  = wp_unslash($_POST['mfe_group_json']);
+                $raw_json  = wp_unslash($_POST['metaforge_group_json']);
                 $json_data = json_decode($raw_json, true, 64);
                 if (is_array($json_data)) {
                     $_POST = array_merge($_POST, map_deep($json_data, 'sanitize_textarea_field'));
@@ -846,7 +846,7 @@ class MFE_Loader
                 global $wpdb;
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Duplicate field group title lookup query.
                 $duplicate_id = $wpdb->get_var($wpdb->prepare(
-                    "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'mfe_field_group' AND post_title = %s AND post_status = 'publish' AND ID != %d",
+                    "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'metaforge_group' AND post_title = %s AND post_status = 'publish' AND ID != %d",
                     $group_name,
                     $post_id ?: 0
                 ));
@@ -938,8 +938,8 @@ class MFE_Loader
             ];
 
             if ($validation_error) {
-                set_transient('mfe_validation_error_' . get_current_user_id(), $validation_error, 30);
-                set_transient('mfe_temp_group_config_' . get_current_user_id(), $new_group, 30);
+                set_transient('metaforge_validation_error_' . get_current_user_id(), $validation_error, 30);
+                set_transient('metaforge_temp_group_config_' . get_current_user_id(), $new_group, 30);
                 
                 $redirect_url = admin_url('admin.php?page=metaforge&action=edit');
                 if ($post_id) {
@@ -951,7 +951,7 @@ class MFE_Loader
 
             $post_args = [
                 'post_title' => $new_group['group_name'] ?: 'New Field Group',
-                'post_type' => 'mfe_field_group',
+                'post_type' => 'metaforge_group',
                 'post_status' => 'publish',
             ];
 
@@ -963,12 +963,12 @@ class MFE_Loader
             }
 
             if ($post_id && !is_wp_error($post_id)) {
-                MFE_JSONSyncManager::save_group($post_id, $new_group);
+                MetaForge_JSONSyncManager::save_group($post_id, $new_group);
             }
 
             self::clear_cache();
             
-            MFE_Logger::log('field_group_saved', [
+            MetaForge_Logger::log('field_group_saved', [
                 'group' => $new_group['group_name'],
                 'index' => $post_id,
                 'field_count' => count($fields),
@@ -1013,7 +1013,7 @@ class MFE_Loader
         );
 
         if ($count > 0) {
-            $repair_url = wp_nonce_url(admin_url('admin.php?page=metaforge&mfe_repair_images=1'), 'mfe_repair_images');
+            $repair_url = wp_nonce_url(admin_url('admin.php?page=metaforge&mfe_repair_images=1'), 'metaforge_repair_images');
             echo '<div class="notice notice-warning is-dismissible">';
             echo '<p>' . wp_kses_post(sprintf(
                 // translators: %d: Number of placeholder images.
@@ -1096,15 +1096,15 @@ class MFE_Loader
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI edit index parameter.
         $post_id = isset($_GET['index']) ? intval(wp_unslash($_GET['index'])) : null;
         $group = null;
-        $validation_error = get_transient('mfe_validation_error_' . get_current_user_id());
+        $validation_error = get_transient('metaforge_validation_error_' . get_current_user_id());
         if ($validation_error !== false) {
-            delete_transient('mfe_validation_error_' . get_current_user_id());
-            $group = get_transient('mfe_temp_group_config_' . get_current_user_id());
-            delete_transient('mfe_temp_group_config_' . get_current_user_id());
+            delete_transient('metaforge_validation_error_' . get_current_user_id());
+            $group = get_transient('metaforge_temp_group_config_' . get_current_user_id());
+            delete_transient('metaforge_temp_group_config_' . get_current_user_id());
         } elseif ($post_id) {
             $post = get_post($post_id);
-            if ($post && $post->post_type === 'mfe_field_group') {
-                $group = get_post_meta($post_id, '_mfe_group_config', true);
+            if ($post && $post->post_type === 'metaforge_group') {
+                $group = get_post_meta($post_id, '_metaforge_group_config', true);
             }
         }
         $index = $post_id;
@@ -1119,7 +1119,7 @@ class MFE_Loader
         $is_edit = $index !== null;
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query flag.
         $saved   = isset($_GET['saved']);
-        require MFE_PATH . 'admin/views/builder.php';
+        require METAFORGE_PATH . 'admin/views/builder.php';
     }
 
     // ── Render one builder field row ─────────────────────────────────────────
@@ -1150,7 +1150,7 @@ class MFE_Loader
         $row_class = $is_sub ? 'mfe-sub-field-row mfe-field-wrap' : 'mfe-field-row mfe-field-wrap';
         $header_class = $is_sub ? 'mfe-sf-row-header mfe-field-header mfe-toggle' : 'mfe-field-header mfe-toggle';
         /* FIX: index is always shown as ($index+1) — for template we use placeholder */
-        $print_idx = $is_template ? 'MFE_INDEX' : ($index + 1);
+        $print_idx = $is_template ? 'MetaForge_INDEX' : ($index + 1);
 
         $type_icons = [
             'text' => 'dashicons-editor-textcolor',
@@ -1182,7 +1182,7 @@ class MFE_Loader
         ];
         $icon = $type_icons[$type] ?? 'dashicons-admin-generic';
         $field_json = esc_attr(wp_json_encode($field));
-        require MFE_PATH . 'admin/views/builder-field.php';
+        require METAFORGE_PATH . 'admin/views/builder-field.php';
     }
 
     // ── Meta box ──────────────────────────────────────────────────────────────
@@ -1192,7 +1192,7 @@ class MFE_Loader
         // P-6: Only register the meta box on post types that actually have at least
         // one active MetaForge group assigned. Avoids a blank "No groups" box
         // on every unrelated post type. Uses the same transient as FieldManager.
-        $all_groups = get_transient('mfe_all_field_groups_cache');
+        $all_groups = get_transient('metaforge_all_field_groups_cache');
         $public_pts = array_values(get_post_types(['public' => true], 'names'));
 
         if (false === $all_groups) {
@@ -1257,7 +1257,7 @@ class MFE_Loader
 
     public function render_meta_box($post)
     {
-        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
         if (empty($groups)) {
             echo '<style>#mfe_meta_box { display: none !important; }</style>';
@@ -1282,7 +1282,7 @@ class MFE_Loader
                         }
                     }
                 }
-                MFE_FieldManager::render_field($field, $value);
+                MetaForge_FieldManager::render_field($field, $value);
             }
             echo '</div>';
         }
@@ -1291,8 +1291,8 @@ class MFE_Loader
     public function save_meta_box($post_id)
     {
         if (
-            !isset($_POST['mfe_meta_box_nonce_field']) ||
-            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+            !isset($_POST['metaforge_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['metaforge_meta_box_nonce_field'])), 'metaforge_meta_box_nonce')
         )
             return;
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)
@@ -1311,11 +1311,11 @@ class MFE_Loader
     public function save_fields($object_id, $object_type, $groups)
     {
         // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in caller save_post hook handler; raw JSON decoded and mapped via map_deep below.
-        if (!empty($_POST['mfe_post_json'])) {
-            $raw_json  = wp_unslash($_POST['mfe_post_json']);
+        if (!empty($_POST['metaforge_post_json'])) {
+            $raw_json  = wp_unslash($_POST['metaforge_post_json']);
             $json_data = json_decode($raw_json, true);
             if (is_array($json_data)) {
-                $_POST['mfe'] = map_deep($json_data, 'sanitize_textarea_field');
+                $_POST['metaforge'] = map_deep($json_data, 'sanitize_textarea_field');
             }
         }
         // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -1351,7 +1351,7 @@ class MFE_Loader
         foreach ($all_fields as $field) {
             $field_key  = $field['name'];
             $field_type = $field['type'] ?? 'text';
-            $value      = isset($_POST['mfe'][$field_key]) ? wp_unslash($_POST['mfe'][$field_key]) : null;
+            $value      = isset(($_POST['metaforge'] ?? $_POST['mfe'])[$field_key]) ? wp_unslash(($_POST['metaforge'] ?? $_POST['mfe'])[$field_key]) : null;
         // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 
             if ($value === null && $field_type === 'checkbox') {
@@ -1418,7 +1418,7 @@ class MFE_Loader
                 if ($is_embed) {
                     $field['allow_embed'] = 1;
                 }
-                $registry_instance = MFE_Field_Registry::get_field_type($field_type);
+                $registry_instance = MetaForge_Field_Registry::get_field_type($field_type);
                 if ($registry_instance) {
                     $clean = $registry_instance->sanitize($value, $field);
                     if (is_array($clean) && in_array($field_type, ['repeater', 'group'], true)) {
@@ -1467,14 +1467,14 @@ class MFE_Loader
         ]);
         if (empty($groups)) return;
 
-        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         foreach ($groups as $group) {
             echo '<h2>' . esc_html($group['group_name']) . '</h2>';
             foreach ($group['fields'] as $field) {
                 if (!is_array($field) || empty($field['name'])) continue;
                 echo '<div class="form-field">';
                 echo '<label for="' . esc_attr($field['name']) . '">' . esc_html($field['label']) . '</label>';
-                MFE_FieldManager::render_field($field, '');
+                MetaForge_FieldManager::render_field($field, '');
                 echo '</div>';
             }
         }
@@ -1487,7 +1487,7 @@ class MFE_Loader
         ]);
         if (empty($groups)) return;
 
-        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         foreach ($groups as $group) {
             echo '<tr class="form-field">';
             echo '<td colspan="2"><h2>' . esc_html($group['group_name']) . '</h2></td>';
@@ -1508,7 +1508,7 @@ class MFE_Loader
                 echo '<tr class="form-field">';
                 echo '<th scope="row"><label for="' . esc_attr($field['name']) . '">' . esc_html($field['label']) . '</label></th>';
                 echo '<td>';
-                MFE_FieldManager::render_field($field, $value);
+                MetaForge_FieldManager::render_field($field, $value);
                 echo '</td>';
                 echo '</tr>';
             }
@@ -1518,8 +1518,8 @@ class MFE_Loader
     public function save_taxonomy_fields($term_id)
     {
         if (
-            !isset($_POST['mfe_meta_box_nonce_field']) ||
-            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+            !isset($_POST['metaforge_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['metaforge_meta_box_nonce_field'])), 'metaforge_meta_box_nonce')
         )
             return;
         
@@ -1540,7 +1540,7 @@ class MFE_Loader
         ]);
         if (empty($groups)) return;
 
-        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         foreach ($groups as $group) {
             echo '<h3>' . esc_html($group['group_name']) . '</h3>';
             echo '<table class="form-table">';
@@ -1560,7 +1560,7 @@ class MFE_Loader
                 echo '<tr>';
                 echo '<th><label for="' . esc_attr($field['name']) . '">' . esc_html($field['label']) . '</label></th>';
                 echo '<td>';
-                MFE_FieldManager::render_field($field, $value);
+                MetaForge_FieldManager::render_field($field, $value);
                 echo '</td>';
                 echo '</tr>';
             }
@@ -1571,8 +1571,8 @@ class MFE_Loader
     public function save_user_fields($user_id)
     {
         if (
-            !isset($_POST['mfe_meta_box_nonce_field']) ||
-            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+            !isset($_POST['metaforge_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['metaforge_meta_box_nonce_field'])), 'metaforge_meta_box_nonce')
         )
             return;
 
@@ -1606,7 +1606,7 @@ class MFE_Loader
 
     public function render_comment_meta_box($comment)
     {
-        wp_nonce_field('mfe_meta_box_nonce', 'mfe_meta_box_nonce_field');
+        wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         $groups = $this->field_manager->get_groups_by_context([
             'comment' => 'all',
         ]);
@@ -1626,7 +1626,7 @@ class MFE_Loader
                         }
                     }
                 }
-                MFE_FieldManager::render_field($field, $value);
+                MetaForge_FieldManager::render_field($field, $value);
             }
             echo '</div>';
         }
@@ -1635,8 +1635,8 @@ class MFE_Loader
     public function save_comment_fields($comment_id)
     {
         if (
-            !isset($_POST['mfe_meta_box_nonce_field']) ||
-            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['mfe_meta_box_nonce_field'])), 'mfe_meta_box_nonce')
+            !isset($_POST['metaforge_meta_box_nonce_field']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['metaforge_meta_box_nonce_field'])), 'metaforge_meta_box_nonce')
         )
             return;
 
@@ -1660,7 +1660,7 @@ class MFE_Loader
 
                 $value = get_post_meta($post_id, $name, true);
                 if ($value !== '') {
-                    update_post_meta($revision_id, '_mfe_rev_' . $name, $value);
+                    update_post_meta($revision_id, '_metaforge_rev_' . $name, $value);
                 }
             }
         }
@@ -1677,7 +1677,7 @@ class MFE_Loader
                 $name = $field['name'] ?? '';
                 if (!$name) continue;
 
-                $value = get_post_meta($revision_id, '_mfe_rev_' . $name, true);
+                $value = get_post_meta($revision_id, '_metaforge_rev_' . $name, true);
                 if ($value !== '') {
                     update_post_meta($post_id, $name, $value);
                 } else {
@@ -1689,13 +1689,13 @@ class MFE_Loader
 
     public function add_revision_fields_to_diff($fields)
     {
-        $all_groups = get_transient('mfe_all_field_groups_cache');
+        $all_groups = get_transient('metaforge_all_field_groups_cache');
         if (is_array($all_groups)) {
             foreach ($all_groups as $group) {
                 foreach ($group['fields'] ?? [] as $field) {
                     $name = $field['name'] ?? '';
                     if ($name) {
-                        $fields['mfe_field_' . $name] = $field['label'] ?? $name;
+                        $fields['metaforge_field_' . $name] = $field['label'] ?? $name;
                     }
                 }
             }
@@ -1770,7 +1770,7 @@ class MFE_Loader
 
     public function ajax_update_group_order()
     {
-        check_ajax_referer('mfe_reorder_nonce', 'nonce');
+        check_ajax_referer('metaforge_reorder_nonce', 'nonce');
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error('Forbidden');
         }
@@ -1797,7 +1797,7 @@ class MFE_Loader
 
     public function ajax_delete_group()
     {
-        check_ajax_referer('mfe_delete_group_nonce', 'nonce');
+        check_ajax_referer('metaforge_delete_group_nonce', 'nonce');
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);
         }
@@ -1807,7 +1807,7 @@ class MFE_Loader
             wp_send_json_error();
         }
 
-        MFE_JSONSyncManager::delete_group($index);
+        MetaForge_JSONSyncManager::delete_group($index);
         wp_delete_post($index, true);
         self::clear_cache();
         wp_send_json_success();
@@ -1815,7 +1815,7 @@ class MFE_Loader
 
     public function ajax_duplicate_group()
     {
-        check_ajax_referer('mfe_duplicate_group_nonce', 'nonce');
+        check_ajax_referer('metaforge_duplicate_group_nonce', 'nonce');
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);
         }
@@ -1832,11 +1832,11 @@ class MFE_Loader
         }
 
         $post = get_post($index);
-        if (!$post || $post->post_type !== 'mfe_field_group') {
+        if (!$post || $post->post_type !== 'metaforge_group') {
             wp_send_json_error(['message' => 'Field group not found.']);
         }
 
-        $config = get_post_meta($index, '_mfe_group_config', true);
+        $config = get_post_meta($index, '_metaforge_group_config', true);
         if (!is_array($config)) {
             wp_send_json_error(['message' => 'Group configuration data is missing.']);
         }
@@ -1849,7 +1849,7 @@ class MFE_Loader
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Title duplication lookup for group duplication.
         $existing_id = $wpdb->get_var($wpdb->prepare(
-            "SELECT ID FROM {$wpdb->posts} WHERE (post_title = %s OR post_title = %s) AND post_type = 'mfe_field_group' AND post_status != 'trash' LIMIT 1",
+            "SELECT ID FROM {$wpdb->posts} WHERE (post_title = %s OR post_title = %s) AND post_type = 'metaforge_group' AND post_status != 'trash' LIMIT 1",
             $new_name,
             $display_title
         ));
@@ -1864,7 +1864,7 @@ class MFE_Loader
 
         $new_post_id = wp_insert_post([
             'post_title'  => $display_title,
-            'post_type'   => 'mfe_field_group',
+            'post_type'   => 'metaforge_group',
             'post_status' => 'publish',
             'menu_order'  => $post->menu_order + 1,
         ]);
@@ -1873,7 +1873,7 @@ class MFE_Loader
             wp_send_json_error(['message' => 'Failed to create duplicated field group.']);
         }
 
-        MFE_JSONSyncManager::save_group($new_post_id, $config);
+        MetaForge_JSONSyncManager::save_group($new_post_id, $config);
         self::clear_cache();
 
         wp_send_json_success([

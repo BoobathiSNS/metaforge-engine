@@ -1,16 +1,16 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_Field_Registry {
+class MetaForge_Field_Registry {
     private static $instances = [];
 
     /**
      * Register a field type instance.
      *
-     * @param MFE_Field_Type $field_type
+     * @param MetaForge_Field_Type $field_type
      * @return bool
      */
-    public static function register_field_type(MFE_Field_Type $field_type) {
+    public static function register_field_type(MetaForge_Field_Type $field_type) {
         if (empty($field_type->name)) {
             return false;
         }
@@ -22,7 +22,7 @@ class MFE_Field_Registry {
      * Get a registered field type instance.
      *
      * @param string $name
-     * @return MFE_Field_Type|null
+     * @return MetaForge_Field_Type|null
      */
     public static function get_field_type($name) {
         if (empty(self::$instances)) {
@@ -34,7 +34,7 @@ class MFE_Field_Registry {
     /**
      * Get all registered field type instances.
      *
-     * @return MFE_Field_Type[]
+     * @return MetaForge_Field_Type[]
      */
     public static function get_all() {
         if (empty(self::$instances)) {
@@ -48,29 +48,29 @@ class MFE_Field_Registry {
      */
     public static function register_core_field_types() {
         // 20 Core (Free) Field Types
-        self::register_field_type(new MFE_TextField());
-        self::register_field_type(new MFE_TextareaField());
-        self::register_field_type(new MFE_NumberField());
-        self::register_field_type(new MFE_SelectField());
-        self::register_field_type(new MFE_CheckboxField());
-        self::register_field_type(new MFE_RadioField());
-        self::register_field_type(new MFE_TrueFalseField());
-        self::register_field_type(new MFE_RangeField());
-        self::register_field_type(new MFE_ButtonField());
-        self::register_field_type(new MFE_ImageField());
-        self::register_field_type(new MFE_FileField());
-        self::register_field_type(new MFE_WysiwygField());
-        self::register_field_type(new MFE_ColorPickerField());
-        self::register_field_type(new MFE_DateTimeField());
-        self::register_field_type(new MFE_LinkField());
-        self::register_field_type(new MFE_PostTypeSelectorField());
-        self::register_field_type(new MFE_TaxonomyField());
-        self::register_field_type(new MFE_UserField());
-        self::register_field_type(new MFE_GroupField());
-        self::register_field_type(new MFE_TabField());
+        self::register_field_type(new MetaForge_TextField());
+        self::register_field_type(new MetaForge_TextareaField());
+        self::register_field_type(new MetaForge_NumberField());
+        self::register_field_type(new MetaForge_SelectField());
+        self::register_field_type(new MetaForge_CheckboxField());
+        self::register_field_type(new MetaForge_RadioField());
+        self::register_field_type(new MetaForge_TrueFalseField());
+        self::register_field_type(new MetaForge_RangeField());
+        self::register_field_type(new MetaForge_ButtonField());
+        self::register_field_type(new MetaForge_ImageField());
+        self::register_field_type(new MetaForge_FileField());
+        self::register_field_type(new MetaForge_WysiwygField());
+        self::register_field_type(new MetaForge_ColorPickerField());
+        self::register_field_type(new MetaForge_DateTimeField());
+        self::register_field_type(new MetaForge_LinkField());
+        self::register_field_type(new MetaForge_PostTypeSelectorField());
+        self::register_field_type(new MetaForge_TaxonomyField());
+        self::register_field_type(new MetaForge_UserField());
+        self::register_field_type(new MetaForge_GroupField());
+        self::register_field_type(new MetaForge_TabField());
 
         // Trigger action for MetaForge Pro to register the 8 Pro Field Types
-        do_action('mfe_register_pro_field_types');
+        do_action('metaforge_register_pro_field_types');
     }
 }
 

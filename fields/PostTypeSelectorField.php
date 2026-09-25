@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_PostTypeSelectorField extends MFE_Field_Type {
+class MetaForge_PostTypeSelectorField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'post_type_selector';
@@ -11,7 +11,7 @@ class MFE_PostTypeSelectorField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $appearance = $field['appearance'] ?? 'select';
 
         // Backward compatibility for the old 'multiple' toggle

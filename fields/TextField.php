@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_TextField extends MFE_Field_Type {
+class MetaForge_TextField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'text';
@@ -11,7 +11,7 @@ class MFE_TextField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name       = $name ?: "mfe[{$field['name']}]";
+        $name       = $name ?: "metaforge[{$field['name']}]";
         $allow_embed = !empty($field['allow_embed']);
     
         echo '<div class="mfe-field">';

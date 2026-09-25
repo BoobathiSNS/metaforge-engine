@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_TaxonomyManager {
+class MetaForge_TaxonomyManager {
 
     private $form_error = null;
 
@@ -9,12 +9,12 @@ class MFE_TaxonomyManager {
         add_action('init', [$this, 'register_taxonomies']);
         add_action('admin_menu', [$this, 'admin_menu'], 25);
         add_action('admin_init', [$this, 'handle_submission']);
-        add_action('wp_ajax_mfe_delete_taxonomy', [$this, 'ajax_delete']);
-        add_action('wp_ajax_mfe_ai_generate_taxonomy', [$this, 'ajax_generate_taxonomy']);
+        add_action('wp_ajax_metaforge_delete_taxonomy', [$this, 'ajax_delete']);
+        add_action('wp_ajax_metaforge_ai_generate_taxonomy', [$this, 'ajax_generate_taxonomy']);
     }
 
     public function register_taxonomies() {
-        $taxs = get_option('mfe_taxonomies', []);
+        $taxs = get_option('metaforge_taxonomies', []);
         foreach ($taxs as $tax) {
             $slug = sanitize_key($tax['slug'] ?? '');
             if (empty($slug)) continue;
@@ -59,7 +59,7 @@ class MFE_TaxonomyManager {
             'Taxonomies',
             'Taxonomies',
             'manage_metaforge',
-            'mfe_taxonomies',
+            'metaforge_taxonomies',
             [$this, 'admin_page']
         );
 
@@ -80,8 +80,8 @@ class MFE_TaxonomyManager {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
         if ($action !== 'add' && $action !== 'edit') {
-            require_once MFE_PATH . 'admin/TaxonomyListTable.php';
-            $this->list_table = new MFE_TaxonomyListTable();
+            require_once METAFORGE_PATH . 'admin/TaxonomyListTable.php';
+            $this->list_table = new MetaForge_TaxonomyListTable();
 
             $screen = get_current_screen();
             if ($screen) {
@@ -91,7 +91,7 @@ class MFE_TaxonomyManager {
             add_screen_option('per_page', [
                 'label'   => __('Taxonomies', 'metaforge-engine'),
                 'default' => 20,
-                'option'  => 'mfe_taxonomies_per_page',
+                'option'  => 'metaforge_taxonomies_per_page',
             ]);
         }
     }
@@ -113,8 +113,8 @@ class MFE_TaxonomyManager {
         if (isset($this->list_table)) {
             $list_table = $this->list_table;
         } else {
-            require_once MFE_PATH . 'admin/TaxonomyListTable.php';
-            $list_table = new MFE_TaxonomyListTable();
+            require_once METAFORGE_PATH . 'admin/TaxonomyListTable.php';
+            $list_table = new MetaForge_TaxonomyListTable();
         }
         $list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -122,13 +122,13 @@ class MFE_TaxonomyManager {
         $is_empty = empty($list_table->items) && empty($search_val);
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('taxonomies'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('taxonomies'); ?>
 
             <?php
             ob_start();
             ?>
             <form method="get" class="mfe-search-form">
-                <input type="hidden" name="page" value="mfe_taxonomies">
+                <input type="hidden" name="page" value="metaforge_taxonomies">
                 <div class="mfe-search-wrap">
                     <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
                     <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>" placeholder="Search taxonomies...">
@@ -138,36 +138,36 @@ class MFE_TaxonomyManager {
             <?php
             $search_html = ob_get_clean();
 
-            MFE_AdminHeader::render_sub_header('Taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add'), $search_html);
+            MetaForge_AdminHeader::render_sub_header('Taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add'), $search_html);
             ?>
 
             <?php if ($is_empty): ?>
-                <?php MFE_AdminHeader::render_empty_state('taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add')); ?>
+                <?php MetaForge_AdminHeader::render_empty_state('taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add')); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
-                    <input type="hidden" name="page" value="mfe_taxonomies">
-                    <?php wp_nonce_field('mfe_bulk_taxonomies', 'mfe_bulk_taxonomies_nonce'); ?>
+                    <input type="hidden" name="page" value="metaforge_taxonomies">
+                    <?php wp_nonce_field('metaforge_bulk_taxonomies', 'metaforge_bulk_taxonomies_nonce'); ?>
                     <?php $list_table->views(); ?>
                     <?php $list_table->display(); ?>
                 </form>
             <?php endif; ?>
 
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
 
     public function handle_submission() {
-        if (!isset($_GET['page']) || $_GET['page'] !== 'mfe_taxonomies') return;
+        if (!isset($_GET['page']) || $_GET['page'] !== 'metaforge_taxonomies') return;
 
         if (isset($_POST['mfe_save_tax'])) {
-            check_admin_referer('mfe_save_tax_action', 'mfe_save_tax_nonce');
+            check_admin_referer('metaforge_save_tax_action', 'metaforge_save_tax_nonce');
 
             if (!current_user_can('manage_metaforge')) {
                 wp_die('You do not have sufficient permissions to access this page.');
             }
 
-            $taxs  = get_option('mfe_taxonomies', []);
+            $taxs  = get_option('metaforge_taxonomies', []);
             $index = null;
             if (isset($_GET['slug']) && !empty($_GET['slug'])) {
                 $search_slug = sanitize_key($_GET['slug']);
@@ -213,9 +213,9 @@ class MFE_TaxonomyManager {
                     $taxs[] = $new_tax;
                     $index = array_key_last($taxs);
                 }
-                update_option('mfe_taxonomies', $taxs);
+                update_option('metaforge_taxonomies', $taxs);
                 // Flush caches so field groups using taxonomy fields pick up changes immediately
-                delete_transient('mfe_all_field_groups_cache');
+                delete_transient('metaforge_all_field_groups_cache');
                 flush_rewrite_rules();
                 wp_safe_redirect(admin_url('admin.php?page=mfe_taxonomies&action=edit&slug=' . urlencode($new_tax['slug']) . '&saved=true'));
                 exit;
@@ -224,7 +224,7 @@ class MFE_TaxonomyManager {
     }
 
     private function render_form() {
-        $taxs  = get_option('mfe_taxonomies', []);
+        $taxs  = get_option('metaforge_taxonomies', []);
         $index = null;
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
         if (isset($_GET['slug']) && !empty($_GET['slug'])) {
@@ -277,9 +277,9 @@ class MFE_TaxonomyManager {
         $is_edit = $index !== null;
         ?>
         <div class="wrap mfe-wrap">
-            <?php MFE_AdminHeader::render_top_bar('taxonomies'); ?>
+            <?php MetaForge_AdminHeader::render_top_bar('taxonomies'); ?>
             <form method="post">
-                <?php wp_nonce_field('mfe_save_tax_action', 'mfe_save_tax_nonce'); ?>
+                <?php wp_nonce_field('metaforge_save_tax_action', 'metaforge_save_tax_nonce'); ?>
                 
                 <div class="mfe-top-bar">
                     <div class="mfe-top-bar-left">
@@ -396,13 +396,13 @@ class MFE_TaxonomyManager {
                     </div>
                 </div>
             </form>
-            <?php MFE_AdminHeader::render_footer(); ?>
+            <?php MetaForge_AdminHeader::render_footer(); ?>
         </div>
         <?php
     }
 
     public function ajax_generate_taxonomy() {
-        check_ajax_referer('mfe_taxonomy_generation_nonce', 'nonce');
+        check_ajax_referer('metaforge_taxonomy_generation_nonce', 'nonce');
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);
         }
@@ -412,7 +412,7 @@ class MFE_TaxonomyManager {
             wp_send_json_error(['message' => 'Please provide a prompt.']);
         }
 
-        $client = new MFE_APIClient();
+        $client = new MetaForge_APIClient();
         if (!$client->is_ready()) {
             wp_send_json_error(['message' => 'AI is not configured. Please set your API key in MetaForge -> AI Settings.']);
         }
@@ -468,7 +468,7 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
         }
 
         // 1. Remove from mfe_taxonomies option
-        $taxs = get_option('mfe_taxonomies', []);
+        $taxs = get_option('metaforge_taxonomies', []);
         $found = false;
         foreach ($taxs as $index => $tax) {
             if (isset($tax['slug']) && $tax['slug'] === $slug) {
@@ -479,7 +479,7 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
         }
 
         if ($found) {
-            update_option('mfe_taxonomies', array_values($taxs));
+            update_option('metaforge_taxonomies', array_values($taxs));
         }
 
         // 2. Unregister taxonomy from WP runtime
@@ -488,22 +488,22 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
         }
 
         // 3. Remove taxonomy from mfe_taxonomy_order_settings
-        $order_settings = get_option('mfe_taxonomy_order_settings', []);
+        $order_settings = get_option('metaforge_taxonomy_order_settings', []);
         if (isset($order_settings['enabled_taxonomies']) && is_array($order_settings['enabled_taxonomies'])) {
             if (in_array($slug, $order_settings['enabled_taxonomies'], true)) {
                 $order_settings['enabled_taxonomies'] = array_values(array_diff($order_settings['enabled_taxonomies'], [$slug]));
-                update_option('mfe_taxonomy_order_settings', $order_settings);
+                update_option('metaforge_taxonomy_order_settings', $order_settings);
             }
         }
 
         // 4. Clean up Field Group location rules referencing this taxonomy
         $field_groups = get_posts([
-            'post_type'      => 'mfe_field_group',
+            'post_type'      => 'metaforge_group',
             'posts_per_page' => -1,
             'post_status'    => 'any',
         ]);
         foreach ($field_groups as $fg) {
-            $config = get_post_meta($fg->ID, '_mfe_group_config', true);
+            $config = get_post_meta($fg->ID, '_metaforge_group_config', true);
             if (is_array($config) && !empty($config['location_rules'])) {
                 $rule_groups_changed = false;
                 $new_location_rules = [];
@@ -522,13 +522,13 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
                 }
                 if ($rule_groups_changed) {
                     $config['location_rules'] = $new_location_rules;
-                    update_post_meta($fg->ID, '_mfe_group_config', $config);
+                    update_post_meta($fg->ID, '_metaforge_group_config', $config);
                 }
             }
         }
 
         // 5. Clear field groups cache transient
-        delete_transient('mfe_all_field_groups_cache');
+        delete_transient('metaforge_all_field_groups_cache');
 
         // 6. Flush rewrite rules
         flush_rewrite_rules();
@@ -537,7 +537,7 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
     }
 
     public function ajax_delete() {
-        if (!check_ajax_referer('mfe_delete_tax_nonce', 'nonce', false) && !check_ajax_referer('mfe_taxonomy_generation_nonce', 'nonce', false)) {
+        if (!check_ajax_referer('metaforge_delete_tax_nonce', 'nonce', false) && !check_ajax_referer('metaforge_taxonomy_generation_nonce', 'nonce', false)) {
             wp_send_json_error(['message' => 'Security check failed. Please refresh the page and try again.']);
         }
         

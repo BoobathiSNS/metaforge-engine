@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class MFE_AdminHeader
+class MetaForge_AdminHeader
 {
     /**
      * Render the top dark navigation bar
@@ -21,26 +21,26 @@ class MFE_AdminHeader
      */
     public static function render_top_bar($active_tab = 'field_groups')
     {
-        $is_pro = function_exists('mfe_is_pro_active') ? mfe_is_pro_active() : false;
+        $is_pro = function_exists('metaforge_is_pro_active') ? metaforge_is_pro_active() : false;
         $pro_upgrade_url = 'https://searchnscore.com';
         ?>
         <div class="mfe-nav-header">
             <div class="mfe-nav-header-inner">
                 <div class="mfe-nav-header-left">
                     <?php
-                    $wl_settings = get_option('mfe_pro_white_label_settings', []);
+                    $wl_settings = get_option('metaforge_pro_white_label_settings', []);
                     if (!empty($wl_settings['logo_url'])) {
                         $header_icon_url = esc_url($wl_settings['logo_url']);
                     } elseif ($is_pro) {
-                        $header_icon_url = (defined('MFE_PRO_URL') && file_exists(MFE_PRO_PATH . 'assets/images/icon-pro.png'))
-                            ? MFE_PRO_URL . 'assets/images/icon-pro.png'
-                            : MFE_URL . 'assets/images/icon-pro.png';
+                        $header_icon_url = (defined('MetaForge_PRO_URL') && file_exists(MetaForge_PRO_PATH . 'assets/images/icon-pro.png'))
+                            ? MetaForge_PRO_URL . 'assets/images/icon-pro.png'
+                            : METAFORGE_URL . 'assets/images/icon-pro.png';
                     } else {
-                        $header_icon_url = MFE_URL . 'assets/images/icon.png';
+                        $header_icon_url = METAFORGE_URL . 'assets/images/icon.png';
                     }
                     ?>
                     <?php
-                    $custom_brand_name = get_option('mfe_pro_custom_brand_name', '');
+                    $custom_brand_name = get_option('metaforge_pro_custom_brand_name', '');
                     $brand_display_name = !empty($wl_settings['brand_name']) 
                         ? esc_attr($wl_settings['brand_name']) 
                         : (!empty($custom_brand_name) ? esc_attr($custom_brand_name) : ($is_pro ? 'MetaForge Pro' : 'MetaForge Engine'));
@@ -136,7 +136,7 @@ class MFE_AdminHeader
                     <?php
                     $agency_title    = !empty($wl_settings['agency_name']) ? $wl_settings['agency_name'] : 'SearchNScore Solutions';
                     $agency_href     = !empty($wl_settings['agency_url']) ? $wl_settings['agency_url'] : 'https://searchnscore.com';
-                    $agency_logo_url = !empty($wl_settings['agency_logo_url']) ? esc_url($wl_settings['agency_logo_url']) : MFE_URL . 'assets/images/sns-logo.png';
+                    $agency_logo_url = !empty($wl_settings['agency_logo_url']) ? esc_url($wl_settings['agency_logo_url']) : METAFORGE_URL . 'assets/images/sns-logo.png';
                     ?>
                     <a href="<?php echo esc_url($agency_href); ?>" target="_blank" class="mfe-brand-badge" title="<?php echo esc_attr($agency_title); ?>">
                         <img src="<?php echo esc_url($agency_logo_url); ?>" alt="<?php echo esc_attr($agency_title); ?>" class="mfe-brand-icon-img" width="20" height="20">
@@ -261,15 +261,15 @@ class MFE_AdminHeader
      */
     public static function render_footer()
     {
-        $is_pro = function_exists('mfe_is_pro_active') ? mfe_is_pro_active() : false;
+        $is_pro = function_exists('metaforge_is_pro_active') ? metaforge_is_pro_active() : false;
         $version_str = $is_pro 
-            ? 'MetaForge Pro ' . (defined('MFE_PRO_VERSION') ? esc_html(MFE_PRO_VERSION) : '1.0.0')
-            : 'MetaForge Engine ' . (defined('MFE_VERSION') ? esc_html(MFE_VERSION) : '1.0.0');
+            ? 'MetaForge Pro ' . (defined('METAFORGE_PRO_VERSION') ? esc_html(METAFORGE_PRO_VERSION) : '1.0.0')
+            : 'MetaForge Engine ' . (defined('METAFORGE_VERSION') ? esc_html(METAFORGE_VERSION) : '1.0.0');
         ?>
         <div class="mfe-admin-footer">
             <div class="mfe-footer-left">
                 <?php
-                $wl_settings = get_option('mfe_pro_white_label_settings', []);
+                $wl_settings = get_option('metaforge_pro_white_label_settings', []);
                 $has_agency  = !empty($wl_settings['agency_name']);
                 $agency_name = $has_agency ? esc_html($wl_settings['agency_name']) : 'SearchNScore Solutions Pvt Ltd';
                 $agency_url  = !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://searchnscore.com';

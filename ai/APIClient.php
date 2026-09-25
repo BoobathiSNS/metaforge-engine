@@ -2,16 +2,16 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_APIClient {
+class MetaForge_APIClient {
     private $api_key;
     private $model;
 
     public function __construct() {
-        $settings = get_option('mfe_ai_settings', []);
+        $settings = get_option('metaforge_ai_settings', []);
 
         // Priority 1: wp-config.php constant definition
-        if (defined('MFE_AI_API_KEY') && !empty(MFE_AI_API_KEY)) {
-            $this->api_key = MFE_AI_API_KEY;
+        if (defined('MetaForge_AI_API_KEY') && !empty(MetaForge_AI_API_KEY)) {
+            $this->api_key = MetaForge_AI_API_KEY;
         } else {
             $stored_key = $settings['api_key'] ?? '';
             $this->api_key = self::decrypt_key($stored_key);

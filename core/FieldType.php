@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-abstract class MFE_Field_Type {
+abstract class MetaForge_Field_Type {
     /**
      * Unique key for this field type (e.g. 'text', 'textarea', 'repeater')
      * @var string

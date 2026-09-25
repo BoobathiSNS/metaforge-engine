@@ -34,7 +34,7 @@
                 url: mfeOrderConfig.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'mfe_update_post_order',
+                    action: 'metaforge_update_post_order',
                     nonce: mfeOrderConfig.nonce,
                     order: order
                 },

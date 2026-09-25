@@ -2,10 +2,10 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_LayoutAssistant {
+class MetaForge_LayoutAssistant {
     public function __construct() {
-        add_action('wp_ajax_mfe_ai_generate_layout', [$this, 'generate_layout']);
-        add_action('wp_ajax_mfe_ai_import_json',     [$this, 'import_json']);
+        add_action('wp_ajax_metaforge_ai_generate_layout', [$this, 'generate_layout']);
+        add_action('wp_ajax_metaforge_ai_import_json',     [$this, 'import_json']);
     }
 
     // ── Normalize a field from JSON export format to render_builder_field format ──
@@ -91,7 +91,7 @@ class MFE_LayoutAssistant {
 
     // ── AJAX: Import JSON directly (no AI call) ──────────────────────────────
     public function import_json() {
-        check_ajax_referer('mfe_ai_layout_nonce', 'nonce');
+        check_ajax_referer('metaforge_ai_layout_nonce', 'nonce');
 
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);
@@ -124,10 +124,10 @@ class MFE_LayoutAssistant {
         $fields     = null;
         $group_name = '';
 
-        // Format 1: { "mfe_field_groups": [...] }
-        if (isset($decoded['mfe_field_groups'][0]['fields'])) {
-            $fields     = $decoded['mfe_field_groups'][0]['fields'];
-            $group_name = $decoded['mfe_field_groups'][0]['group_name'] ?? '';
+        // Format 1: { "metaforge_field_groups": [...] }
+        if (isset($decoded['metaforge_field_groups'][0]['fields'])) {
+            $fields     = $decoded['metaforge_field_groups'][0]['fields'];
+            $group_name = $decoded['metaforge_field_groups'][0]['group_name'] ?? '';
         }
         // Format 2: { "fields": [...] }
         elseif (isset($decoded['fields']) && is_array($decoded['fields'])) {
@@ -142,15 +142,15 @@ class MFE_LayoutAssistant {
             wp_send_json_error(['message' => 'Could not find a "fields" array in the JSON. Please paste the full mfe_field_groups export.']);
         }
 
-        global $mfe_loader;
-        if (empty($mfe_loader)) {
-            $mfe_loader = new MFE_Loader();
+        global $metaforge_loader;
+        if (empty($metaforge_loader)) {
+            $metaforge_loader = new MetaForge_Loader();
         }
 
         ob_start();
         foreach ($fields as $i => $raw_field) {
             $field = $this->normalize_field($raw_field);
-            $mfe_loader->render_builder_field($field, $prefix . '[' . ($start_index + $i) . ']', $start_index + $i, 0);
+            $metaforge_loader->render_builder_field($field, $prefix . '[' . ($start_index + $i) . ']', $start_index + $i, 0);
         }
         $html = ob_get_clean();
 
@@ -163,7 +163,7 @@ class MFE_LayoutAssistant {
 
     // ── AJAX: Generate layout via AI ─────────────────────────────────────────
     public function generate_layout() {
-        check_ajax_referer('mfe_ai_layout_nonce', 'nonce');
+        check_ajax_referer('metaforge_ai_layout_nonce', 'nonce');
 
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);
@@ -196,7 +196,7 @@ class MFE_LayoutAssistant {
             wp_send_json_error(['message' => 'Please provide a prompt or a group name.']);
         }
 
-        $client = new MFE_APIClient();
+        $client = new MetaForge_APIClient();
         $system_prompt = "You are an expert field schema designer for MetaForge Engine.
 Your task is to generate a highly detailed, professional list of fields appropriate for the user's request.
 We will provide you with the CURRENT BUILDER FIELDS SCHEMA (if any exist).
@@ -249,8 +249,8 @@ CRITICAL FORMATTING RULES:
             $user_prompt .= "CURRENT BUILDER FIELDS SCHEMA:\n" . $existing_schema . "\n\n";
         }
 
-        if (class_exists('MFE_Memory')) {
-            $history = MFE_Memory::get_recent_history(get_current_user_id(), $group_name, 3);
+        if (class_exists('MetaForge_Memory')) {
+            $history = MetaForge_Memory::get_recent_history(get_current_user_id(), $group_name, 3);
             if (!empty($history)) {
                 $user_prompt .= "PREVIOUS CONVERSATION HISTORY (Do not duplicate these fields unless asked, but use them for context):\n";
                 foreach ($history as $h) {
@@ -290,8 +290,8 @@ CRITICAL FORMATTING RULES:
         }
 
         // Log interaction to local database for conversational context
-        if (class_exists('MFE_Memory')) {
-            MFE_Memory::log_interaction(
+        if (class_exists('MetaForge_Memory')) {
+            MetaForge_Memory::log_interaction(
                 get_current_user_id(),
                 $group_name,
                 $user_prompt,
@@ -299,9 +299,9 @@ CRITICAL FORMATTING RULES:
             );
         }
 
-        global $mfe_loader;
-        if (empty($mfe_loader)) {
-            $mfe_loader = new MFE_Loader();
+        global $metaforge_loader;
+        if (empty($metaforge_loader)) {
+            $metaforge_loader = new MetaForge_Loader();
         }
 
         $start_index = intval($_POST['start_index'] ?? 0);
@@ -392,7 +392,7 @@ CRITICAL FORMATTING RULES:
 
         ob_start();
         foreach ($decoded['fields'] as $i => $field) {
-            $mfe_loader->render_builder_field($field, $prefix . '[' . ($start_index + $i) . ']', $start_index + $i, 0);
+            $metaforge_loader->render_builder_field($field, $prefix . '[' . ($start_index + $i) . ']', $start_index + $i, 0);
         }
         $html = ob_get_clean();
 

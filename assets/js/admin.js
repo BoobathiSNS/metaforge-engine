@@ -307,7 +307,7 @@ jQuery(document).ready(function ($) {
                     : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
 
                 jQuery.post(ajaxEndpoint, {
-                    action: 'mfe_duplicate_group',
+                    action: 'metaforge_duplicate_group',
                     index: index,
                     new_name: finalName,
                     nonce: nonce
@@ -351,7 +351,7 @@ jQuery(document).ready(function ($) {
                     : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
 
                 jQuery.post(ajaxEndpoint, {
-                    action: 'mfe_delete_group',
+                    action: 'metaforge_delete_group',
                     index: index,
                     nonce: nonce
                 }, function (response) {
@@ -1823,7 +1823,7 @@ jQuery(document).ready(function ($) {
             url: mfeAiConfig.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'mfe_ai_generate_layout',
+                action: 'metaforge_ai_generate_layout',
                 nonce: mfeAiConfig.nonce,
                 prompt: prompt,
                 group_name: groupName,
@@ -2021,7 +2021,7 @@ jQuery(document).ready(function ($) {
             url: (typeof ajaxurl !== 'undefined') ? ajaxurl : admin_url('admin-ajax.php'),
             type: 'POST',
             data: {
-                action: 'mfe_ai_test_connection',
+                action: 'metaforge_ai_test_connection',
                 nonce: (typeof mfeAiConfig !== 'undefined') ? mfeAiConfig.testConnectionNonce : '',
                 api_key: apiKey,
                 model: model
@@ -2173,7 +2173,7 @@ jQuery(document).ready(function ($) {
             url: mfeAiConfig.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'mfe_ai_import_json',
+                action: 'metaforge_ai_import_json',
                 nonce: mfeAiConfig.nonce,
                 json: json,
                 start_index: startIndex,
@@ -2368,7 +2368,7 @@ jQuery(document).ready(function ($) {
             url: mfeAiConfig.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'mfe_ai_generate_layout',
+                action: 'metaforge_ai_generate_layout',
                 nonce: mfeAiConfig.nonce,
                 prompt: prompt,
                 group_name: groupName,
@@ -3953,7 +3953,7 @@ jQuery(document).ready(function ($) {
                 var nonce = (typeof mfeAiConfig !== 'undefined') ? mfeAiConfig.reorderNonce : '';
 
                 $.post(ajaxurl, {
-                    action: 'mfe_update_group_order',
+                    action: 'metaforge_update_group_order',
                     order: order,
                     nonce: nonce
                 }, function (response) {
@@ -4152,7 +4152,7 @@ jQuery(document).ready(function ($) {
                     : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
                 var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteCptNonce || window.mfeAiConfig.cptNonce) : '');
                 jQuery.post(ajaxEndpoint, {
-                    action: 'mfe_delete_post_type',
+                    action: 'metaforge_delete_post_type',
                     slug: slug,
                     nonce: securityNonce
                 }, function (response) {
@@ -4189,7 +4189,7 @@ jQuery(document).ready(function ($) {
                     : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
                 var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteTaxNonce || window.mfeAiConfig.taxNonce) : '');
                 jQuery.post(ajaxEndpoint, {
-                    action: 'mfe_delete_taxonomy',
+                    action: 'metaforge_delete_taxonomy',
                     slug: slug,
                     nonce: securityNonce
                 }, function (response) {
@@ -4358,7 +4358,7 @@ jQuery(document).ready(function ($) {
                     url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
                     type: 'POST',
                     data: {
-                        action: 'mfe_ai_generate_taxonomy',
+                        action: 'metaforge_ai_generate_taxonomy',
                         nonce: window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '',
                         prompt: prompt
                     },
@@ -4411,7 +4411,7 @@ jQuery(document).ready(function ($) {
                     url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
                     type: 'POST',
                     data: {
-                        action: 'mfe_ai_generate_cpt',
+                        action: 'metaforge_ai_generate_cpt',
                         nonce: window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '',
                         prompt: prompt
                     },

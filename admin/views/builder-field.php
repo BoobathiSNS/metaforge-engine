@@ -22,10 +22,10 @@ if (!defined('ABSPATH')) exit;
  * @var int|string $index
  * @var int $depth
  * @var bool $is_template
- * @var MFE_Loader $this
+ * @var MetaForge_Loader $this
  */
 ?>
-<div class="<?php echo esc_attr($row_class); ?>" data-field-index="<?php echo $is_template ? 'MFE_INDEX' : esc_attr($index); ?>" data-mfe-field="<?php echo esc_attr($field_json); ?>">
+<div class="<?php echo esc_attr($row_class); ?>" data-field-index="<?php echo $is_template ? 'MetaForge_INDEX' : esc_attr($index); ?>" data-mfe-field="<?php echo esc_attr($field_json); ?>">
 
     <div class="<?php echo esc_attr($header_class . ' mfe-toggle'); ?>">
         <!-- Drag handle -->
@@ -104,9 +104,9 @@ if (!defined('ABSPATH')) exit;
                 <div class="mfe-setting-label">Field Type</div>
                 <div class="mfe-setting-input">
                     <?php 
-                    $registered_types = MFE_Field_Registry::get_all();
+                    $registered_types = MetaForge_Field_Registry::get_all();
                     $is_pro_type = in_array($type, ['repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion'], true);
-                    $is_pro_active = defined('MFE_PRO_VERSION') && isset($registered_types[$type]);
+                    $is_pro_active = defined('METAFORGE_PRO_VERSION') && isset($registered_types[$type]);
                     $is_pro_inactive = !$is_pro_active;
                     ?>
                     <select name="<?php echo esc_attr($name_prefix . '[type]'); ?>" class="mfe-type-input" data-original-type="<?php echo esc_attr($type); ?>" data-pro-inactive="<?php echo ($is_pro_type && $is_pro_inactive) ? '1' : '0'; ?>">

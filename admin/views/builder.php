@@ -12,16 +12,16 @@ if (!defined('ABSPATH'))
  * @var bool $saved
  * @var string|null $validation_error
  * @var array $group
- * @var MFE_Loader $this
+ * @var MetaForge_Loader $this
  * @var int|null $index
  */
 ?>
 <div class="wrap mfe-wrap">
-    <?php MFE_AdminHeader::render_top_bar('field_groups'); ?>
+    <?php MetaForge_AdminHeader::render_top_bar('field_groups'); ?>
     <form method="post" id="mfe-group-form">
-        <input type="hidden" name="mfe_save_fields" value="1">
-        <input type="hidden" id="mfe_group_json" name="mfe_group_json" value="">
-        <?php wp_nonce_field('mfe_save_group', 'mfe_save_group_nonce'); ?>
+        <input type="hidden" name="metaforge_save_fields" value="1">
+        <input type="hidden" id="metaforge_group_json" name="metaforge_group_json" value="">
+        <?php wp_nonce_field('metaforge_save_group', 'metaforge_save_group_nonce'); ?>
 
         <!-- Sticky top bar -->
         <div class="mfe-top-bar">
@@ -88,7 +88,7 @@ if (!defined('ABSPATH'))
                     <div class="mfe-add-field-action mfe-builder-actions">
                         <button type="button" class="mfe-btn-add" onclick="addFieldRow()">+ Add Field</button>
                         <?php
-                        $ai_settings = get_option('mfe_ai_settings', []);
+                        $ai_settings = get_option('metaforge_ai_settings', []);
                         if (!empty($ai_settings['detect_layout'])):
                             ?>
                             <button type="button" id="mfe-ai-chat-trigger" class="mfe-btn-secondary mfe-ask-ai-btn">
@@ -196,7 +196,7 @@ if (!defined('ABSPATH'))
                                                         </select>
                                                     <?php elseif (($rule['param'] ?? '') === 'options_page'): ?>
                                                         <?php
-                                                        $opts_pages = get_option(MFE_OptionsPageManager::OPTION_KEY, []);
+                                                        $opts_pages = get_option(MetaForge_OptionsPageManager::OPTION_KEY, []);
                                                         if (!is_array($opts_pages)) {
                                                             $opts_pages = [];
                                                         }
@@ -273,7 +273,7 @@ if (!defined('ABSPATH'))
                             $pts_json = wp_json_encode(array_values(array_map(fn($pt) => ['name' => $pt->name, 'label' => $pt->label], (array) $all_post_types)));
                             $templates_json = wp_json_encode(array_map(fn($name, $file) => ['name' => $file, 'label' => $name], wp_get_theme()->get_page_templates(), array_keys(wp_get_theme()->get_page_templates())));
                             $statuses_json = wp_json_encode(array_values(array_map(fn($s) => ['name' => $s->name, 'label' => $s->label], get_post_stati(['internal' => false], 'objects'))));
-                            $opts_pages_raw = get_option(MFE_OptionsPageManager::OPTION_KEY, []);
+                            $opts_pages_raw = get_option(MetaForge_OptionsPageManager::OPTION_KEY, []);
                             if (!is_array($opts_pages_raw)) {
                                 $opts_pages_raw = [];
                             }
@@ -466,7 +466,7 @@ if (!defined('ABSPATH'))
             Powered by MetaForge AI · Fields will be added to your group
         </div>
     </div>
-    <?php MFE_AdminHeader::render_footer(); ?>
+    <?php MetaForge_AdminHeader::render_footer(); ?>
 </div><!-- /.mfe-wrap -->
 
 <!-- Code Generator Modal -->
@@ -497,5 +497,5 @@ if (!defined('ABSPATH'))
 </div>
 
 <script type="text/html" id="mfe-field-template">
-    <?php $this->render_builder_field([], 'MFE_FIELD_PREFIX', 'MFE_INDEX', 0, true); ?>
+    <?php $this->render_builder_field([], 'MetaForge_FIELD_PREFIX', 'MetaForge_INDEX', 0, true); ?>
 </script>

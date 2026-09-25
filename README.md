@@ -55,7 +55,7 @@ All field settings support custom default values, placeholder text, character li
 Traditional WordPress field builders save each subfield as a separate database row, causing hundreds of queries per page. MetaForge Engine stores repeater data as optimized, normalized structures with single-transient cache lookup:
 * Unlimited subfield types (text, images, relational pickers, date pickers)
 * Instantaneous drag-and-drop row reordering
-* Memory-efficient batch fetching via `mfe_get_repeater()`
+* Memory-efficient batch fetching via `metaforge_get_repeater()`
 * Zero N+1 query loops on high-traffic queries
 
 ### WordPress Nested Fields & Multi-Dimensional Hierarchies
@@ -63,7 +63,7 @@ Traditional WordPress field builders save each subfield as a separate database r
 Structure multidimensional data models with nested groups and sub-repeaters:
 * Nest repeaters inside repeaters (e.g. Schedule &rarr; Days &rarr; Sessions &rarr; Speakers)
 * Automatic depth tracking without recursion memory spikes
-* Standardized loop semantics using `mfe_have_rows()` and `mfe_the_row()`
+* Standardized loop semantics using `metaforge_have_rows()` and `metaforge_the_row()`
 
 ### WordPress Flexible Content & Modular Layout Builder
 
@@ -96,7 +96,7 @@ Transform any field group into a native WordPress block (`mfe/` block namespace)
 
 Generate field groups, data schemas, and realistic mock fallback data using your provider of choice:
 * **Supported LLMs**: OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, and OpenRouter
-* **Local Security**: API keys are securely encrypted with AES-256-CBC using WordPress `AUTH_KEY` or loaded directly via `MFE_AI_API_KEY` in `wp-config.php`
+* **Local Security**: API keys are securely encrypted with AES-256-CBC using WordPress `AUTH_KEY` or loaded directly via `MetaForge_AI_API_KEY` in `wp-config.php`
 * **Zero Telemetry**: All conversational history is stored exclusively in your local database (`wp_mfe_ai_memory`)
 
 ---
@@ -110,16 +110,16 @@ MetaForge Engine helper functions are defensively wrapped with `function_exists(
 ```php
 <?php
 // Retrieve a field value from the current post
-$company_name = mfe_get_field('company_name');
+$company_name = metaforge_get_field('company_name');
 
 // Retrieve a field value from a specific post ID
-$featured_title = mfe_get_field('featured_title', 42);
+$featured_title = metaforge_get_field('featured_title', 42);
 
 // Direct echo helper
-mfe_the_field('tagline');
+metaforge_the_field('tagline');
 
 // Image field returns a formatted array
-$hero_image = mfe_get_field('hero_image');
+$hero_image = metaforge_get_field('hero_image');
 if ($hero_image) : ?>
     <img 
         src="<?php echo esc_url($hero_image['url']); ?>" 
@@ -135,20 +135,20 @@ if ($hero_image) : ?>
 ```php
 <?php
 // Loop through a repeater using standard row syntax
-if (mfe_have_rows('team_members')) : ?>
+if (metaforge_have_rows('team_members')) : ?>
     <div class="team-grid">
-        <?php while (mfe_have_rows('team_members')) : mfe_the_row(); ?>
+        <?php while (metaforge_have_rows('team_members')) : metaforge_the_row(); ?>
             <div class="team-card">
-                <?php $photo = mfe_get_sub_field('member_photo'); ?>
+                <?php $photo = metaforge_get_sub_field('member_photo'); ?>
                 <?php if ($photo) : ?>
                     <img src="<?php echo esc_url($photo['url']); ?>" alt="<?php echo esc_attr($photo['alt']); ?>">
                 <?php endif; ?>
-                <h3><?php echo esc_html(mfe_get_sub_field('member_name')); ?></h3>
-                <p class="role"><?php echo esc_html(mfe_get_sub_field('member_role')); ?></p>
+                <h3><?php echo esc_html(metaforge_get_sub_field('member_name')); ?></h3>
+                <p class="role"><?php echo esc_html(metaforge_get_sub_field('member_role')); ?></p>
             </div>
         <?php endwhile; ?>
     </div>
-    <?php mfe_reset_rows(); ?>
+    <?php metaforge_reset_rows(); ?>
 <?php endif; ?>
 ```
 
@@ -157,22 +157,22 @@ if (mfe_have_rows('team_members')) : ?>
 ```php
 <?php
 // Multi-level nested repeater (Days -> Sessions -> Speakers)
-if (mfe_have_rows('event_days')) : ?>
+if (metaforge_have_rows('event_days')) : ?>
     <div class="event-schedule">
-        <?php while (mfe_have_rows('event_days')) : mfe_the_row(); ?>
-            <h2><?php echo esc_html(mfe_get_sub_field('day_title')); ?></h2>
+        <?php while (metaforge_have_rows('event_days')) : metaforge_the_row(); ?>
+            <h2><?php echo esc_html(metaforge_get_sub_field('day_title')); ?></h2>
 
-            <?php if (mfe_have_rows('sessions')) : ?>
+            <?php if (metaforge_have_rows('sessions')) : ?>
                 <div class="sessions-list">
-                    <?php while (mfe_have_rows('sessions')) : mfe_the_row(); ?>
+                    <?php while (metaforge_have_rows('sessions')) : metaforge_the_row(); ?>
                         <div class="session-item">
-                            <h3><?php echo esc_html(mfe_get_sub_field('session_title')); ?></h3>
-                            <span class="time"><?php echo esc_html(mfe_get_sub_field('session_time')); ?></span>
+                            <h3><?php echo esc_html(metaforge_get_sub_field('session_title')); ?></h3>
+                            <span class="time"><?php echo esc_html(metaforge_get_sub_field('session_time')); ?></span>
 
-                            <?php if (mfe_have_rows('speakers')) : ?>
+                            <?php if (metaforge_have_rows('speakers')) : ?>
                                 <ul class="speakers">
-                                    <?php while (mfe_have_rows('speakers')) : mfe_the_row(); ?>
-                                        <li><?php echo esc_html(mfe_get_sub_field('speaker_name')); ?></li>
+                                    <?php while (metaforge_have_rows('speakers')) : metaforge_the_row(); ?>
+                                        <li><?php echo esc_html(metaforge_get_sub_field('speaker_name')); ?></li>
                                     <?php endwhile; ?>
                                 </ul>
                             <?php endif; ?>
@@ -182,7 +182,7 @@ if (mfe_have_rows('event_days')) : ?>
             <?php endif; ?>
         <?php endwhile; ?>
     </div>
-    <?php mfe_reset_rows(); ?>
+    <?php metaforge_reset_rows(); ?>
 <?php endif; ?>
 ```
 
@@ -191,13 +191,13 @@ if (mfe_have_rows('event_days')) : ?>
 ```php
 <?php
 // Flexible content modular layout builder
-if (mfe_have_rows('page_builder')) :
-    while (mfe_have_rows('page_builder')) : mfe_the_row();
+if (metaforge_have_rows('page_builder')) :
+    while (metaforge_have_rows('page_builder')) : metaforge_the_row();
         $layout = mfe_get_row_layout();
         // Dispatches to template-parts/blocks/{layout_slug}.php
         get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
     endwhile;
-    mfe_reset_rows();
+    metaforge_reset_rows();
 endif;
 ?>
 ```
@@ -207,17 +207,17 @@ endif;
 ```php
 <?php
 // Retrieve a value from a global Options Page
-$support_phone = mfe_get_option('support_phone_number');
+$support_phone = metaforge_get_option('support_phone_number');
 // Or using the post_id identifier:
-$support_email = mfe_get_field('support_email', 'options');
+$support_email = metaforge_get_field('support_email', 'options');
 
 // Retrieve a custom field from a Taxonomy Term
 $term_id = get_queried_object_id();
-$category_color = mfe_get_field('accent_color', 'term_' . $term_id);
+$category_color = metaforge_get_field('accent_color', 'term_' . $term_id);
 
 // Retrieve a custom field from a User Profile
 $user_id = get_current_user_id();
-$github_profile = mfe_get_field('github_username', 'user_' . $user_id);
+$github_profile = metaforge_get_field('github_username', 'user_' . $user_id);
 ```
 
 ### Programmatic Local Field Group Registration
@@ -226,8 +226,8 @@ $github_profile = mfe_get_field('github_username', 'user_' . $user_id);
 <?php
 // Register field groups directly in PHP (version control friendly)
 add_action('init', function () {
-    if (function_exists('mfe_add_local_field_group')) {
-        mfe_add_local_field_group([
+    if (function_exists('metaforge_add_local_field_group')) {
+        metaforge_add_local_field_group([
             'key'      => 'group_real_estate_listing',
             'title'    => 'Real Estate Listing Fields',
             'location' => [
@@ -294,7 +294,7 @@ Your content belongs to you. MetaForge Engine strictly follows open WordPress co
    ```php
    $raw_value = get_post_meta($post_id, 'field_name', true);
    ```
-3. **Defensive Deactivation Safety**: All public helper functions (`mfe_get_field()`, `mfe_the_field()`, `mfe_have_rows()`, etc.) are defensively declared with `if (!function_exists(...))`. If MetaForge Engine is ever disabled, your front-end templates continue running without fatal PHP errors.
+3. **Defensive Deactivation Safety**: All public helper functions (`metaforge_get_field()`, `metaforge_the_field()`, `metaforge_have_rows()`, etc.) are defensively declared with `if (!function_exists(...))`. If MetaForge Engine is ever disabled, your front-end templates continue running without fatal PHP errors.
 4. **Git JSON Sync**: Automatically sync all field groups to `.json` files in your theme or plugin repository for seamless version control.
 
 ---

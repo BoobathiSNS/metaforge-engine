@@ -2,11 +2,11 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_SchemaGenerator {
+class MetaForge_SchemaGenerator {
     private $enabled;
 
     public function __construct() {
-        $settings = get_option('mfe_ai_settings', []);
+        $settings = get_option('metaforge_ai_settings', []);
         $this->enabled = !empty($settings['generate_schema']);
         
         if ($this->enabled) {
@@ -22,7 +22,7 @@ class MFE_SchemaGenerator {
         $post_id = $post->ID;
 
         // Check if schema is already cached
-        $cached_schema = get_post_meta($post_id, '_mfe_ai_schema', true);
+        $cached_schema = get_post_meta($post_id, '_metaforge_ai_schema', true);
         if (!empty($cached_schema)) {
             echo "\n<!-- MetaForge Engine AI Schema -->\n";
             echo "<script type=\"application/ld+json\">\n" . $cached_schema . "\n</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -43,7 +43,7 @@ class MFE_SchemaGenerator {
             return;
         }
 
-        $client = new MFE_APIClient();
+        $client = new MetaForge_APIClient();
         if (!$client->is_ready()) return;
 
         $generating = true;
@@ -55,7 +55,7 @@ class MFE_SchemaGenerator {
             'meta_data'    => []
         ];
 
-        $fm = new MFE_FieldManager();
+        $fm = new MetaForge_FieldManager();
         $groups = $fm->get_groups_by_post_type($post->post_type, $post_id);
         foreach ($groups as $group) {
             foreach ($group['fields'] as $field) {
@@ -91,7 +91,7 @@ Return ONLY valid JSON. Do not return markdown blocks or HTML tags.";
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 $decoded = map_deep($decoded, 'sanitize_textarea_field');
                 $clean_json = wp_json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-                update_post_meta($post_id, '_mfe_ai_schema', $clean_json);
+                update_post_meta($post_id, '_metaforge_ai_schema', $clean_json);
             }
         }
 

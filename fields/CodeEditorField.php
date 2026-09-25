@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_CodeEditorField extends MFE_Field_Type {
+class MetaForge_CodeEditorField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'code_editor';
@@ -10,7 +10,7 @@ class MFE_CodeEditorField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $lang = $field['code_language'] ?? 'html';
         $rows = intval($field['rows'] ?? 8);
         if ($rows < 3) $rows = 8;

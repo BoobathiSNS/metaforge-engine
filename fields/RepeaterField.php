@@ -3,7 +3,7 @@
 if (!defined('ABSPATH'))
     exit;
 
-class MFE_RepeaterField extends MFE_Field_Type
+class MetaForge_RepeaterField extends MetaForge_Field_Type
 {
     public function __construct() {
         $this->name     = 'repeater';
@@ -14,7 +14,7 @@ class MFE_RepeaterField extends MFE_Field_Type
     public function render($field, $value = [], $name = null)
     {
         $is_subfield = ($name !== null);
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $sub_fields = $field['sub_fields'] ?? [];
         $repeater_name = $field['name'];
         $sub_layout = $field['sub_layout'] ?? 'block';
@@ -118,7 +118,7 @@ class MFE_RepeaterField extends MFE_Field_Type
         echo '<div class="mfe-repeater-row-fields-wrapper">';
         echo '<div class="mfe-repeater-row-fields">';
         foreach ($sub_fields as $sub_field) {
-            MFE_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
+            MetaForge_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
         }
         echo '</div>';
         echo '</div>';
@@ -195,7 +195,7 @@ class MFE_RepeaterField extends MFE_Field_Type
             $width = !empty($sub_field['width']) ? intval($sub_field['width']) : 0;
             $style = $width > 0 ? ' style="width:' . $width . '%;flex:0 0 ' . $width . '%;"' : '';
             echo '<div class="mfe-table-cell-field"' . $style . '>';
-            MFE_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
+            MetaForge_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
             echo '</div>';
         }
         echo '</div>';
@@ -271,7 +271,7 @@ class MFE_RepeaterField extends MFE_Field_Type
         echo '<div class="mfe-repeater-row-fields">';
         foreach ($sub_fields as $sub_field) {
             echo '<div class="mfe-table-cell-field">';
-            MFE_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
+            MetaForge_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
             echo '</div>';
         }
         echo '</div>';
@@ -294,7 +294,7 @@ class MFE_RepeaterField extends MFE_Field_Type
     }
 
     public function format_value($value, $post_id, $field) {
-        return _mfe_format_repeater_rows($value, $field['sub_fields'] ?? []);
+        return metaforge_format_repeater_rows($value, $field['sub_fields'] ?? []);
     }
 
     public function sanitize($value, $field) {
@@ -310,7 +310,7 @@ class MFE_RepeaterField extends MFE_Field_Type
                 $sub_key = $sub['name'];
                 if (isset($row[$sub_key])) {
                     $sub_type = $sub['type'] ?? 'text';
-                    $registry_instance = MFE_Field_Registry::get_field_type($sub_type);
+                    $registry_instance = MetaForge_Field_Registry::get_field_type($sub_type);
                     if ($registry_instance) {
                         $sanitized_row[$sub_key] = $registry_instance->sanitize($row[$sub_key], $sub);
                     } else {

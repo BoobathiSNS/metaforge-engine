@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_WysiwygField extends MFE_Field_Type {
+class MetaForge_WysiwygField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'wysiwyg';
@@ -11,7 +11,7 @@ class MFE_WysiwygField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name        = $name ?: "mfe[{$field['name']}]";
+        $name        = $name ?: "metaforge[{$field['name']}]";
         $allow_embed = !empty($field['allow_embed']);
         $editor_id = 'mfe_editor_' . substr(md5($name . microtime()), 0, 10);
     

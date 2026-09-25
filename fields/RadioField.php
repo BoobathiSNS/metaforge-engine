@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_RadioField extends MFE_Field_Type {
+class MetaForge_RadioField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'radio';
@@ -11,7 +11,7 @@ class MFE_RadioField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
     
         echo '<div class="mfe-field">';
             echo '<label>' . esc_html($field['label']) . '</label>';

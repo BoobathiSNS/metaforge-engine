@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_TrueFalseField extends MFE_Field_Type {
+class MetaForge_TrueFalseField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'true_false';
@@ -11,7 +11,7 @@ class MFE_TrueFalseField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name       = $name ?: "mfe[{$field['name']}]";
+        $name       = $name ?: "metaforge[{$field['name']}]";
         $is_checked = !empty($value) ? 'checked' : '';
         $field_label = esc_html($field['label']);
         $ui_label    = esc_html($field['ui_label'] ?? ($is_checked ? 'Yes' : 'No'));

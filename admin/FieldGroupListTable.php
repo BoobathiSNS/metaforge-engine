@@ -7,8 +7,8 @@ if (!class_exists('WP_List_Table')) {
     require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-if (!class_exists('MFE_FieldGroupListTable')) {
-    class MFE_FieldGroupListTable extends WP_List_Table
+if (!class_exists('MetaForge_FieldGroupListTable')) {
+    class MetaForge_FieldGroupListTable extends WP_List_Table
     {
 
         protected function get_views()
@@ -17,11 +17,11 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status filter.
             $current = isset($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all';
 
-            wp_cache_delete('mfe_field_group', 'counts');
-            $total_posts = wp_count_posts('mfe_field_group');
+            wp_cache_delete('metaforge_group', 'counts');
+            $total_posts = wp_count_posts('metaforge_group');
             $all_count = (int) ($total_posts->publish ?? 0);
 
-            $pending = MFE_JSONSyncManager::get_sync_status();
+            $pending = MetaForge_JSONSyncManager::get_sync_status();
             $sync_count = count($pending);
 
             $all_class = ($current === 'all') ? 'class="current"' : '';
@@ -90,31 +90,31 @@ if (!class_exists('MFE_FieldGroupListTable')) {
         public function process_bulk_action()
         {
             if ('bulk-delete' === $this->current_action()) {
-                check_admin_referer('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce');
+                check_admin_referer('metaforge_bulk_field_groups', 'metaforge_bulk_field_groups_nonce');
                 if (!current_user_can('manage_metaforge')) {
                     wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
                 }
                 $delete_ids = isset($_GET['bulk-delete']) ? array_map('intval', wp_unslash((array)$_GET['bulk-delete'])) : [];
                 if (!empty($delete_ids)) {
                     foreach ($delete_ids as $id) {
-                        MFE_JSONSyncManager::delete_group(intval($id));
+                        MetaForge_JSONSyncManager::delete_group(intval($id));
                         wp_delete_post(intval($id), true);
                     }
-                    MFE_Loader::clear_cache();
+                    MetaForge_Loader::clear_cache();
                     echo '<div class="mfe-notice-success"><p>Items deleted.</p></div>';
                 }
             } elseif ('bulk-sync' === $this->current_action()) {
-                check_admin_referer('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce');
+                check_admin_referer('metaforge_bulk_field_groups', 'metaforge_bulk_field_groups_nonce');
                 if (!current_user_can('manage_metaforge')) {
                     wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
                 }
                 $keys = isset($_GET['bulk-delete']) ? array_map('sanitize_text_field', wp_unslash((array)$_GET['bulk-delete'])) : [];
                 if (!empty($keys)) {
-                    $count = MFE_JSONSyncManager::sync_groups($keys);
+                    $count = MetaForge_JSONSyncManager::sync_groups($keys);
                     echo '<div class="mfe-notice-success"><p>' . esc_html(sprintf('%d field groups synchronized.', $count)) . '</p></div>';
                 }
             } elseif ('bulk-delete-sync' === $this->current_action()) {
-                check_admin_referer('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce');
+                check_admin_referer('metaforge_bulk_field_groups', 'metaforge_bulk_field_groups_nonce');
                 if (!current_user_can('manage_metaforge')) {
                     wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
                 }
@@ -122,7 +122,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                 if (!empty($keys)) {
                     $del_count = 0;
                     foreach ($keys as $k) {
-                        if (MFE_JSONSyncManager::delete_sync_file_by_key($k)) {
+                        if (MetaForge_JSONSyncManager::delete_sync_file_by_key($k)) {
                             $del_count++;
                         }
                     }
@@ -149,11 +149,11 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             if (!empty($item['is_sync_item'])) {
                 $sync_url = wp_nonce_url(
                     admin_url('admin.php?page=metaforge&action=sync_one&key=' . urlencode($item['index'])),
-                    'mfe_sync_one'
+                    'metaforge_sync_one'
                 );
                 $delete_sync_url = wp_nonce_url(
                     admin_url('admin.php?page=metaforge&action=delete_sync_file&key=' . urlencode($item['index'])),
-                    'mfe_delete_sync_file'
+                    'metaforge_delete_sync_file'
                 );
                 $actions = [
                     'sync'   => '<a href="' . esc_url($sync_url) . '" class="mfe-action-sync">Sync Now</a>',
@@ -169,8 +169,8 @@ if (!class_exists('MFE_FieldGroupListTable')) {
 
             $plain_title    = !empty($item['group_name']) ? $item['group_name'] : '(no title)';
             $edit_url       = '?page=metaforge&action=edit&index=' . $item['index'];
-            $duplicate_url  = wp_nonce_url(admin_url('admin.php?page=metaforge&action=duplicate&index=' . $item['index']), 'mfe_duplicate_group');
-            $delete_url     = wp_nonce_url(admin_url('admin.php?page=metaforge&action=delete&index=' . $item['index']), 'mfe_delete_group_get');
+            $duplicate_url  = wp_nonce_url(admin_url('admin.php?page=metaforge&action=duplicate&index=' . $item['index']), 'metaforge_duplicate_group');
+            $delete_url     = wp_nonce_url(admin_url('admin.php?page=metaforge&action=delete&index=' . $item['index']), 'metaforge_delete_group_get');
             $actions = [
                 'edit'      => '<a href="' . esc_url($edit_url) . '">Edit</a>',
                 'duplicate' => '<a href="#" class="mfe-action-duplicate" data-index="' . esc_attr($item['index']) . '" data-title="' . esc_attr($plain_title) . '" data-fallback-url="' . esc_url($duplicate_url) . '">Duplicate</a>',
@@ -282,7 +282,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             $data = [];
 
             if ($status === 'sync') {
-                $pending = MFE_JSONSyncManager::get_sync_status();
+                $pending = MetaForge_JSONSyncManager::get_sync_status();
                 foreach ($pending as $key => $item) {
                     $config = $item['json_config'];
                     $config['index'] = $key;
@@ -294,7 +294,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                 }
             } else {
                 $posts = get_posts([
-                    'post_type'      => 'mfe_field_group',
+                    'post_type'      => 'metaforge_group',
                     'posts_per_page' => -1,
                     'post_status'    => 'publish',
                     'orderby'        => 'menu_order',
@@ -302,7 +302,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                 ]);
 
                 foreach ($posts as $post) {
-                    $group = get_post_meta($post->ID, '_mfe_group_config', true);
+                    $group = get_post_meta($post->ID, '_metaforge_group_config', true);
                     if (!is_array($group)) {
                         $group = [
                             'group_name'     => $post->post_title,
@@ -348,7 +348,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                 });
             }
 
-            $per_page     = $this->get_items_per_page('mfe_field_groups_per_page', 20);
+            $per_page     = $this->get_items_per_page('metaforge_field_groups_per_page', 20);
             $current_page = $this->get_pagenum();
             $total_items  = count($data);
 

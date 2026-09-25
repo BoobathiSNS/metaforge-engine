@@ -6,10 +6,10 @@ if (!class_exists('WP_List_Table')) {
     require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-class MFE_TaxonomyListTable extends WP_List_Table {
+class MetaForge_TaxonomyListTable extends WP_List_Table {
 
     protected function get_views() {
-        $taxs = get_option('mfe_taxonomies', []);
+        $taxs = get_option('metaforge_taxonomies', []);
         $count = is_array($taxs) ? count($taxs) : 0;
         return [
             'all' => sprintf(
@@ -40,14 +40,14 @@ class MFE_TaxonomyListTable extends WP_List_Table {
 
     public function process_bulk_action() {
         if ('bulk-delete' === $this->current_action()) {
-            check_admin_referer('mfe_bulk_taxonomies', 'mfe_bulk_taxonomies_nonce');
+            check_admin_referer('metaforge_bulk_taxonomies', 'metaforge_bulk_taxonomies_nonce');
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
             $delete_slugs = isset($_GET['bulk-delete']) ? array_map('sanitize_key', wp_unslash((array)$_GET['bulk-delete'])) : [];
             if (!empty($delete_slugs)) {
-                require_once MFE_PATH . 'admin/TaxonomyManager.php';
-                $manager = new MFE_TaxonomyManager();
+                require_once METAFORGE_PATH . 'admin/TaxonomyManager.php';
+                $manager = new MetaForge_TaxonomyManager();
                 foreach ($delete_slugs as $slug) {
                     $manager->delete_taxonomy_completely($slug);
                 }
@@ -80,7 +80,7 @@ class MFE_TaxonomyListTable extends WP_List_Table {
         
         $actions = [
             'edit'   => '<a href="' . $edit_url . '">Edit</a>',
-            'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteTax(event, \'' . esc_js($slug) . '\', \'' . wp_create_nonce('mfe_delete_tax_nonce') . '\')">Delete</a>',
+            'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteTax(event, \'' . esc_js($slug) . '\', \'' . wp_create_nonce('metaforge_delete_tax_nonce') . '\')">Delete</a>',
         ];
     
         return '<strong><a href="' . $edit_url . '"><span class="dashicons dashicons-category mfe-row-icon"></span> ' . esc_html($item['plural_label']) . '</a></strong>'
@@ -118,7 +118,7 @@ class MFE_TaxonomyListTable extends WP_List_Table {
     public function prepare_items() {
         $this->process_bulk_action();
 
-        $taxs = get_option('mfe_taxonomies', []);
+        $taxs = get_option('metaforge_taxonomies', []);
         $data = [];
 
         foreach ($taxs as $index => $tax) {
@@ -149,7 +149,7 @@ class MFE_TaxonomyListTable extends WP_List_Table {
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        $per_page = $this->get_items_per_page('mfe_taxonomies_per_page', 20);
+        $per_page = $this->get_items_per_page('metaforge_taxonomies_per_page', 20);
         $current_page = $this->get_pagenum();
         $total_items = count($data);
 

@@ -14,7 +14,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_BlockBridge
+class MetaForge_BlockBridge
 {
     public function __construct()
     {
@@ -29,30 +29,30 @@ class MFE_BlockBridge
     {
 
         wp_enqueue_script(
-            'mfe-blocks-js',
-            MFE_URL . 'assets/js/blocks.js',
+            'metaforge-blocks-js',
+            METAFORGE_URL . 'assets/js/blocks.js',
             ['wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor'],
-            MFE_VERSION,
+            METAFORGE_VERSION,
             true
         );
 
         $posts = get_posts([
-            'post_type'      => 'mfe_field_group',
+            'post_type'      => 'metaforge_group',
             'posts_per_page' => -1,
             'post_status'    => 'publish',
         ]);
 
         $configs = [];
         foreach ($posts as $post) {
-            $config = get_post_meta($post->ID, '_mfe_group_config', true);
+            $config = get_post_meta($post->ID, '_metaforge_group_config', true);
             if (is_array($config)) {
                 $configs[] = $config;
             }
         }
 
-        global $mfe_local_field_groups;
-        if (is_array($mfe_local_field_groups)) {
-            foreach ($mfe_local_field_groups as $l_config) {
+        global $metaforge_local_field_groups;
+        if (is_array($metaforge_local_field_groups)) {
+            foreach ($metaforge_local_field_groups as $l_config) {
                 if (is_array($l_config)) {
                     $configs[] = $l_config;
                 }
@@ -75,7 +75,7 @@ class MFE_BlockBridge
             ];
         }
 
-        wp_localize_script('mfe-blocks-js', 'mfeBlocksData', $blocks_data);
+        wp_localize_script('metaforge-blocks-js', 'metaforgeBlocksData', $blocks_data);
     }
 
     /**
@@ -87,7 +87,7 @@ class MFE_BlockBridge
         if (!function_exists('register_block_type')) return;
 
         $posts = get_posts([
-            'post_type'      => 'mfe_field_group',
+            'post_type'      => 'metaforge_group',
             'posts_per_page' => -1,
             'post_status'    => 'publish',
         ]);
@@ -95,16 +95,16 @@ class MFE_BlockBridge
         $configs = [];
         $ids = [];
         foreach ($posts as $post) {
-            $config = get_post_meta($post->ID, '_mfe_group_config', true);
+            $config = get_post_meta($post->ID, '_metaforge_group_config', true);
             if (is_array($config)) {
                 $configs[] = $config;
                 $ids[] = $post->ID;
             }
         }
 
-        global $mfe_local_field_groups;
-        if (is_array($mfe_local_field_groups)) {
-            foreach ($mfe_local_field_groups as $l_config) {
+        global $metaforge_local_field_groups;
+        if (is_array($metaforge_local_field_groups)) {
+            foreach ($metaforge_local_field_groups as $l_config) {
                 if (is_array($l_config)) {
                     $configs[] = $l_config;
                     $ids[] = 0;
@@ -228,7 +228,7 @@ class MFE_BlockBridge
 
             // Prefer block editor attributes; fallback to post meta
             $raw = $block_attrs[$name] ?? ($post_id ? get_post_meta($post_id, $name, true) : '');
-            $context_fields[$name] = _mfe_format_value($raw, $field);
+            $context_fields[$name] = metaforge_format_value($raw, $field);
         }
 
         // Search for template overrides in theme / child theme

@@ -2,7 +2,7 @@
 if (!defined('ABSPATH'))
     exit;
 
-class MFE_FlexibleContentField extends MFE_Field_Type
+class MetaForge_FlexibleContentField extends MetaForge_Field_Type
 {
 
     public function __construct()
@@ -14,7 +14,7 @@ class MFE_FlexibleContentField extends MFE_Field_Type
 
     public function render($field, $value = '', $name = null)
     {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $layouts = $field['layouts'] ?? [];
         $rows = is_array($value) ? array_values($value) : [];
 
@@ -123,7 +123,7 @@ class MFE_FlexibleContentField extends MFE_Field_Type
                     continue;
                 $sf_val = $row_data[$sf['name']] ?? '';
                 $sf_name = $row_name_prefix . '[' . $sf['name'] . ']';
-                MFE_FieldManager::render_field($sf, $sf_val, $sf_name);
+                MetaForge_FieldManager::render_field($sf, $sf_val, $sf_name);
             }
         } else {
             echo '<p class="mfe-fc-empty-notice">' . esc_html__('No sub-fields defined for this layout.', 'metaforge-engine') . '</p>';
@@ -167,7 +167,7 @@ class MFE_FlexibleContentField extends MFE_Field_Type
             foreach ($row as $k => $v) {
                 if ($k === 'mfe_layout' || $k === 'acf_fc_layout')
                     continue;
-                $formatted_row[$k] = isset($sub_map[$k]) ? _mfe_format_value($v, $sub_map[$k]) : $v;
+                $formatted_row[$k] = isset($sub_map[$k]) ? metaforge_format_value($v, $sub_map[$k]) : $v;
             }
             $formatted[] = $formatted_row;
         }

@@ -14,27 +14,27 @@
 if (!defined('ABSPATH'))
     exit;
 
-define('MFE_PATH', plugin_dir_path(__FILE__));
-define('MFE_URL', plugin_dir_url(__FILE__));
-define('MFE_VERSION', '1.0.0');
+define('METAFORGE_PATH', plugin_dir_path(__FILE__));
+define('METAFORGE_URL', plugin_dir_url(__FILE__));
+define('METAFORGE_VERSION', '1.0.0');
 
 
 // --- CLASS AUTOLOADER ---
 spl_autoload_register(function ($class) {
-    if (strpos($class, 'MFE_') !== 0) {
+    if (strpos($class, 'MetaForge_') !== 0) {
         return;
     }
 
-    $raw_name = substr($class, 4);
+    $raw_name = substr($class, 10);
     $normalized_name = str_replace('_', '', $raw_name);
 
     $directories = [
-        MFE_PATH . 'core/',
-        MFE_PATH . 'fields/',
-        MFE_PATH . 'ai/',
-        MFE_PATH . 'admin/',
-        MFE_PATH . 'api/',
-        MFE_PATH . 'blocks/',
+        METAFORGE_PATH . 'core/',
+        METAFORGE_PATH . 'fields/',
+        METAFORGE_PATH . 'ai/',
+        METAFORGE_PATH . 'admin/',
+        METAFORGE_PATH . 'api/',
+        METAFORGE_PATH . 'blocks/',
     ];
 
     $candidates = [
@@ -53,22 +53,22 @@ spl_autoload_register(function ($class) {
     }
 });
 
-if (defined('WP_CLI') && WP_CLI && file_exists(MFE_PATH . 'core/CLICommand.php')) {
-    require_once MFE_PATH . 'core/CLICommand.php';
+if (defined('WP_CLI') && WP_CLI && file_exists(METAFORGE_PATH . 'core/CLICommand.php')) {
+    require_once METAFORGE_PATH . 'core/CLICommand.php';
 }
 
 /**
  * Extensible helper for Pro add-on activation check.
  */
-if (!function_exists('mfe_is_pro_active')) {
-    function mfe_is_pro_active() {
-        return defined('MFE_PRO_VERSION') || (bool) apply_filters('mfe_is_pro_active', false);
+if (!function_exists('metaforge_is_pro_active')) {
+    function metaforge_is_pro_active() {
+        return defined('METAFORGE_PRO_VERSION') || (bool) apply_filters('metaforge_is_pro_active', false);
     }
 }
 
 // --- CAPABILITY BOOTSTRAP --- 
 // Idempotent function: safely grants manage_metaforge to administrators
-function mfe_sync_capabilities()
+function metaforge_sync_capabilities()
 {
     $roles_to_grant = ['administrator'];
     foreach ($roles_to_grant as $role_name) {
@@ -80,7 +80,7 @@ function mfe_sync_capabilities()
 }
 
 
-register_activation_hook(__FILE__, 'mfe_sync_capabilities');
+register_activation_hook(__FILE__, 'metaforge_sync_capabilities');
 
 register_deactivation_hook(__FILE__, function () {
     $admin = get_role('administrator');
@@ -90,10 +90,10 @@ register_deactivation_hook(__FILE__, function () {
 // ----------------------------
 
 // --- REGISTER CORE CPT ---
-function mfe_register_core_cpts()
+function metaforge_register_core_cpts()
 {
     // Field Groups store
-    register_post_type('mfe_field_group', [
+    register_post_type('metaforge_group', [
         'labels' => ['name' => 'Field Groups', 'singular_name' => 'Field Group'],
         'public' => false,
         'show_ui' => false,
@@ -105,7 +105,7 @@ function mfe_register_core_cpts()
     ]);
 
     // Options Page value store
-    register_post_type('mfe_options_store', [
+    register_post_type('metaforge_options', [
         'labels' => ['name' => 'Options Store', 'singular_name' => 'Options Store'],
         'public' => false,
         'show_ui' => false,
@@ -116,44 +116,44 @@ function mfe_register_core_cpts()
         'supports' => ['title'],
     ]);
 }
-add_action('init', 'mfe_register_core_cpts');
+add_action('init', 'metaforge_register_core_cpts');
 // -------------------------
 
 // Launch Upgraders Early
-new MFE_Migrations();
+new MetaForge_Migrations();
 
 // Initialize field registry with core field types
-MFE_Field_Registry::register_core_field_types();
+MetaForge_Field_Registry::register_core_field_types();
 
 // Developer Public API functions
-require_once MFE_PATH . 'api/functions.php';
+require_once METAFORGE_PATH . 'api/functions.php';
 
 // Core Services
-new MFE_Loader();
-new MFE_SchemaGenerator();
-new MFE_FallbackContent();
+new MetaForge_Loader();
+new MetaForge_SchemaGenerator();
+new MetaForge_FallbackContent();
 
 // REST API — always init (runs on rest_api_init hook internally)
-new MFE_RestController();
+new MetaForge_RestController();
 
 // Block Bridge — always init (runs on init hook internally)
-new MFE_BlockBridge();
+new MetaForge_BlockBridge();
 
 // Core Custom Post Types, Taxonomies, and Ordering managers
-new MFE_PostTypeManager();
-new MFE_TaxonomyManager();
-if (class_exists('MFE_TaxonomyOrderManager')) {
-    new MFE_TaxonomyOrderManager();
+new MetaForge_PostTypeManager();
+new MetaForge_TaxonomyManager();
+if (class_exists('MetaForge_TaxonomyOrderManager')) {
+    new MetaForge_TaxonomyOrderManager();
 }
-new MFE_PostOrderManager();
+new MetaForge_PostOrderManager();
 
 if (is_admin() || wp_doing_ajax()) {
 
     // Admin Services
-    new MFE_OptionsPageManager();
-    new MFE_RoleManager();
-    new MFE_ImportExport();
-    new MFE_AISettings();
-    new MFE_LayoutAssistant();
+    new MetaForge_OptionsPageManager();
+    new MetaForge_RoleManager();
+    new MetaForge_ImportExport();
+    new MetaForge_AISettings();
+    new MetaForge_LayoutAssistant();
 
 }

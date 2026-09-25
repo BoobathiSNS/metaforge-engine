@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class MFE_LinkField extends MFE_Field_Type {
+class MetaForge_LinkField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'link';
@@ -10,7 +10,7 @@ class MFE_LinkField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name   = $name ?: "mfe[{$field['name']}]";
+        $name   = $name ?: "metaforge[{$field['name']}]";
         $url    = is_array($value) ? ($value['url']    ?? '') : '';
         $text   = is_array($value) ? ($value['text']   ?? '') : '';
         $target = is_array($value) ? ($value['target'] ?? '') : '';

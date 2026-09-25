@@ -2,7 +2,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-class MFE_OembedField extends MFE_Field_Type {
+class MetaForge_OembedField extends MetaForge_Field_Type {
 
     public function __construct() {
         $this->name     = 'oembed';
@@ -11,7 +11,7 @@ class MFE_OembedField extends MFE_Field_Type {
     }
 
     public function render($field, $value = '', $name = null) {
-        $name = $name ?: "mfe[{$field['name']}]";
+        $name = $name ?: "metaforge[{$field['name']}]";
         $embed_html = '';
         if (!empty($value)) {
             $embed_html = wp_oembed_get($value);
