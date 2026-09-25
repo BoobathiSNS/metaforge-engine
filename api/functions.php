@@ -413,8 +413,11 @@ if ( ! function_exists( 'mfe_the_field' ) ) {
      */
     function mfe_the_field( $field_name, $post_id = null ) {
         $value = mfe_get_field( $field_name, $post_id );
-        if ( is_array( $value ) ) {
-            echo wp_json_encode( $value );
+        if ( is_null( $value ) || false === $value || '' === $value ) {
+            return;
+        }
+        if ( is_array( $value ) || is_object( $value ) ) {
+            echo esc_html( (string) wp_json_encode( $value ) );
         } else {
             echo wp_kses_post( (string) $value );
         }
@@ -621,11 +624,18 @@ add_shortcode( 'mfe_field', function( $atts ) {
         'post_id' => null,
     ], $atts, 'mfe_field' );
 
-    if ( empty( $atts['name'] ) ) return '';
+    if ( empty( $atts['name'] ) ) {
+        return '';
+    }
 
     $val = mfe_get_field( $atts['name'], $atts['post_id'] );
-    if ( is_array( $val ) ) {
-        return wp_json_encode( $val );
+    if ( null === $val || false === $val || '' === $val ) {
+        return '';
     }
+
+    if ( is_array( $val ) || is_object( $val ) ) {
+        return esc_html( (string) wp_json_encode( $val ) );
+    }
+
     return wp_kses_post( (string) $val );
 } );

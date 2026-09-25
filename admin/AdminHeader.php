@@ -276,7 +276,7 @@ class MFE_AdminHeader
                 $brand_label = !empty($wl_settings['brand_name']) ? esc_html($wl_settings['brand_name']) : ($is_pro ? 'MetaForge Pro&reg;' : 'MetaForge Engine&reg;');
                 ?>
                 <?php if ($has_agency): ?>
-                    <?php echo $brand_label; ?> is developed and maintained by <a href="<?php echo $agency_url; ?>" target="_blank"><?php echo $agency_name; ?></a>.
+                    <?php echo wp_kses_post($brand_label); ?> is developed and maintained by <a href="<?php echo esc_url($agency_url); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($agency_name); ?></a>.
                 <?php elseif ($is_pro): ?>
                     <a href="https://searchnscore.com" target="_blank">MetaForge Engine&reg;</a> and <a href="https://searchnscore.com" target="_blank">MetaForge Pro&reg;</a> are developed and maintained by <a href="https://searchnscore.com" target="_blank">SearchNScore Solutions Pvt Ltd</a>.
                 <?php else: ?>
