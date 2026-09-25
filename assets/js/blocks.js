@@ -5,7 +5,7 @@
     var InspectorControls = blockEditor.InspectorControls;
 
     // Retrieve the dynamic block list passed via wp_localize_script
-    var metaforgeBlocks = window.metaforgeBlocksData || window.mfeBlocksData || [];
+    var metaforgeBlocks = window.metaforgeBlocksData || [];
 
     metaforgeBlocks.forEach(function(blockData) {
         var blockKey = 'metaforge/' + blockData.slug;
