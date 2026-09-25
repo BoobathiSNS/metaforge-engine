@@ -270,9 +270,9 @@ if (!defined('ABSPATH')) exit;
                 <div class="mfe-setting-input">
                     <select name="<?php echo esc_attr($name_prefix . '[taxonomy_slug]'); ?>" class="mfe-tax-slug-select">
                         <option value="">— Select Taxonomy —</option>
-                        <?php foreach ($all_taxonomies as $tax): ?>
-                            <option value="<?php echo esc_attr($tax->name); ?>" <?php selected($saved_tax_slug, $tax->name); ?>>
-                                <?php echo esc_html($tax->label); ?> (<?php echo esc_html($tax->name); ?>)
+                        <?php foreach ($all_taxonomies as $taxonomy_item): ?>
+                            <option value="<?php echo esc_attr($taxonomy_item->name); ?>" <?php selected($saved_tax_slug, $taxonomy_item->name); ?>>
+                                <?php echo esc_html($taxonomy_item->label); ?> (<?php echo esc_html($taxonomy_item->name); ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>

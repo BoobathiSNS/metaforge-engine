@@ -246,7 +246,13 @@ class MetaForge_BlockBridge
             // Expose $block and field values as variables.
             (static function($__template_path, $fields, $block) {
                 // Extract keys into variables (e.g. $hero_image, $title)
-                extract($fields, EXTR_SKIP);
+                if (is_array($fields)) {
+                    foreach ($fields as $key => $val) {
+                        if (is_string($key) && preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $key) && $key !== '__template_path' && $key !== 'block' && $key !== 'fields') {
+                            $$key = $val;
+                        }
+                    }
+                }
                 include $__template_path;
             })($template, $context_fields, $block);
         } else {

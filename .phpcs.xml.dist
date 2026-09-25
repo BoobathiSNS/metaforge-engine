@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<ruleset name="MetaForge Engine Coding Standards">
+    <description>WordPress Coding Standards for MetaForge Engine</description>
+
+    <!-- Scan PHP files only -->
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <!-- What to scan -->
+    <file>.</file>
+
+    <!-- Exclude 3rd party vendor libraries and build files -->
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/assets/js/vendor/*</exclude-pattern>
+    <exclude-pattern>*/assets/css/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+
+    <!-- Use WordPress Ruleset -->
+    <rule ref="WordPress">
+        <!-- Exclude filename sniffs to match existing class/file naming convention -->
+        <exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+        <exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+    </rule>
+
+    <!-- Configure prefixing rules -->
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="metaforge"/>
+                <element value="MetaForge"/>
+                <element value="METAFORGE"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- Configure text domain -->
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="metaforge-engine"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- Minimum WordPress version -->
+    <config name="minimum_supported_wp_version" value="6.0"/>
+</ruleset>

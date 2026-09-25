@@ -190,9 +190,9 @@ if (!defined('ABSPATH'))
                                                             class="mfe-location-value">
                                                             <?php
                                                             $statuses = get_post_stati(['internal' => false], 'objects');
-                                                            foreach ($statuses as $status): ?>
-                                                                <option value="<?php echo esc_attr($status->name); ?>" <?php selected($rule['value'] ?: '', $status->name); ?>>
-                                                                    <?php echo esc_html($status->label); ?></option>
+                                                            foreach ($statuses as $status_obj): ?>
+                                                                <option value="<?php echo esc_attr($status_obj->name); ?>" <?php selected($rule['value'] ?: '', $status_obj->name); ?>>
+                                                                    <?php echo esc_html($status_obj->label); ?></option>
                                                             <?php endforeach; ?>
                                                         </select>
                                                     <?php elseif (($rule['param'] ?? '') === 'options_page'): ?>
@@ -218,9 +218,9 @@ if (!defined('ABSPATH'))
                                                             class="mfe-location-value">
                                                             <?php
                                                             $taxonomies = get_taxonomies(['public' => true], 'objects');
-                                                            foreach ($taxonomies as $tax): ?>
-                                                                <option value="<?php echo esc_attr($tax->name); ?>" <?php selected($rule['value'] ?? '', $tax->name); ?>>
-                                                                    <?php echo esc_html($tax->label); ?>
+                                                            foreach ($taxonomies as $tax_obj): ?>
+                                                                <option value="<?php echo esc_attr($tax_obj->name); ?>" <?php selected($rule['value'] ?? '', $tax_obj->name); ?>>
+                                                                    <?php echo esc_html($tax_obj->label); ?>
                                                                 </option>
                                                             <?php endforeach; ?>
                                                         </select>

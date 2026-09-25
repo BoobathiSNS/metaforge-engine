@@ -188,7 +188,7 @@ class MetaForge_LayoutAssistant {
             if (is_array($schema_array)) {
                 $schema_array = map_deep($schema_array, 'sanitize_textarea_field');
                 $cleaned_fields = $this->clean_schema_fields($schema_array, $search_context);
-                $existing_schema = json_encode($cleaned_fields, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                $existing_schema = wp_json_encode($cleaned_fields, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             }
         }
 
