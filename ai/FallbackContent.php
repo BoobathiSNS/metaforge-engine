@@ -175,7 +175,7 @@ Example output:
         global $wpdb;
         $clean_keyword = sanitize_text_field($keyword);
 
-        // Query the media library first to see if an image with similar title/description exists to reuse
+        // 1. Query the media library first to see if an image with similar title/description exists to reuse
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Media library attachment query by title/content keyword.
         $attachment = $wpdb->get_col($wpdb->prepare(
             "SELECT ID FROM $wpdb->posts WHERE post_type = 'attachment' AND (post_title LIKE %s OR post_content LIKE %s) LIMIT 1",
@@ -187,31 +187,64 @@ Example output:
             return intval($attachment[0]);
         }
 
-        // If not found in DB, sideload from LoremFlickr
-        require_once(ABSPATH . 'wp-admin/includes/image.php');
-        require_once(ABSPATH . 'wp-admin/includes/file.php');
-        require_once(ABSPATH . 'wp-admin/includes/media.php');
-
-        $url = 'https://loremflickr.com/1200/800/' . urlencode($keyword);
-        $desc = "AI Placeholder: " . $keyword;
-        
-        // media_sideload_image returns HTML img tag by default, but passing 'id' returns the attachment ID
-        $id = media_sideload_image($url, $post_id, $desc, 'id');
-        
-        if (!is_wp_error($id) && !empty($id)) {
-            return intval($id);
-        }
-
-        // Final fallback: return the latest attachment ID in the media library (if any)
-        $latest = get_posts([
-            'post_type' => 'attachment',
+        // 2. Query any existing image attachment in the media library
+        $existing = get_posts([
+            'post_type'      => 'attachment',
+            'post_mime_type' => 'image',
             'posts_per_page' => 1,
-            'post_status' => 'any'
+            'post_status'    => 'inherit',
         ]);
-        if (!empty($latest)) {
-            return intval($latest[0]->ID);
+        if (!empty($existing)) {
+            return intval($existing[0]->ID);
         }
 
-        return null;
+        // 3. Generate a local self-contained SVG placeholder without calling any external service
+        return $this->generate_local_placeholder_image($clean_keyword, $post_id);
+    }
+
+    /**
+     * Generate a self-contained local SVG placeholder image in the uploads directory.
+     * Operates 100% offline without connecting to external services.
+     */
+    private function generate_local_placeholder_image($keyword, $post_id) {
+        $upload_dir = wp_upload_dir();
+        if (empty($upload_dir['path']) || !wp_is_writable($upload_dir['path'])) {
+            return null;
+        }
+
+        $clean_name = sanitize_file_name(strtolower($keyword ? $keyword : 'placeholder'));
+        $filename   = 'mfe-placeholder-' . $clean_name . '.svg';
+        $filepath   = trailingslashit($upload_dir['path']) . $filename;
+        $fileurl    = trailingslashit($upload_dir['url']) . $filename;
+
+        $title = !empty($keyword) ? ucwords(str_replace(['-', '_'], ' ', $keyword)) : 'Placeholder Image';
+
+        if (!file_exists($filepath)) {
+            $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">' .
+                '<rect width="100%" height="100%" fill="#4f46e5"/>' .
+                '<circle cx="600" cy="360" r="70" fill="rgba(255,255,255,0.18)"/>' .
+                '<path d="M570 360 L590 380 L630 340" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' .
+                '<text x="600" y="480" dominant-baseline="middle" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="38" font-weight="600" fill="#ffffff">' . esc_html($title) . '</text>' .
+                '<text x="600" y="525" dominant-baseline="middle" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="18" fill="rgba(255,255,255,0.75)">1200 &times; 800 &bull; MetaForge Placeholder</text>' .
+                '</svg>';
+
+            // phpcs:ignore WordPress.WP.AlternativeFileSystem.file_system_operations_file_put_contents
+            @file_put_contents($filepath, $svg);
+        }
+
+        if (!file_exists($filepath)) {
+            return null;
+        }
+
+        $attachment = [
+            'guid'           => $fileurl,
+            'post_mime_type' => 'image/svg+xml',
+            'post_title'     => 'AI Placeholder: ' . $title,
+            'post_content'   => 'AI Placeholder: ' . $keyword,
+            'post_status'    => 'inherit',
+        ];
+
+        $attach_id = wp_insert_attachment($attachment, $filepath, $post_id);
+        return (!is_wp_error($attach_id) && $attach_id) ? intval($attach_id) : null;
     }
 }

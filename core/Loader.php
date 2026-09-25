@@ -23,6 +23,7 @@ class MFE_Loader
         add_action('wp_ajax_mfe_update_group_order', [$this, 'ajax_update_group_order']);
         add_action('wp_ajax_mfe_delete_group', [$this, 'ajax_delete_group']);
         add_action('wp_ajax_mfe_duplicate_group', [$this, 'ajax_duplicate_group']);
+        add_filter('set-screen-option', [$this, 'set_screen_option'], 10, 3);
 
         // Taxonomy term hooks
         add_action('admin_init', [$this, 'register_taxonomy_hooks']);
@@ -222,9 +223,9 @@ class MFE_Loader
         wp_enqueue_media();
 
         // Vendor scripts
-        wp_register_script('mfe-sortable-js', MFE_URL . 'assets/js/vendor/sortable.min.js', [], $vendor_ver, true);
-        wp_register_script('mfe-select2-js', MFE_URL . 'assets/js/vendor/select2.min.js', ['jquery'], $vendor_ver, true);
-        wp_register_style('mfe-select2-css', MFE_URL . 'assets/css/vendor/select2.min.css', [], $vendor_ver);
+        wp_register_script('mfe-sortable-js', MFE_URL . 'assets/js/vendor/sortable.min.js', [], '1.15.7', true);
+        wp_register_script('mfe-select2-js', MFE_URL . 'assets/js/vendor/select2.min.js', ['jquery'], '4.1.0', true);
+        wp_register_style('mfe-select2-css', MFE_URL . 'assets/css/vendor/select2.min.css', [], '4.1.0');
 
         // WP color picker (needed on both screens for color fields)
         wp_enqueue_style('wp-color-picker');
@@ -249,6 +250,8 @@ class MFE_Loader
                 'reorderNonce'        => wp_create_nonce('mfe_reorder_nonce'),
                 'deleteGroupNonce'    => wp_create_nonce('mfe_delete_group_nonce'),
                 'duplicateGroupNonce' => wp_create_nonce('mfe_duplicate_group_nonce'),
+                'deleteCptNonce'      => wp_create_nonce('mfe_delete_cpt_nonce'),
+                'deleteTaxNonce'      => wp_create_nonce('mfe_delete_tax_nonce'),
                 'cptNonce'            => wp_create_nonce('mfe_cpt_generation_nonce'),
                 'taxNonce'            => wp_create_nonce('mfe_taxonomy_generation_nonce'),
                 'testConnectionNonce' => wp_create_nonce('mfe_ai_test_connection_nonce'),
@@ -293,7 +296,7 @@ class MFE_Loader
         $wl_settings = get_option('mfe_pro_white_label_settings', []);
         $brand_name  = !empty($wl_settings['brand_name']) ? $wl_settings['brand_name'] : apply_filters('mfe_admin_plugin_name', 'MetaForge');
 
-        add_menu_page(
+        $main_hook = add_menu_page(
             $brand_name,
             $brand_name,
             'manage_metaforge',
@@ -309,6 +312,37 @@ class MFE_Loader
             'metaforge',
             null
         );
+
+        add_action("load-{$main_hook}", [$this, 'load_field_groups_screen']);
+    }
+
+    public function set_screen_option($status, $option, $value)
+    {
+        if (in_array($option, ['mfe_field_groups_per_page', 'mfe_post_types_per_page', 'mfe_taxonomies_per_page', 'mfe_options_pages_per_page'], true)) {
+            return (int) $value;
+        }
+        return $status;
+    }
+
+    public function load_field_groups_screen()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
+        if ($action !== 'add' && $action !== 'edit') {
+            require_once MFE_PATH . 'admin/FieldGroupListTable.php';
+            $this->field_group_list_table = new MFE_FieldGroupListTable();
+
+            $screen = get_current_screen();
+            if ($screen) {
+                register_column_headers($screen, $this->field_group_list_table->get_columns());
+            }
+
+            add_screen_option('per_page', [
+                'label'   => __('Field Groups', 'metaforge-engine'),
+                'default' => 20,
+                'option'  => 'mfe_field_groups_per_page',
+            ]);
+        }
     }
 
     public function filter_parent_file($parent_file)
@@ -339,7 +373,12 @@ class MFE_Loader
 
     private function render_group_list()
     {
-        $list_table = new MFE_FieldGroupListTable();
+        if (isset($this->field_group_list_table)) {
+            $list_table = $this->field_group_list_table;
+        } else {
+            require_once MFE_PATH . 'admin/FieldGroupListTable.php';
+            $list_table = new MFE_FieldGroupListTable();
+        }
         $list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
@@ -383,6 +422,9 @@ class MFE_Loader
                 $synced_num = intval(wp_unslash($_GET['synced']));
             ?>
                 <div class="mfe-notice-success"><p><?php echo esc_html(sprintf(_n('%d field group synchronized.', '%d field groups synchronized.', $synced_num, 'metaforge-engine'), $synced_num)); ?></p></div>
+            <?php endif; ?>
+            <?php if (isset($_GET['sync_deleted'])): ?>
+                <div class="mfe-notice-success"><p><?php esc_html_e('JSON sync file deleted.', 'metaforge-engine'); ?></p></div>
             <?php endif; ?>
 
             <?php if ($is_empty): ?>
@@ -712,9 +754,23 @@ class MFE_Loader
             $key = sanitize_key($_GET['key'] ?? '');
             if ($key) {
                 $count = MFE_JSONSyncManager::sync_groups([$key]);
-                wp_safe_redirect(admin_url('admin.php?page=metaforge&synced=' . $count));
+                wp_safe_redirect(admin_url('admin.php?page=metaforge&status=sync&synced=' . $count));
                 exit;
             }
+        }
+
+        // Handle Single Group Sync File Deletion
+        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'delete_sync_file') {
+            check_admin_referer('mfe_delete_sync_file', '_wpnonce');
+            if (!current_user_can('manage_metaforge')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+            }
+            $key = sanitize_text_field(wp_unslash($_GET['key'] ?? ''));
+            if ($key) {
+                MFE_JSONSyncManager::delete_sync_file_by_key($key);
+            }
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&status=sync&sync_deleted=1'));
+            exit;
         }
 
         // 1. Handle Field Group Deletion
@@ -942,7 +998,7 @@ class MFE_Loader
             // translators: %d: Number of repaired images.
             echo '<p>' . esc_html(sprintf(
                 // translators: %d: Number of repaired images.
-                __('Successfully repaired %d AI placeholder image(s) using LoremFlickr.', 'metaforge-engine'),
+                __('Successfully repaired %d AI placeholder image(s).', 'metaforge-engine'),
                 $count
             )) . '</p>';
             echo '</div>';
@@ -959,12 +1015,11 @@ class MFE_Loader
         if ($count > 0) {
             $repair_url = wp_nonce_url(admin_url('admin.php?page=metaforge&mfe_repair_images=1'), 'mfe_repair_images');
             echo '<div class="notice notice-warning is-dismissible">';
-            // translators: %d: Number of placeholder images.
-            echo '<p>' . sprintf(
+            echo '<p>' . wp_kses_post(sprintf(
                 // translators: %d: Number of placeholder images.
-                esc_html__('MetaForge detected %d AI placeholder attachments. If some images are showing as broken due to the deprecated Unsplash service, you can repair them automatically.', 'metaforge-engine'),
+                esc_html__('MetaForge detected %d AI placeholder attachments. If some images are showing as broken, you can repair them automatically.', 'metaforge-engine'),
                 intval($count)
-            ) . ' <a href="' . esc_url($repair_url) . '" class="button button-secondary mfe-btn-repair">' . esc_html__('Repair Images Now', 'metaforge-engine') . '</a></p>';
+            )) . ' <a href="' . esc_url($repair_url) . '" class="button button-secondary mfe-btn-repair">' . esc_html__('Repair Images Now', 'metaforge-engine') . '</a></p>';
             echo '</div>';
         }
     }
@@ -1014,27 +1069,22 @@ class MFE_Loader
                     $keyword = sanitize_text_field(trim($matches[1]));
                 }
 
-                $url = 'https://loremflickr.com/1200/800/' . urlencode($keyword);
-                $response = wp_remote_get($url, ['timeout' => 30]);
+                $title = !empty($keyword) ? ucwords(str_replace(['-', '_'], ' ', $keyword)) : 'Placeholder Image';
+                $svg_data = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">' .
+                    '<rect width="100%" height="100%" fill="#4f46e5"/>' .
+                    '<circle cx="600" cy="360" r="70" fill="rgba(255,255,255,0.18)"/>' .
+                    '<path d="M570 360 L590 380 L630 340" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' .
+                    '<text x="600" y="480" dominant-baseline="middle" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="38" font-weight="600" fill="#ffffff">' . esc_html($title) . '</text>' .
+                    '<text x="600" y="525" dominant-baseline="middle" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="18" fill="rgba(255,255,255,0.75)">1200 &times; 800 &bull; MetaForge Placeholder</text>' .
+                    '</svg>';
 
-                if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
-                    $image_data = wp_remote_retrieve_body($response);
-                    if (!empty($image_data) && strpos($image_data, '<html') === false) {
-                        $dir = dirname($file_path);
-                        if (!file_exists($dir)) {
-                            wp_mkdir_p($dir);
-                        }
-                        file_put_contents($file_path, $image_data);
-
-                        // Regenerate metadata
-                        require_once(ABSPATH . 'wp-admin/includes/image.php');
-                        $metadata = wp_generate_attachment_metadata($attachment->ID, $file_path);
-                        if (!is_wp_error($metadata) && !empty($metadata)) {
-                            wp_update_attachment_metadata($attachment->ID, $metadata);
-                        }
-                        $repaired_count++;
-                    }
+                $dir = dirname($file_path);
+                if (!file_exists($dir)) {
+                    wp_mkdir_p($dir);
                 }
+                // phpcs:ignore WordPress.WP.AlternativeFileSystem.file_system_operations_file_put_contents
+                @file_put_contents($file_path, $svg_data);
+                $repaired_count++;
             }
         }
 
