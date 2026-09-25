@@ -54,7 +54,7 @@ class MFE_TaxonomyManager {
     }
 
     public function admin_menu() {
-        add_submenu_page(
+        $hook = add_submenu_page(
             'metaforge',
             'Taxonomies',
             'Taxonomies',
@@ -62,6 +62,8 @@ class MFE_TaxonomyManager {
             'mfe_taxonomies',
             [$this, 'admin_page']
         );
+
+        add_action("load-{$hook}", [$this, 'load_screen']);
 
         add_submenu_page(
             null,
@@ -71,6 +73,27 @@ class MFE_TaxonomyManager {
             'mfe_taxonomies_add',
             '__return_null'
         );
+    }
+
+    public function load_screen()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
+        if ($action !== 'add' && $action !== 'edit') {
+            require_once MFE_PATH . 'admin/TaxonomyListTable.php';
+            $this->list_table = new MFE_TaxonomyListTable();
+
+            $screen = get_current_screen();
+            if ($screen) {
+                register_column_headers($screen, $this->list_table->get_columns());
+            }
+
+            add_screen_option('per_page', [
+                'label'   => __('Taxonomies', 'metaforge-engine'),
+                'default' => 20,
+                'option'  => 'mfe_taxonomies_per_page',
+            ]);
+        }
     }
 
     public function admin_page() {
@@ -87,8 +110,12 @@ class MFE_TaxonomyManager {
 
     private function render_list()
     {
-        require_once MFE_PATH . 'admin/TaxonomyListTable.php';
-        $list_table = new MFE_TaxonomyListTable();
+        if (isset($this->list_table)) {
+            $list_table = $this->list_table;
+        } else {
+            require_once MFE_PATH . 'admin/TaxonomyListTable.php';
+            $list_table = new MFE_TaxonomyListTable();
+        }
         $list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
@@ -510,7 +537,9 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
     }
 
     public function ajax_delete() {
-        check_ajax_referer('mfe_delete_tax_nonce', 'nonce');
+        if (!check_ajax_referer('mfe_delete_tax_nonce', 'nonce', false) && !check_ajax_referer('mfe_taxonomy_generation_nonce', 'nonce', false)) {
+            wp_send_json_error(['message' => 'Security check failed. Please refresh the page and try again.']);
+        }
         
         if (!current_user_can('manage_metaforge')) {
             wp_send_json_error(['message' => 'Unauthorized']);

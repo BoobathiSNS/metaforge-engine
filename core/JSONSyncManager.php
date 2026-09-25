@@ -93,10 +93,12 @@ class MFE_JSONSyncManager
             $c = get_post_meta($post->ID, '_mfe_group_config', true);
             if (is_array($c)) {
                 $key = $c['group_key'] ?? 'group_' . substr(md5($c['group_name']), 0, 12);
+                $meta_mod = isset($c['modified']) ? intval($c['modified']) : 0;
+                $post_mod = (int) get_post_modified_time('U', false, $post);
                 $db_groups[$key] = [
                     'id'       => $post->ID,
                     'config'   => $c,
-                    'modified' => get_post_modified_time('U', false, $post),
+                    'modified' => max($meta_mod, $post_mod),
                 ];
             }
         }
@@ -117,15 +119,25 @@ class MFE_JSONSyncManager
                 ];
             } else {
                 $db_item = $db_groups[$key];
-                $json_modified = isset($config['modified']) ? intval($config['modified']) : filemtime($file);
-                $db_modified = intval($db_item['modified']);
 
-                // Sanitize json config fields so default properties match DB structure
+                // Sanitize and normalize both configs so data structures match exactly
                 $sanitized_json = MFE_Loader::sanitize_group_config($config);
-                $json_hash = md5(wp_json_encode($sanitized_json['fields'] ?? []));
-                $db_hash   = md5(wp_json_encode($db_item['config']['fields'] ?? []));
+                $sanitized_db   = MFE_Loader::sanitize_group_config($db_item['config']);
 
-                if ($json_modified > $db_modified || $json_hash !== $db_hash) {
+                $json_fields_hash = md5(wp_json_encode($sanitized_json['fields'] ?? []));
+                $db_fields_hash   = md5(wp_json_encode($sanitized_db['fields'] ?? []));
+
+                $json_rules_hash  = md5(wp_json_encode($sanitized_json['location_rules'] ?? []));
+                $db_rules_hash    = md5(wp_json_encode($sanitized_db['location_rules'] ?? []));
+
+                $title_differs = ($sanitized_json['group_name'] ?? '') !== ($sanitized_db['group_name'] ?? '');
+                $content_changed = ($json_fields_hash !== $db_fields_hash) || ($json_rules_hash !== $db_rules_hash) || $title_differs;
+
+                $json_modified = isset($config['modified']) ? intval($config['modified']) : filemtime($file);
+                $db_modified   = intval($db_item['modified']);
+
+                // Only consider it an update if the content has actually changed and json is newer (or content is different)
+                if ($content_changed && ($json_modified > ($db_modified + 2) || $content_changed)) {
                     $pending[$key] = [
                         'type'        => 'update',
                         'db_id'       => $db_item['id'],
@@ -139,6 +151,35 @@ class MFE_JSONSyncManager
     }
 
     /**
+     * Delete a sync JSON file by group key.
+     */
+    public static function delete_sync_file_by_key($group_key)
+    {
+        $pending = self::get_sync_status();
+        if (!isset($pending[$group_key])) {
+            return false;
+        }
+
+        $dir = self::get_sync_dir();
+        $filename = $pending[$group_key]['filename'] ?? '';
+        if (empty($filename)) {
+            return false;
+        }
+
+        $file = trailingslashit($dir) . $filename;
+        $real_dir = realpath($dir);
+        $real_file = realpath($file);
+        if ($real_dir && $real_file && strpos($real_file, $real_dir) === 0 && file_exists($real_file)) {
+            $deleted = @unlink($real_file);
+            if ($deleted) {
+                MFE_Loader::clear_cache();
+            }
+            return $deleted;
+        }
+        return false;
+    }
+
+    /**
      * Run synchronization on chosen groups.
      */
     public static function sync_groups($keys = [])
@@ -146,6 +187,7 @@ class MFE_JSONSyncManager
         $pending = self::get_sync_status();
         if (empty($pending)) return 0;
 
+        $dir = self::get_sync_dir();
         $synced_count = 0;
         foreach ($pending as $key => $item) {
             if (!empty($keys) && !in_array($key, $keys, true)) continue;
@@ -156,12 +198,28 @@ class MFE_JSONSyncManager
             // Inject persistent key
             $sanitized['group_key'] = $key;
             $title = $sanitized['group_name'];
+            $now = time();
+            $sanitized['modified'] = $now;
+
+            // Remove legacy / previous file if the filename changed due to rename
+            $old_filename = $item['filename'] ?? '';
+            $target_filename = sanitize_file_name(sanitize_title($title) . '.json');
+            if (!empty($old_filename) && $old_filename !== $target_filename) {
+                $old_file = trailingslashit($dir) . $old_filename;
+                $real_dir = realpath($dir);
+                $real_old = realpath($old_file);
+                if ($real_dir && $real_old && strpos($real_old, $real_dir) === 0 && file_exists($real_old)) {
+                    @unlink($real_old);
+                }
+            }
 
             if ($item['type'] === 'new') {
                 $pid = wp_insert_post([
-                    'post_title'  => $title,
-                    'post_type'   => 'mfe_field_group',
-                    'post_status' => 'publish',
+                    'post_title'        => $title,
+                    'post_type'         => 'mfe_field_group',
+                    'post_status'       => 'publish',
+                    'post_modified'     => current_time('mysql'),
+                    'post_modified_gmt' => current_time('mysql', 1),
                 ]);
                 if ($pid && !is_wp_error($pid)) {
                     update_post_meta($pid, '_mfe_group_config', $sanitized);
@@ -171,8 +229,10 @@ class MFE_JSONSyncManager
             } else {
                 $pid = $item['db_id'];
                 wp_update_post([
-                    'ID'         => $pid,
-                    'post_title' => $title,
+                    'ID'                => $pid,
+                    'post_title'        => $title,
+                    'post_modified'     => current_time('mysql'),
+                    'post_modified_gmt' => current_time('mysql', 1),
                 ]);
                 update_post_meta($pid, '_mfe_group_config', $sanitized);
                 self::save_group($pid, $sanitized);

@@ -80,7 +80,7 @@ class MFE_TaxonomyListTable extends WP_List_Table {
         
         $actions = [
             'edit'   => '<a href="' . $edit_url . '">Edit</a>',
-            'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteTax(event, \'' . esc_js($slug) . '\')">Delete</a>',
+            'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteTax(event, \'' . esc_js($slug) . '\', \'' . wp_create_nonce('mfe_delete_tax_nonce') . '\')">Delete</a>',
         ];
     
         return '<strong><a href="' . $edit_url . '"><span class="dashicons dashicons-category mfe-row-icon"></span> ' . esc_html($item['plural_label']) . '</a></strong>'
@@ -149,7 +149,7 @@ class MFE_TaxonomyListTable extends WP_List_Table {
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        $per_page = 10;
+        $per_page = $this->get_items_per_page('mfe_taxonomies_per_page', 20);
         $current_page = $this->get_pagenum();
         $total_items = count($data);
 
@@ -159,7 +159,7 @@ class MFE_TaxonomyListTable extends WP_List_Table {
 
         $this->_column_headers = [
             $this->get_columns(),
-            [],
+            get_hidden_columns($this->screen),
             $this->get_sortable_columns(),
             'title'
         ];

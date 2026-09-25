@@ -78,7 +78,8 @@ if (!class_exists('MFE_FieldGroupListTable')) {
             $status = isset($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all';
             if ($status === 'sync') {
                 return [
-                    'bulk-sync' => 'Sync Selected',
+                    'bulk-sync'        => 'Sync Selected',
+                    'bulk-delete-sync' => 'Delete Selected',
                 ];
             }
             return [
@@ -112,6 +113,21 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                     $count = MFE_JSONSyncManager::sync_groups($keys);
                     echo '<div class="mfe-notice-success"><p>' . esc_html(sprintf('%d field groups synchronized.', $count)) . '</p></div>';
                 }
+            } elseif ('bulk-delete-sync' === $this->current_action()) {
+                check_admin_referer('mfe_bulk_field_groups', 'mfe_bulk_field_groups_nonce');
+                if (!current_user_can('manage_metaforge')) {
+                    wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+                }
+                $keys = isset($_GET['bulk-delete']) ? array_map('sanitize_text_field', wp_unslash((array)$_GET['bulk-delete'])) : [];
+                if (!empty($keys)) {
+                    $del_count = 0;
+                    foreach ($keys as $k) {
+                        if (MFE_JSONSyncManager::delete_sync_file_by_key($k)) {
+                            $del_count++;
+                        }
+                    }
+                    echo '<div class="mfe-notice-success"><p>' . esc_html(sprintf('%d sync files deleted.', $del_count)) . '</p></div>';
+                }
             }
         }
 
@@ -132,11 +148,16 @@ if (!class_exists('MFE_FieldGroupListTable')) {
 
             if (!empty($item['is_sync_item'])) {
                 $sync_url = wp_nonce_url(
-                    admin_url('admin.php?page=metaforge&action=sync_one&key=' . $item['index']),
+                    admin_url('admin.php?page=metaforge&action=sync_one&key=' . urlencode($item['index'])),
                     'mfe_sync_one'
                 );
+                $delete_sync_url = wp_nonce_url(
+                    admin_url('admin.php?page=metaforge&action=delete_sync_file&key=' . urlencode($item['index'])),
+                    'mfe_delete_sync_file'
+                );
                 $actions = [
-                    'sync' => '<a href="' . esc_url($sync_url) . '" class="mfe-action-sync">Sync Now</a>',
+                    'sync'   => '<a href="' . esc_url($sync_url) . '" class="mfe-action-sync">Sync Now</a>',
+                    'delete' => '<a href="' . esc_url($delete_sync_url) . '" class="mfe-action-delete" style="color:#dc2626;" onclick="return confirm(\'Are you sure you want to delete this JSON sync file? This cannot be undone.\')">Delete JSON</a>',
                 ];
                 return sprintf(
                     '<div class="mfe-title-row">%s<div class="mfe-title-content"><strong>%s</strong> %s</div></div>',
@@ -327,7 +348,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
                 });
             }
 
-            $per_page     = 10;
+            $per_page     = $this->get_items_per_page('mfe_field_groups_per_page', 20);
             $current_page = $this->get_pagenum();
             $total_items  = count($data);
 
@@ -337,7 +358,7 @@ if (!class_exists('MFE_FieldGroupListTable')) {
 
             $this->_column_headers = [
                 $this->get_columns(),
-                [],
+                get_hidden_columns($this->screen),
                 $this->get_sortable_columns(),
                 'title'
             ];

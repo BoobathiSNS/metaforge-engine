@@ -105,9 +105,14 @@ body:has(.mfe-wrap) #wpcontent {
 
 /* Sticky top bar for Builder only */
 #mfe-group-form .mfe-top-bar {
+    position: -webkit-sticky;
     position: sticky;
-    /* top: 32px; */
+    top: 32px;
     z-index: 100;
+}
+
+body:not(.admin-bar) #mfe-group-form .mfe-top-bar {
+    top: 0;
 }
 
 @media screen and (max-width: 782px) {
@@ -4108,20 +4113,30 @@ body.folded .mfe-wrap,
     transition: color 0.15s ease;
 }
 
-/* ── Sub Header (Title + Inline Add New) Spacing ── */
+/* ── Sub Header (Title + Inline Add New) Spacing & Sticky Behavior ── */
 .mfe-sub-header {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 32px;
+    z-index: 95;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 28px !important;
+    padding: 16px 28px !important;
     box-sizing: border-box;
-    background: #fff;
-    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+body:not(.admin-bar) .mfe-sub-header {
+    top: 0;
 }
 
 @media screen and (max-width: 782px) {
     .mfe-sub-header {
-        padding: 16px 14px !important;
+        top: 46px;
+        padding: 14px !important;
     }
 }
 
@@ -4236,6 +4251,53 @@ body.folded .mfe-wrap,
 .mfe-list-form {
     padding: 0 28px !important;
     box-sizing: border-box;
+}
+
+/* ── Screen Options Integration for MetaForge ── */
+body:has(.mfe-wrap) #screen-meta-links,
+body.toplevel_page_metaforge #screen-meta-links,
+body[class*="page_metaforge"] #screen-meta-links,
+body[class*="page_mfe_"] #screen-meta-links {
+    position: absolute;
+    top: 0;
+    right: 20px;
+    z-index: 100;
+    margin: 0;
+}
+
+body:has(.mfe-wrap) #screen-meta-links .show-settings,
+body.toplevel_page_metaforge #screen-meta-links .show-settings,
+body[class*="page_metaforge"] #screen-meta-links .show-settings,
+body[class*="page_mfe_"] #screen-meta-links .show-settings {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 12px;
+    height: auto;
+    transition: all 0.2s ease;
+}
+
+body:has(.mfe-wrap) #screen-meta-links .show-settings:hover,
+body:has(.mfe-wrap) #screen-meta-links .show-settings:focus,
+body:has(.mfe-wrap) #screen-meta-links .show-settings[aria-expanded="true"] {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+body:has(.mfe-wrap) #screen-meta,
+body.toplevel_page_metaforge #screen-meta,
+body[class*="page_metaforge"] #screen-meta,
+body[class*="page_mfe_"] #screen-meta {
+    position: relative;
+    z-index: 101;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .mfe-wrap .notice,

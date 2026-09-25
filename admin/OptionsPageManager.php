@@ -32,7 +32,7 @@ class MFE_OptionsPageManager
      */
     public function register_options_manager_page()
     {
-        add_submenu_page(
+        $hook = add_submenu_page(
             'metaforge',
             'Options Pages',
             'Options Pages',
@@ -40,6 +40,8 @@ class MFE_OptionsPageManager
             'mfe_options_pages',
             [$this, 'render_manager_page']
         );
+
+        add_action("load-{$hook}", [$this, 'load_screen']);
 
         add_submenu_page(
             null,
@@ -49,6 +51,27 @@ class MFE_OptionsPageManager
             'mfe_options_pages_add',
             '__return_null'
         );
+    }
+
+    public function load_screen()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
+        if ($action !== 'add' && $action !== 'edit') {
+            require_once MFE_PATH . 'admin/OptionsPageListTable.php';
+            $this->list_table = new MFE_OptionsPageListTable();
+
+            $screen = get_current_screen();
+            if ($screen) {
+                register_column_headers($screen, $this->list_table->get_columns());
+            }
+
+            add_screen_option('per_page', [
+                'label'   => __('Options Pages', 'metaforge-engine'),
+                'default' => 20,
+                'option'  => 'mfe_options_pages_per_page',
+            ]);
+        }
     }
 
     /**
@@ -123,8 +146,12 @@ class MFE_OptionsPageManager
 
     private function render_list()
     {
-        require_once MFE_PATH . 'admin/OptionsPageListTable.php';
-        $list_table = new MFE_OptionsPageListTable();
+        if (isset($this->list_table)) {
+            $list_table = $this->list_table;
+        } else {
+            require_once MFE_PATH . 'admin/OptionsPageListTable.php';
+            $list_table = new MFE_OptionsPageListTable();
+        }
         $list_table->prepare_items();
 
         $add_url = admin_url('admin.php?page=mfe_options_pages&action=add');
@@ -339,6 +366,9 @@ class MFE_OptionsPageManager
 
         if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['index'])) {
             check_admin_referer('mfe_delete_opts_page');
+            if (!current_user_can('manage_metaforge')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+            }
 
             $pages = get_option(self::OPTION_KEY, []);
             $index = intval($_GET['index']);

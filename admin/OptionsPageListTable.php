@@ -188,7 +188,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        $per_page = 10;
+        $per_page = $this->get_items_per_page('mfe_options_pages_per_page', 20);
         $current_page = $this->get_pagenum();
         $total_items = count($data);
 
@@ -198,7 +198,7 @@ class MFE_OptionsPageListTable extends WP_List_Table {
 
         $this->_column_headers = [
             $this->get_columns(),
-            [],
+            get_hidden_columns($this->screen),
             $this->get_sortable_columns(),
             'title'
         ];

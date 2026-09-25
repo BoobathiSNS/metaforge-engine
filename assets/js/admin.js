@@ -4147,16 +4147,36 @@ jQuery(document).ready(function ($) {
         window.mfeDeleteCpt = function (e, slug, nonce) {
             if (e) e.preventDefault();
             mfeSafeConfirm('Delete Post Type', 'Are you sure you want to delete this custom post type?', 'Delete', function () {
-                jQuery.post(ajaxurl, {
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteCptNonce || window.mfeAiConfig.cptNonce) : '');
+                jQuery.post(ajaxEndpoint, {
                     action: 'mfe_delete_post_type',
                     slug: slug,
-                    nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '')
+                    nonce: securityNonce
                 }, function (response) {
                     if (response && response.success) {
-                        jQuery('#mfe-cpt-row-' + slug).fadeOut(300);
+                        var $row = jQuery(document.getElementById('mfe-cpt-row-' + slug));
+                        if ($row.length) {
+                            $row.fadeOut(300, function () {
+                                $row.remove();
+                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
+                                    window.location.reload();
+                                }
+                            });
+                        } else {
+                            window.location.reload();
+                        }
                     } else {
-                        mfeAlert(response && response.data && response.data.message ? response.data.message : 'Error deleting post type.', 'Delete Post Type', 'error');
+                        var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting post type.';
+                        mfeAlert('Delete Post Type', msg, 'error');
                     }
+                }).fail(function (xhr) {
+                    var msg = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message)
+                        ? xhr.responseJSON.data.message
+                        : 'Error deleting post type. Please try again.';
+                    mfeAlert('Delete Post Type', msg, 'error');
                 });
             });
         };
@@ -4164,16 +4184,36 @@ jQuery(document).ready(function ($) {
         window.mfeDeleteTax = function (e, slug, nonce) {
             if (e) e.preventDefault();
             mfeSafeConfirm('Delete Taxonomy', 'Are you sure you want to delete this taxonomy?', 'Delete', function () {
-                jQuery.post(ajaxurl, {
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteTaxNonce || window.mfeAiConfig.taxNonce) : '');
+                jQuery.post(ajaxEndpoint, {
                     action: 'mfe_delete_taxonomy',
                     slug: slug,
-                    nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '')
+                    nonce: securityNonce
                 }, function (response) {
                     if (response && response.success) {
-                        jQuery('#mfe-tax-row-' + slug).fadeOut(300);
+                        var $row = jQuery(document.getElementById('mfe-tax-row-' + slug));
+                        if ($row.length) {
+                            $row.fadeOut(300, function () {
+                                $row.remove();
+                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
+                                    window.location.reload();
+                                }
+                            });
+                        } else {
+                            window.location.reload();
+                        }
                     } else {
-                        mfeAlert(response && response.data && response.data.message ? response.data.message : 'Error deleting taxonomy.', 'Delete Taxonomy', 'error');
+                        var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting taxonomy.';
+                        mfeAlert('Delete Taxonomy', msg, 'error');
                     }
+                }).fail(function (xhr) {
+                    var msg = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message)
+                        ? xhr.responseJSON.data.message
+                        : 'Error deleting taxonomy. Please try again.';
+                    mfeAlert('Delete Taxonomy', msg, 'error');
                 });
             });
         };
