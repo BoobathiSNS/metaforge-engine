@@ -241,8 +241,8 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 * Purpose: Powering natural language field schema generation and content creation.
 * Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
 * Condition: Sent only when DeepSeek is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://www.deepseek.com/terms
-* Privacy Policy: https://www.deepseek.com/privacy
+* Terms of Service: https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html
+* Privacy Policy: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
 
 6. OpenRouter API
 * Service: OpenRouter LLM Gateway
@@ -252,13 +252,21 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 * Terms of Service: https://openrouter.ai/terms
 * Privacy Policy: https://openrouter.ai/privacy
 
-7. LoremFlickr Service (loremflickr.com)
-* Service: LoremFlickr Creative Commons image endpoint
-* Purpose: Fetching fallback placeholder images during mock data testing or AI schema generation.
-* Data Sent: Topic keyword string for image matching (e.g. "landscape", "architecture"). No user PII is sent.
-* Condition: Invoked only when site administrator explicitly initiates mock content generation or repairs placeholder images in MetaForge Tools.
-* Terms of Service: https://loremflickr.com/
-* Privacy Policy: https://loremflickr.com/
+---
+
+== Copyright and 3rd Party Libraries ==
+
+MetaForge Engine bundles the following open-source third-party libraries:
+
+* Select2:
+    * Source: https://github.com/select2/select2
+    * License: MIT (https://github.com/select2/select2/blob/master/LICENSE.md)
+    * Copyright: (c) 2012-2020 Kevin Brown, Igor Vaynberg, and Select2 contributors
+
+* SortableJS:
+    * Source: https://github.com/SortableJS/Sortable
+    * License: MIT (https://github.com/SortableJS/Sortable/blob/master/LICENSE)
+    * Copyright: (c) 2019-2024 Lebedev Konstantin and SortableJS contributors
 
 ---
 
