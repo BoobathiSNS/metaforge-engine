@@ -635,7 +635,7 @@ if ( ! function_exists( 'metaforge_get_row_layout' ) ) {
 
         $current_row = $metaforge_loop_stack[$i]['rows'][$idx];
         if ( is_array( $current_row ) ) {
-            return $current_row['metaforge_layout'] ?? $current_row['mfe_layout'] ?? $current_row['layout_type'] ?? $current_row['acf_fc_layout'] ?? false;
+            return $current_row['metaforge_layout'] ?? $current_row['layout_type'] ?? $current_row['acf_fc_layout'] ?? false;
         }
 
         return false;

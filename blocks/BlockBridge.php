@@ -126,7 +126,7 @@ class MetaForge_BlockBridge
     {
         $raw_name   = $config['group_name'] ?? 'Field Group';
         $block_slug = sanitize_title($config['block_slug'] ?? $raw_name);
-        $block_name = 'mfe/' . $block_slug; // e.g. mfe/hero-banner
+        $block_name = 'metaforge/' . $block_slug; // e.g. metaforge/hero-banner
 
         $title    = sanitize_text_field($config['block_title'] ?? $raw_name);
         $icon     = sanitize_text_field($config['block_icon'] ?? 'admin-generic');

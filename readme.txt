@@ -26,7 +26,7 @@ Whether you are building complex enterprise content models, repeatable UI compon
 *   **WordPress Flexible Content & Modular Layout Builder**: Empower content editors with a modular section builder. Define reusable row layouts (Hero, Features Grid, Call to Action, Testimonials) while developers retain complete control over semantic HTML markup and template dispatching.
 *   **Modern ACF Alternative with 1-Click Migration**: Seamlessly migrate existing Advanced Custom Fields (ACF) field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. Full template compatibility mode allows existing `get_field()` and `have_rows()` codebases to transition smoothly without site downtime.
 *   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
-*   **Gutenberg Block Bridge**: Transform any field group into a native WordPress block (`mfe/` block registry) with zero React or JavaScript boilerplate. Customize block rendering using standard PHP template overrides (`template-parts/blocks/{slug}.php`).
+*   **Gutenberg Block Bridge**: Transform any field group into a native WordPress block (`metaforge/` block registry) with zero React or JavaScript boilerplate. Customize block rendering using standard PHP template overrides (`template-parts/blocks/{slug}.php`).
 *   **Enterprise Multi-Provider AI Core**: Integrate OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, or OpenRouter to generate field groups, schemas, and realistic mock data from natural language prompts.
 *   **Guaranteed Zero Lock-In**: Built-in template functions (`metaforge_get_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
 
@@ -361,7 +361,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 * New: Added **System Logs & Audit Trail** tab in **MetaForge → Tools** with event type filtering, one-click log copy, and nonce-protected log clearing.
 * New: Added **Switch to MetaForge** non-destructive 1-Click direct database migration tool in **MetaForge → Tools**.
 * New: Added Gutenberg theme block template overrides (`template-parts/blocks/{slug}.php` and `blocks/{slug}.php`) with automatic field variable extraction.
-* New: Integrated high-performance SPL class autoloader for dynamic lazy-loading of all `MFE_*` classes.
+* New: Integrated high-performance SPL class autoloader for dynamic lazy-loading of all `MetaForge_*` classes.
 
 **Security & Performance**
 * Security: Removed standalone unauthenticated scripts from distribution and replaced with authenticated, capability-protected admin views.
@@ -427,7 +427,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 **Developed**
 * New: Enterprise REST API Controller (`MetaForge_RestController`) for field schema inspection and value endpoints.
 * New: Global Options Page Manager (`MetaForge_OptionsPageManager`) backed by the `metaforge_options` post type.
-* New: Gutenberg Block Bridge (`MetaForge_BlockBridge`) converting field groups to native Gutenberg blocks (`mfe/` block registry).
+* New: Gutenberg Block Bridge (`MetaForge_BlockBridge`) converting field groups to native Gutenberg blocks (`metaforge/` block registry).
 * New: AI Chat Panel with Layout Assistant Wizard and Fresh Layout Wizard.
 * New: JSON Import/Export via AI chat interface and admin settings.
 

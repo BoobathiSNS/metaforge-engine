@@ -87,7 +87,7 @@ Designed as a modern drop-in replacement for Advanced Custom Fields:
 
 ### Gutenberg Block Bridge
 
-Transform any field group into a native WordPress block (`mfe/` block namespace) without writing JavaScript or compiling React:
+Transform any field group into a native WordPress block (`metaforge/` block namespace) without writing JavaScript or compiling React:
 * Automatically maps field configurations to block attributes
 * Supports theme template overrides via `template-parts/blocks/{slug}.php` and `blocks/{slug}.php`
 * Full live preview in the Gutenberg block editor
