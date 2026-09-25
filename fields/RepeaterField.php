@@ -134,8 +134,8 @@ class MetaForge_RepeaterField extends MetaForge_Field_Type
             echo '<div class="mfe-table-col-drag" title="Order">#</div>';
             foreach ($sub_fields as $sub_field) {
                 $width = !empty($sub_field['width']) ? intval($sub_field['width']) : 0;
-                $style = $width > 0 ? ' style="width:' . $width . '%;flex:0 0 ' . $width . '%;"' : '';
-                echo '<div class="mfe-table-col"' . $style . '>' . esc_html($sub_field['label'] ?? $sub_field['name']) . '</div>';
+                $col_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;' : '';
+                echo '<div class="mfe-table-col"' . ($col_style ? ' style="' . esc_attr($col_style) . '"' : '') . '>' . esc_html($sub_field['label'] ?? $sub_field['name']) . '</div>';
             }
             echo '<div class="mfe-table-col-actions">';
             echo '<button type="button" class="mfe-action-btn mfe-expand-all" title="Expand All"><span class="dashicons dashicons-arrow-down-alt2"></span></button>';
@@ -155,10 +155,11 @@ class MetaForge_RepeaterField extends MetaForge_Field_Type
         echo '</div>';
 
         $has_rows = !empty($value) || empty($field['allow_empty']);
-        $empty_style = $has_rows ? ' style="display:none;"' : '';
+        $empty_style = $has_rows ? 'display:none;' : '';
         $add_label = !empty($field['label']) ? 'Add ' . $field['label'] : 'Add Row';
-        echo '<div class="mfe-repeater-empty-message"' . $empty_style . '>';
+        echo '<div class="mfe-repeater-empty-message"' . ($empty_style ? ' style="' . esc_attr($empty_style) . '"' : '') . '>';
         echo '<span class="dashicons dashicons-info-outline"></span> ';
+        /* translators: %s: Add row button label */
         echo '<span>' . esc_html(sprintf(__('No rows added yet. Click "+ %s" below to add a row.', 'metaforge-engine'), $add_label)) . '</span>';
         echo '</div>';
 
@@ -193,8 +194,8 @@ class MetaForge_RepeaterField extends MetaForge_Field_Type
         echo '<div class="mfe-repeater-row-fields">';
         foreach ($sub_fields as $sub_field) {
             $width = !empty($sub_field['width']) ? intval($sub_field['width']) : 0;
-            $style = $width > 0 ? ' style="width:' . $width . '%;flex:0 0 ' . $width . '%;"' : '';
-            echo '<div class="mfe-table-cell-field"' . $style . '>';
+            $cell_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;' : '';
+            echo '<div class="mfe-table-cell-field"' . ($cell_style ? ' style="' . esc_attr($cell_style) . '"' : '') . '>';
             MetaForge_FieldManager::render_field($sub_field, $row[$sub_field['name']] ?? '', "{$name_prefix}[{$index}][{$sub_field['name']}]");
             echo '</div>';
         }

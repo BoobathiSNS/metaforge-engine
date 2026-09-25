@@ -1,6 +1,6 @@
 === MetaForge Engine ===
 Contributors: searchnscoresolutions
-Tags: custom fields, field builder, repeater fields, flexible content, acf alternative, nested fields, custom meta fields, dynamic fields, layout builder, post types
+Tags: custom fields, field builder, repeater fields, flexible content, acf alternative
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4

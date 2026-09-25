@@ -226,6 +226,8 @@ class MetaForge_TaxonomyManager {
     private function render_form() {
         $taxs  = get_option('metaforge_taxonomies', []);
         $index = null;
+        $saved = false;
+        $error = $this->form_error;
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
         if (isset($_GET['slug']) && !empty($_GET['slug'])) {
             $search_slug = sanitize_key(wp_unslash($_GET['slug']));

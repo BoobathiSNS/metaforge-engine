@@ -179,6 +179,7 @@ class MetaForge_Loader
 
     public function enqueue_admin_assets($hook)
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL query parameter for admin page asset routing.
         $page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
         $is_builder = (strpos($hook, 'metaforge') !== false) 
             || (strpos($hook, 'metaforge_') !== false) 
@@ -415,17 +416,22 @@ class MetaForge_Loader
             if (isset($_GET['duplicated']) && sanitize_text_field(wp_unslash($_GET['duplicated'])) === 'true'):
             ?>
                 <div class="mfe-notice-success"><p>Field group duplicated.</p></div>
-            <?php endif; ?>
             <?php
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            endif;
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['synced']) && intval(wp_unslash($_GET['synced'])) > 0):
                 $synced_num = intval(wp_unslash($_GET['synced']));
             ?>
-                <div class="mfe-notice-success"><p><?php echo esc_html(sprintf(_n('%d field group synchronized.', '%d field groups synchronized.', $synced_num, 'metaforge-engine'), $synced_num)); ?></p></div>
+                <div class="mfe-notice-success"><p><?php
+                /* translators: %d: Number of field groups synchronized. */
+                echo esc_html(sprintf(_n('%d field group synchronized.', '%d field groups synchronized.', $synced_num, 'metaforge-engine'), $synced_num));
+                ?></p></div>
             <?php endif; ?>
             <?php if (isset($_GET['sync_deleted'])): ?>
                 <div class="mfe-notice-success"><p><?php esc_html_e('JSON sync file deleted.', 'metaforge-engine'); ?></p></div>
-            <?php endif; ?>
+            <?php endif;
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
+            ?>
 
             <?php if ($is_empty): ?>
                 <?php MetaForge_AdminHeader::render_empty_state('field_groups', admin_url('admin.php?page=metaforge&action=add')); ?>

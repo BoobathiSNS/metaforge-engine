@@ -46,9 +46,9 @@ class MetaForge_AdminHeader
                         : (!empty($custom_brand_name) ? esc_attr($custom_brand_name) : ($is_pro ? 'MetaForge Pro' : 'MetaForge Engine'));
                     ?>
                     <!-- Brand Logo -->
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge')); ?>" class="mfe-header-brand" title="<?php echo $brand_display_name; ?>">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge')); ?>" class="mfe-header-brand" title="<?php echo esc_attr($brand_display_name); ?>">
                         <div class="mfe-brand-logo-wrap">
-                            <img src="<?php echo esc_url($header_icon_url); ?>" alt="<?php echo $brand_display_name; ?>" class="mfe-brand-logo-img">
+                            <img src="<?php echo esc_url($header_icon_url); ?>" alt="<?php echo esc_attr($brand_display_name); ?>" class="mfe-brand-logo-img">
                             <?php if ($is_pro && empty($wl_settings['hide_pro_badge'])): ?>
                                 <span class="mfe-brand-pro-pill">PRO</span>
                             <?php endif; ?>

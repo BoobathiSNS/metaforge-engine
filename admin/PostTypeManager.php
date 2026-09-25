@@ -239,6 +239,9 @@ class MetaForge_PostTypeManager
     private function render_form()
     {
         $cpts = get_option('metaforge_post_types', []);
+        $index = null;
+        $saved = false;
+        $error = $this->form_error;
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
         if (isset($_GET['slug']) && !empty($_GET['slug'])) {
             $search_slug = sanitize_key(wp_unslash($_GET['slug']));

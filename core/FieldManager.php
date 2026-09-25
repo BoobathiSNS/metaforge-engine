@@ -156,6 +156,7 @@ class MetaForge_FieldManager {
                             } else {
                                 $current_post_id = absint($context['post_id'] ?? 0);
                                 if ($current_post_id) {
+                                    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only inspection of core WordPress page_template during meta box location rule matching.
                                     $posted_template = !empty($_POST['page_template']) ? sanitize_text_field(wp_unslash($_POST['page_template'])) : '';
                                     $current_template = $posted_template ?: get_page_template_slug($current_post_id);
                                     if (!$current_template) {

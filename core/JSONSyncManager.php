@@ -170,7 +170,7 @@ class MetaForge_JSONSyncManager
         $real_dir = realpath($dir);
         $real_file = realpath($file);
         if ($real_dir && $real_file && strpos($real_file, $real_dir) === 0 && file_exists($real_file)) {
-            $deleted = @unlink($real_file);
+            $deleted = wp_delete_file($real_file);
             if ($deleted) {
                 MetaForge_Loader::clear_cache();
             }
@@ -209,7 +209,7 @@ class MetaForge_JSONSyncManager
                 $real_dir = realpath($dir);
                 $real_old = realpath($old_file);
                 if ($real_dir && $real_old && strpos($real_old, $real_dir) === 0 && file_exists($real_old)) {
-                    @unlink($real_old);
+                    wp_delete_file($real_old);
                 }
             }
 
