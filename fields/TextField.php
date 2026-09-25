@@ -20,7 +20,7 @@ class MetaForge_TextField extends MetaForge_Field_Type {
             if ($allow_embed) {
                 // Embed-code mode: use a textarea so raw HTML/iframes can be stored,
                 // plus a button that opens the code-insert modal.
-                $uid = 'mfe_embed_' . substr(md5($name), 0, 8);
+                $uid = 'metaforge_embed_' . substr(md5($name), 0, 8);
                 echo '<div class="mfe-embed-wrap" data-uid="' . esc_attr($uid) . '">';
                     echo '<textarea name="' . esc_attr($name) . '" id="' . esc_attr($uid) . '" class="mfe-embed-code-textarea" rows="3" placeholder="Paste embed / iframe code here...">' . esc_textarea($value) . '</textarea>';
                     echo '<button type="button" class="button mfe-insert-code-btn" data-target="' . esc_attr($uid) . '"><span class="dashicons dashicons-editor-code"></span> Insert Code</button>';

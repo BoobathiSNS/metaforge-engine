@@ -25,7 +25,7 @@ Whether you are building complex enterprise content models, repeatable UI compon
 *   **WordPress Nested Fields & Multi-Dimensional Hierarchies**: Build complex, multi-level data models (e.g. Schedule > Days > Sessions > Speakers) with unlimited nesting depth, memory-safe iteration, and clean PHP template syntax.
 *   **WordPress Flexible Content & Modular Layout Builder**: Empower content editors with a modular section builder. Define reusable row layouts (Hero, Features Grid, Call to Action, Testimonials) while developers retain complete control over semantic HTML markup and template dispatching.
 *   **Modern ACF Alternative with 1-Click Migration**: Seamlessly migrate existing Advanced Custom Fields (ACF) field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. Full template compatibility mode allows existing `get_field()` and `have_rows()` codebases to transition smoothly without site downtime.
-*   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`mfe_post_order`, `mfe_term_order`).
+*   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
 *   **Gutenberg Block Bridge**: Transform any field group into a native WordPress block (`mfe/` block registry) with zero React or JavaScript boilerplate. Customize block rendering using standard PHP template overrides (`template-parts/blocks/{slug}.php`).
 *   **Enterprise Multi-Provider AI Core**: Integrate OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, or OpenRouter to generate field groups, schemas, and realistic mock data from natural language prompts.
 *   **Guaranteed Zero Lock-In**: Built-in template functions (`metaforge_get_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
@@ -110,7 +110,7 @@ if (metaforge_have_rows('conference_days')) : ?>
 // Modular flexible layout builder dispatcher
 if (metaforge_have_rows('page_sections')) :
     while (metaforge_have_rows('page_sections')) : metaforge_the_row();
-        $layout = mfe_get_row_layout();
+        $layout = metaforge_get_row_layout();
         // Dispatches to template-parts/blocks/{layout}.php
         get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
     endwhile;
@@ -191,8 +191,8 @@ add_action('init', function () {
 
 *   **Custom Post Type Manager**: Register and configure custom post types with custom slugs, REST API exposure, dashicons, menu positioning, and hierarchical attributes.
 *   **Custom Taxonomy Manager**: Register hierarchical (category-like) and flat (tag-like) custom taxonomies mapped to any registered post type.
-*   **Visual Drag-and-Drop Reordering**: High-performance batch ordering engine for custom post types and taxonomy terms with query sorting hooks (`mfe_post_order`, `mfe_term_order`).
-*   **Global Options Pages**: Register custom options pages for site-wide settings (header, footer, social links, API credentials) backed by the `mfe_options_store` post type.
+*   **Visual Drag-and-Drop Reordering**: High-performance batch ordering engine for custom post types and taxonomy terms with query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
+*   **Global Options Pages**: Register custom options pages for site-wide settings (header, footer, social links, API credentials) backed by the `metaforge_options` post type.
 *   **Role & Capability Manager**: Configure custom WordPress user roles and fine-grained capability assignments (`manage_metaforge`).
 *   **JSON Sync & Version Control**: Automatically export field group schemas to `.json` files within your theme or plugin for Git version control and team synchronization.
 *   **WP-CLI Integration**: Execute `wp metaforge sync` in continuous integration and automated deployment scripts.
@@ -300,13 +300,13 @@ All field data is stored unencrypted in standard WordPress database tables (`wp_
 Traditional WordPress custom field plugins often execute one database query per subfield per row, creating severe performance degradation (hundreds of SQL queries per page). MetaForge Engine bundles repeater rows and multidimensional nested fields into optimized JSON structures while indexing searchable keys, resolving entire repeater trees in a single database read with memory-safe loops.
 
 = How does the Flexible Content field builder work? =
-MetaForge Engine's Flexible Content field allows content creators to stack customizable layouts (e.g. Hero Banner, Two Columns, Quote, Feature Grid) in any order. In theme templates, developers use `metaforge_have_rows('page_sections')` and `mfe_get_row_layout()` to dynamically include semantic template parts via `get_template_part('template-parts/blocks/' . $layout)`.
+MetaForge Engine's Flexible Content field allows content creators to stack customizable layouts (e.g. Hero Banner, Two Columns, Quote, Feature Grid) in any order. In theme templates, developers use `metaforge_have_rows('page_sections')` and `metaforge_get_row_layout()` to dynamically include semantic template parts via `get_template_part('template-parts/blocks/' . $layout)`.
 
 = Can I register field groups locally in PHP instead of the database? =
 Yes! MetaForge Engine includes full support for programmatic field group registration via `metaforge_add_local_field_group()`. You can define field groups in your theme's `functions.php` or a custom functionality plugin, making them completely version-controlled without database dependencies.
 
 = How does the 1-click migration from Advanced Custom Fields (ACF) work? =
-Under MetaForge → Tools → Switch to MetaForge, the plugin automatically detects existing `acf-field-group` and `acf-field` posts in your database and converts their configuration schemas into native MetaForge format. Your existing template code can either use MetaForge's template compatibility mode or be migrated to `mfe_*` functions at your own pace.
+Under MetaForge → Tools → Switch to MetaForge, the plugin automatically detects existing `acf-field-group` and `acf-field` posts in your database and converts their configuration schemas into native MetaForge format. Your existing template code can either use MetaForge's template compatibility mode or be migrated to `metaforge_*` functions at your own pace.
 
 = Can I use custom fields on Taxonomies, User Profiles, and Options Pages? =
 Yes. MetaForge Engine includes full location rule targeting for Custom Post Types, Pages, Posts, Categories, Tags, Custom Taxonomies, User Profile screens, and custom Global Options Pages registered via the Options Page Manager.
@@ -318,7 +318,7 @@ No. MetaForge Engine enforces a strict Zero Lock-In architecture. All public hel
 MetaForge Engine includes multi-provider support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under MetaForge → AI Settings, or define `MetaForge_AI_API_KEY` in `wp-config.php`.
 
 = Is user data tracked or sent remotely? =
-No. MetaForge Engine does not track site users, collect telemetry, or transmit any background phone-home data. All AI conversational memory is stored strictly within your local WordPress database (`wp_mfe_ai_memory`).
+No. MetaForge Engine does not track site users, collect telemetry, or transmit any background phone-home data. All AI conversational memory is stored strictly within your local WordPress database (`wp_metaforge_ai_memory`).
 
 == Screenshots ==
 
@@ -426,7 +426,7 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 
 **Developed**
 * New: Enterprise REST API Controller (`MetaForge_RestController`) for field schema inspection and value endpoints.
-* New: Global Options Page Manager (`MetaForge_OptionsPageManager`) backed by the `mfe_options_store` post type.
+* New: Global Options Page Manager (`MetaForge_OptionsPageManager`) backed by the `metaforge_options` post type.
 * New: Gutenberg Block Bridge (`MetaForge_BlockBridge`) converting field groups to native Gutenberg blocks (`mfe/` block registry).
 * New: AI Chat Panel with Layout Assistant Wizard and Fresh Layout Wizard.
 * New: JSON Import/Export via AI chat interface and admin settings.

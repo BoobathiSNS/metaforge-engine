@@ -13,7 +13,7 @@ class MetaForge_WysiwygField extends MetaForge_Field_Type {
     public function render($field, $value = '', $name = null) {
         $name        = $name ?: "metaforge[{$field['name']}]";
         $allow_embed = !empty($field['allow_embed']);
-        $editor_id = 'mfe_editor_' . substr(md5($name . microtime()), 0, 10);
+        $editor_id = 'metaforge_editor_' . substr(md5($name . microtime()), 0, 10);
     
         echo '<div class="mfe-field mfe-wysiwyg-field" data-allow-embed="' . ($allow_embed ? '1' : '0') . '">';
             echo '<label>' . esc_html($field['label']) . '</label>';

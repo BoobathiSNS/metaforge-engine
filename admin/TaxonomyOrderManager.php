@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 if (!class_exists('MetaForge_TaxonomyOrderManager')) {
 class MetaForge_TaxonomyOrderManager
 {
-    const META_KEY    = 'mfe_term_order';
+    const META_KEY    = 'metaforge_term_order';
     const SETTINGS_KEY = 'metaforge_taxonomy_order_settings';
 
     public function __construct()
@@ -22,7 +22,7 @@ class MetaForge_TaxonomyOrderManager
     public function admin_menu()
     {
         // Hidden from sidebar menu, accessible via top header nav
-        add_submenu_page(null, 'Taxonomy Order', 'Taxonomy Order', 'manage_metaforge', 'mfe_term_order', [$this, 'settings_page']);
+        add_submenu_page(null, 'Taxonomy Order', 'Taxonomy Order', 'manage_metaforge', 'metaforge_term_order', [$this, 'settings_page']);
 
         $settings     = get_option(self::SETTINGS_KEY, []);
         $enabled_taxs = $settings['enabled_taxonomies'] ?? [];
@@ -47,7 +47,7 @@ class MetaForge_TaxonomyOrderManager
                 'Reorder ' . $label,
                 'Reorder ' . $label,
                 'manage_categories',
-                'mfe_term_reorder_' . $tax_slug,
+                'metaforge_term_reorder_' . $tax_slug,
                 function () use ($tax_slug, $tax_obj) { $this->reorder_page($tax_slug, $tax_obj); }
             );
         }
@@ -57,7 +57,7 @@ class MetaForge_TaxonomyOrderManager
 
     public function enqueue_scripts($hook)
     {
-        if (strpos($hook, 'mfe_term_reorder_') === false) return;
+        if (strpos($hook, 'metaforge_term_reorder_') === false) return;
 
         wp_enqueue_script('metaforge-sortable-js'); // registered by MetaForge_Loader
         $js_ver = METAFORGE_VERSION;
@@ -74,7 +74,7 @@ class MetaForge_TaxonomyOrderManager
 
     public function save_settings()
     {
-        if (isset($_POST['mfe_save_term_order_settings'])) {
+        if (isset($_POST['metaforge_save_term_order_settings'])) {
             check_admin_referer('metaforge_term_order_settings_action', 'metaforge_term_order_settings_nonce');
             if (!current_user_can('manage_metaforge')) {
                 wp_die('Insufficient permissions.');
@@ -86,7 +86,7 @@ class MetaForge_TaxonomyOrderManager
             update_option(self::SETTINGS_KEY, ['enabled_taxonomies' => $enabled]);
             flush_rewrite_rules();
 
-            wp_safe_redirect(admin_url('admin.php?page=mfe_term_order&settings-updated=true'));
+            wp_safe_redirect(admin_url('admin.php?page=metaforge_term_order&settings-updated=true'));
             exit;
         }
     }
@@ -101,9 +101,9 @@ class MetaForge_TaxonomyOrderManager
         $enabled_taxs = $settings['enabled_taxonomies'] ?? [];
 
         $builtin  = get_taxonomies(['public' => true, '_builtin' => true], 'objects');
-        $mfe_taxs = get_option('metaforge_taxonomies', []);
+        $metaforge_taxs = get_option('metaforge_taxonomies', []);
         $all_taxs = $builtin;
-        foreach ($mfe_taxs as $tax) {
+        foreach ($metaforge_taxs as $tax) {
             $slug = $tax['slug'] ?? '';
             if ($slug && ($obj = get_taxonomy($slug))) $all_taxs[$slug] = $obj;
         }
@@ -116,7 +116,7 @@ class MetaForge_TaxonomyOrderManager
                     <div class="mfe-top-bar-left"><h1>Taxonomy Order Settings</h1></div>
                     <div class="mfe-top-bar-right">
                         <a href="?page=metaforge" class="mfe-btn-secondary">← Back</a>
-                        <button type="submit" name="mfe_save_term_order_settings" class="mfe-btn-primary">
+                        <button type="submit" name="metaforge_save_term_order_settings" class="mfe-btn-primary">
                             <span class="dashicons dashicons-saved"></span> Save Settings
                         </button>
                     </div>
@@ -155,7 +155,7 @@ class MetaForge_TaxonomyOrderManager
                                         $tax_obj = get_taxonomy($slug);
                                         if (!$tax_obj) continue;
                                     ?>
-                                    <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=' . $slug . '&page=mfe_term_reorder_' . $slug)); ?>" class="mfe-btn-secondary">
+                                    <a href="<?php echo esc_url(admin_url('edit-tags.php?taxonomy=' . $slug . '&page=metaforge_term_reorder_' . $slug)); ?>" class="mfe-btn-secondary">
                                         <span class="dashicons dashicons-move"></span>
                                         Reorder <?php echo esc_html($tax_obj->labels->name ?? $slug); ?>
                                     </a>

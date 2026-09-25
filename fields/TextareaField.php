@@ -14,7 +14,7 @@ class MetaForge_TextareaField extends MetaForge_Field_Type {
         $name        = $name ?: "metaforge[{$field['name']}]";
         $allow_embed = !empty($field['allow_embed']);
         $rows        = !empty($field['rows']) ? intval($field['rows']) : 4;
-        $uid         = 'mfe_embed_' . substr(md5($name), 0, 8);
+        $uid         = 'metaforge_embed_' . substr(md5($name), 0, 8);
     
         echo '<div class="mfe-field">';
             echo '<label>' . esc_html($field['label']) . '</label>';

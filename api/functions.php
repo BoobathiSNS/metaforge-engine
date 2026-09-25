@@ -615,6 +615,33 @@ if ( ! function_exists( 'metaforge_reset_rows' ) ) {
     }
 }
 
+if ( ! function_exists( 'metaforge_get_row_layout' ) ) {
+    /**
+     * Return the layout name of the current Flexible Content row.
+     *
+     * @return string|false The layout name or false if not in a flexible loop.
+     */
+    function metaforge_get_row_layout() {
+        global $metaforge_loop_stack;
+        if ( empty( $metaforge_loop_stack ) ) {
+            return false;
+        }
+
+        $i = count( $metaforge_loop_stack ) - 1;
+        $idx = $metaforge_loop_stack[$i]['index'] ?? -1;
+        if ( $idx < 0 || ! isset( $metaforge_loop_stack[$i]['rows'][$idx] ) ) {
+            return false;
+        }
+
+        $current_row = $metaforge_loop_stack[$i]['rows'][$idx];
+        if ( is_array( $current_row ) ) {
+            return $current_row['metaforge_layout'] ?? $current_row['mfe_layout'] ?? $current_row['layout_type'] ?? $current_row['acf_fc_layout'] ?? false;
+        }
+
+        return false;
+    }
+}
+
 // ┌─────────────────────────────────────────────────────────────────────────┐
 // │  FRONT-END SHORTCODE: [metaforge_field name="field_name" post_id="123"]       │
 // └─────────────────────────────────────────────────────────────────────────┘

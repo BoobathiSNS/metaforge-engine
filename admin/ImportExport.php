@@ -14,12 +14,12 @@ class MetaForge_ImportExport
 
     public function admin_menu()
     {
-        add_submenu_page('metaforge', 'Tools', 'Tools', 'manage_metaforge', 'mfe_tools', [$this, 'admin_page']);
+        add_submenu_page('metaforge', 'Tools', 'Tools', 'manage_metaforge', 'metaforge_tools', [$this, 'admin_page']);
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────
 
-    /** Return all published mfe_field_group posts as [ post_id => [post, config] ] */
+    /** Return all published metaforge_group posts as [ post_id => [post, config] ] */
     private function get_all_groups()
     {
         $posts = get_posts([
@@ -59,26 +59,26 @@ class MetaForge_ImportExport
 
     public function process_export()
     {
-        if (!isset($_GET['mfe_action']) || $_GET['mfe_action'] !== 'export') return;
+        if (!isset($_GET['metaforge_action']) || $_GET['metaforge_action'] !== 'export') return;
         if (!isset($_GET['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['nonce'])), 'metaforge_export_nonce')) wp_die('Invalid nonce');
         if (!current_user_can('manage_metaforge')) wp_die('Insufficient permissions.');
 
         // ── Multi-select export via parameters ──
-        $ids_raw = isset($_GET['mfe_ids']) ? sanitize_text_field(wp_unslash($_GET['mfe_ids'])) : '';
+        $ids_raw = isset($_GET['metaforge_ids']) ? sanitize_text_field(wp_unslash($_GET['metaforge_ids'])) : '';
         $ids = array_filter(array_map('intval', explode(',', $ids_raw)));
 
-        $pts_raw = isset($_GET['mfe_pts']) ? sanitize_text_field(wp_unslash($_GET['mfe_pts'])) : '';
+        $pts_raw = isset($_GET['metaforge_pts']) ? sanitize_text_field(wp_unslash($_GET['metaforge_pts'])) : '';
         $pt_slugs = array_filter(array_map('sanitize_key', explode(',', $pts_raw)));
 
-        $taxs_raw = isset($_GET['mfe_taxs']) ? sanitize_text_field(wp_unslash($_GET['mfe_taxs'])) : '';
+        $taxs_raw = isset($_GET['metaforge_taxs']) ? sanitize_text_field(wp_unslash($_GET['metaforge_taxs'])) : '';
         $tax_slugs = array_filter(array_map('sanitize_key', explode(',', $taxs_raw)));
 
-        $opts_raw = isset($_GET['mfe_opts']) ? sanitize_text_field(wp_unslash($_GET['mfe_opts'])) : '';
+        $opts_raw = isset($_GET['metaforge_opts']) ? sanitize_text_field(wp_unslash($_GET['metaforge_opts'])) : '';
         $opt_slugs = array_filter(array_map('sanitize_key', explode(',', $opts_raw)));
 
         if (!empty($ids) || !empty($pt_slugs) || !empty($tax_slugs) || !empty($opt_slugs)) {
             $export_data = [
-                'mfe_version' => METAFORGE_VERSION,
+                'metaforge_version' => METAFORGE_VERSION,
                 'exported_at' => gmdate('Y-m-d\TH:i:s\Z'),
                 'export_type' => 'selective',
             ];
@@ -146,7 +146,7 @@ class MetaForge_ImportExport
         }
 
         $this->send_download([
-            'mfe_version'       => METAFORGE_VERSION,
+            'metaforge_version'       => METAFORGE_VERSION,
             'exported_at'       => gmdate('Y-m-d\TH:i:s\Z'),
             'export_type'       => 'full',
             'metaforge_field_groups'  => $groups,
@@ -171,17 +171,17 @@ class MetaForge_ImportExport
 
     public function process_import()
     {
-        if (!isset($_POST['mfe_action']) || $_POST['mfe_action'] !== 'import') return;
+        if (!isset($_POST['metaforge_action']) || $_POST['metaforge_action'] !== 'import') return;
         if (!isset($_POST['metaforge_import_nonce_field']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['metaforge_import_nonce_field'])), 'metaforge_import_nonce')) wp_die('Invalid nonce');
         if (!current_user_can('manage_metaforge')) wp_die('Insufficient permissions.');
 
         $json = '';
-        if (!empty($_FILES['mfe_import_file']['tmp_name'])) {
+        if (!empty($_FILES['metaforge_import_file']['tmp_name'])) {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- File structure validated via finfo mime check below.
-            $f = $_FILES['mfe_import_file'];
-            if ($f['error'] !== UPLOAD_ERR_OK) { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=upload_error')); exit; }
-            if ($f['size'] > 2097152) { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=too_large')); exit; }
-            if (strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'json') { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=bad_file_type')); exit; }
+            $f = $_FILES['metaforge_import_file'];
+            if ($f['error'] !== UPLOAD_ERR_OK) { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=upload_error')); exit; }
+            if ($f['size'] > 2097152) { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=too_large')); exit; }
+            if (strtolower(pathinfo($f['name'], PATHINFO_EXTENSION)) !== 'json') { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=bad_file_type')); exit; }
 
             // S-4: Verify the actual MIME type server-side (extension alone is trivially spoofed).
             $detected_mime = '';
@@ -194,20 +194,20 @@ class MetaForge_ImportExport
             }
             $allowed_mimes = ['application/json', 'text/plain', 'text/json', 'application/octet-stream'];
             if ($detected_mime && !in_array($detected_mime, $allowed_mimes, true)) {
-                wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=bad_file_type')); exit;
+                wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=bad_file_type')); exit;
             }
 
             $json = file_get_contents($f['tmp_name']);
         } else {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and schema validated below.
-            $json = wp_unslash($_POST['mfe_import_json'] ?? '');
-            if (strlen($json) > 500000) { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=too_large')); exit; }
+            $json = wp_unslash($_POST['metaforge_import_json'] ?? '');
+            if (strlen($json) > 500000) { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=too_large')); exit; }
         }
 
-        if (empty(trim($json))) { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=empty')); exit; }
+        if (empty(trim($json))) { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=empty')); exit; }
 
         $data = json_decode($json, true, 64);
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=invalid_json')); exit; }
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=invalid_json')); exit; }
 
         // Check if data is an ACF export format and convert to MFE schema
         if (!isset($data['metaforge_field_groups']) && (isset($data['key']) || (isset($data[0]) && is_array($data[0]) && isset($data[0]['key'])))) {
@@ -215,11 +215,11 @@ class MetaForge_ImportExport
         }
 
         $data = array_intersect_key($data, array_flip(['metaforge_field_groups', 'metaforge_post_types', 'metaforge_taxonomies', 'metaforge_options_pages']));
-        if (empty($data)) { wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=no_valid_data')); exit; }
+        if (empty($data)) { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=no_valid_data')); exit; }
 
         $data = map_deep($data, 'sanitize_textarea_field');
 
-        $strategy = sanitize_text_field(wp_unslash($_POST['mfe_import_strategy'] ?? 'merge'));
+        $strategy = sanitize_text_field(wp_unslash($_POST['metaforge_import_strategy'] ?? 'merge'));
 
         if (isset($data['metaforge_field_groups']) && is_array($data['metaforge_field_groups'])) {
             if ($strategy === 'replace') {
@@ -330,13 +330,13 @@ class MetaForge_ImportExport
             'options'    => count($data['metaforge_options_pages'] ?? []),
         ]);
         flush_rewrite_rules();
-        wp_safe_redirect(admin_url('admin.php?page=mfe_tools&mfe_import=success'));
+        wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=success'));
         exit;
     }
 
     public function process_clear_logs()
     {
-        if (!isset($_POST['mfe_action']) || $_POST['mfe_action'] !== 'clear_logs') return;
+        if (!isset($_POST['metaforge_action']) || $_POST['metaforge_action'] !== 'clear_logs') return;
         if (!isset($_POST['metaforge_clear_logs_nonce_field']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['metaforge_clear_logs_nonce_field'])), 'metaforge_clear_logs_nonce')) {
             wp_die('Security check failed.');
         }
@@ -345,13 +345,13 @@ class MetaForge_ImportExport
         }
 
         MetaForge_Logger::clear_logs();
-        wp_safe_redirect(admin_url('admin.php?page=mfe_tools&tab=logs&mfe_logs_cleared=1'));
+        wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&tab=logs&metaforge_logs_cleared=1'));
         exit;
     }
 
     public function process_direct_migration()
     {
-        if (!isset($_POST['mfe_action']) || $_POST['mfe_action'] !== 'direct_acf_migrate') return;
+        if (!isset($_POST['metaforge_action']) || $_POST['metaforge_action'] !== 'direct_acf_migrate') return;
         if (!isset($_POST['metaforge_migrate_nonce_field']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['metaforge_migrate_nonce_field'])), 'metaforge_migrate_acf_nonce')) {
             wp_die('Security check failed.');
         }
@@ -412,7 +412,7 @@ class MetaForge_ImportExport
         MetaForge_Loader::clear_cache();
         MetaForge_Logger::log('acf_migration_completed', ['migrated_count' => $migrated_count]);
 
-        wp_safe_redirect(admin_url('admin.php?page=mfe_tools&tab=migrate&mfe_migrated=' . $migrated_count));
+        wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&tab=migrate&metaforge_migrated=' . $migrated_count));
         exit;
     }
 
@@ -427,10 +427,10 @@ class MetaForge_ImportExport
         $all_taxs    = $this->get_all_taxonomies();
         $all_opts    = $this->get_all_options_pages();
 
-        $full_url    = wp_nonce_url(admin_url('admin.php?page=mfe_tools&mfe_action=export'), 'metaforge_export_nonce', 'nonce');
-        $base_export = wp_nonce_url(admin_url('admin.php?page=mfe_tools&mfe_action=export'), 'metaforge_export_nonce', 'nonce');
+        $full_url    = wp_nonce_url(admin_url('admin.php?page=metaforge_tools&metaforge_action=export'), 'metaforge_export_nonce', 'nonce');
+        $base_export = wp_nonce_url(admin_url('admin.php?page=metaforge_tools&metaforge_action=export'), 'metaforge_export_nonce', 'nonce');
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameter.
-        $status      = isset($_GET['mfe_import']) ? sanitize_key(wp_unslash($_GET['mfe_import'])) : '';
+        $status      = isset($_GET['metaforge_import']) ? sanitize_key(wp_unslash($_GET['metaforge_import'])) : '';
         ?>
         <div class="wrap mfe-wrap">
             <?php MetaForge_AdminHeader::render_top_bar('tools'); ?>
@@ -438,13 +438,13 @@ class MetaForge_ImportExport
 
             <!-- TAB NAVIGATION -->
             <nav class="nav-tab-wrapper mfe-tools-nav">
-                <a href="?page=mfe_tools&tab=import_export" class="nav-tab <?php echo $active_tab === 'import_export' ? 'nav-tab-active' : ''; ?>">
+                <a href="?page=metaforge_tools&tab=import_export" class="nav-tab <?php echo $active_tab === 'import_export' ? 'nav-tab-active' : ''; ?>">
                     <span class="dashicons dashicons-database"></span> Import &amp; Export
                 </a>
-                <a href="?page=mfe_tools&tab=migrate" class="nav-tab <?php echo $active_tab === 'migrate' ? 'nav-tab-active' : ''; ?>">
+                <a href="?page=metaforge_tools&tab=migrate" class="nav-tab <?php echo $active_tab === 'migrate' ? 'nav-tab-active' : ''; ?>">
                     <span class="dashicons dashicons-randomize"></span> Switch to MetaForge
                 </a>
-                <a href="?page=mfe_tools&tab=logs" class="nav-tab <?php echo $active_tab === 'logs' ? 'nav-tab-active' : ''; ?>">
+                <a href="?page=metaforge_tools&tab=logs" class="nav-tab <?php echo $active_tab === 'logs' ? 'nav-tab-active' : ''; ?>">
                     <span class="dashicons dashicons-visibility"></span> System Logs &amp; Audit
                 </a>
             </nav>
@@ -677,7 +677,7 @@ class MetaForge_ImportExport
                     <div class="mfe-card-body mfe-card-body-padded">
                         <form method="post" enctype="multipart/form-data">
                             <?php wp_nonce_field('metaforge_import_nonce', 'metaforge_import_nonce_field'); ?>
-                            <input type="hidden" name="mfe_action" value="import">
+                            <input type="hidden" name="metaforge_action" value="import">
 
                             <div class="mfe-mb-20">
                                 <label class="mfe-import-label">
@@ -686,15 +686,15 @@ class MetaForge_ImportExport
                                 <div class="mfe-import-dropzone-inner" id="mfe-drop-zone">
                                     <span class="dashicons dashicons-upload"></span>
                                     <p>Drag &amp; drop or</p>
-                                    <input type="file" name="mfe_import_file" id="mfe_import_file" accept=".json" class="mfe-import-file-input">
-                                    <label for="mfe_import_file" class="mfe-btn-secondary mfe-import-choose-btn">Choose File</label>
+                                    <input type="file" name="metaforge_import_file" id="metaforge_import_file" accept=".json" class="mfe-import-file-input">
+                                    <label for="metaforge_import_file" class="mfe-btn-secondary mfe-import-choose-btn">Choose File</label>
                                     <p id="mfe-file-name" class="mfe-import-filename-preview"></p>
                                 </div>
                             </div>
 
                             <details class="mfe-import-details">
                                 <summary class="mfe-import-summary">Or paste JSON directly</summary>
-                                <textarea name="mfe_import_json" rows="7"
+                                <textarea name="metaforge_import_json" rows="7"
                                     class="mfe-json-textarea"
                                     placeholder='{"metaforge_field_groups":[]}'></textarea>
                             </details>
@@ -702,11 +702,11 @@ class MetaForge_ImportExport
                             <div class="mfe-import-strategy-box">
                                 <p class="mfe-import-strategy-title">Import Strategy</p>
                                 <label class="mfe-import-radio-row">
-                                    <input type="radio" name="mfe_import_strategy" value="merge" checked>
+                                    <input type="radio" name="metaforge_import_strategy" value="merge" checked>
                                     <span><strong>Merge</strong><span class="mfe-import-radio-sub">Append new, keep existing.</span></span>
                                 </label>
                                 <label class="mfe-import-radio-row">
-                                    <input type="radio" name="mfe_import_strategy" value="replace">
+                                    <input type="radio" name="metaforge_import_strategy" value="replace">
                                     <span><strong class="mfe-import-danger-text">Replace</strong><span class="mfe-import-radio-sub">Delete existing, then import. Cannot be undone.</span></span>
                                 </label>
                             </div>
@@ -742,7 +742,7 @@ class MetaForge_ImportExport
         <div class="mfe-tools-content-wrap">
             <?php
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query flag.
-            if (isset($_GET['mfe_logs_cleared'])):
+            if (isset($_GET['metaforge_logs_cleared'])):
             ?>
                 <div class="mfe-notice-success"><p><strong>Success:</strong> System audit logs cleared successfully.</p></div>
             <?php endif; ?>
@@ -755,7 +755,7 @@ class MetaForge_ImportExport
                 </div>
                 <div class="mfe-card-header-actions">
                     <form method="get" class="mfe-header-form">
-                        <input type="hidden" name="page" value="mfe_tools">
+                        <input type="hidden" name="page" value="metaforge_tools">
                         <input type="hidden" name="tab" value="logs">
                         <select name="event_filter" onchange="this.form.submit();" class="mfe-log-select">
                             <option value="" <?php selected($filter, ''); ?>>-- All Events --</option>
@@ -770,7 +770,7 @@ class MetaForge_ImportExport
                     </button>
                     <form method="post" class="mfe-header-form" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Clear Audit Logs', 'Are you sure you want to clear all audit logs?', 'Clear Logs', function() { f.submit(); }); } else if (confirm('Are you sure you want to clear all audit logs?')) { f.submit(); }">
                         <?php wp_nonce_field('metaforge_clear_logs_nonce', 'metaforge_clear_logs_nonce_field'); ?>
-                        <input type="hidden" name="mfe_action" value="clear_logs">
+                        <input type="hidden" name="metaforge_action" value="clear_logs">
                         <button type="submit" class="mfe-btn-secondary mfe-btn-danger-sm">
                             <span class="dashicons dashicons-trash"></span> Clear Logs
                         </button>
@@ -827,7 +827,7 @@ class MetaForge_ImportExport
     private function render_migrate_tab()
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query flag.
-        $migrated_status = isset($_GET['mfe_migrated']) ? intval(wp_unslash($_GET['mfe_migrated'])) : null;
+        $migrated_status = isset($_GET['metaforge_migrated']) ? intval(wp_unslash($_GET['metaforge_migrated'])) : null;
 
         $acf_posts = get_posts([
             'post_type'      => 'acf-field-group',
@@ -877,7 +877,7 @@ class MetaForge_ImportExport
                             </ul>
                             <form method="post" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Convert ACF Field Groups', 'Convert all detected ACF field groups to native MetaForge field groups?', 'Convert Now', function() { f.submit(); }); } else if (confirm('Convert all detected ACF field groups to native MetaForge field groups?')) { f.submit(); }">
                                 <?php wp_nonce_field('metaforge_migrate_acf_nonce', 'metaforge_migrate_nonce_field'); ?>
-                                <input type="hidden" name="mfe_action" value="direct_acf_migrate">
+                                <input type="hidden" name="metaforge_action" value="direct_acf_migrate">
                                 <button type="submit" class="mfe-btn-primary mfe-btn-migrate">
                                     <span class="dashicons dashicons-randomize"></span> Convert to MetaForge Field Groups Now
                                 </button>
@@ -900,7 +900,7 @@ class MetaForge_ImportExport
             $raw_data = [$raw_data];
         }
 
-        $mfe_groups = [];
+        $metaforge_groups = [];
         foreach ($raw_data as $acf_group) {
             if (!is_array($acf_group) || empty($acf_group['title'])) continue;
 
@@ -915,16 +915,16 @@ class MetaForge_ImportExport
             $location_rules = [];
             if (!empty($acf_group['location']) && is_array($acf_group['location'])) {
                 foreach ($acf_group['location'] as $rule_group) {
-                    $mfe_rule_group = [];
+                    $metaforge_rule_group = [];
                     foreach ($rule_group as $rule) {
                         $param = $rule['param'] ?? 'post_type';
-                        $mfe_rule_group[] = [
+                        $metaforge_rule_group[] = [
                             'param'    => $param,
                             'operator' => $rule['operator'] ?? '==',
                             'value'    => $rule['value'] ?? '',
                         ];
                     }
-                    $location_rules[] = $mfe_rule_group;
+                    $location_rules[] = $metaforge_rule_group;
                 }
             }
 
@@ -942,7 +942,7 @@ class MetaForge_ImportExport
                 }
             }
 
-            $mfe_groups[] = [
+            $metaforge_groups[] = [
                 'group_name'     => $group_name,
                 'group_key'      => $group_key,
                 'post_type'      => $primary_pt,
@@ -951,7 +951,7 @@ class MetaForge_ImportExport
             ];
         }
 
-        return ['metaforge_field_groups' => $mfe_groups];
+        return ['metaforge_field_groups' => $metaforge_groups];
     }
 
     private static function convert_acf_fields_to_mfe(array $acf_fields) {
@@ -981,17 +981,17 @@ class MetaForge_ImportExport
             'accordion'          => 'accordion',
         ];
 
-        $mfe_fields = [];
+        $metaforge_fields = [];
         foreach ($acf_fields as $f) {
             if (!is_array($f)) continue;
 
             $acf_type = $f['type'] ?? 'text';
-            $mfe_type = $type_map[$acf_type] ?? 'text';
+            $metaforge_type = $type_map[$acf_type] ?? 'text';
 
             $field = [
                 'label'       => $f['label'] ?? ($f['name'] ?? 'Field'),
                 'name'        => $f['name'] ?? sanitize_title($f['label'] ?? 'field'),
-                'type'        => $mfe_type,
+                'type'        => $metaforge_type,
                 'required'    => !empty($f['required']) ? 1 : 0,
                 'placeholder' => $f['placeholder'] ?? '',
                 'instructions'=> $f['instructions'] ?? '',
@@ -1011,9 +1011,9 @@ class MetaForge_ImportExport
                 $field['options'] = $options_array;
             }
 
-            $mfe_fields[] = $field;
+            $metaforge_fields[] = $field;
         }
 
-        return $mfe_fields;
+        return $metaforge_fields;
     }
 }

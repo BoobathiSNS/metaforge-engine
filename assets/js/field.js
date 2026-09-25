@@ -85,7 +85,7 @@ jQuery(document).ready(function ($) {
     mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
 
     // Support dynamically injected notices
-    $(document).on('mfe_notices_updated', function () {
+    $(document).on('metaforge_notices_updated', function () {
         mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
     });
 
@@ -586,7 +586,7 @@ jQuery(document).ready(function ($) {
         reindexRows(repeater);
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [newRow]);
-        setTimeout(function () { if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions(); }, 60);
+        setTimeout(function () { if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions(); }, 60);
     });
 
     $(document).on('click', '.mfe-remove-row', function () {
@@ -605,7 +605,7 @@ jQuery(document).ready(function ($) {
         if (getDirectRows(repeater).length === 0) {
             repeater.find('.mfe-repeater-empty-message').slideDown(150);
         }
-        setTimeout(function () { if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions(); }, 60);
+        setTimeout(function () { if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions(); }, 60);
     });
 
     /**
@@ -623,7 +623,7 @@ jQuery(document).ready(function ($) {
                 },
                 onEnd: function (evt) {
                     reindexRows(stripper);
-                    if (typeof window.mfe_evaluate_conditions === 'function') window.mfe_evaluate_conditions();
+                    if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions();
                     var $repeater = $(evt.from).closest('.mfe-repeater');
                     mfeInitAllWysiwyg($repeater);
                 }
@@ -654,7 +654,7 @@ jQuery(document).ready(function ($) {
     // --- LOCAL STORAGE STATE HELPERS ---
     function getMfeStorageKey() {
         var pid = $('#post_ID').length ? $('#post_ID').val() : (new URLSearchParams(window.location.search).get('post') || 'global');
-        return 'mfe_collapsed_' + pid;
+        return 'metaforge_collapsed_' + pid;
     }
     function setMfeCollapsedState(row, isCollapsed) {
         try {
@@ -874,7 +874,7 @@ jQuery(document).ready(function ($) {
         return $(wrapper).find('select,textarea,input[type="text"],input[type="number"],input[type="email"],input[type="url"],input[type="password"]').first().val() || '';
     }
 
-    window.mfe_evaluate_conditions = function (animate) {
+    window.metaforge_evaluate_conditions = function (animate) {
         animate = (animate === undefined) ? true : animate;
         $('.mfe-condition-watcher[data-conditions]').each(function () {
             var watcher = $(this), condStr = watcher.attr('data-conditions');
@@ -930,8 +930,8 @@ jQuery(document).ready(function ($) {
     };
 
     if ($('.mfe-condition-watcher').length) {
-        window.mfe_evaluate_conditions(false);
-        $(document).on('change keyup', '.mfe-condition-watcher input,.mfe-condition-watcher select,.mfe-condition-watcher textarea', function () { window.mfe_evaluate_conditions(true); });
+        window.metaforge_evaluate_conditions(false);
+        $(document).on('change keyup', '.mfe-condition-watcher input,.mfe-condition-watcher select,.mfe-condition-watcher textarea', function () { window.metaforge_evaluate_conditions(true); });
     }
 
     // --- DYNAMIC TAXONOMY ENGINE -------------------------------------------
@@ -1289,7 +1289,7 @@ jQuery(document).ready(function ($) {
 
         var id = $ta.attr('id');
         if (!id) {
-            id = 'mfe_editor_' + Math.random().toString(36).substr(2, 9);
+            id = 'metaforge_editor_' + Math.random().toString(36).substr(2, 9);
             $ta.attr('id', id);
         }
 
@@ -1343,7 +1343,7 @@ jQuery(document).ready(function ($) {
             var $ta = $(this);
             $ta.removeClass('mfe-editor-initialized');
 
-            var newId = 'mfe_editor_' + Math.random().toString(36).substr(2, 9);
+            var newId = 'metaforge_editor_' + Math.random().toString(36).substr(2, 9);
             $ta.attr('id', newId);
 
             var wrapper = $ta.closest('.mfe-wysiwyg-field');
@@ -1580,7 +1580,7 @@ jQuery(document).ready(function ($) {
     }
 
     function serializeMfeOptionInputs($form) {
-        return serializeInputsWithPrefix($form, 'mfe_option');
+        return serializeInputsWithPrefix($form, 'metaforge_option');
     }
 
     var mfeSaveTimeout;
@@ -1593,7 +1593,7 @@ jQuery(document).ready(function ($) {
                 var serialized = serializeMfeInputs($form);
                 $jsonField.val(JSON.stringify(serialized));
             }
-            // Update mfe_option
+            // Update metaforge_option
             var $optsJsonField = $form.find('.mfe-opts-json-field');
             if ($optsJsonField.length) {
                 var serializedOpts = serializeMfeOptionInputs($form);
@@ -1606,14 +1606,14 @@ jQuery(document).ready(function ($) {
         $('form').each(function () {
             var $form = $(this);
             var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["]').length;
-            var hasMfeOption = $form.find('input[name^="mfe_option["], select[name^="mfe_option["], textarea[name^="mfe_option["]').length;
+            var hasMetaForgeOption = $form.find('input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]').length;
 
-            if (hasMfe || hasMfeOption) {
+            if (hasMfe || hasMetaForgeOption) {
                 if (hasMfe && !$form.find('.mfe-post-json-field').length) {
                     $form.prepend('<input type="hidden" name="metaforge_post_json" class="mfe-post-json-field" value="" />');
                 }
-                if (hasMfeOption && !$form.find('.mfe-opts-json-field').length) {
-                    $form.prepend('<input type="hidden" name="mfe_opts_json" class="mfe-opts-json-field" value="" />');
+                if (hasMetaForgeOption && !$form.find('.mfe-opts-json-field').length) {
+                    $form.prepend('<input type="hidden" name="metaforge_opts_json" class="mfe-opts-json-field" value="" />');
                 }
                 updateMfePostJson($form);
             }
@@ -1624,7 +1624,7 @@ jQuery(document).ready(function ($) {
     setTimeout(initMfePostJson, 200);
 
     // Watch for row changes and row added
-    $(document).on('change input', 'input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe_option["], select[name^="mfe_option["], textarea[name^="mfe_option["]', function () {
+    $(document).on('change input', 'input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]', function () {
         var $form = $(this).closest('form');
         if ($form.length) {
             updateMfePostJson($form);
@@ -1635,14 +1635,14 @@ jQuery(document).ready(function ($) {
         $('form').each(function () {
             var $form = $(this);
             var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["]').length;
-            var hasMfeOption = $form.find('input[name^="mfe_option["], select[name^="mfe_option["], textarea[name^="mfe_option["]').length;
+            var hasMetaForgeOption = $form.find('input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]').length;
 
-            if (hasMfe || hasMfeOption) {
+            if (hasMfe || hasMetaForgeOption) {
                 if (hasMfe && !$form.find('.mfe-post-json-field').length) {
                     $form.prepend('<input type="hidden" name="metaforge_post_json" class="mfe-post-json-field" value="" />');
                 }
-                if (hasMfeOption && !$form.find('.mfe-opts-json-field').length) {
-                    $form.prepend('<input type="hidden" name="mfe_opts_json" class="mfe-opts-json-field" value="" />');
+                if (hasMetaForgeOption && !$form.find('.mfe-opts-json-field').length) {
+                    $form.prepend('<input type="hidden" name="metaforge_opts_json" class="mfe-opts-json-field" value="" />');
                 }
                 updateMfePostJson($form);
             }
@@ -1797,7 +1797,7 @@ jQuery(document).ready(function ($) {
                 '<a href="#" class="mfe-fc-remove-row" style="color:#ef4444; text-decoration:none; display:inline-flex; align-items:center;" title="Remove"><span class="dashicons dashicons-trash" style="font-size:16px; width:16px; height:16px;"></span></a>' +
                 '</div>' +
                 '<div class="mfe-fc-row-body" style="padding:12px;">' +
-                '<input type="hidden" name="' + inputPrefix + '[mfe_layout]" value="' + layoutSlug + '">' +
+                '<input type="hidden" name="' + inputPrefix + '[metaforge_layout]" value="' + layoutSlug + '">' +
                 '</div>' +
                 '</div>';
         }

@@ -52,7 +52,7 @@ class MetaForge_FlexibleContentField extends MetaForge_Field_Type
             foreach ($rows as $index => $row_data) {
                 if (!is_array($row_data))
                     continue;
-                $layout_slug = $row_data['mfe_layout'] ?? ($row_data['layout_type'] ?? '');
+                $layout_slug = $row_data['metaforge_layout'] ?? ($row_data['layout_type'] ?? '');
                 $layout_def = $layout_map[$layout_slug] ?? null;
                 $this->render_flexible_row($field, $layout_def, $layout_slug, $row_data, $name . '[' . $index . ']', $index);
             }
@@ -115,7 +115,7 @@ class MetaForge_FlexibleContentField extends MetaForge_Field_Type
         echo '</div>';
 
         echo '<div class="mfe-fc-row-body">';
-        echo '<input type="hidden" name="' . esc_attr($row_name_prefix) . '[mfe_layout]" value="' . esc_attr($layout_slug) . '">';
+        echo '<input type="hidden" name="' . esc_attr($row_name_prefix) . '[metaforge_layout]" value="' . esc_attr($layout_slug) . '">';
 
         if (!empty($sub_fields)) {
             foreach ($sub_fields as $sf) {
@@ -156,16 +156,16 @@ class MetaForge_FlexibleContentField extends MetaForge_Field_Type
         foreach ($value as $row) {
             if (!is_array($row))
                 continue;
-            $layout_slug = $row['mfe_layout'] ?? ($row['layout_type'] ?? 'default');
+            $layout_slug = $row['metaforge_layout'] ?? ($row['layout_type'] ?? 'default');
             $sub_map = $layout_sub_maps[$layout_slug] ?? [];
 
             $formatted_row = [
                 'acf_fc_layout' => $layout_slug,
-                'mfe_layout' => $layout_slug,
+                'metaforge_layout' => $layout_slug,
             ];
 
             foreach ($row as $k => $v) {
-                if ($k === 'mfe_layout' || $k === 'acf_fc_layout')
+                if ($k === 'metaforge_layout' || $k === 'acf_fc_layout')
                     continue;
                 $formatted_row[$k] = isset($sub_map[$k]) ? metaforge_format_value($v, $sub_map[$k]) : $v;
             }

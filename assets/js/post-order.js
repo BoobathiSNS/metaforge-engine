@@ -42,7 +42,7 @@
                     if (response.success) {
                         $btn.text('Saved!').addClass('mfe-btn-success');
                         $('<div class="mfe-notice-success"><p>Order saved successfully!</p></div>').appendTo('.mfe-wrap');
-                        $(document).trigger('mfe_notices_updated');
+                        $(document).trigger('metaforge_notices_updated');
                         setTimeout(function () {
                             $btn.prop('disabled', false).removeClass('loading mfe-btn-success').html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                         }, 2000);

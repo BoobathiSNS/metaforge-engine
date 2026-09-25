@@ -79,7 +79,7 @@ class MetaForge_BlockBridge
     }
 
     /**
-     * Iterate all mfe_field_group CPTs and register blocks for
+     * Iterate all metaforge_group CPTs and register blocks for
      * any that have `register_as_block = 1` in their config.
      */
     public function register_blocks()

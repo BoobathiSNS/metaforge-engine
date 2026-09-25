@@ -98,7 +98,7 @@ class MetaForge_LayoutAssistant {
         }
 
         // Rate limiting: prevent request spam (3-second lock per user)
-        $rate_key = 'mfe_rate_' . get_current_user_id();
+        $rate_key = 'metaforge_rate_' . get_current_user_id();
         if (get_transient($rate_key)) {
             wp_send_json_error(['message' => 'Too many requests. Please wait a moment before trying again.']);
         }
@@ -139,7 +139,7 @@ class MetaForge_LayoutAssistant {
         }
 
         if (empty($fields) || !is_array($fields)) {
-            wp_send_json_error(['message' => 'Could not find a "fields" array in the JSON. Please paste the full mfe_field_groups export.']);
+            wp_send_json_error(['message' => 'Could not find a "fields" array in the JSON. Please paste the full metaforge_groups export.']);
         }
 
         global $metaforge_loader;
@@ -170,7 +170,7 @@ class MetaForge_LayoutAssistant {
         }
 
         // Rate limiting: prevent API credit abuse (5-second lock per user for AI generation)
-        $rate_key = 'mfe_ai_rate_' . get_current_user_id();
+        $rate_key = 'metaforge_ai_rate_' . get_current_user_id();
         if (get_transient($rate_key)) {
             wp_send_json_error(['message' => 'Please wait a few seconds before generating again.']);
         }

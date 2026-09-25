@@ -70,7 +70,7 @@ class MetaForge_TaxonomyManager {
             'Add Taxonomy',
             'Add Taxonomy',
             'manage_metaforge',
-            'mfe_taxonomies_add',
+            'metaforge_taxonomies_add',
             '__return_null'
         );
     }
@@ -138,11 +138,11 @@ class MetaForge_TaxonomyManager {
             <?php
             $search_html = ob_get_clean();
 
-            MetaForge_AdminHeader::render_sub_header('Taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add'), $search_html);
+            MetaForge_AdminHeader::render_sub_header('Taxonomies', admin_url('admin.php?page=metaforge_taxonomies&action=add'), $search_html);
             ?>
 
             <?php if ($is_empty): ?>
-                <?php MetaForge_AdminHeader::render_empty_state('taxonomies', admin_url('admin.php?page=mfe_taxonomies&action=add')); ?>
+                <?php MetaForge_AdminHeader::render_empty_state('taxonomies', admin_url('admin.php?page=metaforge_taxonomies&action=add')); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
                     <input type="hidden" name="page" value="metaforge_taxonomies">
@@ -160,7 +160,7 @@ class MetaForge_TaxonomyManager {
     public function handle_submission() {
         if (!isset($_GET['page']) || $_GET['page'] !== 'metaforge_taxonomies') return;
 
-        if (isset($_POST['mfe_save_tax'])) {
+        if (isset($_POST['metaforge_save_tax'])) {
             check_admin_referer('metaforge_save_tax_action', 'metaforge_save_tax_nonce');
 
             if (!current_user_can('manage_metaforge')) {
@@ -217,7 +217,7 @@ class MetaForge_TaxonomyManager {
                 // Flush caches so field groups using taxonomy fields pick up changes immediately
                 delete_transient('metaforge_all_field_groups_cache');
                 flush_rewrite_rules();
-                wp_safe_redirect(admin_url('admin.php?page=mfe_taxonomies&action=edit&slug=' . urlencode($new_tax['slug']) . '&saved=true'));
+                wp_safe_redirect(admin_url('admin.php?page=metaforge_taxonomies&action=edit&slug=' . urlencode($new_tax['slug']) . '&saved=true'));
                 exit;
             }
         }
@@ -247,7 +247,7 @@ class MetaForge_TaxonomyManager {
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified prior to setting form_error if submitted.
-        if ($error && isset($_POST['mfe_save_tax'])) {
+        if ($error && isset($_POST['metaforge_save_tax'])) {
             $plural            = sanitize_text_field(wp_unslash($_POST['plural_label'] ?? ''));
             $singular          = sanitize_text_field(wp_unslash($_POST['singular_label'] ?? ''));
             $slug              = sanitize_key(wp_unslash($_POST['slug'] ?? ''));
@@ -292,8 +292,8 @@ class MetaForge_TaxonomyManager {
                         <?php endif; ?>
                     </div>
                     <div class="mfe-top-bar-right">
-                        <a href="?page=mfe_taxonomies" class="mfe-btn-secondary">← Back</a>
-                        <button type="submit" name="mfe_save_tax" class="mfe-btn-primary">
+                        <a href="?page=metaforge_taxonomies" class="mfe-btn-secondary">← Back</a>
+                        <button type="submit" name="metaforge_save_tax" class="mfe-btn-primary">
                             <span class="dashicons dashicons-saved"></span> Save Taxonomy
                         </button>
                     </div>
@@ -467,7 +467,7 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
             return false;
         }
 
-        // 1. Remove from mfe_taxonomies option
+        // 1. Remove from metaforge_taxonomies option
         $taxs = get_option('metaforge_taxonomies', []);
         $found = false;
         foreach ($taxs as $index => $tax) {
@@ -487,7 +487,7 @@ In post_types, select relevant values from: " . implode(', ', $pt_list);
             unregister_taxonomy($slug);
         }
 
-        // 3. Remove taxonomy from mfe_taxonomy_order_settings
+        // 3. Remove taxonomy from metaforge_taxonomy_order_settings
         $order_settings = get_option('metaforge_taxonomy_order_settings', []);
         if (isset($order_settings['enabled_taxonomies']) && is_array($order_settings['enabled_taxonomies'])) {
             if (in_array($slug, $order_settings['enabled_taxonomies'], true)) {

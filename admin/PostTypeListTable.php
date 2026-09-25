@@ -14,7 +14,7 @@ class MetaForge_PostTypeListTable extends WP_List_Table {
         return [
             'all' => sprintf(
                 '<a href="%s" class="current">%s <span class="count">(%d)</span></a>',
-                admin_url('admin.php?page=mfe_post_types'),
+                admin_url('admin.php?page=metaforge_post_types'),
                 __('All', 'metaforge-engine'),
                 $count
             )
@@ -75,7 +75,7 @@ class MetaForge_PostTypeListTable extends WP_List_Table {
 
     public function column_title($item) {
         $slug = esc_attr($item['slug'] ?? '');
-        $edit_url = '?page=mfe_post_types&action=edit&slug=' . urlencode($slug);
+        $edit_url = '?page=metaforge_post_types&action=edit&slug=' . urlencode($slug);
         $icon = isset($item['menu_icon']) ? esc_attr($item['menu_icon']) : 'dashicons-admin-post';
         
         $actions = [

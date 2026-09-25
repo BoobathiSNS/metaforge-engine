@@ -23,7 +23,7 @@ class MetaForge_PostOrderManager
 
     public function enqueue_scripts($hook)
     {
-        if (strpos($hook, 'mfe_reorder_') === false) {
+        if (strpos($hook, 'metaforge_reorder_') === false) {
             return;
         }
 
@@ -43,7 +43,7 @@ class MetaForge_PostOrderManager
             'Post Order',
             'Post Order',
             'manage_metaforge',
-            'mfe_post_order',
+            'metaforge_post_order',
             [$this, 'settings_page']
         );
 
@@ -61,7 +61,7 @@ class MetaForge_PostOrderManager
                     'Re-order ' . $pt_obj->labels->name,
                     'Re-order',
                     'edit_posts', // Standard WP capability for editing posts
-                    'mfe_reorder_' . $post_type,
+                    'metaforge_reorder_' . $post_type,
                     function() use ($post_type, $pt_obj) {
                         $this->reorder_page($post_type, $pt_obj);
                     }
@@ -72,7 +72,7 @@ class MetaForge_PostOrderManager
 
     public function register_settings()
     {
-        register_setting('mfe_post_order_group', $this->settings_key, [$this, 'sanitize_settings']);
+        register_setting('metaforge_post_order_group', $this->settings_key, [$this, 'sanitize_settings']);
     }
 
     public function sanitize_settings($input)
@@ -108,7 +108,7 @@ class MetaForge_PostOrderManager
             <?php MetaForge_AdminHeader::render_top_bar('post_order'); ?>
             <form action="options.php" method="post">
                 <?php 
-                settings_fields('mfe_post_order_group');
+                settings_fields('metaforge_post_order_group');
                 wp_nonce_field('metaforge_post_order_nonce', 'metaforge_post_order_nonce_field');
                 ?>
 
@@ -145,7 +145,7 @@ class MetaForge_PostOrderManager
                                     <div class="mfe-order-grid">
                                         <?php foreach ($post_types as $pt): ?>
                                             <label class="mfe-order-check-label">
-                                                <input type="checkbox" name="mfe_post_order_settings[enabled_post_types][]" 
+                                                <input type="checkbox" name="metaforge_post_order_settings[enabled_post_types][]" 
                                                     value="<?php echo esc_attr($pt->name); ?>" 
                                                     class="mfe-order-check-input"
                                                     <?php checked(in_array($pt->name, $settings['enabled_post_types'])); ?> />
@@ -164,13 +164,13 @@ class MetaForge_PostOrderManager
                                 </div>
                                 <div class="mfe-setting-input">
                                     <label class="mfe-order-check-label mfe-mb-10">
-                                        <input type="checkbox" name="mfe_post_order_settings[auto_apply]" value="1" 
+                                        <input type="checkbox" name="metaforge_post_order_settings[auto_apply]" value="1" 
                                             class="mfe-order-check-input"
                                             <?php checked($settings['auto_apply'], '1'); ?> />
                                         <span>Auto Apply to Frontend Queries</span>
                                     </label>
                                     <label class="mfe-order-check-label">
-                                        <input type="checkbox" name="mfe_post_order_settings[admin_auto_apply]" value="1" 
+                                        <input type="checkbox" name="metaforge_post_order_settings[admin_auto_apply]" value="1" 
                                             class="mfe-order-check-input"
                                             <?php checked($settings['admin_auto_apply'], '1'); ?> />
                                         <span>Auto Apply to WordPress Admin Lists</span>
@@ -291,7 +291,7 @@ class MetaForge_PostOrderManager
     public function apply_custom_order($query)
     {
         // Don't modify if suppressed or if orderby is already set manually in a specific way
-        if ($query->get('mfe_suppress_sort')) return;
+        if ($query->get('metaforge_suppress_sort')) return;
 
         $settings = get_option($this->settings_key, []);
         if (empty($settings['enabled_post_types'])) return;

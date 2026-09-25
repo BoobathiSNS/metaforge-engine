@@ -14,7 +14,7 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
         return [
             'all' => sprintf(
                 '<a href="%s" class="current">%s <span class="count">(%d)</span></a>',
-                admin_url('admin.php?page=mfe_options_pages'),
+                admin_url('admin.php?page=metaforge_options_pages'),
                 __('All', 'metaforge-engine'),
                 $count
             )
@@ -80,9 +80,9 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
     }
 
     public function column_title($item) {
-        $view_url = admin_url('admin.php?page=mfe_opts_' . $item['slug']);
-        $edit_url = admin_url('admin.php?page=mfe_options_pages&action=edit&index=' . $item['index']);
-        $delete_url = wp_nonce_url(admin_url('admin.php?page=mfe_options_pages&action=delete&index=' . $item['index']), 'metaforge_delete_opts_page');
+        $view_url = admin_url('admin.php?page=metaforge_opts_' . $item['slug']);
+        $edit_url = admin_url('admin.php?page=metaforge_options_pages&action=edit&index=' . $item['index']);
+        $delete_url = wp_nonce_url(admin_url('admin.php?page=metaforge_options_pages&action=delete&index=' . $item['index']), 'metaforge_delete_opts_page');
         
         $actions = [
             'view'   => '<a href="' . esc_url($view_url) . '">View</a>',
@@ -99,7 +99,7 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
     }
     
     public function column_slug($item) {
-        return '<code class="mfe-code-muted">mfe_opts_' . esc_html($item['slug'] ?? '') . '</code>';
+        return '<code class="mfe-code-muted">metaforge_opts_' . esc_html($item['slug'] ?? '') . '</code>';
     }
 
     public function column_parent($item) {
@@ -119,7 +119,7 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
         
         $label = $labels[$parent] ?? $parent;
         
-        if (strpos($parent, 'mfe_opts_') === 0) {
+        if (strpos($parent, 'metaforge_opts_') === 0) {
             $parent_slug = substr($parent, 9);
             $pages = get_option('metaforge_options_pages', []);
             foreach ($pages as $p) {

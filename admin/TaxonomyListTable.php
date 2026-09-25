@@ -14,7 +14,7 @@ class MetaForge_TaxonomyListTable extends WP_List_Table {
         return [
             'all' => sprintf(
                 '<a href="%s" class="current">%s <span class="count">(%d)</span></a>',
-                admin_url('admin.php?page=mfe_taxonomies'),
+                admin_url('admin.php?page=metaforge_taxonomies'),
                 __('All', 'metaforge-engine'),
                 $count
             )
@@ -76,7 +76,7 @@ class MetaForge_TaxonomyListTable extends WP_List_Table {
 
     public function column_title($item) {
         $slug = esc_attr($item['slug'] ?? '');
-        $edit_url = '?page=mfe_taxonomies&action=edit&slug=' . urlencode($slug);
+        $edit_url = '?page=metaforge_taxonomies&action=edit&slug=' . urlencode($slug);
         
         $actions = [
             'edit'   => '<a href="' . $edit_url . '">Edit</a>',

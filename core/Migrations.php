@@ -77,7 +77,7 @@ class MetaForge_Migrations {
     private function migrate_0_3_0_ai_memory() {
         global $wpdb;
 
-        $table_name = $wpdb->prefix . 'mfe_ai_memory';
+        $table_name = $wpdb->prefix . 'metaforge_ai_memory';
         $charset_collate = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE $table_name (

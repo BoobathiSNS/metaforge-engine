@@ -121,7 +121,7 @@ class MetaForge_AISettings
 
     public function register_settings()
     {
-        register_setting('mfe_ai_settings_group', 'metaforge_ai_settings', [$this, 'sanitize_settings']);
+        register_setting('metaforge_ai_settings_group', 'metaforge_ai_settings', [$this, 'sanitize_settings']);
     }
 
     public function sanitize_settings($input)
@@ -151,7 +151,7 @@ class MetaForge_AISettings
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query flag.
         if (isset($_GET['settings-updated']) && sanitize_text_field(wp_unslash($_GET['settings-updated']))) {
-            add_settings_error('mfe_ai_messages', 'mfe_ai_message', 'Settings Saved Successfully', 'updated');
+            add_settings_error('metaforge_ai_messages', 'metaforge_ai_message', 'Settings Saved Successfully', 'updated');
         }
 
         $options = get_option('metaforge_ai_settings', [
@@ -171,7 +171,7 @@ class MetaForge_AISettings
             ?>
 
             <?php
-            $errors = get_settings_errors('mfe_ai_messages');
+            $errors = get_settings_errors('metaforge_ai_messages');
             foreach ($errors as $error) {
                 $class = ($error['type'] === 'error') ? 'mfe-notice-error' : 'mfe-notice-success';
                 echo '<div class="' . esc_attr($class) . '"><p>' . esc_html($error['message']) . '</p></div>';
@@ -183,7 +183,7 @@ class MetaForge_AISettings
 
             <div class="mfe-builder-wrap">
                 <form action="options.php" method="post">
-                    <?php settings_fields('mfe_ai_settings_group'); ?>
+                    <?php settings_fields('metaforge_ai_settings_group'); ?>
 
                     <!-- AI API Key Configuration Card -->
                     <div class="mfe-card mfe-mb-20">
@@ -252,7 +252,7 @@ class MetaForge_AISettings
 
                                         <div class="mfe-ai-key-container">
                                             <div class="mfe-ai-key-input-wrap">
-                                                <input type="password" name="mfe_ai_settings[api_key]" id="mfe-ai-api-key"
+                                                <input type="password" name="metaforge_ai_settings[api_key]" id="mfe-ai-api-key"
                                                     value="<?php echo ($options['model'] === 'auto_wp_ai') ? '' : esc_attr($display_api_key); ?>"
                                                     class="regular-text mfe-ai-key-input <?php echo $has_key ? 'is-configured' : ''; ?>"
                                                     <?php echo ($options['model'] === 'auto_wp_ai') ? 'disabled="disabled" style="background:#f1f5f9; cursor:not-allowed;"' : ($has_key ? 'readonly="readonly"' : ''); ?>
@@ -312,7 +312,7 @@ class MetaForge_AISettings
                                 <tr valign="top">
                                     <th scope="row">AI Model Selection</th>
                                     <td>
-                                        <select name="mfe_ai_settings[model]" class="mfe-ai-model-select"
+                                        <select name="metaforge_ai_settings[model]" class="mfe-ai-model-select"
                                             id="mfe-ai-model-select">
                                             <?php if (function_exists('wp_ai_client_prompt')): ?>
                                                 <optgroup label="— WordPress Core AI Client (WordPress 7.0+)">
@@ -380,7 +380,7 @@ class MetaForge_AISettings
                                     <th scope="row">Smart Layout Detection</th>
                                     <td>
                                         <label>
-                                            <input type="checkbox" name="mfe_ai_settings[detect_layout]" value="1" <?php checked($options['detect_layout'], '1'); ?> />
+                                            <input type="checkbox" name="metaforge_ai_settings[detect_layout]" value="1" <?php checked($options['detect_layout'], '1'); ?> />
                                             Enable AI-suggested UI layouts based on field types
                                         </label>
                                     </td>
@@ -389,7 +389,7 @@ class MetaForge_AISettings
                                     <th scope="row">Schema Generation</th>
                                     <td>
                                         <label>
-                                            <input type="checkbox" name="mfe_ai_settings[generate_schema]" value="1" <?php checked($options['generate_schema'], '1'); ?> />
+                                            <input type="checkbox" name="metaforge_ai_settings[generate_schema]" value="1" <?php checked($options['generate_schema'], '1'); ?> />
                                             Automatically generate structured schema (JSON-LD) for SEO
                                         </label>
                                     </td>
@@ -398,7 +398,7 @@ class MetaForge_AISettings
                                     <th scope="row">Fallback AI Generation</th>
                                     <td>
                                         <label>
-                                            <input type="checkbox" name="mfe_ai_settings[fallback_ai]" value="1" <?php checked($options['fallback_ai'], '1'); ?> />
+                                            <input type="checkbox" name="metaforge_ai_settings[fallback_ai]" value="1" <?php checked($options['fallback_ai'], '1'); ?> />
                                             Allow AI to generate placeholder content when fields are left blank
                                         </label>
                                     </td>

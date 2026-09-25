@@ -68,14 +68,14 @@ class MetaForge_AdminHeader
                         </a>
 
                         <!-- Post Types -->
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_post_types')); ?>"
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_post_types')); ?>"
                            class="mfe-main-nav-item <?php echo $active_tab === 'post_types' ? 'is-active' : ''; ?>">
                             <span class="dashicons dashicons-admin-post"></span>
                             <span class="mfe-main-nav-text">Post Types</span>
                         </a>
 
                         <!-- Taxonomies -->
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_taxonomies')); ?>"
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_taxonomies')); ?>"
                            class="mfe-main-nav-item <?php echo $active_tab === 'taxonomies' ? 'is-active' : ''; ?>">
                             <span class="dashicons dashicons-tag"></span>
                             <span class="mfe-main-nav-text">Taxonomies</span>
@@ -89,26 +89,26 @@ class MetaForge_AdminHeader
                                 <span class="dashicons dashicons-arrow-down-alt2 mfe-dropdown-arrow"></span>
                             </button>
                             <div class="mfe-dropdown-menu">
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_options_pages')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'options_pages' ? 'is-active' : ''; ?>">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_options_pages')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'options_pages' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-admin-generic"></span> Options Pages
                                 </a>
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_post_order')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'post_order' ? 'is-active' : ''; ?>">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_post_order')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'post_order' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-sort"></span> Post Order
                                 </a>
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_term_order')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'taxonomy_order' ? 'is-active' : ''; ?>">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_term_order')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'taxonomy_order' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-randomize"></span> Taxonomy Order
                                 </a>
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_tools')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'tools' ? 'is-active' : ''; ?>">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_tools')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'tools' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-database-export"></span> Tools &amp; Sync
                                 </a>
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=mfe_ai_settings')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'ai_settings' ? 'is-active' : ''; ?>">
+                                <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_ai_settings')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'ai_settings' ? 'is-active' : ''; ?>">
                                     <span class="dashicons dashicons-admin-settings"></span> AI Settings
                                 </a>
                                 <?php if ($is_pro): ?>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=mfe-white-label')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'white_label' ? 'is-active' : ''; ?>">
+                                    <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_white_label')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'white_label' ? 'is-active' : ''; ?>">
                                         <span class="dashicons dashicons-art"></span> White Label
                                     </a>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=mfe-pro-license')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'license' ? 'is-active' : ''; ?>">
+                                    <a href="<?php echo esc_url(admin_url('admin.php?page=metaforge_pro_license')); ?>" class="mfe-dropdown-link <?php echo $active_tab === 'license' ? 'is-active' : ''; ?>">
                                         <span class="dashicons dashicons-admin-network"></span> License
                                     </a>
                                 <?php endif; ?>

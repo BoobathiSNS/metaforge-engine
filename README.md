@@ -46,7 +46,7 @@ MetaForge Engine provides an intuitive drag-and-drop visual builder to construct
 * **Custom Post Types & Core Posts/Pages**
 * **Categories, Tags & Custom Taxonomy Terms** (`wp_termmeta`)
 * **User Profile & Account Screens** (`wp_usermeta`)
-* **Global Options Pages** (`mfe_options_store`)
+* **Global Options Pages** (`metaforge_options`)
 
 All field settings support custom default values, placeholder text, character limits, prepends/appends, and granular location rules.
 
@@ -83,7 +83,7 @@ Designed as a modern drop-in replacement for Advanced Custom Fields:
 
 * Dynamic relational post type selectors with AJAX term filtering
 * Live term and user selectors with capability filtering
-* Visual Drag-and-Drop Reordering Engine for custom post types and taxonomy terms (`mfe_post_order`, `mfe_term_order`)
+* Visual Drag-and-Drop Reordering Engine for custom post types and taxonomy terms (`metaforge_post_order`, `metaforge_term_order`)
 
 ### Gutenberg Block Bridge
 
@@ -97,7 +97,7 @@ Transform any field group into a native WordPress block (`mfe/` block namespace)
 Generate field groups, data schemas, and realistic mock fallback data using your provider of choice:
 * **Supported LLMs**: OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, and OpenRouter
 * **Local Security**: API keys are securely encrypted with AES-256-CBC using WordPress `AUTH_KEY` or loaded directly via `MetaForge_AI_API_KEY` in `wp-config.php`
-* **Zero Telemetry**: All conversational history is stored exclusively in your local database (`wp_mfe_ai_memory`)
+* **Zero Telemetry**: All conversational history is stored exclusively in your local database (`wp_metaforge_ai_memory`)
 
 ---
 
@@ -193,7 +193,7 @@ if (metaforge_have_rows('event_days')) : ?>
 // Flexible content modular layout builder
 if (metaforge_have_rows('page_builder')) :
     while (metaforge_have_rows('page_builder')) : metaforge_the_row();
-        $layout = mfe_get_row_layout();
+        $layout = metaforge_get_row_layout();
         // Dispatches to template-parts/blocks/{layout_slug}.php
         get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
     endwhile;

@@ -30,7 +30,7 @@ class MetaForge_RoleManager
             'Role Manager',
             'Role Manager',
             'manage_metaforge',
-            'mfe_role_manager',
+            'metaforge_role_manager',
             [$this, 'render_admin_page']
         );
     }
@@ -523,7 +523,7 @@ class MetaForge_RoleManager
      */
     public function handle_save()
     {
-        if (!isset($_POST['mfe_save_role_restrictions'])) {
+        if (!isset($_POST['metaforge_save_role_restrictions'])) {
             return;
         }
 
@@ -551,7 +551,7 @@ class MetaForge_RoleManager
 
         update_option('metaforge_role_restrictions', $restrictions);
 
-        wp_safe_redirect(admin_url('admin.php?page=mfe_role_manager&role=' . $role . '&saved=1'));
+        wp_safe_redirect(admin_url('admin.php?page=metaforge_role_manager&role=' . $role . '&saved=1'));
         exit;
     }
 
@@ -561,7 +561,7 @@ class MetaForge_RoleManager
     public function handle_role_actions()
     {
         // 1. Create Role
-        if (isset($_POST['mfe_create_role'])) {
+        if (isset($_POST['metaforge_create_role'])) {
             check_admin_referer('metaforge_create_role_action', 'metaforge_create_role_nonce');
 
             if (!current_user_can('manage_metaforge')) {
@@ -573,19 +573,19 @@ class MetaForge_RoleManager
 
             if ($role_name && $role_slug) {
                 if (get_role($role_slug)) {
-                    wp_safe_redirect(admin_url('admin.php?page=mfe_role_manager&error=role_exists'));
+                    wp_safe_redirect(admin_url('admin.php?page=metaforge_role_manager&error=role_exists'));
                     exit;
                 }
 
                 // Create role with basic 'read' capability
                 add_role($role_slug, $role_name, ['read' => true]);
-                wp_safe_redirect(admin_url('admin.php?page=mfe_role_manager&role=' . $role_slug . '&role_created=1'));
+                wp_safe_redirect(admin_url('admin.php?page=metaforge_role_manager&role=' . $role_slug . '&role_created=1'));
                 exit;
             }
         }
 
         // 2. Delete Role
-        if (isset($_POST['mfe_delete_role'])) {
+        if (isset($_POST['metaforge_delete_role'])) {
             check_admin_referer('metaforge_delete_role_action', 'metaforge_delete_role_nonce');
 
             if (!current_user_can('manage_metaforge')) {
@@ -606,7 +606,7 @@ class MetaForge_RoleManager
                 update_option('metaforge_role_restrictions', $restrictions);
             }
 
-            wp_safe_redirect(admin_url('admin.php?page=mfe_role_manager&role_deleted=1'));
+            wp_safe_redirect(admin_url('admin.php?page=metaforge_role_manager&role_deleted=1'));
             exit;
         }
     }
@@ -691,7 +691,7 @@ class MetaForge_RoleManager
                                     $is_restricted = !empty($restrictions[$role_key]['enabled']);
                                     ?>
                                     <li class="mfe-role-item <?php echo $is_active ? 'active' : ''; ?>">
-                                        <a href="?page=mfe_role_manager&role=<?php echo esc_attr($role_key); ?>">
+                                        <a href="?page=metaforge_role_manager&role=<?php echo esc_attr($role_key); ?>">
                                             <span class="dashicons dashicons-groups"></span>
                                             <span><?php echo esc_html($role_data['name']); ?></span>
                                             <?php if ($is_restricted): ?>
@@ -725,7 +725,7 @@ class MetaForge_RoleManager
                                 <input type="text" name="new_role_slug" id="mfe-new-role-slug" placeholder="e.g. sales_agent"
                                     required>
 
-                                <button type="submit" name="mfe_create_role" class="mfe-btn-primary mfe-btn-full-width">
+                                <button type="submit" name="metaforge_create_role" class="mfe-btn-primary mfe-btn-full-width">
                                     <span class="dashicons dashicons-plus-alt"></span> Add Role
                                 </button>
                             </form>
@@ -752,7 +752,7 @@ class MetaForge_RoleManager
                                                 <span class="dashicons dashicons-trash"></span> Delete Role
                                             </button>
                                         <?php endif; ?>
-                                        <button type="submit" name="mfe_save_role_restrictions" class="mfe-btn-primary mfe-btn-pad-md">
+                                        <button type="submit" name="metaforge_save_role_restrictions" class="mfe-btn-primary mfe-btn-pad-md">
                                             <span class="dashicons dashicons-saved"></span> Save Restrictions
                                         </button>
                                     </div>
@@ -827,7 +827,7 @@ class MetaForge_RoleManager
                         <form method="post" action="" id="mfe-delete-role-form" class="mfe-hidden">
                             <?php wp_nonce_field('metaforge_delete_role_action', 'metaforge_delete_role_nonce'); ?>
                             <input type="hidden" name="role_to_delete" value="<?php echo esc_attr($selected_role); ?>">
-                            <input type="hidden" name="mfe_delete_role" value="1">
+                            <input type="hidden" name="metaforge_delete_role" value="1">
                         </form>
                     <?php endif; ?>
                 </div>

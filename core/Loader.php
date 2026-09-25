@@ -181,35 +181,35 @@ class MetaForge_Loader
     {
         $page = isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
         $is_builder = (strpos($hook, 'metaforge') !== false) 
-            || (strpos($hook, 'mfe_') !== false) 
+            || (strpos($hook, 'metaforge_') !== false) 
             || (strpos($hook, 'mfe-') !== false)
             || (strpos($page, 'metaforge') !== false)
             || (strpos($page, 'mfe') !== false)
             || in_array($hook, [
                 'toplevel_page_metaforge',
-                'metaforge_page_mfe_post_types',
-                'metaforge_page_mfe_taxonomies',
-                'metaforge_page_mfe_tools',
-                'metaforge_page_mfe_ai_settings',
-                'metaforge_page_mfe_post_order',
-                'metaforge_page_mfe_options_pages',
-                'metaforge_page_mfe_term_order',
-                'metaforge_page_mfe_role_manager',
-                'metaforge_page_mfe-pro-license',
-                'metaforge_page_mfe-white-label',
-                'admin_page_mfe-white-label',
-                'admin_page_mfe_white_label',
-                'admin_page_mfe-pro-license',
+                'metaforge_page_metaforge_post_types',
+                'metaforge_page_metaforge_taxonomies',
+                'metaforge_page_metaforge_tools',
+                'metaforge_page_metaforge_ai_settings',
+                'metaforge_page_metaforge_post_order',
+                'metaforge_page_metaforge_options_pages',
+                'metaforge_page_metaforge_term_order',
+                'metaforge_page_metaforge_role_manager',
+                'metaforge_page_metaforge_pro_license',
+                'metaforge_page_metaforge_white_label',
+                'admin_page_metaforge_white_label',
+                'admin_page_metaforge_white_label',
+                'admin_page_metaforge_pro_license',
             ], true);
-        $is_options_page = (strpos($hook, 'mfe_opts_') !== false) 
-            || (strpos($hook, '_page_mfe_opts_') !== false) 
-            || (strpos($page, 'mfe_opts_') !== false);
+        $is_options_page = (strpos($hook, 'metaforge_opts_') !== false) 
+            || (strpos($hook, '_page_metaforge_opts_') !== false) 
+            || (strpos($page, 'metaforge_opts_') !== false);
         $is_post = in_array($hook, ['post.php', 'post-new.php'], true);
         $is_term = in_array($hook, ['term.php', 'edit-tags.php'], true);
         $is_user = in_array($hook, ['profile.php', 'user-edit.php'], true);
         $is_comment = ($hook === 'comment.php');
 
-        $is_reorder = (strpos($hook, 'mfe_reorder_') !== false) || (strpos($hook, 'mfe_term_reorder_') !== false);
+        $is_reorder = (strpos($hook, 'metaforge_reorder_') !== false) || (strpos($hook, 'metaforge_term_reorder_') !== false);
 
         if (!$is_builder && !$is_post && !$is_reorder && !$is_options_page && !$is_term && !$is_user && !$is_comment)
             return;
@@ -349,7 +349,7 @@ class MetaForge_Loader
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
-        if (in_array($page, ['mfe_post_order', 'mfe_term_order'], true)) {
+        if (in_array($page, ['metaforge_post_order', 'metaforge_term_order'], true)) {
             return 'metaforge';
         }
         return $parent_file;
@@ -744,7 +744,7 @@ class MetaForge_Loader
         if (isset($_GET['metaforge_repair_images']) && $_GET['metaforge_repair_images'] === '1') {
             check_admin_referer('metaforge_repair_images');
             $repaired = $this->repair_broken_images();
-            wp_safe_redirect(admin_url('admin.php?page=metaforge&mfe_repaired=' . $repaired));
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&metaforge_repaired=' . $repaired));
             exit;
         }
 
@@ -992,8 +992,8 @@ class MetaForge_Loader
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameter.
-        if (isset($_GET['mfe_repaired'])) {
-            $count = intval(wp_unslash($_GET['mfe_repaired']));
+        if (isset($_GET['metaforge_repaired'])) {
+            $count = intval(wp_unslash($_GET['metaforge_repaired']));
             echo '<div class="notice notice-success is-dismissible">';
             // translators: %d: Number of repaired images.
             echo '<p>' . esc_html(sprintf(
@@ -1013,7 +1013,7 @@ class MetaForge_Loader
         );
 
         if ($count > 0) {
-            $repair_url = wp_nonce_url(admin_url('admin.php?page=metaforge&mfe_repair_images=1'), 'metaforge_repair_images');
+            $repair_url = wp_nonce_url(admin_url('admin.php?page=metaforge&metaforge_repair_images=1'), 'metaforge_repair_images');
             echo '<div class="notice notice-warning is-dismissible">';
             echo '<p>' . wp_kses_post(sprintf(
                 // translators: %d: Number of placeholder images.
@@ -1246,7 +1246,7 @@ class MetaForge_Loader
         if (empty($post_types)) return;
 
         add_meta_box(
-            'mfe_meta_box',
+            'metaforge_meta_box',
             'MetaForge Fields',
             [$this, 'render_meta_box'],
             $post_types,
@@ -1260,7 +1260,7 @@ class MetaForge_Loader
         wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
         if (empty($groups)) {
-            echo '<style>#mfe_meta_box { display: none !important; }</style>';
+            echo '<style>#metaforge_meta_box { display: none !important; }</style>';
             echo '<p class="mfe-no-groups-notice" style="display:none;">No field groups assigned to this post.</p>';
             return;
         }
@@ -1594,7 +1594,7 @@ class MetaForge_Loader
         ]);
         if (!empty($groups)) {
             add_meta_box(
-                'mfe_comment_meta_box',
+                'metaforge_comment_meta_box',
                 'MetaForge Fields',
                 [$this, 'render_comment_meta_box'],
                 'comment',
@@ -1780,7 +1780,7 @@ class MetaForge_Loader
             wp_send_json_error('Empty order');
         }
 
-        // Update menu_order on each mfe_field_group CPT post.
+        // Update menu_order on each metaforge_group CPT post.
         // This matches the storage model used everywhere else in the plugin.
         foreach ($order as $position => $post_id) {
             if ($post_id <= 0) continue;

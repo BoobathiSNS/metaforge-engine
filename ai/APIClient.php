@@ -23,7 +23,7 @@ class MetaForge_APIClient {
     public static function encrypt_key($key) {
         if (empty($key)) return '';
         if (strpos($key, 'enc:') === 0) return $key; // Already encrypted
-        $secret = defined('AUTH_KEY') ? AUTH_KEY : 'mfe_default_encryption_secret_key';
+        $secret = defined('AUTH_KEY') ? AUTH_KEY : 'metaforge_default_encryption_secret_key';
         $iv = substr(hash('sha256', $secret), 0, 16);
         $encrypted = openssl_encrypt($key, 'AES-256-CBC', $secret, 0, $iv);
         return $encrypted !== false ? 'enc:' . base64_encode($encrypted) : $key;
@@ -32,7 +32,7 @@ class MetaForge_APIClient {
     public static function decrypt_key($encrypted_key) {
         if (empty($encrypted_key)) return '';
         if (strpos($encrypted_key, 'enc:') !== 0) return $encrypted_key; // Unencrypted legacy key
-        $secret = defined('AUTH_KEY') ? AUTH_KEY : 'mfe_default_encryption_secret_key';
+        $secret = defined('AUTH_KEY') ? AUTH_KEY : 'metaforge_default_encryption_secret_key';
         $iv = substr(hash('sha256', $secret), 0, 16);
         $raw = base64_decode(substr($encrypted_key, 4), true);
         if ($raw === false) return $encrypted_key;
@@ -68,7 +68,7 @@ class MetaForge_APIClient {
         $is_core_ai_available = function_exists('wp_ai_client_prompt');
 
         if (!$has_direct_key && !$is_core_ai_available) {
-            return new WP_Error('mfe_ai_error', 'AI is not configured. Please enter an API key under MetaForge -> AI Settings or connect an AI provider under Settings -> Connectors.');
+            return new WP_Error('metaforge_ai_error', 'AI is not configured. Please enter an API key under MetaForge -> AI Settings or connect an AI provider under Settings -> Connectors.');
         }
 
         // Determine priority: if model is 'auto_wp_ai' or no direct key, try Core AI first.
@@ -108,7 +108,7 @@ class MetaForge_APIClient {
                 }
             }
 
-            return is_wp_error($direct_result) ? $direct_result : new WP_Error('mfe_ai_error', 'Unable to complete AI generation. Please check your API settings or WordPress Connectors.');
+            return is_wp_error($direct_result) ? $direct_result : new WP_Error('metaforge_ai_error', 'Unable to complete AI generation. Please check your API settings or WordPress Connectors.');
         }
     }
 
@@ -117,7 +117,7 @@ class MetaForge_APIClient {
      */
     private function call_core_ai($system_prompt, $user_prompt, $json_mode) {
         if (!function_exists('wp_ai_client_prompt')) {
-            return new WP_Error('mfe_core_ai_unavailable', 'WordPress Core AI Client is not available on this installation.');
+            return new WP_Error('metaforge_core_ai_unavailable', 'WordPress Core AI Client is not available on this installation.');
         }
 
         try {
@@ -170,14 +170,14 @@ class MetaForge_APIClient {
                     $approval_url  = admin_url('tools.php?page=ai-connector-approval');
                     $hint = '<strong>Connector Approval Required:</strong> ' . esc_html($err_msg) . '<br><br>'
                         . '👉 <strong>To fix:</strong> Go to <a href="' . esc_url($approval_url) . '" target="_blank">Tools &gt; AI Connector Approval</a> (or <a href="' . esc_url($connector_url) . '" target="_blank">Settings &gt; Connectors</a>), approve <strong>MetaForge Engine</strong> for your connected provider, and try again.';
-                    return new WP_Error('mfe_connector_approval', $hint);
+                    return new WP_Error('metaforge_connector_approval', $hint);
                 }
                 return $result;
             }
 
-            return new WP_Error('mfe_core_ai_empty', 'Empty response from WordPress AI Connector.');
+            return new WP_Error('metaforge_core_ai_empty', 'Empty response from WordPress AI Connector.');
         } catch (\Throwable $e) {
-            return new WP_Error('mfe_wp_ai_error', $e->getMessage());
+            return new WP_Error('metaforge_wp_ai_error', $e->getMessage());
         }
     }
 
@@ -274,10 +274,10 @@ class MetaForge_APIClient {
                 $hint  = 'Your OpenAI account has no remaining credits. ';
                 $hint .= 'Add a payment method or purchase credits at ';
                 $hint .= '<a href="https://platform.openai.com/settings/organization/billing" target="_blank">platform.openai.com/billing</a>.';
-                return new WP_Error('mfe_openai_quota', $hint, ['retry_after' => 0]);
+                return new WP_Error('metaforge_openai_quota', $hint, ['retry_after' => 0]);
             }
 
-            return new WP_Error('mfe_openai_error', $message);
+            return new WP_Error('metaforge_openai_error', $message);
         }
 
         return $data['choices'][0]['message']['content'] ?? '';
@@ -331,10 +331,10 @@ class MetaForge_APIClient {
                 $hint  = 'Your OpenAI account has no remaining credits. ';
                 $hint .= 'Add a payment method or purchase credits at ';
                 $hint .= '<a href="https://platform.openai.com/settings/organization/billing" target="_blank">platform.openai.com/billing</a>.';
-                return new WP_Error('mfe_openai_quota', $hint, ['retry_after' => 0]);
+                return new WP_Error('metaforge_openai_quota', $hint, ['retry_after' => 0]);
             }
 
-            return new WP_Error('mfe_openai_error', $message);
+            return new WP_Error('metaforge_openai_error', $message);
         }
 
         return $data['output_text'] ?? ($data['output'][0]['content'][0]['text'] ?? '');
@@ -378,7 +378,7 @@ class MetaForge_APIClient {
             if (strpos(strtolower($msg), 'insufficient balance') !== false || strpos(strtolower($msg), 'balance') !== false) {
                 $msg = 'Your DeepSeek account has insufficient balance. Please top up credits at <a href="https://platform.deepseek.com/top_up" target="_blank">platform.deepseek.com/top_up</a>.';
             }
-            return new WP_Error('mfe_deepseek_error', $msg);
+            return new WP_Error('metaforge_deepseek_error', $msg);
         }
 
         return $data['choices'][0]['message']['content'] ?? '';
@@ -422,7 +422,7 @@ class MetaForge_APIClient {
         $data = json_decode(wp_remote_retrieve_body($response), true);
         if (isset($data['error'])) {
             $msg = $data['error']['message'] ?? 'OpenRouter API Error';
-            return new WP_Error('mfe_openrouter_error', $msg);
+            return new WP_Error('metaforge_openrouter_error', $msg);
         }
 
         return $data['choices'][0]['message']['content'] ?? '';
@@ -509,7 +509,7 @@ class MetaForge_APIClient {
                 }
             }
 
-            return new WP_Error('mfe_groq_error', $msg);
+            return new WP_Error('metaforge_groq_error', $msg);
         }
 
         return $data['choices'][0]['message']['content'] ?? '';
@@ -570,7 +570,7 @@ class MetaForge_APIClient {
         $data = json_decode($response_body, true);
 
         if (isset($data['error'])) {
-            return new WP_Error('mfe_anthropic_error', $data['error']['message']);
+            return new WP_Error('metaforge_anthropic_error', $data['error']['message']);
         }
 
         $content = $data['content'][0]['text'] ?? '';
@@ -601,7 +601,7 @@ class MetaForge_APIClient {
         $decrypted_key = trim(self::decrypt_key($this->api_key));
 
         if (empty($decrypted_key)) {
-            return new WP_Error('mfe_gemini_no_key', 'Google Gemini API key is missing. Please enter your API key in MetaForge AI Settings or use Settings > Connectors.');
+            return new WP_Error('metaforge_gemini_no_key', 'Google Gemini API key is missing. Please enter your API key in MetaForge AI Settings or use Settings > Connectors.');
         }
 
         // Pass API key via URL query parameter (standard REST API) and x-goog-api-key header
@@ -675,7 +675,7 @@ class MetaForge_APIClient {
                 $hint .= 'or generate a new key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>.';
                 $hint .= '<br><br><strong>Google API Error Info:</strong> ' . esc_html($message);
 
-                return new WP_Error('mfe_gemini_quota', $hint, [
+                return new WP_Error('metaforge_gemini_quota', $hint, [
                     'retry_after' => $retry_seconds,
                     'raw'         => $message,
                 ]);
@@ -684,10 +684,10 @@ class MetaForge_APIClient {
             if (strpos($message, 'unregistered callers') !== false) {
                 $hint = '<strong>Gemini API Key Authentication Failed:</strong> Google rejected the caller as unregistered.<br><br>'
                     . '👉 <strong>To fix:</strong> Ensure you copied your complete Gemini API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> and saved it in MetaForge AI Settings.';
-                return new WP_Error('mfe_gemini_unregistered', $hint);
+                return new WP_Error('metaforge_gemini_unregistered', $hint);
             }
 
-            return new WP_Error('mfe_gemini_error', $message, ['code' => $code]);
+            return new WP_Error('metaforge_gemini_error', $message, ['code' => $code]);
         }
 
         return $data['candidates'][0]['content']['parts'][0]['text'] ?? '';

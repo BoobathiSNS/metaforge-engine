@@ -15,7 +15,7 @@ class MetaForge_Updater {
     public function __construct() {
         $this->plugin_slug = plugin_basename(METAFORGE_PATH . 'metaforge-engine.php');
         $this->version = METAFORGE_VERSION;
-        $this->cache_key = 'mfe_updater_cache';
+        $this->cache_key = 'metaforge_updater_cache';
     }
 
     public function check_update($transient) {

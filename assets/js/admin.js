@@ -812,8 +812,8 @@ jQuery(document).ready(function ($) {
                         }
                         ruleField.attr('data-selected', ruleField.val());
                         // Refresh the options and select state for this rule row
-                        if (typeof window.mfe_refresh_condition_values === 'function') {
-                            window.mfe_refresh_condition_values(this);
+                        if (typeof window.metaforge_refresh_condition_values === 'function') {
+                            window.metaforge_refresh_condition_values(this);
                         }
                     });
                 }
@@ -1085,8 +1085,8 @@ jQuery(document).ready(function ($) {
                     var ruleVal = $(this).find('.mfe-rule-value');
                     if (ruleField.val() === selectorName && (ruleVal.val() === oldName || ruleVal.attr('data-selected') === oldName)) {
                         ruleVal.val(newName).attr('value', newName).attr('data-selected', newName);
-                        if (typeof window.mfe_refresh_condition_values === 'function') {
-                            window.mfe_refresh_condition_values(this);
+                        if (typeof window.metaforge_refresh_condition_values === 'function') {
+                            window.metaforge_refresh_condition_values(this);
                         }
                     }
                 });
@@ -1179,7 +1179,7 @@ jQuery(document).ready(function ($) {
         $body.find('.mfe-allow-empty-toggle').prop('checked', isChecked);
     });
 
-    window.mfe_refresh_condition_fields = function () {
+    window.metaforge_refresh_condition_fields = function () {
         $('.mfe-rule-field').each(function () {
             var sel = $(this);
             var selected = sel.attr('data-selected') || sel.val();
@@ -1234,7 +1234,7 @@ jQuery(document).ready(function ($) {
         });
     };
 
-    window.mfe_refresh_condition_values = function (ruleRow) {
+    window.metaforge_refresh_condition_values = function (ruleRow) {
         var fieldSelect = $(ruleRow).find('.mfe-rule-field'),
             valueInput = $(ruleRow).find('.mfe-rule-value'),
             targetName = fieldSelect.val();
@@ -1270,26 +1270,26 @@ jQuery(document).ready(function ($) {
         }
     };
 
-    $(document).on('change', '.mfe-rule-field', function () { mfe_refresh_condition_values($(this).closest('.mfe-rule-row')); });
-    $(document).on('mousedown', '.mfe-rule-field', function () { mfe_refresh_condition_fields(); });
+    $(document).on('change', '.mfe-rule-field', function () { metaforge_refresh_condition_values($(this).closest('.mfe-rule-row')); });
+    $(document).on('mousedown', '.mfe-rule-field', function () { metaforge_refresh_condition_fields(); });
     $(document).on('click', '.mfe-add-rule', function () {
         var prefix = $(this).attr('data-prefix'), rulesCont = $(this).siblings('.mfe-condition-rules'), idx = rulesCont.children().length;
         rulesCont.append('<div class="mfe-rule-row"><select name="' + prefix + '[conditions][' + idx + '][field]" class="mfe-rule-field"></select><select name="' + prefix + '[conditions][' + idx + '][operator]" class="mfe-rule-operator"><option value="==">is equal to</option><option value="!=">is not equal to</option><option value="has_any_value">has value</option><option value="is_empty">is empty</option></select><input type="text" name="' + prefix + '[conditions][' + idx + '][value]" class="mfe-rule-value" placeholder="Value"><button type="button" class="button mfe-remove-rule">−</button></div>');
-        mfe_refresh_condition_fields();
+        metaforge_refresh_condition_fields();
     });
     $(document).on('click', '.mfe-remove-rule', function () { $(this).closest('.mfe-rule-row').remove(); });
 
     // Restore on Load
     setTimeout(function () {
-        mfe_refresh_condition_fields();
-        $('.mfe-rule-row').each(function () { mfe_refresh_condition_values(this); });
+        metaforge_refresh_condition_fields();
+        $('.mfe-rule-row').each(function () { metaforge_refresh_condition_values(this); });
         $('.mfe-choices-textarea').trigger('input');
     }, 200);
 
     // Refresh on tab click
     $(document).on('click', '.mfe-field-tabs li[data-tab="conditional-logic"]', function () {
-        mfe_refresh_condition_fields();
-        $(this).closest('.mfe-field-body').find('.mfe-rule-row').each(function () { mfe_refresh_condition_values(this); });
+        metaforge_refresh_condition_fields();
+        $(this).closest('.mfe-field-body').find('.mfe-rule-row').each(function () { metaforge_refresh_condition_values(this); });
     });
 
     // --- SETTINGS & LOCATION ------------------------------------------------
@@ -1606,7 +1606,7 @@ jQuery(document).ready(function ($) {
         data.fields = serializeFields($('.mfe-fields'));
 
         // 4. Inject into hidden field
-        $('#mfe_group_json').val(JSON.stringify(data));
+        $('#metaforge_group_json').val(JSON.stringify(data));
 
         // Prevent double form submissions once validated
         if ($form.data('submitted') === true) {
@@ -1845,7 +1845,7 @@ jQuery(document).ready(function ($) {
                 } else {
                     var d = res.data || {};
                     var retryAfter = parseInt(d.retry_after, 10) || 0;
-                    var quotaCodes = ['mfe_gemini_quota', 'mfe_openai_quota'];
+                    var quotaCodes = ['metaforge_gemini_quota', 'metaforge_openai_quota'];
                     var isQuota = (quotaCodes.indexOf(d.code) !== -1);
                     var msgHtml = d.message || 'Unknown error.';
 
@@ -2139,7 +2139,7 @@ jQuery(document).ready(function ($) {
     function mfeShowImportPrompt() {
         var bubble = mfeAppendBubble(
             '<p>&#128229; <strong>Paste your JSON below</strong> and click <em>Import</em>:</p>' +
-            '<textarea id="mfe-json-paste" style="width:100%;min-height:100px;margin-top:8px;font-family:monospace;font-size:11px;border:1px solid #d1d5db;border-radius:6px;padding:6px;resize:vertical;" placeholder=\'Paste your mfe_field_groups JSON here...\'></textarea>' +
+            '<textarea id="mfe-json-paste" style="width:100%;min-height:100px;margin-top:8px;font-family:monospace;font-size:11px;border:1px solid #d1d5db;border-radius:6px;padding:6px;resize:vertical;" placeholder=\'Paste your metaforge_groups JSON here...\'></textarea>' +
             '<div style="margin-top:8px;display:flex;gap:8px;">' +
             '<button type="button" id="mfe-json-import-btn" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:600;">&#10003; Import Fields</button>' +
             '<button type="button" id="mfe-json-cancel-btn" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:12px;">Cancel</button>' +
@@ -2611,7 +2611,7 @@ jQuery(document).ready(function ($) {
             var val = valSelect.length ? valSelect.val() : (valInput.length ? valInput.val() : '');
 
             if (param === 'options_page' && operator === '==') {
-                optionsPageSlug = val.replace('mfe_opts_', '');
+                optionsPageSlug = val.replace('metaforge_opts_', '');
             }
         });
 
@@ -2707,7 +2707,7 @@ jQuery(document).ready(function ($) {
             var val = valSelect.length ? valSelect.val() : (valInput.length ? valInput.val() : '');
 
             if (param === 'options_page' && operator === '==') {
-                optionsPageSlug = val.replace('mfe_opts_', '');
+                optionsPageSlug = val.replace('metaforge_opts_', '');
             }
         });
 
@@ -2927,7 +2927,7 @@ jQuery(document).ready(function ($) {
             { class: 'mfe-code-string', regex: /(["'])(?:(?=(\\?))\2.)*?\1/g },
             { class: 'mfe-code-tag', regex: /(&lt;\?php|\?&gt;)/g },
             { class: 'mfe-code-variable', regex: /(\$[a-zA-Z_][a-zA-Z0-9_]*)/g },
-            { class: 'mfe-code-keyword', regex: /\b(global|foreach|as|if|else|array|empty|echo|esc_html|esc_attr|esc_url|wp_kses_post|the_title|the_excerpt|wp_reset_postdata|WP_Query|get_term|is_wp_error|mfe_get_field|mfe_get_option|in_array|is_array)\b/g }
+            { class: 'mfe-code-keyword', regex: /\b(global|foreach|as|if|else|array|empty|echo|esc_html|esc_attr|esc_url|wp_kses_post|the_title|the_excerpt|wp_reset_postdata|WP_Query|get_term|is_wp_error|metaforge_get_field|metaforge_get_option|in_array|is_array)\b/g }
         ];
 
         var escaped = code
@@ -3041,9 +3041,9 @@ jQuery(document).ready(function ($) {
                             out += iPad + "$" + c.field + " = " + currentParent + "['" + c.field + "'] ?? " + fallback + ";\n";
                         } else {
                             if (context && context.optionsPageSlug) {
-                                out += iPad + "$" + c.field + " = mfe_get_option('" + c.field + "', '" + context.optionsPageSlug + "') ?? " + fallback + ";\n";
+                                out += iPad + "$" + c.field + " = metaforge_get_option('" + c.field + "', '" + context.optionsPageSlug + "') ?? " + fallback + ";\n";
                             } else {
-                                out += iPad + "$" + c.field + " = mfe_get_field('" + c.field + "') ?? " + fallback + ";\n";
+                                out += iPad + "$" + c.field + " = metaforge_get_field('" + c.field + "') ?? " + fallback + ";\n";
                             }
                         }
                     });
@@ -3069,9 +3069,9 @@ jQuery(document).ready(function ($) {
                     out += iPad + "$" + name + " = " + currentParent + "['" + name + "'] ?? [];\n";
                 } else {
                     if (context && context.optionsPageSlug) {
-                        out += iPad + "$" + name + " = mfe_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
                     } else {
-                        out += iPad + "$" + name + " = mfe_get_field('" + name + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_field('" + name + "') ?? [];\n";
                     }
                 }
 
@@ -3085,9 +3085,9 @@ jQuery(document).ready(function ($) {
                     out += iPad + "$" + name + " = " + currentParent + "['" + name + "'] ?? [];\n";
                 } else {
                     if (context && context.optionsPageSlug) {
-                        out += iPad + "$" + name + " = mfe_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
                     } else {
-                        out += iPad + "$" + name + " = mfe_get_field('" + name + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_field('" + name + "') ?? [];\n";
                     }
                 }
                 currentParent = '$' + name;
@@ -3182,9 +3182,9 @@ jQuery(document).ready(function ($) {
 
         function getRootExtractionCode(fallbackVal) {
             if (context && context.optionsPageSlug) {
-                return "mfe_get_option('" + name + "', '" + context.optionsPageSlug + "')";
+                return "metaforge_get_option('" + name + "', '" + context.optionsPageSlug + "')";
             } else {
-                return "mfe_get_field('" + name + "')";
+                return "metaforge_get_field('" + name + "')";
             }
         }
 
@@ -3773,7 +3773,7 @@ jQuery(document).ready(function ($) {
                 var layouts = field.layouts || [];
                 var htmlOut = pad + "<?php if (!empty($" + name + ") && is_array($" + name + ")) { ?>\n" +
                     pad + "    <?php foreach ($" + name + " as $" + name + "_row) { ?>\n" +
-                    pad + "        <?php $layout_type = $" + name + "_row['mfe_layout'] ?? $" + name + "_row['acf_fc_layout'] ?? ''; ?>\n\n";
+                    pad + "        <?php $layout_type = $" + name + "_row['metaforge_layout'] ?? $" + name + "_row['acf_fc_layout'] ?? ''; ?>\n\n";
 
                 if (layouts.length > 0) {
                     layouts.forEach(function (layout, lIdx) {
@@ -4225,7 +4225,7 @@ jQuery(document).ready(function ($) {
         });
 
         // --- IMPORT & EXPORT DROPZONE ---
-        $(document).on('change', '#mfe_import_file', function () {
+        $(document).on('change', '#metaforge_import_file', function () {
             if (this.files && this.files[0]) {
                 var f = this.files[0];
                 var sizeStr = f.size > 1048576 ? (f.size / 1048576).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
@@ -4256,7 +4256,7 @@ jQuery(document).ready(function ($) {
 
             var dt = e.originalEvent && e.originalEvent.dataTransfer;
             if (dt && dt.files && dt.files.length > 0) {
-                var fileInput = document.getElementById('mfe_import_file');
+                var fileInput = document.getElementById('metaforge_import_file');
                 if (fileInput) {
                     fileInput.files = dt.files;
                     $(fileInput).trigger('change');
@@ -4280,9 +4280,9 @@ jQuery(document).ready(function ($) {
             });
         });
             // --- TAXONOMY & CPT AUTO-SLUG / AI GENERATOR ---
-            $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="plural_label"]', function () {
+            $(document).on('input', 'form[action*="metaforge_taxonomies"] input[name="plural_label"]', function () {
                 var $form = $(this).closest('form');
-                var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
+                var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
                 if (!isEdit) {
                     var pluralVal = $(this).val();
                     var singularVal = getSingular(pluralVal);
@@ -4290,11 +4290,11 @@ jQuery(document).ready(function ($) {
                     updateSlug($form.find('input[name="slug"]'), singularVal);
                 }
                 // --- OPTIONS PAGE SLUG CHECKER ---
-                $(document).on('input', '#mfe_opts_title', function () {
+                $(document).on('input', '#metaforge_opts_title', function () {
                     var $title = $(this);
-                    var $slug = $('#mfe_opts_slug');
+                    var $slug = $('#metaforge_opts_slug');
                     var $form = $title.closest('form');
-                    var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
+                    var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
                     if (!isEdit || $slug.val() === '') {
                         var val = $title.val().toLowerCase()
                             .replace(/[^a-z0-9\s_-]/g, '')
@@ -4306,9 +4306,9 @@ jQuery(document).ready(function ($) {
 
             });
 
-            $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="singular_label"]', function () {
+            $(document).on('input', 'form[action*="metaforge_taxonomies"] input[name="singular_label"]', function () {
                 var $form = $(this).closest('form');
-                var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
+                var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
                 if (!isEdit) {
                     updateSlug($form.find('input[name="slug"]'), $(this).val());
                 }
@@ -4541,10 +4541,10 @@ jQuery(document).ready(function ($) {
             if (!groupIds && !ptSlugs && !taxSlugs && !optSlugs) return;
             var baseUrl = $(this).data('base-url');
             var exportUrl = baseUrl;
-            if (groupIds) exportUrl += '&mfe_ids=' + encodeURIComponent(groupIds);
-            if (ptSlugs) exportUrl += '&mfe_pts=' + encodeURIComponent(ptSlugs);
-            if (taxSlugs) exportUrl += '&mfe_taxs=' + encodeURIComponent(taxSlugs);
-            if (optSlugs) exportUrl += '&mfe_opts=' + encodeURIComponent(optSlugs);
+            if (groupIds) exportUrl += '&metaforge_ids=' + encodeURIComponent(groupIds);
+            if (ptSlugs) exportUrl += '&metaforge_pts=' + encodeURIComponent(ptSlugs);
+            if (taxSlugs) exportUrl += '&metaforge_taxs=' + encodeURIComponent(taxSlugs);
+            if (optSlugs) exportUrl += '&metaforge_opts=' + encodeURIComponent(optSlugs);
             window.location.href = exportUrl;
         });
 
@@ -4592,14 +4592,14 @@ jQuery(document).ready(function ($) {
         });
 
         // ── Community Banner Dismissal (localStorage) ──
-        if (localStorage.getItem('mfe_community_banner_dismissed') === '1') {
+        if (localStorage.getItem('metaforge_community_banner_dismissed') === '1') {
             $('#mfe-community-banner').hide();
         }
 
         $(document).on('click', '#mfe-dismiss-banner-btn', function (e) {
             e.preventDefault();
             $('#mfe-community-banner').slideUp(200);
-            localStorage.setItem('mfe_community_banner_dismissed', '1');
+            localStorage.setItem('metaforge_community_banner_dismissed', '1');
         });
 
     });

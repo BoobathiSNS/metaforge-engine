@@ -82,7 +82,7 @@ class MetaForge_PostTypeManager
             'Add Post Type',
             'Add Post Type',
             'manage_metaforge',
-            'mfe_post_types_add',
+            'metaforge_post_types_add',
             '__return_null'
         );
     }
@@ -151,11 +151,11 @@ class MetaForge_PostTypeManager
             <?php
             $search_html = ob_get_clean();
 
-            MetaForge_AdminHeader::render_sub_header('Post Types', admin_url('admin.php?page=mfe_post_types&action=add'), $search_html);
+            MetaForge_AdminHeader::render_sub_header('Post Types', admin_url('admin.php?page=metaforge_post_types&action=add'), $search_html);
             ?>
 
             <?php if ($is_empty): ?>
-                <?php MetaForge_AdminHeader::render_empty_state('post_types', admin_url('admin.php?page=mfe_post_types&action=add')); ?>
+                <?php MetaForge_AdminHeader::render_empty_state('post_types', admin_url('admin.php?page=metaforge_post_types&action=add')); ?>
             <?php else: ?>
                 <form method="get" class="mfe-list-form">
                     <input type="hidden" name="page" value="metaforge_post_types">
@@ -175,7 +175,7 @@ class MetaForge_PostTypeManager
         if (!isset($_GET['page']) || $_GET['page'] !== 'metaforge_post_types')
             return;
 
-        if (isset($_POST['mfe_save_cpt'])) {
+        if (isset($_POST['metaforge_save_cpt'])) {
             check_admin_referer('metaforge_save_cpt_action', 'metaforge_save_cpt_nonce');
 
             if (!current_user_can('manage_metaforge')) {
@@ -230,7 +230,7 @@ class MetaForge_PostTypeManager
                 }
                 update_option('metaforge_post_types', $cpts);
                 flush_rewrite_rules();
-                wp_safe_redirect(admin_url('admin.php?page=mfe_post_types&action=edit&slug=' . urlencode($new_cpt['slug']) . '&saved=true'));
+                wp_safe_redirect(admin_url('admin.php?page=metaforge_post_types&action=edit&slug=' . urlencode($new_cpt['slug']) . '&saved=true'));
                 exit;
             }
         }
@@ -260,7 +260,7 @@ class MetaForge_PostTypeManager
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified prior to setting form_error if submitted.
-        if ($error && isset($_POST['mfe_save_cpt'])) {
+        if ($error && isset($_POST['metaforge_save_cpt'])) {
             $plural = sanitize_text_field(wp_unslash($_POST['plural_label'] ?? ''));
             $singular = sanitize_text_field(wp_unslash($_POST['singular_label'] ?? ''));
             $slug = sanitize_key(wp_unslash($_POST['slug'] ?? ''));
@@ -299,8 +299,8 @@ class MetaForge_PostTypeManager
                         <?php endif; ?>
                     </div>
                     <div class="mfe-top-bar-right">
-                        <a href="?page=mfe_post_types" class="mfe-btn-secondary">← Back</a>
-                        <button type="submit" name="mfe_save_cpt" class="mfe-btn-primary">
+                        <a href="?page=metaforge_post_types" class="mfe-btn-secondary">← Back</a>
+                        <button type="submit" name="metaforge_save_cpt" class="mfe-btn-primary">
                             <span class="dashicons dashicons-saved"></span> Save Post Type
                         </button>
                     </div>
@@ -494,7 +494,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
             return false;
         }
 
-        // 1. Remove from mfe_post_types option
+        // 1. Remove from metaforge_post_types option
         $cpts = get_option('metaforge_post_types', []);
         $found = false;
         foreach ($cpts as $index => $cpt) {
@@ -514,7 +514,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
             unregister_post_type($slug);
         }
 
-        // 3. Remove post_type from registered taxonomies in mfe_taxonomies option
+        // 3. Remove post_type from registered taxonomies in metaforge_taxonomies option
         $taxs = get_option('metaforge_taxonomies', []);
         $tax_updated = false;
         foreach ($taxs as &$tax) {
@@ -529,7 +529,7 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
             update_option('metaforge_taxonomies', $taxs);
         }
 
-        // 4. Remove post_type from mfe_post_order_settings
+        // 4. Remove post_type from metaforge_post_order_settings
         $order_settings = get_option('metaforge_post_order_settings', []);
         if (isset($order_settings['enabled_post_types']) && is_array($order_settings['enabled_post_types'])) {
             if (in_array($slug, $order_settings['enabled_post_types'], true)) {
