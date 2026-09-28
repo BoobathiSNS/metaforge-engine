@@ -20,8 +20,11 @@ class MetaForge_BlockBridge
     {
         add_action('init', [$this, 'register_blocks'], 20);
         add_action('enqueue_block_editor_assets', [$this, 'enqueue_block_editor_assets']);
-        add_filter('block_categories_all', [$this, 'register_block_category'], 10, 2);
-        add_filter('block_categories', [$this, 'register_block_category'], 10, 2);
+        if (version_compare(get_bloginfo('version'), '5.8', '>=')) {
+            add_filter('block_categories_all', [$this, 'register_block_category'], 10, 2);
+        } else {
+            add_filter('block_categories', [$this, 'register_block_category'], 10, 2);
+        }
     }
 
     /**
@@ -115,6 +118,14 @@ class MetaForge_BlockBridge
     {
         if (!function_exists('register_block_type')) return;
 
+        wp_register_script(
+            'metaforge-blocks-js',
+            METAFORGE_URL . 'assets/js/blocks.js',
+            ['wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-editor', 'wp-data'],
+            METAFORGE_VERSION,
+            true
+        );
+
         $posts = get_posts([
             'post_type'      => 'metaforge_group',
             'posts_per_page' => -1,
@@ -180,6 +191,7 @@ class MetaForge_BlockBridge
             'icon'            => $icon,
             'category'        => in_array($category, ['metaforge', 'text', 'media', 'design', 'widgets', 'common']) 
                                     ? $category : 'metaforge',
+            'editor_script'   => 'metaforge-blocks-js',
             'attributes'      => $attributes,
             'render_callback' => function (array $block_attrs, string $content) use ($config) {
                 return $this->render_block($block_attrs, $config);
@@ -209,6 +221,10 @@ class MetaForge_BlockBridge
                 case 'true_false':
                     $attrs[$name] = ['type' => 'boolean', 'default' => false];
                     break;
+                case 'number':
+                case 'range':
+                    $attrs[$name] = ['type' => 'number', 'default' => 0];
+                    break;
                 case 'image':
                 case 'file':
                     $attrs[$name] = ['type' => 'object', 'default' => null];
@@ -222,7 +238,7 @@ class MetaForge_BlockBridge
                     break;
                 case 'textarea':
                 case 'wysiwyg':
-                    $attrs[$name] = ['type' => 'string', 'default' => '', 'source' => 'html'];
+                    $attrs[$name] = ['type' => 'string', 'default' => ''];
                     break;
                 default:
                     $attrs[$name] = ['type' => 'string', 'default' => ''];
