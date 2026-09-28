@@ -196,7 +196,6 @@ class MetaForge_Loader
                 'metaforge_page_metaforge_post_order',
                 'metaforge_page_metaforge_options_pages',
                 'metaforge_page_metaforge_term_order',
-                'metaforge_page_metaforge_role_manager',
                 'metaforge_page_metaforge_pro_license',
                 'metaforge_page_metaforge_white_label',
                 'admin_page_metaforge_white_label',

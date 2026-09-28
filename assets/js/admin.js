@@ -4334,21 +4334,6 @@ jQuery(document).ready(function ($) {
             }
         });
 
-        // --- ROLE MANAGER HANDLERS ---
-        $(document).on('input', '#mfe-new-role-name', function () {
-            var val = $(this).val().toLowerCase()
-                .replace(/[^a-z0-9\s_-]/g, '')
-                .trim()
-                .replace(/[\s-]+/g, '_');
-            $('#mfe-new-role-slug').val(val);
-        });
-
-        $(document).on('click', '#mfe-delete-role-trigger', function (e) {
-            e.preventDefault();
-            mfeSafeConfirm('Delete Role', 'Are you sure you want to delete this custom role? This action cannot be undone.', 'Delete Role', function () {
-                $('#mfe-delete-role-form').submit();
-            });
-        });
             // --- TAXONOMY & CPT AUTO-SLUG / AI GENERATOR ---
             $(document).on('input', 'form[action*="metaforge_taxonomies"] input[name="plural_label"]', function () {
                 var $form = $(this).closest('form');

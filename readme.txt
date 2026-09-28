@@ -403,7 +403,6 @@ First stable public release on WordPress.org. Includes 20+ field types, AI Layou
 **Developed**
 * New: Drag-and-drop Visual Reordering Engine for Custom Post Types (`MetaForge_PostOrderManager`) and Taxonomy terms (`MetaForge_TaxonomyOrderManager`).
 * New: Color Picker (`MetaForge_ColorPickerField`) and DateTime (`MetaForge_DateTimeField`) field types.
-* New: User Role & Capability Manager (`MetaForge_RoleManager`) for administrative capability control (`manage_metaforge`).
 
 **Improved**
 * Improved: Enhanced location rule matcher for taxonomy pages and user profile edit screens.

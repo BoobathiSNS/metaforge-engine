@@ -176,7 +176,6 @@ if (is_admin() || wp_doing_ajax()) {
 
     // Admin Services
     new MetaForge_OptionsPageManager();
-    new MetaForge_RoleManager();
     new MetaForge_ImportExport();
     new MetaForge_AISettings();
     new MetaForge_LayoutAssistant();

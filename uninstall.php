@@ -24,6 +24,7 @@ if ($metaforge_role && $metaforge_role->has_cap('manage_metaforge')) {
     $metaforge_role->remove_cap('manage_metaforge');
 }
 
-// 3. Clear transient caches
+// 3. Clear transient caches & leftover options
 delete_transient('metaforge_all_field_groups_cache');
 delete_transient('metaforge_github_updater');
+delete_option('metaforge_role_restrictions');
