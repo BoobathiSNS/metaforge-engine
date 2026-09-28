@@ -4019,7 +4019,7 @@ body.folded .mfe-wrap,
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    box-shadow: 0 2px 14px rgba(217, 119, 6, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 2px 12px rgba(36, 26, 79, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     letter-spacing: 0.01em;
     border: 1px solid rgba(255, 255, 255, 0.25) !important;
@@ -4027,8 +4027,8 @@ body.folded .mfe-wrap,
 
 .mfe-btn-pro-cta:hover {
     transform: translateY(-1.5px);
-    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%) !important;
-    box-shadow: 0 6px 22px rgba(217, 119, 6, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+    background: linear-gradient(135deg, #31236b 0%, #151738 50%, #2e2266 100%) !important;
+    box-shadow: 0 6px 20px rgba(36, 26, 79, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
     opacity: 1;
 }
 
