@@ -1,5 +1,5 @@
 (function(blocks, element, blockEditor, components) {
-    if (!blocks || !element || !components) return;
+    if (!blocks || !element || !blockEditor || !components) return;
 
     var el = element.createElement;
     var InspectorControls = blockEditor.InspectorControls;
@@ -22,10 +22,18 @@
             });
         }
 
+        // Avoid collision if already registered by server definition
+        if (typeof blocks.getBlockType === 'function' && blocks.getBlockType(blockKey)) {
+            blocks.unregisterBlockType(blockKey);
+        }
+
+        var blockCategory = (blockData.category && blockData.category !== 'common') ? blockData.category : 'metaforge';
+
         blocks.registerBlockType(blockKey, {
             title: blockData.title,
             icon: blockData.icon || 'admin-generic',
-            category: blockData.category || 'common',
+            category: blockCategory,
+            keywords: [blockData.title, blockData.slug, 'metaforge', 'custom block'],
             attributes: attributes,
             
             edit: function(props) {

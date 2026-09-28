@@ -1508,6 +1508,11 @@ jQuery(document).ready(function ($) {
             style: $('select[name="style"]').val(),
             position: $('select[name="position"]').val(),
             active: $('input[name="active"]').is(':checked') ? 1 : 0,
+            register_as_block: $('#mfe-register-as-block').is(':checked') ? 1 : 0,
+            block_title: $('#mfe-block-title').val() || '',
+            block_slug: $('#mfe-block-slug').val() || '',
+            block_category: $('select[name="block_category"]').val() || 'metaforge',
+            block_icon: $('input[name="block_icon"]').val() || 'admin-generic',
             location_rules: [],
             fields: []
         };

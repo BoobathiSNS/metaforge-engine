@@ -336,7 +336,7 @@ if (!defined('ABSPATH'))
                     $register_as_block = !empty($group['register_as_block']);
                     $block_title = esc_attr(!empty($group['block_title']) ? $group['block_title'] : $group_name);
                     $block_slug = esc_attr(!empty($group['block_slug']) ? $group['block_slug'] : sanitize_title($group_name));
-                    $block_category = !empty($group['block_category']) ? $group['block_category'] : 'common';
+                    $block_category = !empty($group['block_category']) && $group['block_category'] !== 'common' ? $group['block_category'] : 'metaforge';
                     $block_icon = esc_attr(!empty($group['block_icon']) ? $group['block_icon'] : 'admin-generic');
                     ?>
                     <div class="mfe-stab-content mfe-stab-block-settings">
@@ -376,15 +376,11 @@ if (!defined('ABSPATH'))
                                 <div class="mfe-presentation-label">Category</div>
                                 <div class="mfe-presentation-input">
                                     <select name="block_category">
-                                        <option value="common" <?php selected($block_category, 'common'); ?>>Common
-                                        </option>
+                                        <option value="metaforge" <?php selected($block_category, 'metaforge'); ?>>MetaForge</option>
                                         <option value="text" <?php selected($block_category, 'text'); ?>>Text</option>
-                                        <option value="media" <?php selected($block_category, 'media'); ?>>Media
-                                        </option>
-                                        <option value="design" <?php selected($block_category, 'design'); ?>>Design
-                                        </option>
-                                        <option value="widgets" <?php selected($block_category, 'widgets'); ?>>Widgets
-                                        </option>
+                                        <option value="media" <?php selected($block_category, 'media'); ?>>Media</option>
+                                        <option value="design" <?php selected($block_category, 'design'); ?>>Design</option>
+                                        <option value="widgets" <?php selected($block_category, 'widgets'); ?>>Widgets</option>
                                     </select>
                                 </div>
                             </div>

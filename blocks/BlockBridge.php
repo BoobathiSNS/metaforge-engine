@@ -20,6 +20,29 @@ class MetaForge_BlockBridge
     {
         add_action('init', [$this, 'register_blocks'], 20);
         add_action('enqueue_block_editor_assets', [$this, 'enqueue_block_editor_assets']);
+        add_filter('block_categories_all', [$this, 'register_block_category'], 10, 2);
+        add_filter('block_categories', [$this, 'register_block_category'], 10, 2);
+    }
+
+    /**
+     * Register MetaForge block category in Gutenberg inserter.
+     */
+    public function register_block_category($categories, $block_editor_context = null)
+    {
+        if (!is_array($categories)) {
+            $categories = [];
+        }
+        foreach ($categories as $cat) {
+            if (isset($cat['slug']) && $cat['slug'] === 'metaforge') {
+                return $categories;
+            }
+        }
+        array_unshift($categories, [
+            'slug'  => 'metaforge',
+            'title' => __('MetaForge', 'metaforge-engine'),
+            'icon'  => 'admin-generic',
+        ]);
+        return $categories;
     }
 
     /**
@@ -69,11 +92,14 @@ class MetaForge_BlockBridge
                 $block_slug = 'block-' . (!empty($config['group_key']) ? sanitize_title($config['group_key']) : uniqid());
             }
 
+            $raw_cat    = !empty($config['block_category']) ? sanitize_text_field($config['block_category']) : 'metaforge';
+            $block_cat  = ($raw_cat === 'common') ? 'metaforge' : $raw_cat;
+
             $blocks_data[] = [
                 'slug'     => $block_slug,
                 'title'    => !empty($config['block_title']) ? sanitize_text_field($config['block_title']) : sanitize_text_field($raw_name),
                 'icon'     => !empty($config['block_icon']) ? sanitize_text_field($config['block_icon']) : 'admin-generic',
-                'category' => !empty($config['block_category']) ? sanitize_text_field($config['block_category']) : 'common',
+                'category' => $block_cat,
                 'fields'   => $config['fields'] ?? [],
             ];
         }
@@ -142,7 +168,8 @@ class MetaForge_BlockBridge
 
         $title    = !empty($config['block_title']) ? sanitize_text_field($config['block_title']) : sanitize_text_field($raw_name);
         $icon     = !empty($config['block_icon']) ? sanitize_text_field($config['block_icon']) : 'admin-generic';
-        $category = !empty($config['block_category']) ? sanitize_text_field($config['block_category']) : 'common';
+        $raw_cat  = !empty($config['block_category']) ? sanitize_text_field($config['block_category']) : 'metaforge';
+        $category = ($raw_cat === 'common') ? 'metaforge' : $raw_cat;
 
         // Build the block attributes schema from the field group's fields
         $attributes = $this->build_block_attributes($config['fields'] ?? []);
@@ -151,8 +178,8 @@ class MetaForge_BlockBridge
             'api_version'     => 3,
             'title'           => $title,
             'icon'            => $icon,
-            'category'        => in_array($category, ['text', 'media', 'design', 'widgets', 'common']) 
-                                    ? $category : 'common',
+            'category'        => in_array($category, ['metaforge', 'text', 'media', 'design', 'widgets', 'common']) 
+                                    ? $category : 'metaforge',
             'attributes'      => $attributes,
             'render_callback' => function (array $block_attrs, string $content) use ($config) {
                 return $this->render_block($block_attrs, $config);
