@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name: MetaForge Engine
- * Plugin URI: https://searchnscore.com/metaforge
  * Description: WordPress custom field builder & ACF alternative. Create repeater fields, nested fields, flexible content, dynamic layout blocks, and custom meta with zero lock-in.
  * Version: 1.0.0
  * Requires at least: 6.0

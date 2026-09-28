@@ -167,10 +167,11 @@
                                 allowedTypes: isImage ? ['image'] : undefined,
                                 value: (val && typeof val === 'object') ? val.id : null,
                                 render: function(obj) {
-                                    return el(components.Button, { isSecondary: true, isSmall: true, onClick: obj.open }, 'Replace');
+                                    return el(components.Button, { variant: 'secondary', isSecondary: true, isSmall: true, onClick: obj.open }, 'Replace');
                                 }
                             }) : null,
                             el(components.Button, {
+                                variant: 'destructive',
                                 isDestructive: true,
                                 isSmall: true,
                                 onClick: function() { onChange(null); }
@@ -184,6 +185,7 @@
                         allowedTypes: isImage ? ['image'] : undefined,
                         render: function(obj) {
                             return el(components.Button, {
+                                variant: 'primary',
                                 isPrimary: true,
                                 isSmall: true,
                                 icon: isImage ? 'format-image' : 'upload',
@@ -392,12 +394,14 @@
                                 el('div', { style: { display: 'flex', gap: '6px' } },
                                     el(components.Button, {
                                         isSmall: true,
+                                        variant: isEditing ? 'primary' : 'secondary',
                                         isPrimary: isEditing,
                                         isSecondary: !isEditing,
                                         onClick: function() { setIsEditing(true); }
                                     }, 'Edit Fields'),
                                     el(components.Button, {
                                         isSmall: true,
+                                        variant: !isEditing ? 'primary' : 'secondary',
                                         isPrimary: !isEditing,
                                         isSecondary: isEditing,
                                         onClick: function() { setIsEditing(false); }
@@ -429,6 +433,7 @@
                                         el('div', { style: { textAlign: 'center', padding: '24px', color: '#64748b' } },
                                             el('p', { style: { margin: '0 0 12px 0', fontSize: '13px' } }, 'No field values entered yet.'),
                                             el(components.Button, {
+                                                variant: 'primary',
                                                 isPrimary: true,
                                                 isSmall: true,
                                                 onClick: function() { setIsEditing(true); }

@@ -20,11 +20,8 @@ class MetaForge_BlockBridge
     {
         add_action('init', [$this, 'register_blocks'], 20);
         add_action('enqueue_block_editor_assets', [$this, 'enqueue_block_editor_assets']);
-        if (version_compare(get_bloginfo('version'), '5.8', '>=')) {
-            add_filter('block_categories_all', [$this, 'register_block_category'], 10, 2);
-        } else {
-            add_filter('block_categories', [$this, 'register_block_category'], 10, 2);
-        }
+        // Modern Block Editor category registration (WP 5.8+)
+        add_filter('block_categories_all', [$this, 'register_block_category'], 10, 2);
     }
 
     /**
@@ -379,9 +376,16 @@ class MetaForge_BlockBridge
 
         switch ($type) {
             case 'image':
-                if (!empty($value['url'])) {
+                if (is_array($value) && !empty($value['url'])) {
                     $alt = esc_attr($value['alt'] ?? '');
                     echo '<img src="' . esc_url($value['url']) . '" alt="' . esc_attr($alt) . '" class="mfe-block__image">';
+                } elseif (is_numeric($value) && $value > 0) {
+                    $src = wp_get_attachment_image_url($value, 'full');
+                    if ($src) {
+                        echo '<img src="' . esc_url($src) . '" alt="" class="mfe-block__image">';
+                    }
+                } elseif (is_string($value) && !empty($value)) {
+                    echo '<img src="' . esc_url($value) . '" alt="" class="mfe-block__image">';
                 }
                 break;
 
