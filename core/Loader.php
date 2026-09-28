@@ -1221,6 +1221,10 @@ class MetaForge_Loader
             // Collect the set of post types that have at least one group.
             $post_types_with_groups = [];
             foreach ($all_groups as $group) {
+                // Groups registered as Gutenberg blocks are edited via blocks and excluded from bottom meta boxes
+                if (!empty($group['register_as_block'])) {
+                    continue;
+                }
                 if (empty($group['location_rules']) || !is_array($group['location_rules'])) {
                     // Legacy fallback: use the top-level post_type key.
                     $pt = $group['post_type'] ?? '';
@@ -1254,7 +1258,8 @@ class MetaForge_Loader
 
             // Fallback: If groups exist but could not be mapped to specific post types,
             // register across public post types so no valid assignments are missed.
-            if (empty($post_types_with_groups) && !empty($all_groups)) {
+            $non_block_groups = array_filter($all_groups, fn($g) => empty($g['register_as_block']));
+            if (empty($post_types_with_groups) && !empty($non_block_groups)) {
                 $post_types = $public_pts;
             } else {
                 $post_types = array_keys($post_types_with_groups);
@@ -1277,6 +1282,10 @@ class MetaForge_Loader
     {
         wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
+        // Exclude field groups that are registered as Gutenberg blocks
+        $groups = array_filter($groups, function ($g) {
+            return empty($g['register_as_block']);
+        });
         if (empty($groups)) {
             wp_add_inline_style('metaforge-field-css', '#metaforge_meta_box { display: none !important; }');
             echo '<p class="mfe-no-groups-notice" style="display:none;">' . esc_html__('No field groups assigned to this post.', 'metaforge-engine') . '</p>';
@@ -1323,6 +1332,9 @@ class MetaForge_Loader
         }
 
         $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post_id), $post_id);
+        $groups = array_filter($groups, function ($g) {
+            return empty($g['register_as_block']);
+        });
         $this->save_fields($post_id, 'post', $groups);
     }
 
