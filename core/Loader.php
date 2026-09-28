@@ -687,8 +687,8 @@ class MetaForge_Loader
             'active'            => !empty($group['active']) ? 1 : 0,
             'schema_version'    => isset($group['schema_version']) ? intval($group['schema_version']) : 1,
             'register_as_block' => !empty($group['register_as_block']) ? 1 : 0,
-            'block_title'       => sanitize_text_field($group['block_title'] ?? ''),
-            'block_slug'        => sanitize_title($group['block_slug'] ?? ''),
+            'block_title'       => !empty($group['block_title']) ? sanitize_text_field($group['block_title']) : sanitize_text_field($group['group_name'] ?? 'Block'),
+            'block_slug'        => !empty($group['block_slug']) ? sanitize_title($group['block_slug']) : sanitize_title($group['group_name'] ?? 'block'),
             'block_category'    => sanitize_text_field($group['block_category'] ?? 'common'),
             'block_icon'        => sanitize_text_field($group['block_icon'] ?? 'admin-generic'),
             'group_key'         => sanitize_key($group['group_key'] ?? ''),
@@ -949,8 +949,8 @@ class MetaForge_Loader
                 'schema_version'   => 1,
                 // Block Bridge settings
                 'register_as_block' => !empty($_POST['register_as_block']) ? 1 : 0,
-                'block_title'       => sanitize_text_field(wp_unslash($_POST['block_title'] ?? '')),
-                'block_slug'        => sanitize_title(wp_unslash($_POST['block_slug'] ?? '')),
+                'block_title'       => !empty($_POST['block_title']) ? sanitize_text_field(wp_unslash($_POST['block_title'])) : $group_name,
+                'block_slug'        => !empty($_POST['block_slug']) ? sanitize_title(wp_unslash($_POST['block_slug'])) : sanitize_title($group_name ?: 'block-' . ($post_id ?: time())),
                 'block_category'    => sanitize_text_field(wp_unslash($_POST['block_category'] ?? 'common')),
                 'block_icon'        => sanitize_text_field(wp_unslash($_POST['block_icon'] ?? 'admin-generic')),
             ];

@@ -8,6 +8,7 @@
     var metaforgeBlocks = window.metaforgeBlocksData || [];
 
     metaforgeBlocks.forEach(function(blockData) {
+        if (!blockData || !blockData.slug) return;
         var blockKey = 'metaforge/' + blockData.slug;
 
         // Prepare default attributes structure

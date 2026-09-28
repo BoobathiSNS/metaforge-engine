@@ -334,10 +334,10 @@ if (!defined('ABSPATH'))
                     <!-- Block Settings -->
                     <?php
                     $register_as_block = !empty($group['register_as_block']);
-                    $block_title = esc_attr($group['block_title'] ?? $group_name);
-                    $block_slug = esc_attr($group['block_slug'] ?? sanitize_title($group_name));
-                    $block_category = $group['block_category'] ?? 'common';
-                    $block_icon = esc_attr($group['block_icon'] ?? 'admin-generic');
+                    $block_title = esc_attr(!empty($group['block_title']) ? $group['block_title'] : $group_name);
+                    $block_slug = esc_attr(!empty($group['block_slug']) ? $group['block_slug'] : sanitize_title($group_name));
+                    $block_category = !empty($group['block_category']) ? $group['block_category'] : 'common';
+                    $block_icon = esc_attr(!empty($group['block_icon']) ? $group['block_icon'] : 'admin-generic');
                     ?>
                     <div class="mfe-stab-content mfe-stab-block-settings">
                         <div class="mfe-presentation-row">
@@ -357,7 +357,7 @@ if (!defined('ABSPATH'))
                             <div class="mfe-presentation-row">
                                 <div class="mfe-presentation-label">Block Title</div>
                                 <div class="mfe-presentation-input">
-                                    <input type="text" name="block_title" value="<?php echo esc_attr($block_title); ?>"
+                                    <input type="text" name="block_title" id="mfe-block-title" value="<?php echo esc_attr($block_title); ?>"
                                         placeholder="e.g. Hero Banner" class="regular-text">
                                 </div>
                             </div>
@@ -366,10 +366,10 @@ if (!defined('ABSPATH'))
                                         class="mfe-helper-text">No spaces. Used as block
                                         identifier.</small></div>
                                 <div class="mfe-presentation-input">
-                                    <input type="text" name="block_slug" value="<?php echo esc_attr($block_slug); ?>"
+                                    <input type="text" name="block_slug" id="mfe-block-slug" value="<?php echo esc_attr($block_slug); ?>"
                                         placeholder="e.g. hero-banner" class="regular-text">
                                     <p class="description">Registered as
-                                        <code>mfe/<?php echo esc_html($block_slug ?: 'your-slug'); ?></code></p>
+                                        <code>metaforge/<span id="mfe-block-slug-preview"><?php echo esc_html($block_slug ?: 'your-slug'); ?></span></code></p>
                                 </div>
                             </div>
                             <div class="mfe-presentation-row">

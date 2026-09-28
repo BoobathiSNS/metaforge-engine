@@ -63,14 +63,17 @@ class MetaForge_BlockBridge
         foreach ($configs as $config) {
             if (empty($config['register_as_block'])) continue;
 
-            $raw_name   = $config['group_name'] ?? 'Field Group';
-            $block_slug = sanitize_title($config['block_slug'] ?? $raw_name);
+            $raw_name   = !empty($config['group_name']) ? $config['group_name'] : (!empty($config['block_title']) ? $config['block_title'] : 'Field Group');
+            $block_slug = !empty($config['block_slug']) ? sanitize_title($config['block_slug']) : sanitize_title($raw_name);
+            if (empty($block_slug)) {
+                $block_slug = 'block-' . (!empty($config['group_key']) ? sanitize_title($config['group_key']) : uniqid());
+            }
 
             $blocks_data[] = [
                 'slug'     => $block_slug,
-                'title'    => sanitize_text_field($config['block_title'] ?? $raw_name),
-                'icon'     => sanitize_text_field($config['block_icon'] ?? 'admin-generic'),
-                'category' => sanitize_text_field($config['block_category'] ?? 'common'),
+                'title'    => !empty($config['block_title']) ? sanitize_text_field($config['block_title']) : sanitize_text_field($raw_name),
+                'icon'     => !empty($config['block_icon']) ? sanitize_text_field($config['block_icon']) : 'admin-generic',
+                'category' => !empty($config['block_category']) ? sanitize_text_field($config['block_category']) : 'common',
                 'fields'   => $config['fields'] ?? [],
             ];
         }
@@ -124,13 +127,22 @@ class MetaForge_BlockBridge
      */
     private function register_single_block(array $config, int $group_post_id)
     {
-        $raw_name   = $config['group_name'] ?? 'Field Group';
-        $block_slug = sanitize_title($config['block_slug'] ?? $raw_name);
+        $raw_name   = !empty($config['group_name']) ? $config['group_name'] : (!empty($config['block_title']) ? $config['block_title'] : 'Field Group');
+        $block_slug = !empty($config['block_slug']) ? sanitize_title($config['block_slug']) : sanitize_title($raw_name);
+
+        if (empty($block_slug)) {
+            $block_slug = 'block-' . ($group_post_id > 0 ? $group_post_id : (!empty($config['group_key']) ? sanitize_title($config['group_key']) : uniqid()));
+        }
+
+        if (empty($block_slug)) {
+            return;
+        }
+
         $block_name = 'metaforge/' . $block_slug; // e.g. metaforge/hero-banner
 
-        $title    = sanitize_text_field($config['block_title'] ?? $raw_name);
-        $icon     = sanitize_text_field($config['block_icon'] ?? 'admin-generic');
-        $category = sanitize_text_field($config['block_category'] ?? 'common');
+        $title    = !empty($config['block_title']) ? sanitize_text_field($config['block_title']) : sanitize_text_field($raw_name);
+        $icon     = !empty($config['block_icon']) ? sanitize_text_field($config['block_icon']) : 'admin-generic';
+        $category = !empty($config['block_category']) ? sanitize_text_field($config['block_category']) : 'common';
 
         // Build the block attributes schema from the field group's fields
         $attributes = $this->build_block_attributes($config['fields'] ?? []);
@@ -206,7 +218,7 @@ class MetaForge_BlockBridge
 
         // Attempt to get the post ID from the current global context
         $post_id = get_the_ID() ?: null;
-        $block_slug = sanitize_title($config['block_slug'] ?? ($config['group_name'] ?? ''));
+        $block_slug = !empty($config['block_slug']) ? sanitize_title($config['block_slug']) : (!empty($config['group_name']) ? sanitize_title($config['group_name']) : 'block');
 
         // Prepare context variables for the template
         $block = [

@@ -4246,10 +4246,47 @@ jQuery(document).ready(function ($) {
             });
         };
 
-        // --- REGISTER AS BLOCK TOGGLE ---
+        // --- REGISTER AS BLOCK TOGGLE & AUTO-SYNC ---
+        function mfeSlugify(text) {
+            return (text || '').toString().toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w\-]+/g, '')
+                .replace(/\-\-+/g, '-')
+                .replace(/^-+/, '')
+                .replace(/-+$/, '');
+        }
+
         $(document).on('change', '#mfe-register-as-block', function () {
             var wrap = $('.mfe-block-settings-fields');
             if (wrap.length) wrap.toggle(this.checked);
+            if (this.checked) {
+                var groupName = $.trim($('input[name="group_name"]').val());
+                var titleInput = $('#mfe-block-title');
+                var slugInput = $('#mfe-block-slug');
+                if (titleInput.length && !titleInput.val() && groupName) {
+                    titleInput.val(groupName);
+                }
+                if (slugInput.length && !slugInput.val() && groupName) {
+                    var s = mfeSlugify(groupName);
+                    slugInput.val(s);
+                    $('#mfe-block-slug-preview').text(s || 'your-slug');
+                }
+            }
+        });
+
+        $(document).on('input', '#mfe-block-title', function () {
+            var slugInput = $('#mfe-block-slug');
+            if (slugInput.length && !slugInput.data('user-edited')) {
+                var s = mfeSlugify($(this).val());
+                slugInput.val(s);
+                $('#mfe-block-slug-preview').text(s || 'your-slug');
+            }
+        });
+
+        $(document).on('input', '#mfe-block-slug', function () {
+            $(this).data('user-edited', true);
+            var s = mfeSlugify($(this).val());
+            $('#mfe-block-slug-preview').text(s || 'your-slug');
         });
 
         // --- IMPORT & EXPORT DROPZONE ---
