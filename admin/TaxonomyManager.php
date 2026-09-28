@@ -299,7 +299,7 @@ class MetaForge_TaxonomyManager {
                     </div>
                 </div>
 
-                <?php if (isset($saved)): ?>
+                <?php if (!empty($saved)): ?>
                     <div class="mfe-notice-success"><p>Taxonomy saved.</p></div>
                 <?php endif; ?>
 

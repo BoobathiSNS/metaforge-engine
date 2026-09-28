@@ -307,7 +307,7 @@ class MetaForge_PostTypeManager
                     </div>
                 </div>
 
-                <?php if (isset($saved)): ?>
+                <?php if (!empty($saved)): ?>
                     <div class="mfe-notice-success">
                         <p>Post type saved.</p>
                     </div>
