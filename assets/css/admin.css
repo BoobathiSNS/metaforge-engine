@@ -1481,6 +1481,22 @@ button.mfe-btn-secondary:hover {
     color: #166534 !important;
 }
 
+/* Warning/upgrade notice bubble (e.g. repeater→group Free conversion) */
+.mfe-bubble-warn {
+    background: #fffbeb !important;
+    border-color: #fde68a !important;
+    color: #92400e !important;
+}
+
+.mfe-bubble-warn a {
+    color: #7c3aed !important;
+    text-decoration: underline;
+}
+
+.mfe-bubble-warn a:hover {
+    color: #5b21b6 !important;
+}
+
 /* Typing dots */
 .mfe-typing-dots {
     display: flex;

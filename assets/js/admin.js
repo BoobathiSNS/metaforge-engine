@@ -1,4 +1,4 @@
-﻿jQuery(document).ready(function ($) {
+jQuery(document).ready(function ($) {
 
     // Bridge localized configurations for backwards and forwards compatibility
     window.metaforgeAiConfig = window.metaforgeAiConfig || window.mfeAiConfig || {};
@@ -2210,6 +2210,15 @@
                         '<p style="margin-top:4px;">All sub-fields, options, and conditional logic have been applied. Review above and hit <strong>Save Changes</strong>!</p>',
                         'ai', 'mfe-bubble-success'
                     );
+                    // Show upgrade notice if repeater was downgraded to group on Free version
+                    if (res.data.notice) {
+                        mfeAppendBubble(
+                            '<p style="margin-bottom:6px;">⚠️ <strong>Repeater fields are not available in the Free version.</strong></p>' +
+                            '<p style="margin-bottom:6px;">The AI suggested Repeater fields for your layout, but we automatically used <strong>Group</strong> fields instead so everything still works.</p>' +
+                            '<p><a href="https://metaforgeengine.com/pricing" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
+                            'ai', 'mfe-bubble-warn'
+                        );
+                    }
                 } else {
                     var d = res.data || {};
                     mfeAppendBubble('<p>&#10060; Import failed: ' + (d.message || 'Unknown error.') + '</p>', 'ai');
@@ -2402,6 +2411,15 @@
                         '<p style="margin-top:4px;">Want me to add more or modify something?</p>',
                         'ai', 'mfe-bubble-success'
                     );
+                    // Show upgrade notice if repeater was downgraded to group on Free version
+                    if (res.data.notice) {
+                        mfeAppendBubble(
+                            '<p style="margin-bottom:6px;">⚠️ <strong>Repeater fields are not available in the Free version.</strong></p>' +
+                            '<p style="margin-bottom:6px;">The AI suggested Repeater fields for your layout, but we automatically used <strong>Group</strong> fields instead so everything still works.</p>' +
+                            '<p><a href="https://metaforgeengine.com/pricing" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
+                            'ai', 'mfe-bubble-warn'
+                        );
+                    }
                 } else {
                     var d = res.data || {};
                     mfeAppendBubble('<p>&#10060; ' + (d.message || 'Something went wrong.') + '</p>', 'ai');

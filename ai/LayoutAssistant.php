@@ -369,18 +369,20 @@ CRITICAL FORMATTING RULES:
         };
 
         // Recursive processor
-        $process_fields = function(&$fields) use (&$process_fields, $collect_conditions, $is_pro) {
+        $repeater_converted = false;
+        $process_fields = function(&$fields) use (&$process_fields, $collect_conditions, $is_pro, &$repeater_converted) {
             if (!is_array($fields)) return;
 
-            // Enforce Free vs Pro: If free version, convert any repeater to group
-            if (!$is_pro) {
-                foreach ($fields as &$f) {
-                    if (($f['type'] ?? '') === 'repeater') {
-                        $f['type'] = 'group';
-                    }
+        // Enforce Free vs Pro: If free version, convert any repeater to group
+        if (!$is_pro) {
+            foreach ($fields as &$f) {
+                if (($f['type'] ?? '') === 'repeater') {
+                    $f['type'] = 'group';
+                    $repeater_converted = true;
                 }
-                unset($f);
             }
+            unset($f);
+        }
 
             // First pass: collect potential syncing layout data across siblings
             $sync_map = [];
@@ -393,6 +395,7 @@ CRITICAL FORMATTING RULES:
             foreach ($fields as $i => &$field) {
                 if (!$is_pro && ($field['type'] ?? '') === 'repeater') {
                     $field['type'] = 'group';
+                    $repeater_converted = true;
                 }
                 $field['layout']              = $field['layout'] ?? 'vertical';
                 $field['sub_layout']          = $field['sub_layout'] ?? 'block';
@@ -453,7 +456,12 @@ CRITICAL FORMATTING RULES:
         }
         $html = ob_get_clean();
 
-        wp_send_json_success(['html' => $html, 'count' => count($decoded['fields'])]);
+        $response_data = ['html' => $html, 'count' => count($decoded['fields'])];
+        if ($repeater_converted) {
+            $response_data['notice'] = __('⚠️ Repeater fields are not available in the Free version. We\'ve automatically used Group fields instead. Upgrade to MetaForge Pro to unlock Repeater fields.', 'metaforge-engine');
+            $response_data['notice_type'] = 'upgrade';
+        }
+        wp_send_json_success($response_data);
     }
 
     private function collect_conditional_target_fields($fields, &$targets) {
