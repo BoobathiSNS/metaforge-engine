@@ -1,11 +1,13 @@
 <?php
 /**
  * Plugin Name: MetaForge Engine
+ * Plugin URI: https://searchnscore.com/metaforge
  * Description: WordPress custom field builder & ACF alternative. Create repeater fields, nested fields, flexible content, dynamic layout blocks, and custom meta with zero lock-in.
  * Version: 1.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: SearchNScore Solutions Pvt Ltd
+ * Author URI: https://searchnscore.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: metaforge-engine
@@ -17,6 +19,13 @@ if (!defined('ABSPATH'))
 define('METAFORGE_PATH', plugin_dir_path(__FILE__));
 define('METAFORGE_URL', plugin_dir_url(__FILE__));
 define('METAFORGE_VERSION', '1.0.0');
+
+// Add "Settings" action link on plugins.php page (WordPress Developer Guidelines)
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {
+    $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=metaforge')) . '">' . esc_html__('Settings', 'metaforge-engine') . '</a>';
+    array_unshift($links, $settings_link);
+    return $links;
+});
 
 
 // --- CLASS AUTOLOADER ---
