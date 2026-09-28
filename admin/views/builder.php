@@ -440,7 +440,7 @@ if (!defined('ABSPATH'))
                     <p>Tell me what kind of fields you need, and I'll generate them instantly!</p>
                     <ul class="mfe-chat-examples-list">
                         <li><strong>Describe:</strong> <em>"Add Name, Email, and Phone"</em></li>
-                        <li><strong>Repeater Wizard:</strong> <em>"create page layout"</em></li>
+                        <li><strong><?php echo metaforge_is_pro_active() ? 'Repeater Wizard:' : 'Layout Wizard:'; ?></strong> <em>"create page layout"</em></li>
                         <li><strong>Fresh Layout:</strong> <em>"new layout group"</em></li>
                         <li><strong>Import JSON:</strong> Type <em>"import"</em> to paste raw fields</li>
                     </ul>

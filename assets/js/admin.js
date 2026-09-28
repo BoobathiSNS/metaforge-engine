@@ -2236,14 +2236,18 @@ jQuery(document).ready(function ($) {
     }
 
     function mfeShowLayoutWizard() {
+        var isPro = Boolean((window.metaforgeAiConfig && window.metaforgeAiConfig.isPro) || (window.mfeAiConfig && window.mfeAiConfig.isPro));
+        var containerType = isPro ? 'repeater' : 'group';
+        var containerLabel = isPro ? 'Repeater' : 'Group';
+
         var formHtml =
             '<div class="mfe-wizard-form" style="background:#f8f7ff;border:1px solid #ede9fe;border-radius:10px;padding:14px;margin-top:4px;">' +
-            '  <p style="font-weight:600;margin:0 0 10px;color:#5b21b6;">&#127775; Layout Builder Wizard</p>' +
+            '  <p style="font-weight:600;margin:0 0 10px;color:#5b21b6;">&#127775; Layout Builder Wizard' + (isPro ? '' : ' <span style="font-size:11px;font-weight:400;color:#6b7280;">(Free Version &mdash; Group Layouts)</span>') + '</p>' +
 
             '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">Layout Types <span style="color:#9ca3af;font-weight:400">(one per line &mdash; Label or key:Label)</span></label>' +
             '  <textarea id="mfe-wiz-layouts" style="width:100%;min-height:140px;max-height:200px;font-family:monospace;font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;resize:vertical;overflow-y:auto;">' + MFE_DEFAULT_LAYOUTS + '</textarea>' +
 
-            '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin:10px 0 4px;">Repeater Field Name</label>' +
+            '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin:10px 0 4px;">' + containerLabel + ' Field Name</label>' +
             '  <input id="mfe-wiz-repeater" type="text" value="layouts" style="width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;">' +
 
             '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin:10px 0 4px;">Select Field Name</label>' +
@@ -2282,14 +2286,14 @@ jQuery(document).ready(function ($) {
             }).join(', ');
 
             var builtPrompt =
-                'Create a flexible page layout builder with a repeater field named "' + repeater + '". ' +
-                'Inside the repeater, create a select field named "' + selectFld + '" with these exact options: ' + optionsList + '. ' +
+                'Create a flexible page layout builder with a ' + containerType + ' field named "' + repeater + '". ' +
+                'Inside the ' + containerType + ', create a select field named "' + selectFld + '" with these exact options: ' + optionsList + '. ' +
                 'Then create one group sub-field for each layout type (' + labelsList + '). ' +
                 'Each group MUST have conditional_logic enabled and show ONLY when ' + selectFld + ' equals its corresponding key value. ' +
-                'For each group, include realistic sub-fields: text (title), textarea (description), image, link/button repeater, and other relevant fields based on the layout name. ' +
+                'For each group, include realistic sub-fields: text (title), textarea (description), image, link/button ' + (isPro ? 'repeater' : 'fields') + ', and other relevant fields based on the layout name. ' +
                 'For post grid / news layouts also include post_type_selector, order_by (select: ASC/DESC), post_limit (text). ' +
                 'For banner layouts include a radio for banner_type (home/inner) and conditional sub-groups. ' +
-                'For testimonial / client layouts use a repeater of items with author, content, image. ' +
+                'For testimonial / client layouts use a ' + (isPro ? 'repeater' : 'group') + ' of items with author, content, image. ' +
                 (extra ? 'Additional requirements: ' + extra : '');
 
             var displayMessage = '&#9889; Generating Layout Builder with ' + lines.length + ' layout block' + (lines.length !== 1 ? 's' : '') + '...';
@@ -2624,8 +2628,8 @@ jQuery(document).ready(function ($) {
         // --- DETERMINE THE ACCESS PATH ---
         var pathItems = hierarchy.slice(); // clone
         var isLayoutContext = false;
-        if (pathItems.length > 0 && pathItems[0].name === 'layouts' && pathItems[0].type === 'repeater') {
-            pathItems.shift(); // remove the root 'layouts' repeater
+        if (pathItems.length > 0 && pathItems[0].name === 'layouts' && (pathItems[0].type === 'repeater' || pathItems[0].type === 'group')) {
+            pathItems.shift(); // remove the root 'layouts' repeater/group
             isLayoutContext = true;
         }
 
@@ -2633,7 +2637,7 @@ jQuery(document).ready(function ($) {
             isLayoutContext &&
             hierarchy.length >= 2 &&
             hierarchy[0].name === 'layouts' &&
-            hierarchy[0].type === 'repeater' &&
+            (hierarchy[0].type === 'repeater' || hierarchy[0].type === 'group') &&
             hierarchy[1] === fieldData &&
             fieldData.type === 'group'
         );

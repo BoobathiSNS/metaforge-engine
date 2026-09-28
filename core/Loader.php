@@ -257,6 +257,7 @@ class MetaForge_Loader
                 'cptNonce'            => wp_create_nonce('metaforge_cpt_generation_nonce'),
                 'taxNonce'            => wp_create_nonce('metaforge_taxonomy_generation_nonce'),
                 'testConnectionNonce' => wp_create_nonce('metaforge_ai_test_connection_nonce'),
+                'isPro'               => metaforge_is_pro_active(),
             ]);
         }
 

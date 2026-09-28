@@ -46,10 +46,15 @@ class MetaForge_LayoutAssistant {
             }
         }
 
+        $type = sanitize_text_field($field['type'] ?? 'text');
+        if (function_exists('metaforge_is_pro_active') && !metaforge_is_pro_active() && $type === 'repeater') {
+            $type = 'group';
+        }
+
         return [
             'name'                => sanitize_text_field($field['name']  ?? ''),
             'label'               => sanitize_text_field($field['label'] ?? ''),
-            'type'                => sanitize_text_field($field['type']  ?? 'text'),
+            'type'                => $type,
             'options'             => $options_arr,
             'options_raw'         => $raw_options,
             'sub_fields'          => $sub_fields,
@@ -197,11 +202,10 @@ class MetaForge_LayoutAssistant {
         }
 
         $client = new MetaForge_APIClient();
-        $system_prompt = "You are an expert field schema designer for MetaForge Engine.
-Your task is to generate a highly detailed, professional list of fields appropriate for the user's request.
-We will provide you with the CURRENT BUILDER FIELDS SCHEMA (if any exist).
+        $is_pro = function_exists('metaforge_is_pro_active') && metaforge_is_pro_active();
 
-CRITICAL DIRECTIVES FOR LAYOUT BUILDER & FLEXIBLE CONTENT ARCHITECTURE:
+        if ($is_pro) {
+            $layout_directives = "CRITICAL DIRECTIVES FOR LAYOUT BUILDER & FLEXIBLE CONTENT ARCHITECTURE:
 If the user asks to add a new layout, section, or block (or if a layout structure already exists in the CURRENT BUILDER FIELDS SCHEMA), you MUST build or update that Flexible Content architecture:
 1. Ensure there is a parent 'repeater' field (usually named 'layouts', 'page_layouts', 'sections', or similar).
 2. Inside that repeater's 'sub_fields', there must be a 'select' field (named 'layout_type' or ending with 'layout_type') containing choices for all the layout blocks.
@@ -212,26 +216,66 @@ If the user asks to add a new layout, section, or block (or if a layout structur
    a. Keep all existing layouts/fields in the schema untouched.
    b. Add the new layout choice key and label (e.g. 'slider_layout:Slider Layout') to the 'layout_type' select field's options.
    c. Append the new corresponding 'group' field (e.g. name: 'slider_layout') to the repeater's 'sub_fields' containing all appropriate fields for that layout.
-   d. Set the new group field's conditional logic to target the 'layout_type' select field with the new choice key (e.g., show if 'layout_type' is equal to 'slider_layout').
+   d. Set the new group field's conditional logic to target the 'layout_type' select field with the new choice key (e.g., show if 'layout_type' is equal to 'slider_layout').";
 
-CRITICAL DIRECTIVES FOR THEME OPTIONS & OPTIONS PAGES:
+            $theme_directives = "CRITICAL DIRECTIVES FOR THEME OPTIONS & OPTIONS PAGES:
 If the user requests settings for 'Theme Options', 'Theme Settings', 'Header/Footer Settings', 'Social Media Links', or general site configurations:
 1. Generate logical, organized option groups or fields matching typical theme features:
    - Header: Logo (image), Sticky Header (true_false), Header Navigation Options.
    - Footer: Copyright text (textarea), Columns/Widgets configurations.
    - Social Media Links: Repeater field containing Platform (select) and Profile URL (text).
    - Styling: Primary Color (text/colorpicker), Secondary Color, custom branding options.
-2. Structure repeaters and groups carefully with clear and developer-friendly field slugs.
+2. Structure repeaters and groups carefully with clear and developer-friendly field slugs.";
+
+            $allowed_types = "text|textarea|image|wysiwyg|select|checkbox|radio|true_false|repeater|group|post_type_selector|taxonomy|relationship|date_time|oembed";
+            $pro_rule = "";
+        } else {
+            $layout_directives = "CRITICAL DIRECTIVES FOR LAYOUT BUILDER & FLEXIBLE CONTENT ARCHITECTURE (FREE VERSION):
+IMPORTANT: This site is running the Free version of MetaForge Engine (MetaForge Pro is NOT active).
+The 'repeater' field type is a Pro-only feature and is strictly NOT available.
+You MUST NOT generate any 'repeater' fields. All page layouts and section containers MUST use 'group' fields instead of 'repeater'.
+1. Ensure there is a parent 'group' field (usually named 'layouts', 'page_layouts', 'sections', or similar).
+2. Inside that parent group's 'sub_fields', there must be a 'select' field (named 'layout_type' or ending with 'layout_type') containing choices for all the layout blocks.
+3. For each choice in that 'layout_type' select field, there must be a corresponding sibling 'group' field inside the parent group's 'sub_fields' representing that block's contents.
+4. Each group field MUST have 'conditional_logic' set to 1 and a condition rule targeting 'layout_type' is equal to that group field's name/slug.
+   Example condition rule: [{\"field\": \"layout_type\", \"operator\": \"==\", \"value\": \"beauty_layout\"}]
+5. When the user requests a new layout block (e.g., 'Add a Slider layout' or 'Create a Testimonial section'), you MUST:
+   a. Keep all existing layouts/fields in the schema untouched.
+   b. Add the new layout choice key and label (e.g. 'slider_layout:Slider Layout') to the 'layout_type' select field's options.
+   c. Append the new corresponding 'group' field (e.g. name: 'slider_layout') to the parent group's 'sub_fields' containing all appropriate fields for that layout.
+   d. Set the new group field's conditional logic to target the 'layout_type' select field with the new choice key (e.g., show if 'layout_type' is equal to 'slider_layout').
+6. For multi-item or repeating content (such as testimonials, client logos, feature lists), use a 'group' field with individual fields instead of a repeater.";
+
+            $theme_directives = "CRITICAL DIRECTIVES FOR THEME OPTIONS & OPTIONS PAGES:
+If the user requests settings for 'Theme Options', 'Theme Settings', 'Header/Footer Settings', 'Social Media Links', or general site configurations:
+1. Generate logical, organized option groups or fields matching typical theme features:
+   - Header: Logo (image), Sticky Header (true_false), Header Navigation Options.
+   - Footer: Copyright text (textarea), Columns/Widgets configurations.
+   - Social Media Links: Group containing individual platform URL fields (facebook_url, twitter_url, instagram_url, linkedin_url). Do NOT use repeater.
+   - Styling: Primary Color (text/colorpicker), Secondary Color, custom branding options.
+2. Structure groups carefully with clear and developer-friendly field slugs.";
+
+            $allowed_types = "text|textarea|image|wysiwyg|select|checkbox|radio|true_false|group|post_type_selector|taxonomy|relationship|date_time|oembed";
+            $pro_rule = "\n- PRO vs FREE RESTRICTION: The 'repeater' field is disabled in the Free version. You MUST use 'group' instead of 'repeater'. Never output 'type': 'repeater'.";
+        }
+
+        $system_prompt = "You are an expert field schema designer for MetaForge Engine.
+Your task is to generate a highly detailed, professional list of fields appropriate for the user's request.
+We will provide you with the CURRENT BUILDER FIELDS SCHEMA (if any exist).
+
+{$layout_directives}
+
+{$theme_directives}
 
 CRITICAL FORMATTING RULES:
 - If you create or modify a 'select', 'checkbox', or 'radio' field, you MUST populate its 'options' string with a newline-separated list of values (e.g., 'hero_banner:Hero Banner\\ntext_block:Text Block'). The keys in this 'options' string MUST exactly match the 'value' used in the 'conditions' array of the dependent groups!
 - Respond ONLY with a raw JSON object containing an array of field definitions.
-- Do not wrap your response in markdown blocks.
+- Do not wrap your response in markdown blocks.{$pro_rule}
 - Return format:
 {
   \"fields\": [
     {
-      \"type\": \"text|textarea|image|wysiwyg|select|checkbox|radio|true_false|repeater|group|post_type_selector|taxonomy|relationship|date_time|oembed\",
+      \"type\": \"{$allowed_types}\",
       \"label\": \"Field Label\",
       \"name\": \"field_name_slug\",
       \"options\": \"value1:Label 1\\nvalue2:Label 2\",
@@ -325,8 +369,18 @@ CRITICAL FORMATTING RULES:
         };
 
         // Recursive processor
-        $process_fields = function(&$fields) use (&$process_fields, $collect_conditions) {
+        $process_fields = function(&$fields) use (&$process_fields, $collect_conditions, $is_pro) {
             if (!is_array($fields)) return;
+
+            // Enforce Free vs Pro: If free version, convert any repeater to group
+            if (!$is_pro) {
+                foreach ($fields as &$f) {
+                    if (($f['type'] ?? '') === 'repeater') {
+                        $f['type'] = 'group';
+                    }
+                }
+                unset($f);
+            }
 
             // First pass: collect potential syncing layout data across siblings
             $sync_map = [];
@@ -337,6 +391,9 @@ CRITICAL FORMATTING RULES:
             }
 
             foreach ($fields as $i => &$field) {
+                if (!$is_pro && ($field['type'] ?? '') === 'repeater') {
+                    $field['type'] = 'group';
+                }
                 $field['layout']              = $field['layout'] ?? 'vertical';
                 $field['sub_layout']          = $field['sub_layout'] ?? 'block';
                 $field['image_return_format'] = $field['image_return_format'] ?? 'array';
