@@ -2,7 +2,9 @@
     if (!blocks || !element || !blockEditor || !components) return;
 
     var el = element.createElement;
+    var Fragment = element.Fragment;
     var InspectorControls = blockEditor.InspectorControls;
+    var useBlockProps = blockEditor.useBlockProps || function(props) { return props || {}; };
 
     // Retrieve the dynamic block list passed via wp_localize_script
     var metaforgeBlocks = window.metaforgeBlocksData || [];
@@ -112,29 +114,32 @@
                     });
                 }
 
-                return [
+                var blockProps = useBlockProps({
+                    className: 'metaforge-block-preview',
+                    style: {
+                        padding: '20px',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '8px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                        margin: '12px 0'
+                    }
+                });
+
+                return el(Fragment, null,
                     el(InspectorControls, { key: 'inspector' },
-                        el(components.PanelBody, { title: 'Block Fields', initialOpen: true },
+                        el(components.PanelBody, { title: blockData.title + ' Settings', initialOpen: true },
                             inspectorElements.length ? inspectorElements : el('p', null, 'No field attributes configured.')
                         )
                     ),
-                    el('div', {
-                        key: 'preview',
-                        style: {
-                            padding: '20px',
-                            background: '#f8fafc',
-                            border: '1px solid #e2e8f0',
-                            borderRadius: '8px',
-                            boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
-                        }
-                    },
+                    el('div', blockProps,
                         el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px', marginBottom: '10px', fontWeight: '600', color: '#1e293b' } },
                             el('span', { className: 'dashicons dashicons-' + (blockData.icon || 'admin-generic'), style: { color: '#6366f1' } }),
                             blockData.title + ' (MetaForge Block)'
                         ),
                         previewFieldsHtml.length ? el('div', null, previewFieldsHtml) : el('div', { style: { color: '#94a3b8', fontStyle: 'italic', fontSize: '13px' } }, 'Configure block fields in the settings sidebar on the right.')
                     )
-                ];
+                );
             },
 
             save: function() {
