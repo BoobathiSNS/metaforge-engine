@@ -164,7 +164,7 @@ class MetaForge_TaxonomyManager {
             $taxs  = get_option('metaforge_taxonomies', []);
             $index = null;
             if (isset($_GET['slug']) && !empty($_GET['slug'])) {
-                $search_slug = sanitize_key($_GET['slug']);
+                $search_slug = sanitize_key(wp_unslash($_GET['slug']));
                 foreach ($taxs as $i => $item) {
                     if (($item['slug'] ?? '') === $search_slug) {
                         $index = $i;
@@ -172,7 +172,7 @@ class MetaForge_TaxonomyManager {
                     }
                 }
             } elseif (isset($_GET['index'])) {
-                $index = intval($_GET['index']);
+                $index = absint(wp_unslash($_GET['index']));
             }
 
             $new_tax = [

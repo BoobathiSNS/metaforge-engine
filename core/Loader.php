@@ -759,7 +759,7 @@ class MetaForge_Loader
         }
 
         // Handle Repairing Broken Images
-        if (isset($_GET['metaforge_repair_images']) && $_GET['metaforge_repair_images'] === '1') {
+        if (isset($_GET['metaforge_repair_images']) && sanitize_text_field(wp_unslash($_GET['metaforge_repair_images'])) === '1') {
             check_admin_referer('metaforge_repair_images');
             $repaired = $this->repair_broken_images();
             wp_safe_redirect(admin_url('admin.php?page=metaforge&metaforge_repaired=' . $repaired));
@@ -767,9 +767,9 @@ class MetaForge_Loader
         }
 
         // Handle Single Group Sync
-        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'sync_one') {
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'sync_one') {
             check_admin_referer('metaforge_sync_one', '_wpnonce');
-            $key = sanitize_key($_GET['key'] ?? '');
+            $key = isset($_GET['key']) ? sanitize_key(wp_unslash($_GET['key'])) : '';
             if ($key) {
                 $count = MetaForge_JSONSyncManager::sync_groups([$key]);
                 wp_safe_redirect(admin_url('admin.php?page=metaforge&status=sync&synced=' . $count));
@@ -778,12 +778,12 @@ class MetaForge_Loader
         }
 
         // Handle Single Group Sync File Deletion
-        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'delete_sync_file') {
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'delete_sync_file') {
             check_admin_referer('metaforge_delete_sync_file', '_wpnonce');
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
-            $key = sanitize_text_field(wp_unslash($_GET['key'] ?? ''));
+            $key = isset($_GET['key']) ? sanitize_text_field(wp_unslash($_GET['key'])) : '';
             if ($key) {
                 MetaForge_JSONSyncManager::delete_sync_file_by_key($key);
             }
@@ -792,9 +792,9 @@ class MetaForge_Loader
         }
 
         // 1. Handle Field Group Deletion
-        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'delete') {
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'delete') {
             check_admin_referer('metaforge_delete_group_get', '_wpnonce');
-            $index = intval($_GET['index'] ?? 0);
+            $index = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : 0;
             if ($index > 0) {
                 MetaForge_JSONSyncManager::delete_group($index);
                 wp_delete_post($index, true);
@@ -805,9 +805,9 @@ class MetaForge_Loader
         }
 
         // 1b. Handle Field Group Duplication
-        if (isset($_GET['page']) && $_GET['page'] === 'metaforge' && isset($_GET['action']) && $_GET['action'] === 'duplicate') {
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'duplicate') {
             check_admin_referer('metaforge_duplicate_group', '_wpnonce');
-            $index = intval($_GET['index'] ?? 0);
+            $index = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : 0;
             if ($index > 0) {
                 $post = get_post($index);
                 if ($post && $post->post_type === 'metaforge_group') {
@@ -843,7 +843,7 @@ class MetaForge_Loader
         if (isset($_POST['metaforge_save_fields'])) {
             check_admin_referer('metaforge_save_group', 'metaforge_save_group_nonce');
 
-            $post_id = isset($_GET['index']) ? intval($_GET['index']) : null;
+            $post_id = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : null;
 
             // Check for JSON-based payload first (to bypass max_input_vars limits)
             if (!empty($_POST['metaforge_group_json'])) {
@@ -1805,7 +1805,7 @@ class MetaForge_Loader
             wp_send_json_error('Forbidden');
         }
 
-        $order = isset($_POST['order']) ? array_map('intval', (array) $_POST['order']) : [];
+        $order = isset($_POST['order']) ? array_map('absint', wp_unslash((array) $_POST['order'])) : [];
         if (empty($order)) {
             wp_send_json_error('Empty order');
         }
@@ -1832,7 +1832,7 @@ class MetaForge_Loader
             wp_send_json_error(['message' => 'Unauthorized']);
         }
 
-        $index = isset($_POST['index']) ? intval($_POST['index']) : null;
+        $index = isset($_POST['index']) ? absint(wp_unslash($_POST['index'])) : null;
         if ($index === null || $index <= 0) {
             wp_send_json_error();
         }
@@ -1850,7 +1850,7 @@ class MetaForge_Loader
             wp_send_json_error(['message' => 'Unauthorized']);
         }
 
-        $index = isset($_POST['index']) ? intval($_POST['index']) : 0;
+        $index = isset($_POST['index']) ? absint(wp_unslash($_POST['index'])) : 0;
         $new_name = isset($_POST['new_name']) ? sanitize_text_field(wp_unslash($_POST['new_name'])) : '';
 
         if ($index <= 0) {

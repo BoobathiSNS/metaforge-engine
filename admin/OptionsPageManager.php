@@ -319,8 +319,8 @@ class MetaForge_OptionsPageManager
             $slug = sanitize_key(wp_unslash($_POST['metaforge_opts_slug'] ?? ''));
             $parent = sanitize_text_field(wp_unslash($_POST['metaforge_opts_parent'] ?? 'metaforge_options_pages'));
 
-            $edit_index = isset($_POST['metaforge_edit_index']) ? intval($_POST['metaforge_edit_index']) : null;
-            $old_slug = isset($_POST['metaforge_old_slug']) ? sanitize_key($_POST['metaforge_old_slug']) : '';
+            $edit_index = isset($_POST['metaforge_edit_index']) ? absint(wp_unslash($_POST['metaforge_edit_index'])) : null;
+            $old_slug = isset($_POST['metaforge_old_slug']) ? sanitize_key(wp_unslash($_POST['metaforge_old_slug'])) : '';
 
             if ($title && $slug) {
                 $pages = get_option(self::OPTION_KEY, []);

@@ -173,13 +173,13 @@ class MetaForge_PostTypeManager
             check_admin_referer('metaforge_save_cpt_action', 'metaforge_save_cpt_nonce');
 
             if (!current_user_can('manage_metaforge')) {
-                wp_die('You do not have sufficient permissions to access this page.');
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
 
             $cpts = get_option('metaforge_post_types', []);
             $index = null;
             if (isset($_GET['slug']) && !empty($_GET['slug'])) {
-                $search_slug = sanitize_key($_GET['slug']);
+                $search_slug = sanitize_key(wp_unslash($_GET['slug']));
                 foreach ($cpts as $i => $item) {
                     if (($item['slug'] ?? '') === $search_slug) {
                         $index = $i;
@@ -187,7 +187,7 @@ class MetaForge_PostTypeManager
                     }
                 }
             } elseif (isset($_GET['index'])) {
-                $index = intval($_GET['index']);
+                $index = absint(wp_unslash($_GET['index']));
             }
 
             $new_cpt = [
