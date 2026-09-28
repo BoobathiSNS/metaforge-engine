@@ -154,6 +154,7 @@ MetaForge_Field_Registry::register_core_field_types();
 require_once METAFORGE_PATH . 'api/functions.php';
 
 // Core Services
+require_once METAFORGE_PATH . 'core/Loader.php';
 new MetaForge_Loader();
 new MetaForge_SchemaGenerator();
 new MetaForge_FallbackContent();
