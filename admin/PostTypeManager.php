@@ -209,7 +209,11 @@ class MetaForge_PostTypeManager
                 $current_slug = '';
             }
 
-            if (empty($new_cpt['slug'])) {
+            if (empty($new_cpt['plural_label'])) {
+                $this->form_error = "⚠️ Plural label cannot be empty.";
+            } elseif (empty($new_cpt['singular_label'])) {
+                $this->form_error = "⚠️ Singular label cannot be empty.";
+            } elseif (empty($new_cpt['slug'])) {
                 $this->form_error = "⚠️ Slug cannot be empty.";
             } elseif (in_array($new_cpt['slug'], $existing_slugs) || ($new_cpt['slug'] !== $current_slug && post_type_exists($new_cpt['slug']))) {
                 $this->form_error = "⚠️ A Post Type with this slug already exists. Please use a unique slug to prevent conflicts.";

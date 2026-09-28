@@ -15,22 +15,22 @@ class MetaForge_CheckboxField extends MetaForge_Field_Type {
         // $value could be an array of selected keys if saved previously
         $selected_values = is_array($value) ? $value : (array) $value;
     
+        $layout      = isset($field['layout']) ? $field['layout'] : 'vertical';
+        $group_class = ( $layout === 'horizontal' ) ? 'mfe-choice-layout-horizontal' : 'mfe-choice-layout-vertical';
+
         echo '<div class="mfe-field">';
             echo '<label>' . esc_html($field['label']) . '</label>';
-            echo '<div class="mfe-input mfe-checkbox-group">';
-                
+            echo '<div class="mfe-input mfe-checkbox-group ' . esc_attr($group_class) . '">';
+
                 if (!empty($field['options']) && is_array($field['options'])) {
                     foreach ($field['options'] as $key => $label) {
                         $display_label = ($key === $label || (strpos($label, '_') !== false && strpos($label, ' ') === false))
                             ? ucwords(str_replace('_', ' ', $label))
                             : $label;
                         $is_checked = in_array((string)$key, $selected_values, true) ? 'checked' : '';
-                        
+
                         // name is an array because Checkboxes accept multiple selections
-                        $layout = isset($field['layout']) ? $field['layout'] : 'vertical';
-                        $label_class = ($layout === 'horizontal') ? 'mfe-choice-layout-horizontal' : 'mfe-choice-layout-vertical';
-                        
-                        echo '<label class="' . esc_attr($label_class) . '">';
+                        echo '<label>';
                         echo '<input type="checkbox" name="' . esc_attr($name) . '[]" value="' . esc_attr($key) . '" ' . checked(!empty($is_checked), true, false) . '> ';
                         echo esc_html($display_label);
                         echo '</label>';

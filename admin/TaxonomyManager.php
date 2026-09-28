@@ -194,7 +194,11 @@ class MetaForge_TaxonomyManager {
                 $current_slug = '';
             }
 
-            if (empty($new_tax['slug'])) {
+            if (empty($new_tax['plural_label'])) {
+                $this->form_error = "⚠️ Plural label cannot be empty.";
+            } elseif (empty($new_tax['singular_label'])) {
+                $this->form_error = "⚠️ Singular label cannot be empty.";
+            } elseif (empty($new_tax['slug'])) {
                 $this->form_error = "⚠️ Slug cannot be empty.";
             } elseif (in_array($new_tax['slug'], $existing_slugs) || ($new_tax['slug'] !== $current_slug && taxonomy_exists($new_tax['slug']))) {
                 $this->form_error = "⚠️ A Taxonomy with this slug already exists. Please use a unique slug to prevent conflicts.";
