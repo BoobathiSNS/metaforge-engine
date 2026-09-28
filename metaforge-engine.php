@@ -10,6 +10,7 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: metaforge-engine
+ * Domain Path: /languages
  */
 
 if (!defined('ABSPATH'))
@@ -24,6 +25,22 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links)
     $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=metaforge')) . '">' . esc_html__('Settings', 'metaforge-engine') . '</a>';
     array_unshift($links, $settings_link);
     return $links;
+});
+
+// Load plugin textdomain for translations (WordPress i18n Handbook)
+add_action('init', function () {
+    load_plugin_textdomain('metaforge-engine', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});
+
+// Register suggested privacy policy content (WordPress Privacy Handbook)
+add_action('admin_init', function () {
+    if (function_exists('wp_add_privacy_policy_content')) {
+        $content = __(
+            'MetaForge Engine does not collect or transmit personal visitor data. Any custom field data created or submitted through the administration panel is stored locally within your site database. When using optional AI generation features, prompts are securely sent directly to the configured AI API provider (e.g., OpenAI, Anthropic, or Google) according to your configured API keys and settings.',
+            'metaforge-engine'
+        );
+        wp_add_privacy_policy_content('MetaForge Engine', wp_kses_post(wpautop($content, false)));
+    }
 });
 
 
