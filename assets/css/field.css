@@ -1028,16 +1028,15 @@
 /* Filled State Premium Image Preview */
 .mfe-image-preview {
     position: relative !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100px !important;
-    height: 100px !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 80px !important;
+    max-height: 320px !important;
     border-radius: 8px !important;
     border: 1px solid #e2e8f0 !important;
     background: #f1f5f9 !important;
     overflow: hidden !important;
-    /* Clips actions overlay cleanly to rounded corners, preventing overlap and bleed */
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
     box-sizing: border-box !important;
@@ -1050,8 +1049,10 @@
 
 .mfe-image-preview img {
     width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
+    height: auto !important;
+    max-height: 320px !important;
+    object-fit: contain !important;
+    object-position: center !important;
     display: block !important;
 }
 
@@ -3091,8 +3092,11 @@ button.mfe-add-row-btn.mfe-add-row span {
 
 /* Image preview: clean constraints, nice overlay */
 .mfe-image-preview {
-    width: 120px !important;
-    height: 120px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 80px !important;
+    max-height: 320px !important;
     border-radius: 4px !important;
     border: 1px solid #ccd0d4 !important;
     background: #f1f5f9 !important;
@@ -3103,8 +3107,11 @@ button.mfe-add-row-btn.mfe-add-row span {
 
 .mfe-image-preview img {
     width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
+    height: auto !important;
+    max-height: 320px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    display: block !important;
 }
 
 .mfe-image-actions {

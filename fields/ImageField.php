@@ -13,7 +13,7 @@ class MetaForge_ImageField extends MetaForge_Field_Type {
         $name          = $name ?: "metaforge[{$field['name']}]";
         $attachment_id = !empty($value) ? intval($value) : '';
         // Fetch 'medium' size instead of 'thumbnail' to prevent WP from hard-cropping logos/banners
-        $image_url     = $attachment_id ? wp_get_attachment_image_url($attachment_id, 'medium') : '';
+        $image_url     = $attachment_id ? wp_get_attachment_image_url($attachment_id, 'large') : '';
         // Fallback to full size if medium isn't generated (e.g. for small logo files)
         if ($attachment_id && !$image_url) {
             $image_url = wp_get_attachment_url($attachment_id);
