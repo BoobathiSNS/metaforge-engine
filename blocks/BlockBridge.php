@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * MetaForge Engine — Gutenberg Block Bridge
  *
