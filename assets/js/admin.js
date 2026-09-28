@@ -2215,7 +2215,7 @@ jQuery(document).ready(function ($) {
                         mfeAppendBubble(
                             '<p style="margin-bottom:6px;">⚠️ <strong>Repeater fields are not available in the Free version.</strong></p>' +
                             '<p style="margin-bottom:6px;">The AI suggested Repeater fields for your layout, but we automatically used <strong>Group</strong> fields instead so everything still works.</p>' +
-                            '<p><a href="https://metaforgeengine.com/pricing" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
+                            '<p><a href="https://searchnscore.com/contact-us/" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
                             'ai', 'mfe-bubble-warn'
                         );
                     }
@@ -2416,7 +2416,7 @@ jQuery(document).ready(function ($) {
                         mfeAppendBubble(
                             '<p style="margin-bottom:6px;">⚠️ <strong>Repeater fields are not available in the Free version.</strong></p>' +
                             '<p style="margin-bottom:6px;">The AI suggested Repeater fields for your layout, but we automatically used <strong>Group</strong> fields instead so everything still works.</p>' +
-                            '<p><a href="https://metaforgeengine.com/pricing" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
+                            '<p><a href="https://searchnscore.com/contact-us/" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
                             'ai', 'mfe-bubble-warn'
                         );
                     }

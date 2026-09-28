@@ -250,7 +250,7 @@ class MetaForge_AdminHeader
                 </div>
             <?php endif; ?>
             <div class="mfe-empty-footer">
-                New to MetaForge? Check out our <a href="https://github.com/BoobathiSNS/metaforge-engine/tree/dev" target="_blank">guide to getting started</a>.
+                New to MetaForge? Check out our <a href="https://searchnscore.com/" target="_blank">guide to getting started</a>.
             </div>
         </div>
         <?php
@@ -284,7 +284,7 @@ class MetaForge_AdminHeader
                 <?php endif; ?>
             </div>
             <div class="mfe-footer-right">
-                <a href="<?php echo !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://github.com/BoobathiSNS/metaforge-engine/tree/dev'; ?>" target="_blank">Documentation</a> &middot;
+                <a href="<?php echo !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://searchnscore.com/'; ?>" target="_blank">Documentation</a> &middot;
                 <a href="<?php echo !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://searchnscore.com'; ?>" target="_blank">Support</a> &middot;
                 <a href="<?php echo !empty($wl_settings['agency_url']) ? esc_url($wl_settings['agency_url']) : 'https://searchnscore.com'; ?>" target="_blank">Comments</a> &middot;
                 <span class="mfe-version"><?php echo esc_html($version_str); ?></span>

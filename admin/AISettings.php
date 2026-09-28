@@ -166,7 +166,7 @@ class MetaForge_AISettings
         <div class="wrap mfe-wrap">
             <?php MetaForge_AdminHeader::render_top_bar('ai_settings'); ?>
             <?php
-            $docs_link = '<a href="https://github.com/BoobathiSNS/metaforge-engine/tree/dev" target="_blank" class="mfe-btn-secondary"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
+            $docs_link = '<a href="https://searchnscore.com/" target="_blank" class="mfe-btn-secondary"><span class="dashicons dashicons-book-alt"></span> Documentation</a>';
             MetaForge_AdminHeader::render_sub_header('AI Settings', '', $docs_link);
             ?>
 

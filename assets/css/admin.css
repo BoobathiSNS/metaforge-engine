@@ -5548,8 +5548,6 @@ body[class*="page_mfe_"] #screen-meta {
     display: none;
     font-weight: 500;
 }
-    display: none;
-}
 
 .mfe-dashicons-helper {
     margin: 5px 0 0 0;
@@ -6238,4 +6236,11 @@ body[class*="page_mfe_"] #screen-meta {
 /* General hidden helper & repeater template */
 .mfe-repeater-template {
     display: none !important;
+}
+
+a:focus,
+a:focus .media-icon img,
+a:focus .plugin-icon,
+.wp-person a:focus .gravatar {
+    box-shadow: none !important;
 }

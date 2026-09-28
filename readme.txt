@@ -241,7 +241,7 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 * Purpose: Powering natural language field schema generation and content creation.
 * Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
 * Condition: Sent only when DeepSeek is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html
+* Terms of Service: https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html
 * Privacy Policy: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
 
 6. OpenRouter API
