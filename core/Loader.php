@@ -1278,8 +1278,8 @@ class MetaForge_Loader
         wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
         $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
         if (empty($groups)) {
-            echo '<style>#metaforge_meta_box { display: none !important; }</style>';
-            echo '<p class="mfe-no-groups-notice" style="display:none;">No field groups assigned to this post.</p>';
+            wp_add_inline_style('metaforge-field-css', '#metaforge_meta_box { display: none !important; }');
+            echo '<p class="mfe-no-groups-notice" style="display:none;">' . esc_html__('No field groups assigned to this post.', 'metaforge-engine') . '</p>';
             return;
         }
         foreach ($groups as $group) {
