@@ -407,9 +407,20 @@
 
                             // Body
                             isEditing ?
-                                el('div', { style: { padding: '18px' } },
+                                el('div', { style: { padding: '20px' } },
                                     canvasControls.length ?
-                                        el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' } }, canvasControls) :
+                                        el('div', {
+                                            className: 'mfe-canvas-fields-stack',
+                                            style: { display: 'flex', flexDirection: 'column', gap: '18px', width: '100%' }
+                                        },
+                                            canvasControls.map(function(ctrl, idx) {
+                                                return el('div', {
+                                                    key: 'mfe-field-row-' + idx,
+                                                    className: 'mfe-canvas-field-row',
+                                                    style: { width: '100%', boxSizing: 'border-box' }
+                                                }, ctrl);
+                                            })
+                                        ) :
                                         el('p', { style: { color: '#64748b', fontStyle: 'italic', margin: 0, fontSize: '13px' } }, 'No fields defined for this block.')
                                 ) :
                                 el('div', { style: { padding: '18px' } },

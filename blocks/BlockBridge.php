@@ -62,6 +62,48 @@ class MetaForge_BlockBridge
             true
         );
 
+        wp_add_inline_style(
+            'wp-block-editor',
+            '
+            .mfe-block-card .mfe-canvas-fields-stack {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 16px !important;
+                width: 100% !important;
+            }
+            .mfe-block-card .mfe-canvas-field-row {
+                width: 100% !important;
+            }
+            .mfe-block-card .components-base-control,
+            .mfe-block-card .components-base-control__field,
+            .mfe-block-card .components-text-control__input,
+            .mfe-block-card .components-textarea-control__input,
+            .mfe-block-card .components-select-control__input {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .mfe-block-card .components-base-control__label {
+                font-weight: 600 !important;
+                font-size: 12px !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.5px !important;
+                color: #475569 !important;
+                margin-bottom: 6px !important;
+                display: block !important;
+            }
+            .mfe-block-card input.components-text-control__input,
+            .mfe-block-card textarea.components-textarea-control__input {
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 6px !important;
+                padding: 8px 12px !important;
+                font-size: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            '
+        );
+
         $posts = get_posts([
             'post_type'      => 'metaforge_group',
             'posts_per_page' => -1,
