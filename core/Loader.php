@@ -24,6 +24,7 @@ class MetaForge_Loader
         add_action('wp_ajax_metaforge_delete_group', [$this, 'ajax_delete_group']);
         add_action('wp_ajax_metaforge_duplicate_group', [$this, 'ajax_duplicate_group']);
         add_filter('set-screen-option', [$this, 'set_screen_option'], 10, 3);
+        add_filter('screen_options_show_screen', [$this, 'disable_screen_options'], 10, 2);
 
         // Taxonomy term hooks
         add_action('admin_init', [$this, 'register_taxonomy_hooks']);
@@ -325,6 +326,22 @@ class MetaForge_Loader
         return $status;
     }
 
+    public function disable_screen_options($show_screen, $screen)
+    {
+        if ($screen && (
+            strpos($screen->id, 'metaforge') !== false ||
+            strpos($screen->id, 'mfe') !== false
+        )) {
+            return false;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        if ($page && (strpos($page, 'metaforge') !== false || strpos($page, 'mfe') !== false)) {
+            return false;
+        }
+        return $show_screen;
+    }
+
     public function load_field_groups_screen()
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -337,12 +354,6 @@ class MetaForge_Loader
             if ($screen) {
                 register_column_headers($screen, $this->field_group_list_table->get_columns());
             }
-
-            add_screen_option('per_page', [
-                'label'   => __('Field Groups', 'metaforge-engine'),
-                'default' => 20,
-                'option'  => 'metaforge_field_groups_per_page',
-            ]);
         }
     }
 

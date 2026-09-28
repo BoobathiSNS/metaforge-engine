@@ -65,12 +65,6 @@ class MetaForge_OptionsPageManager
             if ($screen) {
                 register_column_headers($screen, $this->list_table->get_columns());
             }
-
-            add_screen_option('per_page', [
-                'label'   => __('Options Pages', 'metaforge-engine'),
-                'default' => 20,
-                'option'  => 'metaforge_options_pages_per_page',
-            ]);
         }
     }
 

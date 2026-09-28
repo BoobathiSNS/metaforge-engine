@@ -4253,51 +4253,21 @@ body:not(.admin-bar) .mfe-sub-header {
     box-sizing: border-box;
 }
 
-/* ── Screen Options Integration for MetaForge ── */
+/* ── Completely Hide Screen Options on MetaForge Pages ── */
 body:has(.mfe-wrap) #screen-meta-links,
 body.toplevel_page_metaforge #screen-meta-links,
 body[class*="page_metaforge"] #screen-meta-links,
-body[class*="page_mfe_"] #screen-meta-links {
-    position: absolute;
-    top: 0;
-    right: 20px;
-    z-index: 100;
-    margin: 0;
-}
-
-body:has(.mfe-wrap) #screen-meta-links .show-settings,
-body.toplevel_page_metaforge #screen-meta-links .show-settings,
-body[class*="page_metaforge"] #screen-meta-links .show-settings,
-body[class*="page_mfe_"] #screen-meta-links .show-settings {
-    background: rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-top: none;
-    border-radius: 0 0 4px 4px;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 3px 12px;
-    height: auto;
-    transition: all 0.2s ease;
-}
-
-body:has(.mfe-wrap) #screen-meta-links .show-settings:hover,
-body:has(.mfe-wrap) #screen-meta-links .show-settings:focus,
-body:has(.mfe-wrap) #screen-meta-links .show-settings[aria-expanded="true"] {
-    background: #2563eb;
-    color: #ffffff;
-    border-color: #2563eb;
-}
-
+body[class*="page_mfe_"] #screen-meta-links,
 body:has(.mfe-wrap) #screen-meta,
 body.toplevel_page_metaforge #screen-meta,
 body[class*="page_metaforge"] #screen-meta,
 body[class*="page_mfe_"] #screen-meta {
-    position: relative;
-    z-index: 101;
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
 }
 
 .mfe-wrap .notice,

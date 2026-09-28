@@ -87,12 +87,6 @@ class MetaForge_TaxonomyManager {
             if ($screen) {
                 register_column_headers($screen, $this->list_table->get_columns());
             }
-
-            add_screen_option('per_page', [
-                'label'   => __('Taxonomies', 'metaforge-engine'),
-                'default' => 20,
-                'option'  => 'metaforge_taxonomies_per_page',
-            ]);
         }
     }
 
