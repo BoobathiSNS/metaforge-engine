@@ -1,4 +1,10 @@
 jQuery(document).ready(function ($) {
+    // Bridge localized configurations for backwards and forwards compatibility
+    window.metaforgeFieldConfig = window.metaforgeFieldConfig || window.mfeFieldConfig || {};
+    window.mfeFieldConfig = window.metaforgeFieldConfig;
+    var mfeFieldConfig = window.metaforgeFieldConfig;
+    var metaforgeFieldConfig = window.metaforgeFieldConfig;
+
     // --- NOTICES CLOSE & AUTO DISMISS -----------------------------------------
     function mfeApplyNoticeDismiss($notices) {
         $notices.each(function () {

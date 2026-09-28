@@ -4,3 +4,8 @@ Thumbs.db
 *.log
 vendor/
 .phpcs.cache
+*.zip
+.vscode/
+.idea/
+build/
+build-release.ps1

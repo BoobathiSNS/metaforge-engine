@@ -1,6 +1,10 @@
 (function ($) {
     'use strict';
 
+    // Bridge localized configurations for backwards and forwards compatibility
+    var metaforgeTaxOrderConfig = window.metaforgeTaxOrderConfig || window.mfeTaxOrderConfig || {};
+    var mfeTaxOrderConfig = metaforgeTaxOrderConfig;
+
     $(document).ready(function () {
         var $list = $('#mfe-term-reorder-list');
         if (!$list.length) return;

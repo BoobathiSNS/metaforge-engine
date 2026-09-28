@@ -1,6 +1,10 @@
 (function ($) {
     'use strict';
 
+    // Bridge localized configurations for backwards and forwards compatibility
+    var metaforgeOrderConfig = window.metaforgeOrderConfig || window.mfeOrderConfig || {};
+    var mfeOrderConfig = metaforgeOrderConfig;
+
     $(document).ready(function () {
         var $list = $('#mfe-reorder-list');
         if (!$list.length) return;

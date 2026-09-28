@@ -1,5 +1,11 @@
 jQuery(document).ready(function ($) {
 
+    // Bridge localized configurations for backwards and forwards compatibility
+    window.metaforgeAiConfig = window.metaforgeAiConfig || window.mfeAiConfig || {};
+    window.mfeAiConfig = window.metaforgeAiConfig;
+    var mfeAiConfig = window.metaforgeAiConfig;
+    var metaforgeAiConfig = window.metaforgeAiConfig;
+
     // Note: Notice Close & Auto-Dismiss handler has been moved to field.js to support options pages.
 
     // Sticky top-bar shadow toggle on scroll
