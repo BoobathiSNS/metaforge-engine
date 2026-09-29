@@ -1046,18 +1046,20 @@
 /* Filled State Premium Image Preview */
 .mfe-image-preview {
     position: relative !important;
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    display: inline-block !important;
+    width: auto !important;
+    max-width: 320px !important;
+    min-width: 80px !important;
     min-height: 80px !important;
-    max-height: 320px !important;
-    border-radius: 8px !important;
-    border: 1px solid #e2e8f0 !important;
-    background: #f1f5f9 !important;
+    max-height: 240px !important;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
     overflow: hidden !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
     box-sizing: border-box !important;
+    vertical-align: top !important;
 }
 
 .mfe-image-preview:hover {
@@ -1066,9 +1068,10 @@
 }
 
 .mfe-image-preview img {
-    width: 100% !important;
+    max-width: 320px !important;
+    max-height: 240px !important;
+    width: auto !important;
     height: auto !important;
-    max-height: 320px !important;
     object-fit: contain !important;
     object-position: center !important;
     display: block !important;
@@ -3135,23 +3138,28 @@ button.mfe-add-row-btn.mfe-add-row span {
 
 /* Image preview: clean constraints, nice overlay */
 .mfe-image-preview {
-    width: 100% !important;
-    max-width: 100% !important;
+    width: auto !important;
+    max-width: 320px !important;
     height: auto !important;
+    min-width: 80px !important;
     min-height: 80px !important;
-    max-height: 320px !important;
-    border-radius: 4px !important;
+    max-height: 240px !important;
+    border-radius: 6px !important;
     border: 1px solid #ccd0d4 !important;
-    background: #f1f5f9 !important;
+    background: #f8fafc !important;
     overflow: hidden !important;
     position: relative !important;
+    display: inline-block !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    box-sizing: border-box !important;
+    vertical-align: top !important;
 }
 
 .mfe-image-preview img {
-    width: 100% !important;
+    max-width: 320px !important;
+    max-height: 240px !important;
+    width: auto !important;
     height: auto !important;
-    max-height: 320px !important;
     object-fit: contain !important;
     object-position: center !important;
     display: block !important;
