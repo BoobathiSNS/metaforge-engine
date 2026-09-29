@@ -11,14 +11,16 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
     }
 
     public function render($field, $value = [], $name = null) {
-        $is_subfield = ($name !== null);
+        $is_subfield = ($name !== null && substr_count($name, '[') > 1);
         $name = $name ?: "metaforge[{$field['name']}]";
         $sub_fields = $field['sub_fields'] ?? [];
         $sub_layout = $field['sub_layout'] ?? 'block';
 
         if (!$is_subfield) {
             echo '<div class="mfe-field mfe-field-group">';
-            echo '<label class="mfe-field-label">' . esc_html($field['label'] ?? '') . '</label>';
+            if (!empty($field['label'])) {
+                echo '<label class="mfe-field-label">' . esc_html($field['label']) . '</label>';
+            }
             echo '<div class="mfe-input">';
         }
 

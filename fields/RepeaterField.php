@@ -13,7 +13,7 @@ class MetaForge_RepeaterField extends MetaForge_Field_Type
 
     public function render($field, $value = [], $name = null)
     {
-        $is_subfield = ($name !== null);
+        $is_subfield = ($name !== null && substr_count($name, '[') > 1);
         $name = $name ?: "metaforge[{$field['name']}]";
         $sub_fields = $field['sub_fields'] ?? [];
         $repeater_name = $field['name'];
@@ -25,7 +25,9 @@ class MetaForge_RepeaterField extends MetaForge_Field_Type
 
         if (!$is_subfield) {
             echo '<div class="mfe-field mfe-field-repeater">';
-            echo '<label class="mfe-field-label">' . esc_html($field['label'] ?? '') . '</label>';
+            if (!empty($field['label'])) {
+                echo '<label class="mfe-field-label">' . esc_html($field['label']) . '</label>';
+            }
             echo '<div class="mfe-input">';
         }
 
@@ -155,9 +157,10 @@ class MetaForge_RepeaterField extends MetaForge_Field_Type
         echo '</div>';
 
         $has_rows = !empty($value) || empty($field['allow_empty']);
+        $empty_class = $has_rows ? ' mfe-hidden' : '';
         $empty_style = $has_rows ? 'display:none;' : '';
         $add_label = !empty($field['label']) ? 'Add ' . $field['label'] : 'Add Row';
-        echo '<div class="mfe-repeater-empty-message"' . ($empty_style ? ' style="' . esc_attr($empty_style) . '"' : '') . '>';
+        echo '<div class="mfe-repeater-empty-message' . esc_attr($empty_class) . '"' . ($empty_style ? ' style="' . esc_attr($empty_style) . '"' : '') . '>';
         echo '<span class="dashicons dashicons-info-outline"></span> ';
         /* translators: %s: Add row button label */
         echo '<span>' . esc_html(sprintf(__('No rows added yet. Click "+ %s" below to add a row.', 'metaforge-engine'), $add_label)) . '</span>';

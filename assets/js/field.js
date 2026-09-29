@@ -588,7 +588,7 @@ jQuery(document).ready(function ($) {
         setMfeCollapsedState(newRow, false);
 
         rowsContainer.append(newRow);
-        repeater.find('.mfe-repeater-empty-message').hide();
+        repeater.find('.mfe-repeater-empty-message').addClass('mfe-hidden').hide();
         reindexRows(repeater);
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [newRow]);
@@ -609,7 +609,9 @@ jQuery(document).ready(function ($) {
         row.remove();
         reindexRows(repeater);
         if (getDirectRows(repeater).length === 0) {
-            repeater.find('.mfe-repeater-empty-message').slideDown(150);
+            repeater.find('.mfe-repeater-empty-message').removeClass('mfe-hidden').slideDown(150);
+        } else {
+            repeater.find('.mfe-repeater-empty-message').addClass('mfe-hidden').hide();
         }
         setTimeout(function () { if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions(); }, 60);
     });
@@ -637,6 +639,18 @@ jQuery(document).ready(function ($) {
         });
     };
     mfeInitRepeaterSortables();
+
+    function mfeSyncRepeaterEmptyMessages() {
+        $('.mfe-repeater').each(function () {
+            var $rep = $(this);
+            if (getDirectRows($rep).length > 0) {
+                $rep.find('.mfe-repeater-empty-message').addClass('mfe-hidden').hide();
+            } else {
+                $rep.find('.mfe-repeater-empty-message').removeClass('mfe-hidden').show();
+            }
+        });
+    }
+    mfeSyncRepeaterEmptyMessages();
 
     // --- HELPER: populate summary bar before collapsing ---
     function mfeUpdateTableSummary(row) {

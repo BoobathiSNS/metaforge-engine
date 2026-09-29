@@ -4368,17 +4368,29 @@ input.select2-search__field {
 
 /* Empty message when 0 rows */
 .mfe-repeater-empty-message {
-    padding: 24px 16px !important;
+    padding: 18px 16px !important;
     text-align: center !important;
     color: #64748b !important;
     font-size: 13px !important;
     background: #f8fafc !important;
     border-bottom: 1px solid #e2e8f0 !important;
-    display: flex !important;
+    display: flex;
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
     box-sizing: border-box !important;
+}
+
+.mfe-repeater-empty-message.mfe-hidden,
+.mfe-repeater-empty-message[style*="display:none"],
+.mfe-repeater-empty-message[style*="display: none"],
+.mfe-repeater:has(.mfe-repeater-rows > .mfe-repeater-row:not(.mfe-repeater-template)) .mfe-repeater-empty-message {
+    display: none !important;
+}
+
+.mfe-field-repeater .mfe-repeater,
+.mfe-field-group .mfe-group {
+    margin-top: 0 !important;
 }
 
 .mfe-repeater-empty-message .dashicons {
