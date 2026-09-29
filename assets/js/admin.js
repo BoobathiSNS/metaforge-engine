@@ -59,31 +59,40 @@ jQuery(document).ready(function ($) {
         var tabGeneral = body.children('.mfe-tab-general');
         var tabPresentation = body.children('.mfe-tab-presentation');
 
-        tabGeneral.children('.mfe-image-return-row').toggle(['image', 'gallery'].indexOf(type) !== -1);
+        function mfeToggleRow($row, show) {
+            $row.toggleClass('mfe-hidden', !show);
+            if (show) {
+                $row.css('display', 'flex');
+            } else {
+                $row.css('display', 'none');
+            }
+        }
+
+        mfeToggleRow(tabGeneral.children('.mfe-image-return-row'), ['image', 'gallery'].indexOf(type) !== -1);
 
         var showOptions = ['select', 'radio', 'checkbox'].indexOf(type) !== -1;
         var optionsRow = tabGeneral.children('.mfe-options-row');
-        optionsRow.toggle(showOptions);
+        mfeToggleRow(optionsRow, showOptions);
 
-        tabGeneral.children('.mfe-taxonomy-slug-row').toggle(type === 'taxonomy');
-        tabGeneral.children('.mfe-dynamic-source-row').toggle(type === 'taxonomy');
-        tabGeneral.children('.mfe-appearance-row').toggle(['select', 'taxonomy', 'post_type_selector'].indexOf(type) !== -1);
-        tabGeneral.children('.mfe-tab-endpoint-row').toggle(type === 'tab');
+        mfeToggleRow(tabGeneral.children('.mfe-taxonomy-slug-row'), type === 'taxonomy');
+        mfeToggleRow(tabGeneral.children('.mfe-dynamic-source-row'), type === 'taxonomy');
+        mfeToggleRow(tabGeneral.children('.mfe-appearance-row'), ['select', 'taxonomy', 'post_type_selector'].indexOf(type) !== -1);
+        mfeToggleRow(tabGeneral.children('.mfe-tab-endpoint-row'), type === 'tab');
 
-        tabGeneral.children('.mfe-subfields-row').toggle(['repeater', 'group'].indexOf(type) !== -1);
+        mfeToggleRow(tabGeneral.children('.mfe-subfields-row'), ['repeater', 'group'].indexOf(type) !== -1);
 
         // Show FC layouts panel only for flexible_content
-        tabGeneral.children('.mfe-fc-layouts-row').toggle(type === 'flexible_content');
+        mfeToggleRow(tabGeneral.children('.mfe-fc-layouts-row'), type === 'flexible_content');
 
         // Show "Allow Embed Code" only for text / textarea / wysiwyg
-        tabGeneral.children('.mfe-allow-embed-row').toggle(['text', 'textarea', 'wysiwyg'].indexOf(type) !== -1);
+        mfeToggleRow(tabGeneral.children('.mfe-allow-embed-row'), ['text', 'textarea', 'wysiwyg'].indexOf(type) !== -1);
 
         // Show Textarea rows & newlines options only for textarea
-        tabPresentation.children('.mfe-textarea-rows-row').toggle(type === 'textarea');
-        tabPresentation.children('.mfe-textarea-newlines-row').toggle(type === 'textarea');
+        mfeToggleRow(tabPresentation.children('.mfe-textarea-rows-row'), type === 'textarea');
+        mfeToggleRow(tabPresentation.children('.mfe-textarea-newlines-row'), type === 'textarea');
 
         // Show Accept Empty Rows only for repeater
-        tabPresentation.children('.mfe-repeater-empty-row').toggle(type === 'repeater');
+        mfeToggleRow(tabPresentation.children('.mfe-repeater-empty-row'), type === 'repeater');
 
         // Tab and Accordion are structural dividers \u2014 hide non-essential tabs
         var isStructural = ['tab', 'accordion'].indexOf(type) !== -1;

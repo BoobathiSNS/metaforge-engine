@@ -690,7 +690,7 @@ button.mfe-btn-secondary:hover {
 
 /* Setting rows — two-column form layout (Label 28% | Input 72%) */
 .mfe-setting-row {
-    display: flex;
+    display: flex !important;
     flex-direction: row;
     /* explicit — never inherit column from parent */
     align-items: flex-start;
@@ -699,6 +699,11 @@ button.mfe-btn-secondary:hover {
     border-bottom: 1px solid #f3f4f6;
     padding: 14px 20px;
     box-sizing: border-box;
+}
+
+.mfe-setting-row.mfe-hidden,
+.mfe-setting-row[style*="display: none"] {
+    display: none !important;
 }
 
 .mfe-setting-row:last-child {
@@ -736,6 +741,7 @@ button.mfe-btn-secondary:hover {
 
 .mfe-setting-input input[type="text"],
 .mfe-setting-input input[type="url"],
+.mfe-setting-input input[type="number"],
 .mfe-setting-input textarea,
 .mfe-setting-input select {
     width: 100%;
@@ -749,6 +755,8 @@ button.mfe-btn-secondary:hover {
 }
 
 .mfe-setting-input input[type="text"]:focus,
+.mfe-setting-input input[type="url"]:focus,
+.mfe-setting-input input[type="number"]:focus,
 .mfe-setting-input textarea:focus,
 .mfe-setting-input select:focus {
     border-color: #0073aa;
@@ -763,8 +771,15 @@ button.mfe-btn-secondary:hover {
 
 .mfe-wrap .mfe-setting-input input[type="text"],
 .mfe-wrap .mfe-setting-input input[type="url"],
+.mfe-wrap .mfe-setting-input input[type="number"],
 .mfe-wrap .mfe-setting-input select {
     max-width: 500px;
+}
+
+.mfe-wrap .mfe-setting-input input.mfe-input-sm,
+.mfe-setting-input input.mfe-input-sm {
+    max-width: 80px;
+    width: 80px !important;
 }
 
 /* ── Image return format radio pills ── */
