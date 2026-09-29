@@ -1,429 +1,433 @@
 <?php
-if (!defined('ABSPATH')) exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class MetaForge_TaxonomyManager {
 
-    private $form_error = null;
+	private $form_error = null;
 
-    public function __construct() {
-        add_action('init', [$this, 'register_taxonomies']);
-        add_action('admin_menu', [$this, 'admin_menu'], 25);
-        add_action('admin_init', [$this, 'handle_submission']);
-        add_action('wp_ajax_metaforge_delete_taxonomy', [$this, 'ajax_delete']);
-        add_action('wp_ajax_metaforge_ai_generate_taxonomy', [$this, 'ajax_generate_taxonomy']);
-    }
+	public function __construct() {
+		add_action( 'init', array( $this, 'register_taxonomies' ) );
+		add_action( 'admin_menu', array( $this, 'admin_menu' ), 25 );
+		add_action( 'admin_init', array( $this, 'handle_submission' ) );
+		add_action( 'wp_ajax_metaforge_delete_taxonomy', array( $this, 'ajax_delete' ) );
+		add_action( 'wp_ajax_metaforge_ai_generate_taxonomy', array( $this, 'ajax_generate_taxonomy' ) );
+	}
 
-    public function register_taxonomies() {
-        $taxs = get_option('metaforge_taxonomies', []);
-        foreach ($taxs as $tax) {
-            $slug = sanitize_key($tax['slug'] ?? '');
-            if (empty($slug)) continue;
+	public function register_taxonomies() {
+		$taxs = get_option( 'metaforge_taxonomies', array() );
+		foreach ( $taxs as $tax ) {
+			$slug = sanitize_key( $tax['slug'] ?? '' );
+			if ( empty( $slug ) ) {
+				continue;
+			}
 
-            $singular = sanitize_text_field($tax['singular_label'] ?? 'Custom Taxonomy');
-            $plural   = sanitize_text_field($tax['plural_label'] ?? $singular . 's');
+			$singular = sanitize_text_field( $tax['singular_label'] ?? 'Custom Taxonomy' );
+			$plural   = sanitize_text_field( $tax['plural_label'] ?? $singular . 's' );
 
-            $labels = [
-                'name'              => $plural,
-                'singular_name'     => $singular,
-                'search_items'      => 'Search ' . $plural,
-                'all_items'         => 'All ' . $plural,
-                'parent_item'       => 'Parent ' . $singular,
-                'parent_item_colon' => 'Parent ' . $singular . ':',
-                'edit_item'         => 'Edit ' . $singular,
-                'update_item'       => 'Update ' . $singular,
-                'add_new_item'      => 'Add New ' . $singular,
-                'new_item_name'     => 'New ' . $singular . ' Name',
-                'menu_name'         => $plural,
-            ];
+			$labels = array(
+				'name'              => $plural,
+				'singular_name'     => $singular,
+				'search_items'      => 'Search ' . $plural,
+				'all_items'         => 'All ' . $plural,
+				'parent_item'       => 'Parent ' . $singular,
+				'parent_item_colon' => 'Parent ' . $singular . ':',
+				'edit_item'         => 'Edit ' . $singular,
+				'update_item'       => 'Update ' . $singular,
+				'add_new_item'      => 'Add New ' . $singular,
+				'new_item_name'     => 'New ' . $singular . ' Name',
+				'menu_name'         => $plural,
+			);
 
-            $args = [
-                'labels'            => $labels,
-                'hierarchical'      => !empty($tax['hierarchical']),
-                'public'            => !empty($tax['public']),
-                'show_ui'           => !empty($tax['public']),
-                'show_admin_column' => !empty($tax['show_admin_column']),
-                'show_in_rest'      => !empty($tax['show_in_rest']),
-                'query_var'         => true,
-                'rewrite'           => ['slug' => $slug],
-            ];
+			$args = array(
+				'labels'            => $labels,
+				'hierarchical'      => ! empty( $tax['hierarchical'] ),
+				'public'            => ! empty( $tax['public'] ),
+				'show_ui'           => ! empty( $tax['public'] ),
+				'show_admin_column' => ! empty( $tax['show_admin_column'] ),
+				'show_in_rest'      => ! empty( $tax['show_in_rest'] ),
+				'query_var'         => true,
+				'rewrite'           => array( 'slug' => $slug ),
+			);
 
-            $post_types = isset($tax['post_types']) && is_array($tax['post_types']) ? $tax['post_types'] : ['post'];
+			$post_types = isset( $tax['post_types'] ) && is_array( $tax['post_types'] ) ? $tax['post_types'] : array( 'post' );
 
-            register_taxonomy($slug, $post_types, $args);
-        }
-    }
+			register_taxonomy( $slug, $post_types, $args );
+		}
+	}
 
-    public function admin_menu() {
-        $hook = add_submenu_page(
-            'metaforge',
-            'Taxonomies',
-            'Taxonomies',
-            'manage_metaforge',
-            'metaforge_taxonomies',
-            [$this, 'admin_page']
-        );
+	public function admin_menu() {
+		$hook = add_submenu_page(
+			'metaforge',
+			'Taxonomies',
+			'Taxonomies',
+			'manage_metaforge',
+			'metaforge_taxonomies',
+			array( $this, 'admin_page' )
+		);
 
-        add_action("load-{$hook}", [$this, 'load_screen']);
+		add_action( "load-{$hook}", array( $this, 'load_screen' ) );
 
-        add_submenu_page(
-            null,
-            'Add Taxonomy',
-            'Add Taxonomy',
-            'manage_metaforge',
-            'metaforge_taxonomies_add',
-            '__return_null'
-        );
-    }
+		add_submenu_page(
+			null,
+			'Add Taxonomy',
+			'Add Taxonomy',
+			'manage_metaforge',
+			'metaforge_taxonomies_add',
+			'__return_null'
+		);
+	}
 
-    public function load_screen()
-    {
+	public function load_screen() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
-        if ($action !== 'add' && $action !== 'edit') {
-            require_once METAFORGE_PATH . 'admin/TaxonomyListTable.php';
-            $this->list_table = new MetaForge_TaxonomyListTable();
+		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
+		if ( $action !== 'add' && $action !== 'edit' ) {
+			require_once METAFORGE_PATH . 'admin/TaxonomyListTable.php';
+			$this->list_table = new MetaForge_TaxonomyListTable();
 
-            $screen = get_current_screen();
-            if ($screen) {
-                register_column_headers($screen, $this->list_table->get_columns());
-            }
-        }
-    }
+			$screen = get_current_screen();
+			if ( $screen ) {
+				register_column_headers( $screen, $this->list_table->get_columns() );
+			}
+		}
+	}
 
-    public function admin_page() {
+	public function admin_page() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI action parameter.
-        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
-        
-        if ($action === 'add' || $action === 'edit') {
-            $this->render_form();
-            return;
-        }
+		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
 
-        $this->render_list();
-    }
+		if ( $action === 'add' || $action === 'edit' ) {
+			$this->render_form();
+			return;
+		}
 
-    private function render_list()
-    {
-        if (isset($this->list_table)) {
-            $list_table = $this->list_table;
-        } else {
-            require_once METAFORGE_PATH . 'admin/TaxonomyListTable.php';
-            $list_table = new MetaForge_TaxonomyListTable();
-        }
-        $list_table->prepare_items();
+		$this->render_list();
+	}
+
+	private function render_list() {
+		if ( isset( $this->list_table ) ) {
+			$list_table = $this->list_table;
+		} else {
+			require_once METAFORGE_PATH . 'admin/TaxonomyListTable.php';
+			$list_table = new MetaForge_TaxonomyListTable();
+		}
+		$list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-        $is_empty = empty($list_table->items) && empty($search_val);
-        ?>
-        <div class="wrap mfe-wrap">
-            <?php MetaForge_AdminHeader::render_top_bar('taxonomies'); ?>
+		$search_val = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : '';
+		$is_empty   = empty( $list_table->items ) && empty( $search_val );
+		?>
+		<div class="wrap mfe-wrap">
+			<?php MetaForge_AdminHeader::render_top_bar( 'taxonomies' ); ?>
 
-            <?php
-            ob_start();
-            ?>
-            <form method="get" class="mfe-search-form">
-                <input type="hidden" name="page" value="metaforge_taxonomies">
-                <div class="mfe-search-wrap">
-                    <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                    <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>" placeholder="Search taxonomies...">
-                    <button type="submit">Search</button>
-                </div>
-            </form>
-            <?php
-            $search_html = ob_get_clean();
+			<?php
+			ob_start();
+			?>
+			<form method="get" class="mfe-search-form">
+				<input type="hidden" name="page" value="metaforge_taxonomies">
+				<div class="mfe-search-wrap">
+					<span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+					<input type="search" name="s" value="<?php echo esc_attr( $search_val ); ?>" placeholder="Search taxonomies...">
+					<button type="submit">Search</button>
+				</div>
+			</form>
+			<?php
+			$search_html = ob_get_clean();
 
-            MetaForge_AdminHeader::render_sub_header('Taxonomies', admin_url('admin.php?page=metaforge_taxonomies&action=add'), $search_html);
-            ?>
+			MetaForge_AdminHeader::render_sub_header( 'Taxonomies', admin_url( 'admin.php?page=metaforge_taxonomies&action=add' ), $search_html );
+			?>
 
-            <?php if ($is_empty): ?>
-                <?php MetaForge_AdminHeader::render_empty_state('taxonomies', admin_url('admin.php?page=metaforge_taxonomies&action=add')); ?>
-            <?php else: ?>
-                <form method="get" class="mfe-list-form">
-                    <input type="hidden" name="page" value="metaforge_taxonomies">
-                    <?php wp_nonce_field('metaforge_bulk_taxonomies', 'metaforge_bulk_taxonomies_nonce'); ?>
-                    <?php $list_table->views(); ?>
-                    <?php $list_table->display(); ?>
-                </form>
-            <?php endif; ?>
+			<?php if ( $is_empty ) : ?>
+				<?php MetaForge_AdminHeader::render_empty_state( 'taxonomies', admin_url( 'admin.php?page=metaforge_taxonomies&action=add' ) ); ?>
+			<?php else : ?>
+				<form method="get" class="mfe-list-form">
+					<input type="hidden" name="page" value="metaforge_taxonomies">
+					<?php wp_nonce_field( 'metaforge_bulk_taxonomies', 'metaforge_bulk_taxonomies_nonce' ); ?>
+					<?php $list_table->views(); ?>
+					<?php $list_table->display(); ?>
+				</form>
+			<?php endif; ?>
 
-            <?php MetaForge_AdminHeader::render_footer(); ?>
-        </div>
-        <?php
-    }
+			<?php MetaForge_AdminHeader::render_footer(); ?>
+		</div>
+		<?php
+	}
 
-    public function handle_submission() {
-        if (!isset($_GET['page']) || $_GET['page'] !== 'metaforge_taxonomies') return;
+	public function handle_submission() {
+		if ( ! isset( $_GET['page'] ) || $_GET['page'] !== 'metaforge_taxonomies' ) {
+			return;
+		}
 
-        if (isset($_POST['metaforge_save_tax'])) {
-            check_admin_referer('metaforge_save_tax_action', 'metaforge_save_tax_nonce');
+		if ( isset( $_POST['metaforge_save_tax'] ) ) {
+			check_admin_referer( 'metaforge_save_tax_action', 'metaforge_save_tax_nonce' );
 
-            if (!current_user_can('manage_metaforge')) {
-                wp_die('You do not have sufficient permissions to access this page.');
-            }
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( 'You do not have sufficient permissions to access this page.' );
+			}
 
-            $taxs  = get_option('metaforge_taxonomies', []);
-            $index = null;
-            if (isset($_GET['slug']) && !empty($_GET['slug'])) {
-                $search_slug = sanitize_key(wp_unslash($_GET['slug']));
-                foreach ($taxs as $i => $item) {
-                    if (($item['slug'] ?? '') === $search_slug) {
-                        $index = $i;
-                        break;
-                    }
-                }
-            } elseif (isset($_GET['index'])) {
-                $index = absint(wp_unslash($_GET['index']));
-            }
+			$taxs  = get_option( 'metaforge_taxonomies', array() );
+			$index = null;
+			if ( isset( $_GET['slug'] ) && ! empty( $_GET['slug'] ) ) {
+				$search_slug = sanitize_key( wp_unslash( $_GET['slug'] ) );
+				foreach ( $taxs as $i => $item ) {
+					if ( ( $item['slug'] ?? '' ) === $search_slug ) {
+						$index = $i;
+						break;
+					}
+				}
+			} elseif ( isset( $_GET['index'] ) ) {
+				$index = absint( wp_unslash( $_GET['index'] ) );
+			}
 
-            $new_tax = [
-                'plural_label'      => sanitize_text_field(wp_unslash($_POST['plural_label'] ?? '')),
-                'singular_label'    => sanitize_text_field(wp_unslash($_POST['singular_label'] ?? '')),
-                'slug'              => sanitize_key(wp_unslash($_POST['slug'] ?? '')),
-                'hierarchical'      => isset($_POST['hierarchical']) ? 1 : 0,
-                'public'            => isset($_POST['public']) ? 1 : 0,
-                'show_in_rest'      => isset($_POST['show_in_rest']) ? 1 : 0,
-                'show_admin_column' => isset($_POST['show_admin_column']) ? 1 : 0,
-                'post_types'        => isset($_POST['post_types']) && is_array($_POST['post_types']) ? array_map('sanitize_text_field', wp_unslash($_POST['post_types'])) : [],
-            ];
+			$new_tax = array(
+				'plural_label'      => sanitize_text_field( wp_unslash( $_POST['plural_label'] ?? '' ) ),
+				'singular_label'    => sanitize_text_field( wp_unslash( $_POST['singular_label'] ?? '' ) ),
+				'slug'              => sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) ),
+				'hierarchical'      => isset( $_POST['hierarchical'] ) ? 1 : 0,
+				'public'            => isset( $_POST['public'] ) ? 1 : 0,
+				'show_in_rest'      => isset( $_POST['show_in_rest'] ) ? 1 : 0,
+				'show_admin_column' => isset( $_POST['show_admin_column'] ) ? 1 : 0,
+				'post_types'        => isset( $_POST['post_types'] ) && is_array( $_POST['post_types'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['post_types'] ) ) : array(),
+			);
 
-            $existing_slugs = array_column($taxs, 'slug');
-            if ($index !== null && isset($taxs[$index])) {
-                $current_slug = $taxs[$index]['slug'];
-                $existing_slugs = array_diff($existing_slugs, [$current_slug]);
-            } else {
-                $current_slug = '';
-            }
+			$existing_slugs = array_column( $taxs, 'slug' );
+			if ( $index !== null && isset( $taxs[ $index ] ) ) {
+				$current_slug   = $taxs[ $index ]['slug'];
+				$existing_slugs = array_diff( $existing_slugs, array( $current_slug ) );
+			} else {
+				$current_slug = '';
+			}
 
-            if (empty($new_tax['plural_label'])) {
-                $this->form_error = "⚠️ Plural label cannot be empty.";
-            } elseif (empty($new_tax['singular_label'])) {
-                $this->form_error = "⚠️ Singular label cannot be empty.";
-            } elseif (empty($new_tax['slug'])) {
-                $this->form_error = "⚠️ Slug cannot be empty.";
-            } elseif (in_array($new_tax['slug'], $existing_slugs) || ($new_tax['slug'] !== $current_slug && taxonomy_exists($new_tax['slug']))) {
-                $this->form_error = "⚠️ A Taxonomy with this slug already exists. Please use a unique slug to prevent conflicts.";
-            }
+			if ( empty( $new_tax['plural_label'] ) ) {
+				$this->form_error = '⚠️ Plural label cannot be empty.';
+			} elseif ( empty( $new_tax['singular_label'] ) ) {
+				$this->form_error = '⚠️ Singular label cannot be empty.';
+			} elseif ( empty( $new_tax['slug'] ) ) {
+				$this->form_error = '⚠️ Slug cannot be empty.';
+			} elseif ( in_array( $new_tax['slug'], $existing_slugs ) || ( $new_tax['slug'] !== $current_slug && taxonomy_exists( $new_tax['slug'] ) ) ) {
+				$this->form_error = '⚠️ A Taxonomy with this slug already exists. Please use a unique slug to prevent conflicts.';
+			}
 
-            if (!$this->form_error) {
-                if ($index !== null && isset($taxs[$index])) {
-                    $taxs[$index] = $new_tax;
-                } else {
-                    $taxs[] = $new_tax;
-                    $index = array_key_last($taxs);
-                }
-                update_option('metaforge_taxonomies', $taxs);
-                // Flush caches so field groups using taxonomy fields pick up changes immediately
-                delete_transient('metaforge_all_field_groups_cache');
-                flush_rewrite_rules();
-                wp_safe_redirect(admin_url('admin.php?page=metaforge_taxonomies&action=edit&slug=' . urlencode($new_tax['slug']) . '&saved=true'));
-                exit;
-            }
-        }
-    }
+			if ( ! $this->form_error ) {
+				if ( $index !== null && isset( $taxs[ $index ] ) ) {
+					$taxs[ $index ] = $new_tax;
+				} else {
+					$taxs[] = $new_tax;
+					$index  = array_key_last( $taxs );
+				}
+				update_option( 'metaforge_taxonomies', $taxs );
+				// Flush caches so field groups using taxonomy fields pick up changes immediately
+				delete_transient( 'metaforge_all_field_groups_cache' );
+				flush_rewrite_rules();
+				wp_safe_redirect( admin_url( 'admin.php?page=metaforge_taxonomies&action=edit&slug=' . rawurlencode( $new_tax['slug'] ) . '&saved=true' ) );
+				exit;
+			}
+		}
+	}
 
-    private function render_form() {
-        $taxs  = get_option('metaforge_taxonomies', []);
-        $index = null;
-        $saved = false;
-        $error = $this->form_error;
+	private function render_form() {
+		$taxs  = get_option( 'metaforge_taxonomies', array() );
+		$index = null;
+		$saved = false;
+		$error = $this->form_error;
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
-        if (isset($_GET['slug']) && !empty($_GET['slug'])) {
-            $search_slug = sanitize_key(wp_unslash($_GET['slug']));
-            foreach ($taxs as $i => $item) {
-                if (($item['slug'] ?? '') === $search_slug) {
-                    $index = $i;
-                    break;
-                }
-            }
-        } elseif (isset($_GET['index'])) {
-            $index = intval(wp_unslash($_GET['index']));
-        }
-        $tax   = ($index !== null && isset($taxs[$index])) ? $taxs[$index] : [];
+		if ( isset( $_GET['slug'] ) && ! empty( $_GET['slug'] ) ) {
+			$search_slug = sanitize_key( wp_unslash( $_GET['slug'] ) );
+			foreach ( $taxs as $i => $item ) {
+				if ( ( $item['slug'] ?? '' ) === $search_slug ) {
+					$index = $i;
+					break;
+				}
+			}
+		} elseif ( isset( $_GET['index'] ) ) {
+			$index = intval( wp_unslash( $_GET['index'] ) );
+		}
+		$tax = ( $index !== null && isset( $taxs[ $index ] ) ) ? $taxs[ $index ] : array();
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameter.
-        if (isset($_GET['saved']) && sanitize_text_field(wp_unslash($_GET['saved'])) === 'true') {
-            $saved = true;
-        }
+		if ( isset( $_GET['saved'] ) && sanitize_text_field( wp_unslash( $_GET['saved'] ) ) === 'true' ) {
+			$saved = true;
+		}
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified prior to setting form_error if submitted.
-        if ($error && isset($_POST['metaforge_save_tax'])) {
-            $plural            = sanitize_text_field(wp_unslash($_POST['plural_label'] ?? ''));
-            $singular          = sanitize_text_field(wp_unslash($_POST['singular_label'] ?? ''));
-            $slug              = sanitize_key(wp_unslash($_POST['slug'] ?? ''));
-            $hierarchical      = isset($_POST['hierarchical']) ? 1 : 0;
-            $public            = isset($_POST['public']) ? 1 : 0;
-            $rest              = isset($_POST['show_in_rest']) ? 1 : 0;
-            $show_admin_column = isset($_POST['show_admin_column']) ? 1 : 0;
-            $pts               = isset($_POST['post_types']) && is_array($_POST['post_types']) ? array_map('sanitize_text_field', wp_unslash($_POST['post_types'])) : [];
-        } else {
+		if ( $error && isset( $_POST['metaforge_save_tax'] ) ) {
+			$plural            = sanitize_text_field( wp_unslash( $_POST['plural_label'] ?? '' ) );
+			$singular          = sanitize_text_field( wp_unslash( $_POST['singular_label'] ?? '' ) );
+			$slug              = sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) );
+			$hierarchical      = isset( $_POST['hierarchical'] ) ? 1 : 0;
+			$public            = isset( $_POST['public'] ) ? 1 : 0;
+			$rest              = isset( $_POST['show_in_rest'] ) ? 1 : 0;
+			$show_admin_column = isset( $_POST['show_admin_column'] ) ? 1 : 0;
+			$pts               = isset( $_POST['post_types'] ) && is_array( $_POST['post_types'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['post_types'] ) ) : array();
+		} else {
         // phpcs:enable WordPress.Security.NonceVerification.Missing
-            $plural            = $tax['plural_label'] ?? '';
-            $singular          = $tax['singular_label'] ?? '';
-            $slug              = $tax['slug'] ?? '';
-            $hierarchical      = $tax['hierarchical'] ?? 1;
-            $public            = $tax['public'] ?? 1;
-            $rest              = $tax['show_in_rest'] ?? 1;
-            $show_admin_column = $tax['show_admin_column'] ?? 1;
-            $pts               = $tax['post_types'] ?? ['post'];
-        }
+			$plural            = $tax['plural_label'] ?? '';
+			$singular          = $tax['singular_label'] ?? '';
+			$slug              = $tax['slug'] ?? '';
+			$hierarchical      = $tax['hierarchical'] ?? 1;
+			$public            = $tax['public'] ?? 1;
+			$rest              = $tax['show_in_rest'] ?? 1;
+			$show_admin_column = $tax['show_admin_column'] ?? 1;
+			$pts               = $tax['post_types'] ?? array( 'post' );
+		}
 
-        // Get all post types to allow assigning taxonomy to them
-        $all_post_types = get_post_types(['public' => true], 'objects');
-        if (isset($all_post_types['attachment'])) {
-            unset($all_post_types['attachment']);
-        }
+		// Get all post types to allow assigning taxonomy to them
+		$all_post_types = get_post_types( array( 'public' => true ), 'objects' );
+		if ( isset( $all_post_types['attachment'] ) ) {
+			unset( $all_post_types['attachment'] );
+		}
 
-        $is_edit = $index !== null;
-        ?>
-        <div class="wrap mfe-wrap">
-            <?php MetaForge_AdminHeader::render_top_bar('taxonomies'); ?>
-            <form method="post">
-                <?php wp_nonce_field('metaforge_save_tax_action', 'metaforge_save_tax_nonce'); ?>
-                
-                <div class="mfe-top-bar">
-                    <div class="mfe-top-bar-left">
-                         <h1><?php echo $is_edit ? 'Edit Taxonomy' : 'Add Taxonomy'; ?></h1>
-                        <?php if (!empty($error)): ?>
-                            <span class="mfe-badge-warn">
-                                <span class="dashicons dashicons-warning"></span>
-                                <?php echo esc_html($error); ?>
-                            </span>
-                        <?php endif; ?>
-                    </div>
-                    <div class="mfe-top-bar-right">
-                        <a href="?page=metaforge_taxonomies" class="mfe-btn-secondary">← Back</a>
-                        <button type="submit" name="metaforge_save_tax" class="mfe-btn-primary">
-                            <span class="dashicons dashicons-saved"></span> Save Taxonomy
-                        </button>
-                    </div>
-                </div>
+		$is_edit = $index !== null;
+		?>
+		<div class="wrap mfe-wrap">
+			<?php MetaForge_AdminHeader::render_top_bar( 'taxonomies' ); ?>
+			<form method="post">
+				<?php wp_nonce_field( 'metaforge_save_tax_action', 'metaforge_save_tax_nonce' ); ?>
+				
+				<div class="mfe-top-bar">
+					<div class="mfe-top-bar-left">
+						<h1><?php echo $is_edit ? 'Edit Taxonomy' : 'Add Taxonomy'; ?></h1>
+						<?php if ( ! empty( $error ) ) : ?>
+							<span class="mfe-badge-warn">
+								<span class="dashicons dashicons-warning"></span>
+								<?php echo esc_html( $error ); ?>
+							</span>
+						<?php endif; ?>
+					</div>
+					<div class="mfe-top-bar-right">
+						<a href="?page=metaforge_taxonomies" class="mfe-btn-secondary">← Back</a>
+						<button type="submit" name="metaforge_save_tax" class="mfe-btn-primary">
+							<span class="dashicons dashicons-saved"></span> Save Taxonomy
+						</button>
+					</div>
+				</div>
 
-                <?php if (!empty($saved)): ?>
-                    <div class="mfe-notice-success"><p>Taxonomy saved.</p></div>
-                <?php endif; ?>
+				<?php if ( ! empty( $saved ) ) : ?>
+					<div class="mfe-notice-success"><p>Taxonomy saved.</p></div>
+				<?php endif; ?>
 
-                <div class="mfe-builder-wrap mfe-mt-20">
-                    <?php if (!$is_edit): ?>
-                    <!-- AI Assistant Card -->
-                    <div class="mfe-card mfe-ai-assistant-card mfe-card-ai-assistant">
-                        <div class="mfe-card-header mfe-ai-card-header">
-                            <div class="mfe-card-header-left mfe-ai-card-title">
-                                <span class="dashicons dashicons-admin-network mfe-ai-card-icon"></span>
-                                <strong>AI Taxonomy Generator</strong>
-                            </div>
-                        </div>
-                        <div class="mfe-card-body">
-                            <p class="mfe-ai-desc">
-                                Describe the taxonomy you want to create, and the AI will auto-populate the labels, post type associations, and settings for you!
-                            </p>
-                            <div class="mfe-ai-prompt-row">
-                                <input type="text" id="mfe-ai-tax-prompt" placeholder="e.g., 'Project Categories or Departments, hierarchical like categories'..." class="mfe-ai-prompt-input">
-                                <button type="button" id="mfe-ai-tax-generate-btn" class="mfe-btn-primary mfe-ai-prompt-btn">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg>
-                                    <span>Generate Config</span>
-                                </button>
-                            </div>
-                            <div id="mfe-ai-tax-status" class="mfe-ai-status-text"></div>
-                        </div>
-                    </div>
-                    <?php endif; ?>
+				<div class="mfe-builder-wrap mfe-mt-20">
+					<?php if ( ! $is_edit ) : ?>
+					<!-- AI Assistant Card -->
+					<div class="mfe-card mfe-ai-assistant-card mfe-card-ai-assistant">
+						<div class="mfe-card-header mfe-ai-card-header">
+							<div class="mfe-card-header-left mfe-ai-card-title">
+								<span class="dashicons dashicons-admin-network mfe-ai-card-icon"></span>
+								<strong>AI Taxonomy Generator</strong>
+							</div>
+						</div>
+						<div class="mfe-card-body">
+							<p class="mfe-ai-desc">
+								Describe the taxonomy you want to create, and the AI will auto-populate the labels, post type associations, and settings for you!
+							</p>
+							<div class="mfe-ai-prompt-row">
+								<input type="text" id="mfe-ai-tax-prompt" placeholder="e.g., 'Project Categories or Departments, hierarchical like categories'..." class="mfe-ai-prompt-input">
+								<button type="button" id="mfe-ai-tax-generate-btn" class="mfe-btn-primary mfe-ai-prompt-btn">
+									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg>
+									<span>Generate Config</span>
+								</button>
+							</div>
+							<div id="mfe-ai-tax-status" class="mfe-ai-status-text"></div>
+						</div>
+					</div>
+					<?php endif; ?>
 
-                    <div class="mfe-card">
-                        <div class="mfe-card-header">
-                            <div class="mfe-card-header-left">General Settings</div>
-                        </div>
-                        <div class="mfe-card-body">
-                            <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Plural Label <small>e.g. Genres</small></div>
-                                <div class="mfe-setting-input">
-                                    <input type="text" name="plural_label" value="<?php echo esc_attr($plural); ?>" required>
-                                </div>
-                            </div>
-                            <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Singular Label <small>e.g. Genre</small></div>
-                                <div class="mfe-setting-input">
-                                    <input type="text" name="singular_label" value="<?php echo esc_attr($singular); ?>" required>
-                                </div>
-                            </div>
-                            <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Slug <small>e.g. genres (No spaces)</small></div>
-                                <div class="mfe-setting-input">
-                                    <input type="text" name="slug" value="<?php echo esc_attr($slug); ?>" required>
-                                </div>
-                            </div>
-                            <div class="mfe-setting-row mfe-border-none">
-                                <div class="mfe-setting-label">Post Types <small>Attach this taxonomy to:</small></div>
-                                <div class="mfe-setting-input">
-                                    <?php foreach ($all_post_types as $pt): ?>
-                                    <label class="mfe-checkbox-col">
-                                        <input type="checkbox" name="post_types[]" value="<?php echo esc_attr($pt->name); ?>" <?php echo in_array($pt->name, $pts) ? 'checked' : ''; ?>>
-                                        <?php echo esc_html($pt->label); ?>
-                                    </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+					<div class="mfe-card">
+						<div class="mfe-card-header">
+							<div class="mfe-card-header-left">General Settings</div>
+						</div>
+						<div class="mfe-card-body">
+							<div class="mfe-setting-row">
+								<div class="mfe-setting-label">Plural Label <small>e.g. Genres</small></div>
+								<div class="mfe-setting-input">
+									<input type="text" name="plural_label" value="<?php echo esc_attr( $plural ); ?>" required>
+								</div>
+							</div>
+							<div class="mfe-setting-row">
+								<div class="mfe-setting-label">Singular Label <small>e.g. Genre</small></div>
+								<div class="mfe-setting-input">
+									<input type="text" name="singular_label" value="<?php echo esc_attr( $singular ); ?>" required>
+								</div>
+							</div>
+							<div class="mfe-setting-row">
+								<div class="mfe-setting-label">Slug <small>e.g. genres (No spaces)</small></div>
+								<div class="mfe-setting-input">
+									<input type="text" name="slug" value="<?php echo esc_attr( $slug ); ?>" required>
+								</div>
+							</div>
+							<div class="mfe-setting-row mfe-border-none">
+								<div class="mfe-setting-label">Post Types <small>Attach this taxonomy to:</small></div>
+								<div class="mfe-setting-input">
+									<?php foreach ( $all_post_types as $pt ) : ?>
+									<label class="mfe-checkbox-col">
+										<input type="checkbox" name="post_types[]" value="<?php echo esc_attr( $pt->name ); ?>" <?php echo in_array( $pt->name, $pts ) ? 'checked' : ''; ?>>
+										<?php echo esc_html( $pt->label ); ?>
+									</label>
+									<?php endforeach; ?>
+								</div>
+							</div>
+						</div>
+					</div>
 
-                    <div class="mfe-card">
-                        <div class="mfe-card-header">
-                            <div class="mfe-card-header-left">Advanced Configuration</div>
-                        </div>
-                        <div class="mfe-card-body">
-                            <div class="mfe-setting-row mfe-border-none">
-                                <div class="mfe-setting-label">Options</div>
-                                <div class="mfe-setting-input">
-                                    <label class="mfe-switch mfe-mb-10">
-                                        <input type="checkbox" name="public" value="1" <?php checked($public, 1); ?>>
-                                        <span>Public (Visible on frontend)</span>
-                                    </label><br>
-                                    <label class="mfe-switch mfe-mb-10">
-                                        <input type="checkbox" name="hierarchical" value="1" <?php checked($hierarchical, 1); ?>>
-                                        <span>Hierarchical (Like Categories, instead of Tags)</span>
-                                    </label><br>
-                                    <label class="mfe-switch mfe-mb-10">
-                                        <input type="checkbox" name="show_admin_column" value="1" <?php checked($show_admin_column, 1); ?>>
-                                        <span>Show Admin Column in post lists</span>
-                                    </label><br>
-                                    <label class="mfe-switch">
-                                        <input type="checkbox" name="show_in_rest" value="1" <?php checked($rest, 1); ?>>
-                                        <span>Enable Block Editor &amp; REST API</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </form>
-            <?php MetaForge_AdminHeader::render_footer(); ?>
-        </div>
-        <?php
-    }
+					<div class="mfe-card">
+						<div class="mfe-card-header">
+							<div class="mfe-card-header-left">Advanced Configuration</div>
+						</div>
+						<div class="mfe-card-body">
+							<div class="mfe-setting-row mfe-border-none">
+								<div class="mfe-setting-label">Options</div>
+								<div class="mfe-setting-input">
+									<label class="mfe-switch mfe-mb-10">
+										<input type="checkbox" name="public" value="1" <?php checked( $public, 1 ); ?>>
+										<span>Public (Visible on frontend)</span>
+									</label><br>
+									<label class="mfe-switch mfe-mb-10">
+										<input type="checkbox" name="hierarchical" value="1" <?php checked( $hierarchical, 1 ); ?>>
+										<span>Hierarchical (Like Categories, instead of Tags)</span>
+									</label><br>
+									<label class="mfe-switch mfe-mb-10">
+										<input type="checkbox" name="show_admin_column" value="1" <?php checked( $show_admin_column, 1 ); ?>>
+										<span>Show Admin Column in post lists</span>
+									</label><br>
+									<label class="mfe-switch">
+										<input type="checkbox" name="show_in_rest" value="1" <?php checked( $rest, 1 ); ?>>
+										<span>Enable Block Editor &amp; REST API</span>
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</form>
+			<?php MetaForge_AdminHeader::render_footer(); ?>
+		</div>
+		<?php
+	}
 
-    public function ajax_generate_taxonomy() {
-        check_ajax_referer('metaforge_taxonomy_generation_nonce', 'nonce');
-        if (!current_user_can('manage_metaforge')) {
-            wp_send_json_error(['message' => 'Unauthorized']);
-        }
+	public function ajax_generate_taxonomy() {
+		check_ajax_referer( 'metaforge_taxonomy_generation_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
 
-        $prompt = sanitize_text_field(wp_unslash($_POST['prompt'] ?? ''));
-        if (empty($prompt)) {
-            wp_send_json_error(['message' => 'Please provide a prompt.']);
-        }
+		$prompt = sanitize_text_field( wp_unslash( $_POST['prompt'] ?? '' ) );
+		if ( empty( $prompt ) ) {
+			wp_send_json_error( array( 'message' => 'Please provide a prompt.' ) );
+		}
 
-        $client = new MetaForge_APIClient();
-        if (!$client->is_ready()) {
-            wp_send_json_error(['message' => 'AI is not configured. Please set your API key in MetaForge -> AI Settings.']);
-        }
+		$client = new MetaForge_APIClient();
+		if ( ! $client->is_ready() ) {
+			wp_send_json_error( array( 'message' => 'AI is not configured. Please set your API key in MetaForge -> AI Settings.' ) );
+		}
 
-        $all_post_types = get_post_types(['public' => true], 'objects');
-        $pt_list = [];
-        foreach ($all_post_types as $pt) {
-            $pt_list[] = $pt->name;
-        }
+		$all_post_types = get_post_types( array( 'public' => true ), 'objects' );
+		$pt_list        = array();
+		foreach ( $all_post_types as $pt ) {
+			$pt_list[] = $pt->name;
+		}
 
-        $system_prompt = "You are a WordPress developer assistant.
+		$system_prompt = "You are a WordPress developer assistant.
 Your task is to generate custom taxonomy registration configuration based on the user's prompt.
 Respond ONLY with a valid raw JSON object. Do not include markdown blocks.
 JSON format:
@@ -437,124 +441,126 @@ JSON format:
   \"show_in_rest\": 1,
   \"post_types\": [\"post\"]
 }
-In post_types, select relevant values from: " . implode(', ', $pt_list);
+In post_types, select relevant values from: " . implode( ', ', $pt_list );
 
-        $response = $client->generate($system_prompt, "Generate a taxonomy for: " . $prompt, true);
+		$response = $client->generate( $system_prompt, 'Generate a taxonomy for: ' . $prompt, true );
 
-        if (is_wp_error($response)) {
-            wp_send_json_error(['message' => $response->get_error_message()]);
-        }
+		if ( is_wp_error( $response ) ) {
+			wp_send_json_error( array( 'message' => $response->get_error_message() ) );
+		}
 
-        $response = trim($response);
-        if (strpos($response, '```json') === 0) {
-            $response = trim(substr($response, 7, -3));
-        } elseif (strpos($response, '```') === 0) {
-            $response = trim(substr($response, 3, -3));
-        }
+		$response = trim( $response );
+		if ( strpos( $response, '```json' ) === 0 ) {
+			$response = trim( substr( $response, 7, -3 ) );
+		} elseif ( strpos( $response, '```' ) === 0 ) {
+			$response = trim( substr( $response, 3, -3 ) );
+		}
 
-        $decoded = json_decode($response, true);
-        if (!$decoded || empty($decoded['slug'])) {
-            wp_send_json_error(['message' => 'Failed to parse AI response.']);
-        }
+		$decoded = json_decode( $response, true );
+		if ( ! $decoded || empty( $decoded['slug'] ) ) {
+			wp_send_json_error( array( 'message' => 'Failed to parse AI response.' ) );
+		}
 
-        $decoded = map_deep($decoded, 'sanitize_text_field');
-        wp_send_json_success($decoded);
-    }
+		$decoded = map_deep( $decoded, 'sanitize_text_field' );
+		wp_send_json_success( $decoded );
+	}
 
-    public function delete_taxonomy_completely($slug) {
-        $slug = sanitize_key($slug);
-        if (empty($slug)) {
-            return false;
-        }
+	public function delete_taxonomy_completely( $slug ) {
+		$slug = sanitize_key( $slug );
+		if ( empty( $slug ) ) {
+			return false;
+		}
 
-        // 1. Remove from metaforge_taxonomies option
-        $taxs = get_option('metaforge_taxonomies', []);
-        $found = false;
-        foreach ($taxs as $index => $tax) {
-            if (isset($tax['slug']) && $tax['slug'] === $slug) {
-                unset($taxs[$index]);
-                $found = true;
-                break;
-            }
-        }
+		// 1. Remove from metaforge_taxonomies option
+		$taxs  = get_option( 'metaforge_taxonomies', array() );
+		$found = false;
+		foreach ( $taxs as $index => $tax ) {
+			if ( isset( $tax['slug'] ) && $tax['slug'] === $slug ) {
+				unset( $taxs[ $index ] );
+				$found = true;
+				break;
+			}
+		}
 
-        if ($found) {
-            update_option('metaforge_taxonomies', array_values($taxs));
-        }
+		if ( $found ) {
+			update_option( 'metaforge_taxonomies', array_values( $taxs ) );
+		}
 
-        // 2. Unregister taxonomy from WP runtime
-        if (taxonomy_exists($slug)) {
-            unregister_taxonomy($slug);
-        }
+		// 2. Unregister taxonomy from WP runtime
+		if ( taxonomy_exists( $slug ) ) {
+			unregister_taxonomy( $slug );
+		}
 
-        // 3. Remove taxonomy from metaforge_taxonomy_order_settings
-        $order_settings = get_option('metaforge_taxonomy_order_settings', []);
-        if (isset($order_settings['enabled_taxonomies']) && is_array($order_settings['enabled_taxonomies'])) {
-            if (in_array($slug, $order_settings['enabled_taxonomies'], true)) {
-                $order_settings['enabled_taxonomies'] = array_values(array_diff($order_settings['enabled_taxonomies'], [$slug]));
-                update_option('metaforge_taxonomy_order_settings', $order_settings);
-            }
-        }
+		// 3. Remove taxonomy from metaforge_taxonomy_order_settings
+		$order_settings = get_option( 'metaforge_taxonomy_order_settings', array() );
+		if ( isset( $order_settings['enabled_taxonomies'] ) && is_array( $order_settings['enabled_taxonomies'] ) ) {
+			if ( in_array( $slug, $order_settings['enabled_taxonomies'], true ) ) {
+				$order_settings['enabled_taxonomies'] = array_values( array_diff( $order_settings['enabled_taxonomies'], array( $slug ) ) );
+				update_option( 'metaforge_taxonomy_order_settings', $order_settings );
+			}
+		}
 
-        // 4. Clean up Field Group location rules referencing this taxonomy
-        $field_groups = get_posts([
-            'post_type'      => 'metaforge_group',
-            'posts_per_page' => -1,
-            'post_status'    => 'any',
-        ]);
-        foreach ($field_groups as $fg) {
-            $config = get_post_meta($fg->ID, '_metaforge_group_config', true);
-            if (is_array($config) && !empty($config['location_rules'])) {
-                $rule_groups_changed = false;
-                $new_location_rules = [];
-                foreach ($config['location_rules'] as $rule_group) {
-                    $new_rule_group = [];
-                    foreach ($rule_group as $rule) {
-                        if (($rule['param'] ?? '') === 'taxonomy' && ($rule['value'] ?? '') === $slug) {
-                            $rule_groups_changed = true;
-                        } else {
-                            $new_rule_group[] = $rule;
-                        }
-                    }
-                    if (!empty($new_rule_group)) {
-                        $new_location_rules[] = $new_rule_group;
-                    }
-                }
-                if ($rule_groups_changed) {
-                    $config['location_rules'] = $new_location_rules;
-                    update_post_meta($fg->ID, '_metaforge_group_config', $config);
-                }
-            }
-        }
+		// 4. Clean up Field Group location rules referencing this taxonomy
+		$field_groups = get_posts(
+			array(
+				'post_type'      => 'metaforge_group',
+				'posts_per_page' => -1,
+				'post_status'    => 'any',
+			)
+		);
+		foreach ( $field_groups as $fg ) {
+			$config = get_post_meta( $fg->ID, '_metaforge_group_config', true );
+			if ( is_array( $config ) && ! empty( $config['location_rules'] ) ) {
+				$rule_groups_changed = false;
+				$new_location_rules  = array();
+				foreach ( $config['location_rules'] as $rule_group ) {
+					$new_rule_group = array();
+					foreach ( $rule_group as $rule ) {
+						if ( ( $rule['param'] ?? '' ) === 'taxonomy' && ( $rule['value'] ?? '' ) === $slug ) {
+							$rule_groups_changed = true;
+						} else {
+							$new_rule_group[] = $rule;
+						}
+					}
+					if ( ! empty( $new_rule_group ) ) {
+						$new_location_rules[] = $new_rule_group;
+					}
+				}
+				if ( $rule_groups_changed ) {
+					$config['location_rules'] = $new_location_rules;
+					update_post_meta( $fg->ID, '_metaforge_group_config', $config );
+				}
+			}
+		}
 
-        // 5. Clear field groups cache transient
-        delete_transient('metaforge_all_field_groups_cache');
+		// 5. Clear field groups cache transient
+		delete_transient( 'metaforge_all_field_groups_cache' );
 
-        // 6. Flush rewrite rules
-        flush_rewrite_rules();
+		// 6. Flush rewrite rules
+		flush_rewrite_rules();
 
-        return $found;
-    }
+		return $found;
+	}
 
-    public function ajax_delete() {
-        if (!check_ajax_referer('metaforge_delete_tax_nonce', 'nonce', false) && !check_ajax_referer('metaforge_taxonomy_generation_nonce', 'nonce', false)) {
-            wp_send_json_error(['message' => 'Security check failed. Please refresh the page and try again.']);
-        }
-        
-        if (!current_user_can('manage_metaforge')) {
-            wp_send_json_error(['message' => 'Unauthorized']);
-        }
+	public function ajax_delete() {
+		if ( ! check_ajax_referer( 'metaforge_delete_tax_nonce', 'nonce', false ) && ! check_ajax_referer( 'metaforge_taxonomy_generation_nonce', 'nonce', false ) ) {
+			wp_send_json_error( array( 'message' => 'Security check failed. Please refresh the page and try again.' ) );
+		}
 
-        $slug = isset($_POST['slug']) ? sanitize_key($_POST['slug']) : '';
-        if (empty($slug)) {
-            wp_send_json_error(['message' => 'Invalid taxonomy slug.']);
-        }
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
 
-        $success = $this->delete_taxonomy_completely($slug);
-        if ($success) {
-            wp_send_json_success();
-        }
+		$slug = isset( $_POST['slug'] ) ? sanitize_key( $_POST['slug'] ) : '';
+		if ( empty( $slug ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid taxonomy slug.' ) );
+		}
 
-        wp_send_json_error(['message' => 'Taxonomy not found or could not be deleted.']);
-    }
+		$success = $this->delete_taxonomy_completely( $slug );
+		if ( $success ) {
+			wp_send_json_success();
+		}
+
+		wp_send_json_error( array( 'message' => 'Taxonomy not found or could not be deleted.' ) );
+	}
 }
