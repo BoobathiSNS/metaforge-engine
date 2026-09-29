@@ -1,266 +1,203 @@
 <?php
 /**
  * Plugin Name: MetaForge Engine
- * Description: AI-powered custom fields, simplified.
- * Version: 0.5.5
+ * Description: WordPress custom field builder & ACF alternative. Create repeater fields, nested fields, flexible content, dynamic layout blocks, and custom meta with zero lock-in.
+ * Version: 1.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: SearchNScore Solutions Pvt Ltd
+ * Author URI: https://searchnscore.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: metaforge-engine
+ * Domain Path: /languages
  */
 
-if (!defined('ABSPATH'))
-    exit;
-
-define('MFE_PATH', plugin_dir_path(__FILE__));
-define('MFE_URL', plugin_dir_url(__FILE__));
-define('MFE_VERSION', '0.5.5');
-
-// --- GLOBAL METAFORGE CONFIGURATION ---
-// 1. GitHub Repository for Auto-Updates
-if (!defined('MFE_GITHUB_REPO')) {
-    define('MFE_GITHUB_REPO', 'BoobathiSNS/metaforge_engine');
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
-// 2. GitHub Personal Access Token (Only needed if the repository is PRIVATE)
-// !! SECURITY: Define this in wp-config.php instead of here.
-// Example: define( 'MFE_GITHUB_TOKEN', 'your_pat_here' );
-if (!defined('MFE_GITHUB_TOKEN')) {
-    define('MFE_GITHUB_TOKEN', '');
-}
+define( 'METAFORGE_PATH', plugin_dir_path( __FILE__ ) );
+define( 'METAFORGE_URL', plugin_dir_url( __FILE__ ) );
+define( 'METAFORGE_VERSION', '1.0.0' );
 
-// 3. Central Telemetry Server (Optional — for collecting AI chat logs centrally)
-// Leave empty to disable. To enable, define this in wp-config.php:
-// Example: define( 'MFE_TELEMETRY_URL', 'https://your-server.com/api/mfe-telemetry' );
-if (!defined('MFE_TELEMETRY_URL')) {
-    define('MFE_TELEMETRY_URL', ''); // Empty = disabled
-}
-// --------------------------------------
+// Add "Settings" action link on plugins.php page (WordPress Developer Guidelines)
+add_filter(
+	'plugin_action_links_' . plugin_basename( __FILE__ ),
+	function ( $links ) {
+		$settings_link = '<a href="' . esc_url( admin_url( 'admin.php?page=metaforge' ) ) . '">' . esc_html__( 'Settings', 'metaforge-engine' ) . '</a>';
+		array_unshift( $links, $settings_link );
+		return $links;
+	}
+);
+
+
+// Register suggested privacy policy content (WordPress Privacy Handbook)
+add_action(
+	'admin_init',
+	function () {
+		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
+			$content = __(
+				'MetaForge Engine does not collect or transmit personal visitor data. Any custom field data created or submitted through the administration panel is stored locally within your site database. When using optional AI generation features, prompts are securely sent directly to the configured AI API provider (e.g., OpenAI, Anthropic, or Google) according to your configured API keys and settings.',
+				'metaforge-engine'
+			);
+			wp_add_privacy_policy_content( 'MetaForge Engine', wp_kses_post( wpautop( $content, false ) ) );
+		}
+	}
+);
+
 
 // --- CLASS AUTOLOADER ---
-spl_autoload_register(function ($class) {
-    if (strpos($class, 'MFE_') !== 0) {
-        return;
-    }
+spl_autoload_register(
+	function ( $class ) {
+		if ( strpos( $class, 'MetaForge_' ) !== 0 ) {
+			return;
+		}
 
-    $raw_name = substr($class, 4);
-    $normalized_name = str_replace('_', '', $raw_name);
+		$raw_name        = substr( $class, 10 );
+		$normalized_name = str_replace( '_', '', $raw_name );
 
-    $directories = [
-        MFE_PATH . 'core/',
-        MFE_PATH . 'fields/',
-        MFE_PATH . 'ai/',
-        MFE_PATH . 'admin/',
-        MFE_PATH . 'api/',
-        MFE_PATH . 'blocks/',
-    ];
+		$directories = array(
+			METAFORGE_PATH . 'core/',
+			METAFORGE_PATH . 'fields/',
+			METAFORGE_PATH . 'ai/',
+			METAFORGE_PATH . 'admin/',
+			METAFORGE_PATH . 'api/',
+			METAFORGE_PATH . 'blocks/',
+		);
 
-    $candidates = [
-        $raw_name . '.php',
-        $normalized_name . '.php',
-    ];
+		$candidates = array(
+			$raw_name . '.php',
+			$normalized_name . '.php',
+		);
 
-    foreach ($directories as $dir) {
-        foreach ($candidates as $candidate) {
-            $file = $dir . $candidate;
-            if (file_exists($file)) {
-                require_once $file;
-                return;
-            }
-        }
-    }
-});
+		foreach ( $directories as $dir ) {
+			foreach ( $candidates as $candidate ) {
+				$file = $dir . $candidate;
+				if ( file_exists( $file ) ) {
+					require_once $file;
+					return;
+				}
+			}
+		}
+	}
+);
 
-if (defined('WP_CLI') && WP_CLI && file_exists(MFE_PATH . 'core/CLICommand.php')) {
-    require_once MFE_PATH . 'core/CLICommand.php';
+if ( defined( 'WP_CLI' ) && WP_CLI && file_exists( METAFORGE_PATH . 'core/CLICommand.php' ) ) {
+	require_once METAFORGE_PATH . 'core/CLICommand.php';
 }
 
-// Instantiate License Manager
-MFE_LicenseManager::get_instance();
+/**
+ * Extensible helper for Pro add-on activation check.
+ */
+if ( ! function_exists( 'metaforge_is_pro_active' ) ) {
+	function metaforge_is_pro_active() {
+		return defined( 'METAFORGE_PRO_VERSION' ) || (bool) apply_filters( 'metaforge_is_pro_active', false );
+	}
+}
 
-// --- CAPABILITY BOOTSTRAP --- 
+// --- CAPABILITY BOOTSTRAP ---
 // Idempotent function: safely grants manage_metaforge to administrators
-function mfe_sync_capabilities()
-{
-    $roles_to_grant = ['administrator'];
-    foreach ($roles_to_grant as $role_name) {
-        $role = get_role($role_name);
-        if ($role && !$role->has_cap('manage_metaforge')) {
-            $role->add_cap('manage_metaforge');
-        }
-    }
+function metaforge_sync_capabilities() {
+	$roles_to_grant = array( 'administrator' );
+	foreach ( $roles_to_grant as $role_name ) {
+		$role = get_role( $role_name );
+		if ( $role && ! $role->has_cap( 'manage_metaforge' ) ) {
+			$role->add_cap( 'manage_metaforge' );
+		}
+	}
 }
 
-function mfe_install_mu_stub()
-{
-    if (!defined('WPMU_PLUGIN_DIR')) return;
-    $mu_dir = WPMU_PLUGIN_DIR;
-    $stub_file = $mu_dir . '/metaforge-stub.php';
 
-    if (!file_exists($mu_dir)) {
-        wp_mkdir_p($mu_dir);
-    }
+register_activation_hook( __FILE__, 'metaforge_sync_capabilities' );
 
-    if (file_exists($mu_dir) && wp_is_writable($mu_dir)) {
-        $stub_code = "<?php\n" .
-            "/**\n" .
-            " * MetaForge Engine — Fallback Stub for Deactivated Plugin\n" .
-            " * Auto-generated by MetaForge Engine to prevent site fatal errors on plugin deactivation.\n" .
-            " */\n" .
-            "if (!defined('ABSPATH')) exit;\n\n" .
-            "add_action('plugins_loaded', function() {\n" .
-            "    if (defined('MFE_VERSION')) {\n" .
-            "        return;\n" .
-            "    }\n\n" .
-            "    if (!function_exists('_mfe_stub_format')) {\n" .
-            "        function _mfe_stub_format(\$val) {\n" .
-            "            if (is_numeric(\$val) && (int)\$val > 0) {\n" .
-            "                \$url = wp_get_attachment_image_url((int)\$val, 'full');\n" .
-            "                if (\$url) {\n" .
-            "                    return [\n" .
-            "                        'ID'       => (int)\$val,\n" .
-            "                        'id'       => (int)\$val,\n" .
-            "                        'url'      => \$url,\n" .
-            "                        'title'    => get_the_title((int)\$val),\n" .
-            "                        'filename' => basename(get_attached_file((int)\$val)),\n" .
-            "                        'alt'      => (string) get_post_meta((int)\$val, '_wp_attachment_image_alt', true),\n" .
-            "                    ];\n" .
-            "                }\n" .
-            "            }\n" .
-            "            if (is_array(\$val)) {\n" .
-            "                foreach (\$val as \$k => \$v) {\n" .
-            "                    \$val[\$k] = _mfe_stub_format(\$v);\n" .
-            "                }\n" .
-            "            }\n" .
-            "            return \$val;\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_get_field')) {\n" .
-            "        function mfe_get_field(\$field_name, \$post_id = null) {\n" .
-            "            if (!\$post_id) \$post_id = get_the_ID();\n" .
-            "            \$raw = \$post_id ? get_post_meta(\$post_id, \$field_name, true) : null;\n" .
-            "            return _mfe_stub_format(\$raw);\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_the_field')) {\n" .
-            "        function mfe_the_field(\$field_name, \$post_id = null) {\n" .
-            "            \$val = mfe_get_field(\$field_name, \$post_id);\n" .
-            "            if (is_string(\$val) || is_numeric(\$val)) echo \$val;\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_have_rows')) {\n" .
-            "        function mfe_have_rows(\$field_name, \$post_id = null) {\n" .
-            "            return false;\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_the_row')) {\n" .
-            "        function mfe_the_row() {\n" .
-            "            return false;\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_get_sub_field')) {\n" .
-            "        function mfe_get_sub_field(\$sub_field_name, array \$row = []) {\n" .
-            "            \$val = \$row[\$sub_field_name] ?? null;\n" .
-            "            return _mfe_stub_format(\$val);\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_get_repeater')) {\n" .
-            "        function mfe_get_repeater(\$field_name, \$post_id = null) {\n" .
-            "            if (!\$post_id) \$post_id = get_the_ID();\n" .
-            "            \$raw = \$post_id ? get_post_meta(\$post_id, \$field_name, true) : [];\n" .
-            "            return is_array(\$raw) ? _mfe_stub_format(\$raw) : [];\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_get_option')) {\n" .
-            "        function mfe_get_option(\$field_name, \$page_slug) {\n" .
-            "            return null;\n" .
-            "        }\n" .
-            "    }\n\n" .
-            "    if (!function_exists('mfe_reset_rows')) {\n" .
-            "        function mfe_reset_rows() {}\n" .
-            "    }\n" .
-            "}, 99);\n";
-        @file_put_contents($stub_file, $stub_code);
-    }
-}
-
-register_activation_hook(__FILE__, 'mfe_sync_capabilities');
-add_action('init', 'mfe_sync_capabilities');
-
-register_deactivation_hook(__FILE__, function () {
-    $admin = get_role('administrator');
-    if ($admin)
-        $admin->remove_cap('manage_metaforge');
-});
+register_deactivation_hook(
+	__FILE__,
+	function () {
+		$admin = get_role( 'administrator' );
+		if ( $admin ) {
+			$admin->remove_cap( 'manage_metaforge' );
+		}
+	}
+);
 // ----------------------------
 
 // --- REGISTER CORE CPT ---
-function mfe_register_core_cpts()
-{
-    // Field Groups store
-    register_post_type('mfe_field_group', [
-        'labels' => ['name' => 'Field Groups', 'singular_name' => 'Field Group'],
-        'public' => false,
-        'show_ui' => false,
-        'capability_type' => 'post',
-        'capabilities' => ['create_posts' => 'do_not_allow'],
-        'map_meta_cap' => true,
-        'hierarchical' => false,
-        'supports' => ['title'],
-    ]);
+function metaforge_register_core_cpts() {
+	// Field Groups store
+	register_post_type(
+		'metaforge_group',
+		array(
+			'labels'          => array(
+				'name'          => 'Field Groups',
+				'singular_name' => 'Field Group',
+			),
+			'public'          => false,
+			'show_ui'         => false,
+			'capability_type' => 'post',
+			'capabilities'    => array( 'create_posts' => 'do_not_allow' ),
+			'map_meta_cap'    => true,
+			'hierarchical'    => false,
+			'supports'        => array( 'title' ),
+		)
+	);
 
-    // Options Page value store
-    register_post_type('mfe_options_store', [
-        'labels' => ['name' => 'Options Store', 'singular_name' => 'Options Store'],
-        'public' => false,
-        'show_ui' => false,
-        'capability_type' => 'post',
-        'capabilities' => ['create_posts' => 'do_not_allow'],
-        'map_meta_cap' => true,
-        'hierarchical' => false,
-        'supports' => ['title'],
-    ]);
+	// Options Page value store
+	register_post_type(
+		'metaforge_options',
+		array(
+			'labels'          => array(
+				'name'          => 'Options Store',
+				'singular_name' => 'Options Store',
+			),
+			'public'          => false,
+			'show_ui'         => false,
+			'capability_type' => 'post',
+			'capabilities'    => array( 'create_posts' => 'do_not_allow' ),
+			'map_meta_cap'    => true,
+			'hierarchical'    => false,
+			'supports'        => array( 'title' ),
+		)
+	);
 }
-add_action('init', 'mfe_register_core_cpts');
+add_action( 'init', 'metaforge_register_core_cpts' );
 // -------------------------
 
 // Launch Upgraders Early
-new MFE_Migrations();
+new MetaForge_Migrations();
 
 // Initialize field registry with core field types
-MFE_Field_Registry::register_core_field_types();
+MetaForge_Field_Registry::register_core_field_types();
 
 // Developer Public API functions
-require_once MFE_PATH . 'api/functions.php';
+require_once METAFORGE_PATH . 'api/functions.php';
 
 // Core Services
-new MFE_Loader();
-new MFE_SchemaGenerator();
-new MFE_FallbackContent();
+require_once METAFORGE_PATH . 'core/Loader.php';
+new MetaForge_Loader();
+new MetaForge_SchemaGenerator();
+new MetaForge_FallbackContent();
 
 // REST API — always init (runs on rest_api_init hook internally)
-new MFE_RestController();
+new MetaForge_RestController();
 
 // Block Bridge — always init (runs on init hook internally)
-new MFE_BlockBridge();
+new MetaForge_BlockBridge();
 
 // Core Custom Post Types, Taxonomies, and Ordering managers
-new MFE_PostTypeManager();
-new MFE_TaxonomyManager();
-if (class_exists('MFE_TaxonomyOrderManager')) {
-    new MFE_TaxonomyOrderManager();
+new MetaForge_PostTypeManager();
+new MetaForge_TaxonomyManager();
+if ( class_exists( 'MetaForge_TaxonomyOrderManager' ) ) {
+	new MetaForge_TaxonomyOrderManager();
 }
-new MFE_PostOrderManager();
+new MetaForge_PostOrderManager();
 
-if (is_admin() || wp_doing_ajax()) {
+if ( is_admin() || wp_doing_ajax() ) {
 
-    // Admin Services
-    new MFE_OptionsPageManager();
-    new MFE_RoleManager();
-    new MFE_ImportExport();
-    new MFE_AISettings();
-    new MFE_LayoutAssistant();
+	// Admin Services
+	new MetaForge_OptionsPageManager();
+	new MetaForge_ImportExport();
+	new MetaForge_AISettings();
+	new MetaForge_LayoutAssistant();
 
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<ruleset name="MetaForge Engine">
+    <description>WPCS ruleset for MetaForge Engine.</description>
+
+    <file>.</file>
+    <exclude-pattern>*/assets/js/vendor/*</exclude-pattern>
+    <exclude-pattern>*/assets/css/vendor/*</exclude-pattern>
+    <exclude-pattern>*/languages/*</exclude-pattern>
+
+    <arg value="sp"/>
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+
+    <rule ref="WordPress-Extra">
+        <exclude name="Generic.Files.LineLength"/>
+        <exclude name="WordPress.Files.FileName"/>
+    </rule>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="metaforge-engine"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!--
+        manage_metaforge is a real custom capability, registered on the
+        administrator role via add_cap() in metaforge-engine.php and
+        cleaned up via remove_cap() in uninstall.php. Listing it here
+        stops WordPress.WP.Capabilities from flagging every
+        current_user_can( 'manage_metaforge' ) call as "unknown".
+    -->
+    <rule ref="WordPress.WP.Capabilities">
+        <properties>
+            <property name="custom_capabilities" type="array">
+                <element value="manage_metaforge"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

@@ -1,5 +1,11 @@
 jQuery(document).ready(function ($) {
 
+    // Bridge localized configurations for backwards and forwards compatibility
+    window.metaforgeAiConfig = window.metaforgeAiConfig || window.mfeAiConfig || {};
+    window.mfeAiConfig = window.metaforgeAiConfig;
+    var mfeAiConfig = window.metaforgeAiConfig;
+    var metaforgeAiConfig = window.metaforgeAiConfig;
+
     // Note: Notice Close & Auto-Dismiss handler has been moved to field.js to support options pages.
 
     // Sticky top-bar shadow toggle on scroll
@@ -16,16 +22,9 @@ jQuery(document).ready(function ($) {
         checkScroll();
     }
 
-    // --- PREVENT DOUBLE FORM SUBMISSIONS ---
-    $('#mfe-group-form').on('submit', function () {
-        var $form = $(this);
-        if ($form.data('submitted') === true) {
-            return false;
-        }
-        $form.data('submitted', true);
-        var $btn = $form.find('.mfe-top-bar-right button[type="submit"]');
-        $btn.prop('disabled', true).css('opacity', '0.7');
-        $btn.html('<span class="dashicons dashicons-update mfe-spin" style="font-size:15px; width:15px; height:15px; margin-top:1px; margin-right:4px;"></span> Saving...');
+    // Cache initial field types to detect changes safely
+    $('.mfe-type-input').each(function () {
+        $(this).data('prev-val', $(this).val());
     });
 
     /**
@@ -53,41 +52,49 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    // --- IMAGE RETURN FORMAT toggle (builder) --------------------------------
-    $(document).on('change', '.mfe-type-input', function () {
-        var wrap = $(this).closest('.mfe-field-wrap');
-        var type = $(this).val();
+    function mfeApplyTypeInputUI(selectElem) {
+        var wrap = $(selectElem).closest('.mfe-field-wrap');
+        var type = $(selectElem).val();
         var body = wrap.children('.mfe-field-body');
         var tabGeneral = body.children('.mfe-tab-general');
         var tabPresentation = body.children('.mfe-tab-presentation');
 
-        tabGeneral.children('.mfe-image-return-row').toggle(['image', 'gallery'].indexOf(type) !== -1);
+        function mfeToggleRow($row, show) {
+            $row.toggleClass('mfe-hidden', !show);
+            if (show) {
+                $row.css('display', 'flex');
+            } else {
+                $row.css('display', 'none');
+            }
+        }
+
+        mfeToggleRow(tabGeneral.children('.mfe-image-return-row'), ['image', 'gallery'].indexOf(type) !== -1);
 
         var showOptions = ['select', 'radio', 'checkbox'].indexOf(type) !== -1;
         var optionsRow = tabGeneral.children('.mfe-options-row');
-        optionsRow.toggle(showOptions);
+        mfeToggleRow(optionsRow, showOptions);
 
-        tabGeneral.children('.mfe-taxonomy-slug-row').toggle(type === 'taxonomy');
-        tabGeneral.children('.mfe-dynamic-source-row').toggle(type === 'taxonomy');
-        tabGeneral.children('.mfe-appearance-row').toggle(['select', 'taxonomy', 'post_type_selector'].indexOf(type) !== -1);
-        tabGeneral.children('.mfe-tab-endpoint-row').toggle(type === 'tab');
+        mfeToggleRow(tabGeneral.children('.mfe-taxonomy-slug-row'), type === 'taxonomy');
+        mfeToggleRow(tabGeneral.children('.mfe-dynamic-source-row'), type === 'taxonomy');
+        mfeToggleRow(tabGeneral.children('.mfe-appearance-row'), ['select', 'taxonomy', 'post_type_selector'].indexOf(type) !== -1);
+        mfeToggleRow(tabGeneral.children('.mfe-tab-endpoint-row'), type === 'tab');
 
-        tabGeneral.children('.mfe-subfields-row').toggle(['repeater', 'group'].indexOf(type) !== -1);
+        mfeToggleRow(tabGeneral.children('.mfe-subfields-row'), ['repeater', 'group'].indexOf(type) !== -1);
 
         // Show FC layouts panel only for flexible_content
-        tabGeneral.children('.mfe-fc-layouts-row').toggle(type === 'flexible_content');
+        mfeToggleRow(tabGeneral.children('.mfe-fc-layouts-row'), type === 'flexible_content');
 
         // Show "Allow Embed Code" only for text / textarea / wysiwyg
-        tabGeneral.children('.mfe-allow-embed-row').toggle(['text', 'textarea', 'wysiwyg'].indexOf(type) !== -1);
+        mfeToggleRow(tabGeneral.children('.mfe-allow-embed-row'), ['text', 'textarea', 'wysiwyg'].indexOf(type) !== -1);
 
         // Show Textarea rows & newlines options only for textarea
-        tabPresentation.children('.mfe-textarea-rows-row').toggle(type === 'textarea');
-        tabPresentation.children('.mfe-textarea-newlines-row').toggle(type === 'textarea');
+        mfeToggleRow(tabPresentation.children('.mfe-textarea-rows-row'), type === 'textarea');
+        mfeToggleRow(tabPresentation.children('.mfe-textarea-newlines-row'), type === 'textarea');
 
         // Show Accept Empty Rows only for repeater
-        tabPresentation.children('.mfe-repeater-empty-row').toggle(type === 'repeater');
+        mfeToggleRow(tabPresentation.children('.mfe-repeater-empty-row'), type === 'repeater');
 
-        // Tab and Accordion are structural dividers — hide non-essential tabs
+        // Tab and Accordion are structural dividers \u2014 hide non-essential tabs
         var isStructural = ['tab', 'accordion'].indexOf(type) !== -1;
         body.find('.mfe-field-tabs li[data-tab="validation"], .mfe-field-tabs li[data-tab="presentation"], .mfe-field-tabs li[data-tab="conditional-logic"]').toggle(!isStructural);
 
@@ -101,7 +108,7 @@ jQuery(document).ready(function ($) {
         var layoutSelect = tabPresentation.find('select[name$="[layout]"]');
         layoutSelect.val(['radio', 'checkbox', 'true_false'].indexOf(type) !== -1 ? 'horizontal' : 'vertical');
 
-        var text = $(this).find('option:selected').text();
+        var text = $(selectElem).find('option:selected').text();
         var icons = {
             text: 'dashicons-editor-textcolor', textarea: 'dashicons-editor-paragraph',
             image: 'dashicons-format-image', file: 'dashicons-paperclip',
@@ -129,6 +136,425 @@ jQuery(document).ready(function ($) {
         } else {
             badge.removeClass('mfe-badge-endpoint').css({ 'background': '', 'color': '', 'border': '' });
         }
+    }
+
+    function mfeEnsureModal() {
+        if (!document.getElementById('mfe-confirm-modal')) {
+            var modalHtml =
+                '<div id="mfe-confirm-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:999999; align-items:center; justify-content:center; backdrop-filter:blur(3px);">' +
+                '<div class="mfe-confirm-card" style="background:#fff; border-radius:12px; width:460px; max-width:92%; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,Cantarell,\'Helvetica Neue\',sans-serif;">' +
+                '<div class="mfe-confirm-body" style="padding:24px 24px 20px; text-align:center;">' +
+                '<div id="mfe-confirm-icon-wrap" style="width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">' +
+                '<span id="mfe-confirm-icon" class="dashicons" style="font-size:26px; width:26px; height:26px; line-height:26px;"></span>' +
+                '</div>' +
+                '<h3 id="mfe-confirm-title" style="margin:0 0 8px; font-size:18px; color:#0f172a; font-weight:700;"></h3>' +
+                '<p id="mfe-confirm-text" style="margin:0; color:#475569; font-size:14px; line-height:1.55; white-space:pre-line; text-align:center;"></p>' +
+                '<input type="text" id="mfe-confirm-input" style="display:none; width:100%; margin-top:16px; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:6px; font-size:14px; box-sizing:border-box; outline:none;">' +
+                '</div>' +
+                '<div class="mfe-confirm-footer" style="background:#f8fafc; padding:14px 24px; display:flex; justify-content:center; align-items:center; gap:12px; border-top:1px solid #e2e8f0;">' +
+                '<button id="mfe-confirm-cancel" type="button" style="background:#fff; border:1px solid #cbd5e1; color:#475569; padding:8px 18px; border-radius:6px; cursor:pointer; font-size:13.5px; font-weight:600;">Cancel</button>' +
+                '<button id="mfe-confirm-ok" type="button" style="padding:8px 20px; border-radius:6px; cursor:pointer; font-size:13.5px; font-weight:600; border:none; color:#fff;"></button>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+            $('body').append(modalHtml);
+        }
+    }
+    window.mfeEnsureModal = window.mfeEnsureModal || mfeEnsureModal;
+
+    window.mfeConfirm = function (title, text, confirmText, isDanger, callback, promptValue, cancelCallback) {
+        promptValue = (promptValue === undefined) ? null : promptValue;
+        cancelCallback = cancelCallback || null;
+
+        mfeEnsureModal();
+
+        var $modal = $('#mfe-confirm-modal');
+        var $inputField = $('#mfe-confirm-input');
+
+        $('#mfe-confirm-cancel').show();
+        $('#mfe-confirm-title').text(title);
+        $('#mfe-confirm-text').text(text);
+        $('#mfe-confirm-ok').text(confirmText || 'OK');
+
+        if (promptValue !== null) {
+            $inputField.val(promptValue).show();
+            setTimeout(function () { $inputField.focus().select(); }, 60);
+        } else {
+            $inputField.hide().val('');
+        }
+
+        if (isDanger) {
+            var dangerIcon = (typeof isDanger === 'string') ? isDanger : 'dashicons-trash';
+            $('#mfe-confirm-icon-wrap').css({ background: '#fee2e2', color: '#dc2626' });
+            $('#mfe-confirm-icon').attr('class', 'dashicons ' + dangerIcon);
+            $('#mfe-confirm-ok').css({ background: '#dc2626' });
+        } else {
+            $('#mfe-confirm-icon-wrap').css({ background: '#eff6ff', color: '#2563eb' });
+            $('#mfe-confirm-icon').attr('class', 'dashicons dashicons-admin-page');
+            $('#mfe-confirm-ok').css({ background: '#2563eb' });
+        }
+
+        $modal.css('display', 'flex');
+
+        function closeModal() {
+            $modal.hide();
+            $(document).off('keydown.mfeConfirm');
+            $modal.off('click.mfeConfirm');
+        }
+
+        $('#mfe-confirm-cancel').off('click').on('click', function () {
+            closeModal();
+            if (typeof cancelCallback === 'function') cancelCallback();
+        });
+
+        $('#mfe-confirm-ok').off('click').on('click', function () {
+            var val = $inputField.val();
+            closeModal();
+            if (typeof callback === 'function') callback(val);
+        });
+
+        $modal.off('click.mfeConfirm').on('click.mfeConfirm', function (e) {
+            if (e.target === this) {
+                closeModal();
+                if (typeof cancelCallback === 'function') cancelCallback();
+            }
+        });
+
+        $(document).off('keydown.mfeConfirm').on('keydown.mfeConfirm', function (e) {
+            if (e.key === 'Escape') {
+                closeModal();
+                if (typeof cancelCallback === 'function') cancelCallback();
+            } else if (e.key === 'Enter' && $modal.is(':visible')) {
+                e.preventDefault();
+                $('#mfe-confirm-ok').click();
+            }
+        });
+    };
+
+    window.mfeAlert = function (title, text, type, callback) {
+        if (text === undefined || text === null) {
+            text = title;
+            title = 'MetaForge Engine';
+        }
+        if (typeof type === 'function') {
+            callback = type;
+            type = 'info';
+        }
+        type = type || 'info';
+
+        mfeEnsureModal();
+
+        var $modal = $('#mfe-confirm-modal');
+        var $inputField = $('#mfe-confirm-input');
+
+        $('#mfe-confirm-cancel').hide();
+        $('#mfe-confirm-title').text(title);
+        $('#mfe-confirm-text').text(text);
+        $('#mfe-confirm-ok').text('OK');
+        $inputField.hide().val('');
+
+        var iconWrap = $('#mfe-confirm-icon-wrap');
+        var icon = $('#mfe-confirm-icon');
+        var okBtn = $('#mfe-confirm-ok');
+
+        if (type === 'error') {
+            iconWrap.css({ background: '#fee2e2', color: '#dc2626' });
+            icon.attr('class', 'dashicons dashicons-dismiss');
+            okBtn.css({ background: '#dc2626' });
+        } else if (type === 'success') {
+            iconWrap.css({ background: '#ecfdf5', color: '#059669' });
+            icon.attr('class', 'dashicons dashicons-yes-alt');
+            okBtn.css({ background: '#059669' });
+        } else {
+            iconWrap.css({ background: '#eff6ff', color: '#2563eb' });
+            icon.attr('class', 'dashicons dashicons-info');
+            okBtn.css({ background: '#2563eb' });
+        }
+
+        $modal.css('display', 'flex');
+
+        function closeModal() {
+            $modal.hide();
+            $(document).off('keydown.mfeAlert');
+        }
+
+        $('#mfe-confirm-ok').off('click').on('click', function () {
+            closeModal();
+            if (typeof callback === 'function') callback();
+        });
+
+        $(document).off('keydown.mfeAlert').on('keydown.mfeAlert', function (e) {
+            if (e.key === 'Escape' || e.key === 'Enter') {
+                closeModal();
+                if (typeof callback === 'function') callback();
+            }
+        });
+    };
+
+    function mfeSafeConfirm(title, text, confirmText, callback, cancelCallback) {
+        window.mfeConfirm(title, text, confirmText, true, callback, null, cancelCallback);
+    }
+    window.mfeSafeConfirm = mfeSafeConfirm;
+
+    // ── Global Field Group Duplication with Name Prompt ────────────────────────
+    window.mfeConfirmDuplicateGroup = function (e, index, title, duplicateUrl) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+
+        var defaultTitle = (title ? title : 'Field Group') + ' (Copy)';
+        window.mfeConfirm(
+            'Duplicate Field Group',
+            'Enter a name for the duplicated field group:',
+            'Duplicate',
+            false,
+            function (newName) {
+                if (newName === null || newName === undefined) return;
+                var finalName = newName.trim();
+                if (!finalName) {
+                    window.mfeAlert('Error', 'Field group title cannot be empty.', 'error');
+                    return;
+                }
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var nonce = (window.mfeAiConfig && window.mfeAiConfig.duplicateGroupNonce)
+                    ? window.mfeAiConfig.duplicateGroupNonce
+                    : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
+
+                jQuery.post(ajaxEndpoint, {
+                    action: 'metaforge_duplicate_group',
+                    index: index,
+                    new_name: finalName,
+                    nonce: nonce
+                }, function (response) {
+                    if (response && response.success) {
+                        window.location.href = 'admin.php?page=metaforge&duplicated=true';
+                    } else {
+                        var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
+                        window.mfeAlert('Duplication Failed', msg, 'error');
+                    }
+                }).fail(function () {
+                    if (duplicateUrl) {
+                        var sep = duplicateUrl.indexOf('?') !== -1 ? '&' : '?';
+                        window.location.href = duplicateUrl + sep + 'new_name=' + encodeURIComponent(finalName);
+                    } else {
+                        window.mfeAlert('Error', 'Unable to duplicate field group. Please try again.', 'error');
+                    }
+                });
+            },
+            defaultTitle
+        );
+    };
+
+    // ── Global Field Group Deletion with Danger Confirmation ────────────────────
+    window.mfeConfirmDeleteGroup = function (e, index, title, deleteUrl) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+
+        var displayTitle = title ? ' "' + title + '"' : '';
+        window.mfeConfirm(
+            'Delete Field Group',
+            'Are you sure you want to delete' + displayTitle + '?This action will delete all fields inside this group and cannot be undone.',
+            'Delete',
+            true,
+            function () {
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var nonce = (window.mfeAiConfig && window.mfeAiConfig.deleteGroupNonce)
+                    ? window.mfeAiConfig.deleteGroupNonce
+                    : (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '');
+
+                jQuery.post(ajaxEndpoint, {
+                    action: 'metaforge_delete_group',
+                    index: index,
+                    nonce: nonce
+                }, function (response) {
+                    if (response && response.success) {
+                        var $row = jQuery('#mfe-group-row-' + index);
+                        if ($row.length) {
+                            $row.fadeOut(350, function () {
+                                $row.remove();
+                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
+                                    window.location.href = 'admin.php?page=metaforge&deleted=true';
+                                }
+                            });
+                        } else {
+                            window.location.href = 'admin.php?page=metaforge&deleted=true';
+                        }
+                    } else {
+                        if (deleteUrl) {
+                            window.location.href = deleteUrl;
+                        } else {
+                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting field group.';
+                            window.mfeAlert('Error', msg, 'error');
+                        }
+                    }
+                }).fail(function () {
+                    if (deleteUrl) {
+                        window.location.href = deleteUrl;
+                    } else {
+                        window.mfeAlert('Error', 'Unable to delete field group.', 'error');
+                    }
+                });
+            }
+        );
+    };
+
+    // ── Delegated Click Handlers for Field Groups ──────────────────────────────
+    $(document).on('click', '.mfe-action-duplicate', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $btn = $(this);
+        var index = $btn.data('index');
+        var title = $btn.data('title');
+        var fallbackUrl = $btn.data('fallback-url') || $btn.attr('href');
+        window.mfeConfirmDuplicateGroup(e, index, title, fallbackUrl);
+        return false;
+    });
+
+    $(document).on('click', '.mfe-action-delete', function (e) {
+        var $btn = $(this);
+        var index = $btn.data('index');
+        if (index !== undefined && index !== null && index !== '') {
+            e.preventDefault();
+            e.stopPropagation();
+            var title = $btn.data('title');
+            var fallbackUrl = $btn.data('fallback-url') || $btn.attr('href');
+            window.mfeConfirmDeleteGroup(e, index, title, fallbackUrl);
+            return false;
+        }
+    });
+
+    // ── Delegated Click Handler for Options Pages Delete ─────────────────────────
+    $(document).on('click', '.mfe-action-delete-opts', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var targetUrl = $(this).data('url') || $(this).attr('href');
+        var title = $(this).data('title') || 'this options page';
+        window.mfeConfirm(
+            'Delete Options Page',
+            'Are you sure you want to delete "' + title + '"?This action cannot be undone.',
+            'Delete',
+            true,
+            function () {
+                window.location.href = targetUrl;
+            }
+        );
+        return false;
+    });
+
+    // ── List Table Checkbox Select All & Synchronization ─────────────────────────
+    $(document).on('click change', '.mfe-list-form .wp-list-table thead .check-column input[type="checkbox"], .mfe-list-form .wp-list-table thead .column-cb input[type="checkbox"], .mfe-list-form .wp-list-table tfoot .check-column input[type="checkbox"], .mfe-list-form .wp-list-table tfoot .column-cb input[type="checkbox"], .mfe-list-form #cb-select-all-1, .mfe-list-form #cb-select-all-2', function () {
+        var isChecked = $(this).prop('checked');
+        var $table = $(this).closest('table');
+        $table.find('tbody .check-column input[type="checkbox"], tbody .column-cb input[type="checkbox"]').prop('checked', isChecked);
+        $table.find('thead .check-column input[type="checkbox"], thead .column-cb input[type="checkbox"], tfoot .check-column input[type="checkbox"], tfoot .column-cb input[type="checkbox"]').prop('checked', isChecked);
+    });
+
+    $(document).on('change click', '.mfe-list-form .wp-list-table tbody .check-column input[type="checkbox"], .mfe-list-form .wp-list-table tbody .column-cb input[type="checkbox"]', function () {
+        var $table = $(this).closest('table');
+        var $rowChecks = $table.find('tbody .check-column input[type="checkbox"], tbody .column-cb input[type="checkbox"]');
+        var total = $rowChecks.length;
+        var checked = $rowChecks.filter(':checked').length;
+        $table.find('thead .check-column input[type="checkbox"], thead .column-cb input[type="checkbox"], tfoot .check-column input[type="checkbox"], tfoot .column-cb input[type="checkbox"]').prop('checked', total > 0 && total === checked);
+    });
+
+    $(document).on('click', '.mfe-list-form .wp-list-table tbody th.check-column, .mfe-list-form .wp-list-table tbody td.check-column, .mfe-list-form .wp-list-table tbody td.column-cb', function (e) {
+        if ($(e.target).is('input[type="checkbox"]')) return;
+        var $cb = $(this).find('input[type="checkbox"]');
+        if ($cb.length) {
+            $cb.prop('checked', !$cb.prop('checked')).trigger('change');
+        }
+    });
+
+    // ── Smooth Pagination & Stability (Anti-Jerk) ─────────────────────────────────
+    $(document).on('click', '.mfe-list-form .tablenav-pages a', function () {
+        var $form = $(this).closest('.mfe-list-form');
+        if ($form.length) {
+            $form.css('min-height', Math.max($form.outerHeight(), 520) + 'px');
+            $form.css('opacity', '0.75');
+        }
+    });
+
+    // ── Bulk Actions Confirmation Guard ─────────────────────────────────────────
+    $(document).on('submit', '.mfe-list-form', function (e) {
+        var action = $(this).find('select[name="action"]').val() || $(this).find('select[name="action2"]').val();
+        if (action === 'bulk-delete') {
+            var $checks = $(this).find('tbody td.check-column input[type="checkbox"]:checked, tbody td.column-cb input[type="checkbox"]:checked, tbody th.check-column input[type="checkbox"]:checked');
+            if ($checks.length === 0) {
+                e.preventDefault();
+                window.mfeAlert('No Items Selected', 'Please select at least one item using the checkboxes before applying a bulk action.', 'info');
+                return false;
+            }
+            if (!$(this).data('bulk-confirmed')) {
+                e.preventDefault();
+                var $form = $(this);
+                window.mfeConfirm(
+                    'Delete Selected Items',
+                    'Are you sure you want to delete the ' + $checks.length + ' selected item(s)?\nThis action cannot be undone.',
+                    'Delete All Selected',
+                    true,
+                    function () {
+                        $form.data('bulk-confirmed', true);
+                        $form.submit();
+                    }
+                );
+                return false;
+            }
+        }
+    });
+
+    $(document).on('focus mousedown', '.mfe-type-input', function () {
+        var val = $(this).val();
+        if (!$(this).data('prev-val')) {
+            $(this).data('prev-val', val);
+        }
+        if (!$(this).attr('data-original-type')) {
+            $(this).attr('data-original-type', val);
+        }
+    });
+
+    $(document).on('change', '.mfe-type-input', function () {
+        var $select = $(this);
+        var prevVal = $select.data('prev-val') || $select.attr('data-original-type');
+        var newVal = $select.val();
+        var isProInactive = $select.attr('data-pro-inactive') === '1';
+        var wrap = $select.closest('.mfe-field-wrap');
+        var hasSubFields = wrap.find('.mfe-sub-field-row').length > 0;
+        var hasLayouts = wrap.find('.mfe-fc-layout-block').length > 0;
+
+        var isDangerousChange = (prevVal && prevVal !== newVal) && (
+            isProInactive ||
+            ['repeater', 'flexible_content'].indexOf(prevVal) !== -1 ||
+            ((hasSubFields || hasLayouts) && ['repeater', 'flexible_content', 'group'].indexOf(newVal) === -1)
+        );
+
+        if (isDangerousChange) {
+            var prevLabel = (prevVal || 'repeater').charAt(0).toUpperCase() + (prevVal || 'repeater').slice(1);
+            var title = isProInactive ? 'MetaForge Pro Deactivated' : 'Layout Structure Warning';
+            var msg = isProInactive
+                ? 'MetaForge Pro is currently deactivated.\n\nChanging this field type away from ' + prevLabel + ' to ' + newVal + ' will permanently remove all nested layout sub-fields and break existing layouts.\n\nAre you sure you want to change this field type?'
+                : 'Changing this field type away from ' + prevLabel + ' to ' + newVal + ' will permanently delete all nested sub-fields and layout blocks.\n\nAre you sure you want to change this field type?';
+
+            mfeSafeConfirm(
+                title,
+                msg,
+                'Change Field Type',
+                function () {
+                    $select.data('prev-val', newVal);
+                    mfeApplyTypeInputUI($select);
+                },
+                function () {
+                    $select.val(prevVal);
+                    $select.data('prev-val', prevVal);
+                }
+            );
+            return;
+        }
+
+        $select.data('prev-val', newVal);
+        mfeApplyTypeInputUI($select);
     });
 
     $(document).on('change', '.mfe-tab-endpoint-checkbox', function () {
@@ -181,7 +607,7 @@ jQuery(document).ready(function ($) {
         if (!$.fn.sortable) return;
         $('.mfe-sf-list').each(function () {
             var $el = $(this);
-            // Skip the main .mfe-fields container — it's handled by mfeInitSortableEngine
+            // Skip the main .mfe-fields container \u2014 it's handled by mfeInitSortableEngine
             if ($el.hasClass('mfe-fields')) return;
             // Destroy existing instance before re-initializing so newly
             // appended sub-field rows become draggable immediately.
@@ -256,8 +682,15 @@ jQuery(document).ready(function ($) {
 
     // --- DUPLICATE FIELD -----------------------------------------------------
     window.mfeDuplicateField = function (btn, event) {
-        if (event) event.stopPropagation();
-        var row = $(btn).closest('.mfe-field-row, .mfe-sub-field-row');
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        var $btn = $(btn);
+        if ($btn.is(':disabled') || $btn.prop('disabled') || $btn.hasClass('is-disabled')) {
+            return false;
+        }
+        var row = $btn.closest('.mfe-field-row, .mfe-sub-field-row');
         var list = row.parent();
         var currentLabel = row.find('.mfe-label-input').first().val() || 'New Field';
         var currentName = row.find('.mfe-name-input').first().val() || 'new_field';
@@ -324,6 +757,19 @@ jQuery(document).ready(function ($) {
                     }
                 });
 
+                // Disabled options on unsaved duplicated clone until field group is saved
+                clone.find('.mfe-code-btn')
+                    .prop('disabled', true)
+                    .attr('disabled', 'disabled')
+                    .addClass('is-disabled')
+                    .attr('title', 'Save field group first to view PHP code');
+
+                clone.find('.mfe-duplicate-field')
+                    .prop('disabled', true)
+                    .attr('disabled', 'disabled')
+                    .addClass('is-disabled')
+                    .attr('title', 'Save field group first to duplicate');
+
                 row.after(clone);
 
                 // --- AUTO-UPDATE LAYOUT TYPE AND CONDITIONAL LOGIC FOR DUPLICATION ---
@@ -381,8 +827,8 @@ jQuery(document).ready(function ($) {
                         }
                         ruleField.attr('data-selected', ruleField.val());
                         // Refresh the options and select state for this rule row
-                        if (typeof window.mfe_refresh_condition_values === 'function') {
-                            window.mfe_refresh_condition_values(this);
+                        if (typeof window.metaforge_refresh_condition_values === 'function') {
+                            window.metaforge_refresh_condition_values(this);
                         }
                     });
                 }
@@ -417,7 +863,12 @@ jQuery(document).ready(function ($) {
         var list = $btn.closest('.mfe-sub-fields-table').children('.mfe-sf-list');
         var subIndex = list.children('.mfe-field-row, .mfe-sub-field-row').length;
         var template = $('#mfe-field-template').html().replace(/MFE_FIELD_PREFIX/g, prefix + '[' + subIndex + ']').replace(/MFE_INDEX/g, subIndex + 1);
-        list.append(template);
+        var $newSubRow = $(template);
+        $newSubRow.find('.mfe-code-btn, .mfe-duplicate-field')
+            .prop('disabled', true)
+            .attr('disabled', 'disabled')
+            .addClass('is-disabled');
+        list.append($newSubRow);
         mfeInitSubfieldSortables();
         $(document).trigger('mfe:subfield-added');
         mfeRenumberFields(list);
@@ -428,7 +879,12 @@ jQuery(document).ready(function ($) {
         if (!container.length) return;
         var index = container.children('.mfe-field-row, .mfe-sub-field-row').length;
         var template = $('#mfe-field-template').html().replace(/MFE_FIELD_PREFIX/g, 'fields[' + index + ']').replace(/MFE_INDEX/g, index + 1);
-        container.append(template);
+        var $newRow = $(template);
+        $newRow.find('.mfe-code-btn, .mfe-duplicate-field')
+            .prop('disabled', true)
+            .attr('disabled', 'disabled')
+            .addClass('is-disabled');
+        container.append($newRow);
         if (typeof window.mfeRefreshMainSortable === 'function') window.mfeRefreshMainSortable();
         mfeRenumberFields(container);
     };
@@ -644,8 +1100,8 @@ jQuery(document).ready(function ($) {
                     var ruleVal = $(this).find('.mfe-rule-value');
                     if (ruleField.val() === selectorName && (ruleVal.val() === oldName || ruleVal.attr('data-selected') === oldName)) {
                         ruleVal.val(newName).attr('value', newName).attr('data-selected', newName);
-                        if (typeof window.mfe_refresh_condition_values === 'function') {
-                            window.mfe_refresh_condition_values(this);
+                        if (typeof window.metaforge_refresh_condition_values === 'function') {
+                            window.metaforge_refresh_condition_values(this);
                         }
                     }
                 });
@@ -702,13 +1158,13 @@ jQuery(document).ready(function ($) {
         body.find('.mfe-tab-' + tab).show();
     });
 
-    $(document).on('click', '.mfe-toggle', function (e) {
-        if ($(e.target).closest('.mfe-field-tabs,.mfe-drag-handle,.mfe-duplicate-field,.mfe-copy-name-btn,button,input,select,textarea').length) return;
-        var wrap = $(this).closest('.mfe-field-wrap');
+    $(document).on('click', '.mfe-toggle, .mfe-field-header, .mfe-sf-row-header', function (e) {
+        if ($(e.target).closest('.mfe-field-tabs,.mfe-drag-handle,.mfe-duplicate-field,.mfe-copy-name-btn,.mfe-code-btn,.mfe-remove-field-header,button,input,select,textarea').length) return;
+        var wrap = $(this).closest('.mfe-field-wrap, .mfe-field-row, .mfe-sub-field-row');
         var body = wrap.children('.mfe-field-body');
 
-        // Prevent animation queue buildup on rapid clicks or post-load toggles
-        body.stop(true, true).slideToggle(120, function () {
+        // Instant toggle to avoid browser layout thrashing on complex nested DOM trees
+        body.stop(true, true).toggle(0, function () {
             $(document).trigger('mfe:field-toggled', [wrap]);
         });
         wrap.toggleClass('is-open');
@@ -738,7 +1194,7 @@ jQuery(document).ready(function ($) {
         $body.find('.mfe-allow-empty-toggle').prop('checked', isChecked);
     });
 
-    window.mfe_refresh_condition_fields = function () {
+    window.metaforge_refresh_condition_fields = function () {
         $('.mfe-rule-field').each(function () {
             var sel = $(this);
             var selected = sel.attr('data-selected') || sel.val();
@@ -776,7 +1232,7 @@ jQuery(document).ready(function ($) {
 
             // Rebuild the select options
             var currentVal = sel.val();
-            sel.empty().append('<option value="">— Select Field —</option>');
+            sel.empty().append('<option value="">\u2014 Select Field \u2014</option>');
 
             validFields.forEach(function (f) {
                 var isSelected = (f.name === selected);
@@ -793,7 +1249,7 @@ jQuery(document).ready(function ($) {
         });
     };
 
-    window.mfe_refresh_condition_values = function (ruleRow) {
+    window.metaforge_refresh_condition_values = function (ruleRow) {
         var fieldSelect = $(ruleRow).find('.mfe-rule-field'),
             valueInput = $(ruleRow).find('.mfe-rule-value'),
             targetName = fieldSelect.val();
@@ -810,7 +1266,7 @@ jQuery(document).ready(function ($) {
         var name = valueInput.attr('name');
 
         if (['select', 'radio', 'checkbox'].indexOf(type) !== -1) {
-            var html = '<option value="">— Select Value —</option>';
+            var html = '<option value="">\u2014 Select Value \u2014</option>';
             var choicesText = $tabGeneral.find('.mfe-choices-textarea').val() || '';
 
             choicesText.split('\n').forEach(function (line) {
@@ -829,27 +1285,26 @@ jQuery(document).ready(function ($) {
         }
     };
 
-    $(document).on('change', '.mfe-rule-field', function () { mfe_refresh_condition_values($(this).closest('.mfe-rule-row')); });
-    $(document).on('mousedown', '.mfe-rule-field', function () { mfe_refresh_condition_fields(); });
+    $(document).on('change', '.mfe-rule-field', function () { metaforge_refresh_condition_values($(this).closest('.mfe-rule-row')); });
+    $(document).on('mousedown', '.mfe-rule-field', function () { metaforge_refresh_condition_fields(); });
     $(document).on('click', '.mfe-add-rule', function () {
         var prefix = $(this).attr('data-prefix'), rulesCont = $(this).siblings('.mfe-condition-rules'), idx = rulesCont.children().length;
-        rulesCont.append('<div class="mfe-rule-row"><select name="' + prefix + '[conditions][' + idx + '][field]" class="mfe-rule-field"></select><select name="' + prefix + '[conditions][' + idx + '][operator]" class="mfe-rule-operator"><option value="==">is equal to</option><option value="!=">is not equal to</option><option value="has_any_value">has value</option><option value="is_empty">is empty</option></select><input type="text" name="' + prefix + '[conditions][' + idx + '][value]" class="mfe-rule-value" placeholder="Value"><button type="button" class="button mfe-remove-rule">−</button></div>');
-        mfe_refresh_condition_fields();
+        rulesCont.append('<div class="mfe-rule-row"><select name="' + prefix + '[conditions][' + idx + '][field]" class="mfe-rule-field"></select><select name="' + prefix + '[conditions][' + idx + '][operator]" class="mfe-rule-operator"><option value="==">is equal to</option><option value="!=">is not equal to</option><option value="has_any_value">has value</option><option value="is_empty">is empty</option></select><input type="text" name="' + prefix + '[conditions][' + idx + '][value]" class="mfe-rule-value" placeholder="Value"><button type="button" class="button mfe-remove-rule">\u2212</button></div>');
+        metaforge_refresh_condition_fields();
     });
     $(document).on('click', '.mfe-remove-rule', function () { $(this).closest('.mfe-rule-row').remove(); });
 
     // Restore on Load
     setTimeout(function () {
-        mfe_refresh_condition_fields();
-        $('.mfe-rule-row').each(function () { mfe_refresh_condition_values(this); });
+        metaforge_refresh_condition_fields();
+        $('.mfe-rule-row').each(function () { metaforge_refresh_condition_values(this); });
         $('.mfe-choices-textarea').trigger('input');
-        $('.mfe-type-input').trigger('change');
-    }, 500);
+    }, 200);
 
     // Refresh on tab click
     $(document).on('click', '.mfe-field-tabs li[data-tab="conditional-logic"]', function () {
-        mfe_refresh_condition_fields();
-        $(this).closest('.mfe-field-body').find('.mfe-rule-row').each(function () { mfe_refresh_condition_values(this); });
+        metaforge_refresh_condition_fields();
+        $(this).closest('.mfe-field-body').find('.mfe-rule-row').each(function () { metaforge_refresh_condition_values(this); });
     });
 
     // --- SETTINGS & LOCATION ------------------------------------------------
@@ -883,7 +1338,7 @@ jQuery(document).ready(function ($) {
             '<select class="mfe-location-operator"><option value="==">is equal to</option><option value="!=">is not equal to</option></select>' +
             '<div class="mfe-location-value-wrap" style="display:inline-block;"><select class="mfe-location-value">' + opts + '</select></div>' +
             '<button type="button" class="mfe-rule-and-btn mfe-add-location-rule">and</button>' +
-            '<button type="button" class="button mfe-remove-location-rule">×</button>' +
+            '<button type="button" class="button mfe-remove-location-rule">Ã—</button>' +
             '</div>';
     }
 
@@ -913,7 +1368,7 @@ jQuery(document).ready(function ($) {
 
         var opts = '';
         if (val === 'options_page') {
-            opts += '<option value="">— Select Options Page —</option>';
+            opts += '<option value="">\u2014 Select Options Page \u2014</option>';
         }
         opts += data.map(function (item) {
             return '<option value="' + item.name + '">' + item.label + '</option>';
@@ -958,7 +1413,7 @@ jQuery(document).ready(function ($) {
     $(document).on('click', '.mfe-remove-location-rule', function () {
         var g = $(this).closest('.mfe-location-rule-group');
         if ($('.mfe-rule-group').length === 1) {
-            alert('You must have at least one location rule.');
+            mfeAlert('You must have at least one location rule.', 'Location Rules', 'warning');
             return;
         }
         $(this).closest('.mfe-rule-group').remove();
@@ -1001,7 +1456,7 @@ jQuery(document).ready(function ($) {
             return msg;
         });
 
-        // Ctrl+S / Cmd+S keyboard shortcut — submit the builder form
+        // Ctrl+S / Cmd+S keyboard shortcut \u2014 submit the builder form
         $(document).on('keydown', function (e) {
             if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                 var $form = $('#mfe-group-form');
@@ -1015,10 +1470,46 @@ jQuery(document).ready(function ($) {
     }
 
     // --- FORM SERIALIZATION (JSON Strategy) ----------------------------------
-    // Intercept form submit → serialize everything into ONE JSON field → send only that
+    // Intercept form submit \u2192 serialize everything into ONE JSON field \u2192 send only that
     // This bypasses PHP's max_input_vars limit for large forms.
     $(document).on('submit', '#mfe-group-form', function (e) {
         var $form = $(this);
+
+        // Check if any layout fields were changed
+        var changedLayoutFields = [];
+        $form.find('.mfe-type-input').each(function () {
+            var $inp = $(this);
+            var orig = $inp.attr('data-original-type') || $inp.data('prev-val');
+            var curr = $inp.val();
+            var isProInactive = $inp.attr('data-pro-inactive') === '1';
+            var wasLayout = ['repeater', 'flexible_content'].indexOf(orig) !== -1;
+
+            if (orig && curr && orig !== curr && (isProInactive || wasLayout)) {
+                var fieldLabel = $inp.closest('.mfe-field-wrap').find('.mfe-label-input').first().val() || orig;
+                changedLayoutFields.push(fieldLabel + ' (' + orig + ' \u2192 ' + curr + ')');
+            }
+        });
+
+        if (changedLayoutFields.length > 0 && !$form.data('pro-warn-confirmed')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var title = 'Warning: Layout Fields Modified';
+            var msg = 'The following layout field(s) were changed:\n\n\u2022 ' + changedLayoutFields.join('\n\u2022 ') + '\n\nSaving now will permanently delete their sub-fields and layout blocks.\n\nDo you want to save anyway?';
+
+            mfeSafeConfirm(
+                title,
+                msg,
+                'Save Anyway',
+                function () {
+                    $form.data('pro-warn-confirmed', true);
+                    $form.submit();
+                },
+                function () {
+                    $form.data('pro-warn-confirmed', false);
+                }
+            );
+            return false;
+        }
 
         // 1. Basic Group Info
         var data = {
@@ -1026,6 +1517,11 @@ jQuery(document).ready(function ($) {
             style: $('select[name="style"]').val(),
             position: $('select[name="position"]').val(),
             active: $('input[name="active"]').is(':checked') ? 1 : 0,
+            register_as_block: $('#mfe-register-as-block').is(':checked') ? 1 : 0,
+            block_title: $('#mfe-block-title').val() || '',
+            block_slug: $('#mfe-block-slug').val() || '',
+            block_category: $('select[name="block_category"]').val() || 'metaforge',
+            block_icon: $('input[name="block_icon"]').val() || 'admin-generic',
             location_rules: [],
             fields: []
         };
@@ -1062,7 +1558,7 @@ jQuery(document).ready(function ($) {
                     label: $tabGeneral.find('.mfe-label-input').first().val(),
                     name: $tabGeneral.find('.mfe-name-input').first().val(),
                     image_return_format: $tabGeneral.find('input[name$="[image_return_format]"]:checked').val(),
-                    options: $tabGeneral.find('.mfe-choices-textarea').val(),
+                    options: $tabGeneral.children('.mfe-options-row').find('.mfe-choices-textarea').val() || '',
                     taxonomy_slug: $tabGeneral.find('select[name$="[taxonomy_slug]"]').val(),
                     dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val(),
                     appearance: $tabGeneral.find('select[name$="[appearance]"]').val(),
@@ -1130,7 +1626,16 @@ jQuery(document).ready(function ($) {
         data.fields = serializeFields($('.mfe-fields'));
 
         // 4. Inject into hidden field
-        $('#mfe_group_json').val(JSON.stringify(data));
+        $('#metaforge_group_json').val(JSON.stringify(data));
+
+        // Prevent double form submissions once validated
+        if ($form.data('submitted') === true) {
+            return false;
+        }
+        $form.data('submitted', true);
+        var $btn = $form.find('.mfe-top-bar-right button[type="submit"]');
+        $btn.prop('disabled', true).css('opacity', '0.7');
+        $btn.html('<span class="dashicons dashicons-update mfe-spin" style="font-size:15px; width:15px; height:15px; margin-top:1px; margin-right:4px;"></span> Saving...');
 
         // Note: We keep the original inputs named for now just in case, 
         // but PHP will prefer the JSON payload if present.
@@ -1159,6 +1664,35 @@ jQuery(document).ready(function ($) {
         var icon = b.find('.dashicons');
         icon.removeClass('dashicons-admin-page').addClass('dashicons-yes-alt').css('color', '#10b981');
         setTimeout(function () { icon.removeClass('dashicons-yes-alt').addClass('dashicons-admin-page').css('color', ''); }, 1200);
+    });
+
+    $(document).on('click', '.mfe-sync-layouts-btn', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $btn = $(this);
+        var $row = $btn.closest('.mfe-field-row, .mfe-sub-field-row');
+        var $list = $row.parent();
+        var $textarea = $row.find('.mfe-choices-textarea').first();
+
+        var choices = [];
+        $list.children('.mfe-field-row, .mfe-sub-field-row').each(function () {
+            var $sibling = $(this);
+            if ($sibling.is($row)) return;
+            var sName = $sibling.find('.mfe-name-input').first().val();
+            var sLabel = $sibling.find('.mfe-label-input').first().val() || sName;
+            if (sName) {
+                choices.push(sName + ' : ' + sLabel);
+            }
+        });
+
+        if (choices.length > 0) {
+            $textarea.val(choices.join('\n')).trigger('input');
+            var origText = $btn.html();
+            $btn.html('<span class="dashicons dashicons-yes" style="font-size:13px;width:13px;height:13px;margin-top:2px;color:#10b981;"></span> Synced (' + choices.length + ')');
+            setTimeout(function () { $btn.html(origText); }, 2000);
+        } else {
+            mfeAlert('No sibling layout fields found to sync from.', 'Layout Sync', 'info');
+        }
     });
 
     // --- AI LAYOUT GENERATOR ------------------------------------------------
@@ -1199,8 +1733,8 @@ jQuery(document).ready(function ($) {
             var barWrap = $('<div></div>').css({ marginTop: '12px' });
             var barRow = $('<div></div>').css({ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' });
             var countdown = $('<span class="mfe-ai-countdown"></span>').css({ fontWeight: 700, color: '#d97706', minWidth: '28px', display: 'inline-block' }).text(remaining + 's');
-            var label = $('<span></span>').text('Auto-retrying…');
-            var cancelBtn = $('<button type="button">✕ Cancel</button>').css({
+            var label = $('<span></span>').text('Auto-retrying\u2026');
+            var cancelBtn = $('<button type="button">\u2715 Cancel</button>').css({
                 background: 'transparent', border: '1px solid #fbbf24', borderRadius: '4px',
                 color: '#92400e', padding: '2px 10px', cursor: 'pointer', fontSize: '12px', marginLeft: 'auto'
             });
@@ -1212,13 +1746,13 @@ jQuery(document).ready(function ($) {
             barWrap.append(barRow).append(track);
             banner.append(barWrap);
 
-            btnObj.attr('disabled', true).html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 's…');
+            btnObj.attr('disabled', true).html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 's\u2026');
 
             if (mfeAiRetryTimer) clearInterval(mfeAiRetryTimer);
             mfeAiRetryTimer = setInterval(function () {
                 remaining--;
                 countdown.text(remaining + 's');
-                btnObj.html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 's…');
+                btnObj.html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 's\u2026');
                 fill.css('width', Math.max(0, (remaining / retryAfter) * 100) + '%');
                 if (remaining <= 0) {
                     clearInterval(mfeAiRetryTimer);
@@ -1236,7 +1770,7 @@ jQuery(document).ready(function ($) {
             });
         } else {
             // Dismissible close button for plain errors
-            var closeBtn = $('<button type="button">✕</button>').css({
+            var closeBtn = $('<button type="button">\u2715</button>').css({
                 float: 'right', background: 'transparent', border: 'none',
                 cursor: 'pointer', fontSize: '15px', color: '#9ca3af', lineHeight: '1'
             });
@@ -1264,7 +1798,7 @@ jQuery(document).ready(function ($) {
                     label: $tabGeneral.find('.mfe-label-input').first().val(),
                     name: $tabGeneral.find('.mfe-name-input').first().val(),
                     image_return_format: $tabGeneral.find('input[name$="[image_return_format]"]:checked').val(),
-                    options: $tabGeneral.find('.mfe-choices-textarea').val(),
+                    options: $tabGeneral.children('.mfe-options-row').find('.mfe-choices-textarea').val() || '',
                     taxonomy_slug: $tabGeneral.find('select[name$="[taxonomy_slug]"]').val(),
                     dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val(),
                     appearance: $tabGeneral.find('select[name$="[appearance]"]').val(),
@@ -1302,14 +1836,14 @@ jQuery(document).ready(function ($) {
         var list = $('.mfe-fields');
         var existingSchema = mfeGetCurrentBuilderFields();
 
-        btnObj.attr('disabled', true).html('<span class="dashicons dashicons-update" style="animation:rotation 1s linear infinite;"></span> Generating…');
+        btnObj.attr('disabled', true).html('<span class="dashicons dashicons-update" style="animation:rotation 1s linear infinite;"></span> Generating\u2026');
         $('#mfe-ai-error-banner').remove();
 
         $.ajax({
             url: mfeAiConfig.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'mfe_ai_generate_layout',
+                action: 'metaforge_ai_generate_layout',
                 nonce: mfeAiConfig.nonce,
                 prompt: prompt,
                 group_name: groupName,
@@ -1331,7 +1865,7 @@ jQuery(document).ready(function ($) {
                 } else {
                     var d = res.data || {};
                     var retryAfter = parseInt(d.retry_after, 10) || 0;
-                    var quotaCodes = ['mfe_gemini_quota', 'mfe_openai_quota'];
+                    var quotaCodes = ['metaforge_gemini_quota', 'metaforge_openai_quota'];
                     var isQuota = (quotaCodes.indexOf(d.code) !== -1);
                     var msgHtml = d.message || 'Unknown error.';
 
@@ -1347,7 +1881,7 @@ jQuery(document).ready(function ($) {
             },
             error: function () {
                 btnObj.attr('disabled', false).html(oldHtml);
-                mfeShowAiError('Network error — could not reach the server.', 0, btnObj, oldHtml, null);
+                mfeShowAiError('Network error \u2014 could not reach the server.', 0, btnObj, oldHtml, null);
             }
         });
     }
@@ -1360,7 +1894,7 @@ jQuery(document).ready(function ($) {
         var groupName = $('input[name="group_name"]').val() ? $('input[name="group_name"]').val().trim() : '';
 
         if (!prompt && !groupName) {
-            alert('Please enter a prompt or a group name first.');
+            mfeAlert('Please enter a prompt or a group name first.', 'AI Assistant', 'warning');
             return;
         }
 
@@ -1368,11 +1902,6 @@ jQuery(document).ready(function ($) {
         var oldHtml = btnObj.html();
         mfeDoAiGenerate(prompt, groupName, btnObj, oldHtml);
     };
-
-    // Spin animation for the loading icon
-    if (!$('#mfe-spin-style').length) {
-        $('<style id="mfe-spin-style">@keyframes rotation{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>').appendTo('head');
-    }
 
     // --- AI SETTINGS : EYE TOGGLE & EDIT BUTTONS ----------------------------
     $(document).on('click', '.mfe-toggle-eye-btn', function (e) {
@@ -1394,20 +1923,6 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    // Enable editing the License Key if it's already saved
-    $(document).on('click', '.mfe-edit-license-btn', function (e) {
-        e.preventDefault();
-        var $input = $('#mfe-license-key');
-
-        $input.removeAttr('readonly').css({
-            'background': '#fff',
-            'cursor': 'text'
-        }).attr('type', 'text').val('').focus();
-
-        $(this).hide();
-        $('#mfe-license-status-msg').hide();
-    });
-
     // Enable editing the API Key if it's already configured
     $(document).on('click', '.mfe-edit-api-btn', function (e) {
         e.preventDefault();
@@ -1427,15 +1942,95 @@ jQuery(document).ready(function ($) {
         $('#mfe-ai-test-result').hide().empty();
     });
 
+    // Auto-detect provider and model based on API key prefix
+    $(document).on('input paste', '#mfe-ai-api-key', function () {
+        var key = $(this).val().trim();
+        var $select = $('#mfe-ai-model-select');
+        if (!key || !$select.length) return;
+
+        if (key.indexOf('gsk_') === 0) {
+            $select.val('openai/gpt-oss-120b');
+            if (!$select.val()) {
+                $select.val('llama-3.1-8b-instant');
+            }
+        } else if (key.indexOf('AIzaSy') === 0 || key.indexOf('AQ.') === 0) {
+            $select.val('gemini-3.5-flash-lite');
+            if (!$select.val()) {
+                $select.val('gemini-2.0-flash');
+            }
+        } else if (key.indexOf('sk-ant-') === 0) {
+            $select.val('claude-3-5-sonnet-20241022');
+            if (!$select.val()) {
+                $select.val('claude-3-5-sonnet');
+            }
+        } else if (key.indexOf('sk-or-v1-') === 0) {
+            $select.val('openrouter/auto');
+        } else if (key.indexOf('sk-proj-') === 0 || (key.indexOf('sk-') === 0 && key.indexOf('sk-ant-') === -1 && key.indexOf('sk-or-v1-') === -1)) {
+            $select.val('gpt-4o-mini');
+        }
+    });
+
+    // Toggle WordPress Connector UI vs Direct API Key
+    function updateConnectorUiState() {
+        var $select = $('#mfe-ai-model-select');
+        if (!$select.length) return;
+        var selectedModel = $select.val();
+        var isConnector = (selectedModel === 'auto_wp_ai');
+        var $connectorBox = $('#mfe-wp-connector-notice');
+        var isConnected = ($connectorBox.attr('data-connected') === '1');
+        var $apiKeyInput = $('#mfe-ai-api-key');
+        var hasDirectKey = $apiKeyInput.val() && $apiKeyInput.val().trim().length > 0;
+        var $editBtn = $('.mfe-edit-api-btn');
+        var $testBtn = $('.mfe-ai-test-btn');
+
+        if (isConnector) {
+            $connectorBox.slideDown(200);
+            $apiKeyInput.prop('disabled', true).css({
+                'background': '#f1f5f9',
+                'cursor': 'not-allowed'
+            }).attr('placeholder', 'WordPress AI Connector mode (Direct key disabled)');
+            $editBtn.hide();
+            $testBtn.show().text('Test Connector');
+        } else if (isConnected && !hasDirectKey) {
+            $connectorBox.slideDown(200);
+            $apiKeyInput.prop('disabled', false).css({
+                'cursor': '',
+                'background': '#fff'
+            }).attr('placeholder', 'Optional: Direct API key (Defaults to WordPress Connector)');
+            $editBtn.hide();
+            $testBtn.show().text('Test Connection');
+        } else {
+            if (!isConnected) {
+                $connectorBox.slideUp(200);
+            }
+            $apiKeyInput.prop('disabled', false).css({
+                'cursor': ''
+            }).attr('placeholder', 'Enter your API key');
+            if ($apiKeyInput.hasClass('is-configured') && $apiKeyInput.attr('readonly')) {
+                $apiKeyInput.css('background', '');
+                $editBtn.show();
+                $testBtn.hide().text('Test Connection');
+            } else {
+                $apiKeyInput.css('background', '#fff');
+                $editBtn.hide();
+                $testBtn.show().text('Test Connection');
+            }
+        }
+    }
+
+    $(document).on('change', '#mfe-ai-model-select', updateConnectorUiState);
+    updateConnectorUiState();
+
     $(document).on('click', '.mfe-ai-test-btn', function (e) {
         e.preventDefault();
         var btn = $(this);
         var resultDiv = $('#mfe-ai-test-result');
-        var apiKey = $('#mfe-ai-api-key').val().trim();
+        var apiKey = $('#mfe-ai-api-key').val() ? $('#mfe-ai-api-key').val().trim() : '';
         var model = $('#mfe-ai-model-select').val();
+        var isConnected = ($('#mfe-wp-connector-notice').attr('data-connected') === '1');
 
-        if (!apiKey) {
-            resultDiv.html('<span style="color: #d63638;">Please enter an API key to test.</span>').show();
+        if (!apiKey && model !== 'auto_wp_ai' && !isConnected) {
+            resultDiv.html('<span style="color: #d63638;">Please enter an API key to test, or connect an AI provider under Settings > Connectors.</span>').show();
             return;
         }
 
@@ -1446,13 +2041,13 @@ jQuery(document).ready(function ($) {
             url: (typeof ajaxurl !== 'undefined') ? ajaxurl : admin_url('admin-ajax.php'),
             type: 'POST',
             data: {
-                action: 'mfe_ai_test_connection',
+                action: 'metaforge_ai_test_connection',
                 nonce: (typeof mfeAiConfig !== 'undefined') ? mfeAiConfig.testConnectionNonce : '',
                 api_key: apiKey,
                 model: model
             },
             success: function (res) {
-                btn.attr('disabled', false).html('Test Connection');
+                btn.attr('disabled', false).html(model === 'auto_wp_ai' ? 'Test Connector' : 'Test Connection');
 
                 if (res.success) {
                     resultDiv.css({
@@ -1564,7 +2159,7 @@ jQuery(document).ready(function ($) {
     function mfeShowImportPrompt() {
         var bubble = mfeAppendBubble(
             '<p>&#128229; <strong>Paste your JSON below</strong> and click <em>Import</em>:</p>' +
-            '<textarea id="mfe-json-paste" style="width:100%;min-height:100px;margin-top:8px;font-family:monospace;font-size:11px;border:1px solid #d1d5db;border-radius:6px;padding:6px;resize:vertical;" placeholder=\'Paste your mfe_field_groups JSON here...\'></textarea>' +
+            '<textarea id="mfe-json-paste" style="width:100%;min-height:100px;margin-top:8px;font-family:monospace;font-size:11px;border:1px solid #d1d5db;border-radius:6px;padding:6px;resize:vertical;" placeholder=\'Paste your metaforge_groups JSON here...\'></textarea>' +
             '<div style="margin-top:8px;display:flex;gap:8px;">' +
             '<button type="button" id="mfe-json-import-btn" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:12px;font-weight:600;">&#10003; Import Fields</button>' +
             '<button type="button" id="mfe-json-cancel-btn" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:6px;padding:6px 14px;cursor:pointer;font-size:12px;">Cancel</button>' +
@@ -1575,7 +2170,7 @@ jQuery(document).ready(function ($) {
         // Bind import button
         bubble.find('#mfe-json-import-btn').on('click', function () {
             var json = bubble.find('#mfe-json-paste').val().trim();
-            if (!json) { alert('Please paste your JSON first.'); return; }
+            if (!json) { mfeAlert('Please paste your JSON first.', 'AI Layout Generator', 'warning'); return; }
             mfeDoImportJson(json, bubble);
         });
 
@@ -1598,7 +2193,7 @@ jQuery(document).ready(function ($) {
             url: mfeAiConfig.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'mfe_ai_import_json',
+                action: 'metaforge_ai_import_json',
                 nonce: mfeAiConfig.nonce,
                 json: json,
                 start_index: startIndex,
@@ -1629,6 +2224,15 @@ jQuery(document).ready(function ($) {
                         '<p style="margin-top:4px;">All sub-fields, options, and conditional logic have been applied. Review above and hit <strong>Save Changes</strong>!</p>',
                         'ai', 'mfe-bubble-success'
                     );
+                    // Show upgrade notice if repeater was downgraded to group on Free version
+                    if (res.data.notice) {
+                        mfeAppendBubble(
+                            '<p style="margin-bottom:6px;">⚠️ <strong>Repeater fields are not available in the Free version.</strong></p>' +
+                            '<p style="margin-bottom:6px;">The AI suggested Repeater fields for your layout, but we automatically used <strong>Group</strong> fields instead so everything still works.</p>' +
+                            '<p><a href="https://searchnscore.com/contact-us/" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
+                            'ai', 'mfe-bubble-warn'
+                        );
+                    }
                 } else {
                     var d = res.data || {};
                     mfeAppendBubble('<p>&#10060; Import failed: ' + (d.message || 'Unknown error.') + '</p>', 'ai');
@@ -1655,14 +2259,18 @@ jQuery(document).ready(function ($) {
     }
 
     function mfeShowLayoutWizard() {
+        var isPro = Boolean((window.metaforgeAiConfig && window.metaforgeAiConfig.isPro) || (window.mfeAiConfig && window.mfeAiConfig.isPro));
+        var containerType = isPro ? 'repeater' : 'group';
+        var containerLabel = isPro ? 'Repeater' : 'Group';
+
         var formHtml =
             '<div class="mfe-wizard-form" style="background:#f8f7ff;border:1px solid #ede9fe;border-radius:10px;padding:14px;margin-top:4px;">' +
-            '  <p style="font-weight:600;margin:0 0 10px;color:#5b21b6;">&#127775; Layout Builder Wizard</p>' +
+            '  <p style="font-weight:600;margin:0 0 10px;color:#5b21b6;">&#127775; Layout Builder Wizard' + (isPro ? '' : ' <span style="font-size:11px;font-weight:400;color:#6b7280;">(Free Version &mdash; Group Layouts)</span>') + '</p>' +
 
             '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;">Layout Types <span style="color:#9ca3af;font-weight:400">(one per line &mdash; Label or key:Label)</span></label>' +
             '  <textarea id="mfe-wiz-layouts" style="width:100%;min-height:140px;max-height:200px;font-family:monospace;font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;resize:vertical;overflow-y:auto;">' + MFE_DEFAULT_LAYOUTS + '</textarea>' +
 
-            '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin:10px 0 4px;">Repeater Field Name</label>' +
+            '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin:10px 0 4px;">' + containerLabel + ' Field Name</label>' +
             '  <input id="mfe-wiz-repeater" type="text" value="layouts" style="width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;">' +
 
             '  <label style="display:block;font-size:11px;font-weight:600;color:#374151;margin:10px 0 4px;">Select Field Name</label>' +
@@ -1685,7 +2293,7 @@ jQuery(document).ready(function ($) {
             var selectFld = bubble.find('#mfe-wiz-select').val().trim() || 'layout_type';
             var extra = bubble.find('#mfe-wiz-extra').val().trim();
 
-            if (!layouts) { alert('Please enter at least one layout type.'); return; }
+            if (!layouts) { mfeAlert('Please enter at least one layout type.', 'AI Flexible Layout', 'warning'); return; }
 
             // Build the structured prompt
             var lines = layouts.split('\n').filter(function (l) { return l.trim(); });
@@ -1701,14 +2309,14 @@ jQuery(document).ready(function ($) {
             }).join(', ');
 
             var builtPrompt =
-                'Create a flexible page layout builder with a repeater field named "' + repeater + '". ' +
-                'Inside the repeater, create a select field named "' + selectFld + '" with these exact options: ' + optionsList + '. ' +
+                'Create a flexible page layout builder with a ' + containerType + ' field named "' + repeater + '". ' +
+                'Inside the ' + containerType + ', create a select field named "' + selectFld + '" with these exact options: ' + optionsList + '. ' +
                 'Then create one group sub-field for each layout type (' + labelsList + '). ' +
                 'Each group MUST have conditional_logic enabled and show ONLY when ' + selectFld + ' equals its corresponding key value. ' +
-                'For each group, include realistic sub-fields: text (title), textarea (description), image, link/button repeater, and other relevant fields based on the layout name. ' +
+                'For each group, include realistic sub-fields: text (title), textarea (description), image, link/button ' + (isPro ? 'repeater' : 'fields') + ', and other relevant fields based on the layout name. ' +
                 'For post grid / news layouts also include post_type_selector, order_by (select: ASC/DESC), post_limit (text). ' +
                 'For banner layouts include a radio for banner_type (home/inner) and conditional sub-groups. ' +
-                'For testimonial / client layouts use a repeater of items with author, content, image. ' +
+                'For testimonial / client layouts use a ' + (isPro ? 'repeater' : 'group') + ' of items with author, content, image. ' +
                 (extra ? 'Additional requirements: ' + extra : '');
 
             var displayMessage = '&#9889; Generating Layout Builder with ' + lines.length + ' layout block' + (lines.length !== 1 ? 's' : '') + '...';
@@ -1758,7 +2366,7 @@ jQuery(document).ready(function ($) {
             var layoutName = bubble.find('#mfe-wiz-fresh-layout').val().trim();
             var extra = bubble.find('#mfe-wiz-fresh-extra').val().trim();
 
-            if (!layoutName && !extra) { alert('Please provide a layout name or field context.'); return; }
+            if (!layoutName && !extra) { mfeAlert('Please provide a layout name or field context.', 'AI Layout Assistant', 'warning'); return; }
 
             // Auto fill the global group name if provided
             if (groupName) {
@@ -1793,7 +2401,7 @@ jQuery(document).ready(function ($) {
             url: mfeAiConfig.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'mfe_ai_generate_layout',
+                action: 'metaforge_ai_generate_layout',
                 nonce: mfeAiConfig.nonce,
                 prompt: prompt,
                 group_name: groupName,
@@ -1817,6 +2425,15 @@ jQuery(document).ready(function ($) {
                         '<p style="margin-top:4px;">Want me to add more or modify something?</p>',
                         'ai', 'mfe-bubble-success'
                     );
+                    // Show upgrade notice if repeater was downgraded to group on Free version
+                    if (res.data.notice) {
+                        mfeAppendBubble(
+                            '<p style="margin-bottom:6px;">⚠️ <strong>Repeater fields are not available in the Free version.</strong></p>' +
+                            '<p style="margin-bottom:6px;">The AI suggested Repeater fields for your layout, but we automatically used <strong>Group</strong> fields instead so everything still works.</p>' +
+                            '<p><a href="https://searchnscore.com/contact-us/" target="_blank" style="color:#7c3aed;font-weight:700;">🚀 Upgrade to MetaForge Pro</a> to unlock Repeater fields with dynamic rows.</p>',
+                            'ai', 'mfe-bubble-warn'
+                        );
+                    }
                 } else {
                     var d = res.data || {};
                     mfeAppendBubble('<p>&#10060; ' + (d.message || 'Something went wrong.') + '</p>', 'ai');
@@ -1900,8 +2517,8 @@ jQuery(document).ready(function ($) {
     //
     // DATA MODEL (set by frontend.php):
     //   foreach ($layout_page as $layout) { get_template_part(..., $layout['layout_type']); }
-    //   → Inside each template file, $layout IS already ONE ROW of the layouts repeater.
-    //   → So access is: $layout['content_layout'], NOT $layout['layouts']['content_layout'].
+    //   \u2192 Inside each template file, $layout IS already ONE ROW of the layouts repeater.
+    //   \u2192 So access is: $layout['content_layout'], NOT $layout['layouts']['content_layout'].
 
     // Build live field data from DOM instead of relying on stale data-mfe-field
     function mfeBuildLiveFieldData($wrap) {
@@ -1916,7 +2533,7 @@ jQuery(document).ready(function ($) {
             label: $tabGeneral.find('.mfe-label-input').first().val() || '',
             name: $tabGeneral.find('.mfe-name-input').first().val() || '',
             image_return_format: $tabGeneral.find('input[name$="[image_return_format]"]:checked').val() || 'array',
-            options_raw: $tabGeneral.find('.mfe-choices-textarea').val() || '',
+            options_raw: $tabGeneral.children('.mfe-options-row').find('.mfe-choices-textarea').val() || '',
             taxonomy_slug: $tabGeneral.find('select[name$="[taxonomy_slug]"]').val() || '',
             dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val() || '',
             appearance: $tabGeneral.find('select[name$="[appearance]"]').val() || 'select',
@@ -2000,14 +2617,21 @@ jQuery(document).ready(function ($) {
     }
 
     window.mfeShowCode = function (btn, event) {
-        if (event) event.stopPropagation();
-        var $row = $(btn).closest('.mfe-field-wrap');
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        var $btn = $(btn);
+        if ($btn.is(':disabled') || $btn.prop('disabled') || $btn.hasClass('is-disabled')) {
+            return false;
+        }
+        var $row = $btn.closest('.mfe-field-wrap');
 
         // Build live field data from DOM instead of stale attribute
         var fieldData = mfeBuildLiveFieldData($row);
 
         if (!fieldData || !fieldData.name) {
-            alert('Error: Field data not found. Please enter a field name first.');
+            mfeAlert('Error: Field data not found. Please enter a field name first.', 'Field Error', 'error');
             return;
         }
 
@@ -2029,15 +2653,15 @@ jQuery(document).ready(function ($) {
             var val = valSelect.length ? valSelect.val() : (valInput.length ? valInput.val() : '');
 
             if (param === 'options_page' && operator === '==') {
-                optionsPageSlug = val.replace('mfe_opts_', '');
+                optionsPageSlug = val.replace('metaforge_opts_', '');
             }
         });
 
         // --- DETERMINE THE ACCESS PATH ---
         var pathItems = hierarchy.slice(); // clone
         var isLayoutContext = false;
-        if (pathItems.length > 0 && pathItems[0].name === 'layouts' && pathItems[0].type === 'repeater') {
-            pathItems.shift(); // remove the root 'layouts' repeater
+        if (pathItems.length > 0 && pathItems[0].name === 'layouts' && (pathItems[0].type === 'repeater' || pathItems[0].type === 'group')) {
+            pathItems.shift(); // remove the root 'layouts' repeater/group
             isLayoutContext = true;
         }
 
@@ -2045,13 +2669,13 @@ jQuery(document).ready(function ($) {
             isLayoutContext &&
             hierarchy.length >= 2 &&
             hierarchy[0].name === 'layouts' &&
-            hierarchy[0].type === 'repeater' &&
+            (hierarchy[0].type === 'repeater' || hierarchy[0].type === 'group') &&
             hierarchy[1] === fieldData &&
             fieldData.type === 'group'
         );
 
         // --- BUILD BREADCRUMB PATH COMMENT ---
-        var breadcrumb = pathItems.map(function (f) { return f.name || '?'; }).join(' → ');
+        var breadcrumb = pathItems.map(function (f) { return f.name || '?'; }).join(' \u2192 ');
         var rootName = hierarchy[0] ? (hierarchy[0].label || hierarchy[0].name) : 'Template';
         var isTemplateClick = (hierarchy.length === 1);
 
@@ -2100,6 +2724,10 @@ jQuery(document).ready(function ($) {
     };
 
     window.mfeShowGroupCode = function () {
+        var $topBtn = $('.mfe-top-bar button[onclick*="mfeShowGroupCode"]');
+        if ($topBtn.is(':disabled') || $topBtn.prop('disabled') || $topBtn.hasClass('is-disabled')) {
+            return false;
+        }
         var allFields = [];
         $('.mfe-fields > .mfe-field-row').each(function () {
             var fd = mfeBuildLiveFieldData($(this));
@@ -2107,7 +2735,7 @@ jQuery(document).ready(function ($) {
         });
 
         if (allFields.length === 0) {
-            alert('Please add some fields first.');
+            mfeAlert('Please add some fields first.', 'PHP Code Generator', 'info');
             return;
         }
 
@@ -2121,7 +2749,7 @@ jQuery(document).ready(function ($) {
             var val = valSelect.length ? valSelect.val() : (valInput.length ? valInput.val() : '');
 
             if (param === 'options_page' && operator === '==') {
-                optionsPageSlug = val.replace('mfe_opts_', '');
+                optionsPageSlug = val.replace('metaforge_opts_', '');
             }
         });
 
@@ -2269,13 +2897,13 @@ jQuery(document).ready(function ($) {
                     code += "            <h3 class=\"mfe-tab-panel-title\" style=\"margin: 0 0 16px 0; font-size: 18px; font-weight: 700; color: #1e293b;\">\n";
                     code += "                <?php echo esc_html($tabs['" + tab.slug + "'] ?? '" + tab.label.replace(/'/g, "\\'") + "'); ?>\n";
                     code += "            </h3>\n\n";
-                    
+
                     if (tab.fields.length > 0) {
                         tab.fields.forEach(function (field) {
                             var htmlSnippet = mfeBuildPHPVarExtraction(field, null, 0, null, false, true, 'html', allFields, context);
                             if (htmlSnippet && htmlSnippet.trim()) {
                                 code += "            <!-- Output for " + (field.label || field.name) + " -->\n";
-                                var indented = htmlSnippet.split('\n').map(function(line) { return line ? '            ' + line : line; }).join('\n');
+                                var indented = htmlSnippet.split('\n').map(function (line) { return line ? '            ' + line : line; }).join('\n');
                                 code += indented + "\n\n";
                             }
                         });
@@ -2341,7 +2969,7 @@ jQuery(document).ready(function ($) {
             { class: 'mfe-code-string', regex: /(["'])(?:(?=(\\?))\2.)*?\1/g },
             { class: 'mfe-code-tag', regex: /(&lt;\?php|\?&gt;)/g },
             { class: 'mfe-code-variable', regex: /(\$[a-zA-Z_][a-zA-Z0-9_]*)/g },
-            { class: 'mfe-code-keyword', regex: /\b(global|foreach|as|if|else|array|empty|echo|esc_html|esc_attr|esc_url|wp_kses_post|the_title|the_excerpt|wp_reset_postdata|WP_Query|get_term|is_wp_error|mfe_get_field|mfe_get_option|in_array|is_array)\b/g }
+            { class: 'mfe-code-keyword', regex: /\b(global|foreach|as|if|else|array|empty|echo|esc_html|esc_attr|esc_url|wp_kses_post|the_title|the_excerpt|wp_reset_postdata|WP_Query|get_term|is_wp_error|metaforge_get_field|metaforge_get_option|in_array|is_array)\b/g }
         ];
 
         var escaped = code
@@ -2455,9 +3083,9 @@ jQuery(document).ready(function ($) {
                             out += iPad + "$" + c.field + " = " + currentParent + "['" + c.field + "'] ?? " + fallback + ";\n";
                         } else {
                             if (context && context.optionsPageSlug) {
-                                out += iPad + "$" + c.field + " = mfe_get_option('" + c.field + "', '" + context.optionsPageSlug + "') ?? " + fallback + ";\n";
+                                out += iPad + "$" + c.field + " = metaforge_get_option('" + c.field + "', '" + context.optionsPageSlug + "') ?? " + fallback + ";\n";
                             } else {
-                                out += iPad + "$" + c.field + " = mfe_get_field('" + c.field + "') ?? " + fallback + ";\n";
+                                out += iPad + "$" + c.field + " = metaforge_get_field('" + c.field + "') ?? " + fallback + ";\n";
                             }
                         }
                     });
@@ -2483,9 +3111,9 @@ jQuery(document).ready(function ($) {
                     out += iPad + "$" + name + " = " + currentParent + "['" + name + "'] ?? [];\n";
                 } else {
                     if (context && context.optionsPageSlug) {
-                        out += iPad + "$" + name + " = mfe_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
                     } else {
-                        out += iPad + "$" + name + " = mfe_get_field('" + name + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_field('" + name + "') ?? [];\n";
                     }
                 }
 
@@ -2499,9 +3127,9 @@ jQuery(document).ready(function ($) {
                     out += iPad + "$" + name + " = " + currentParent + "['" + name + "'] ?? [];\n";
                 } else {
                     if (context && context.optionsPageSlug) {
-                        out += iPad + "$" + name + " = mfe_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
                     } else {
-                        out += iPad + "$" + name + " = mfe_get_field('" + name + "') ?? [];\n";
+                        out += iPad + "$" + name + " = metaforge_get_field('" + name + "') ?? [];\n";
                     }
                 }
                 currentParent = '$' + name;
@@ -2596,9 +3224,9 @@ jQuery(document).ready(function ($) {
 
         function getRootExtractionCode(fallbackVal) {
             if (context && context.optionsPageSlug) {
-                return "mfe_get_option('" + name + "', '" + context.optionsPageSlug + "')";
+                return "metaforge_get_option('" + name + "', '" + context.optionsPageSlug + "')";
             } else {
-                return "mfe_get_field('" + name + "')";
+                return "metaforge_get_field('" + name + "')";
             }
         }
 
@@ -3187,7 +3815,7 @@ jQuery(document).ready(function ($) {
                 var layouts = field.layouts || [];
                 var htmlOut = pad + "<?php if (!empty($" + name + ") && is_array($" + name + ")) { ?>\n" +
                     pad + "    <?php foreach ($" + name + " as $" + name + "_row) { ?>\n" +
-                    pad + "        <?php $layout_type = $" + name + "_row['mfe_layout'] ?? $" + name + "_row['acf_fc_layout'] ?? ''; ?>\n\n";
+                    pad + "        <?php $layout_type = $" + name + "_row['metaforge_layout'] ?? $" + name + "_row['acf_fc_layout'] ?? ''; ?>\n\n";
 
                 if (layouts.length > 0) {
                     layouts.forEach(function (layout, lIdx) {
@@ -3367,7 +3995,7 @@ jQuery(document).ready(function ($) {
                 var nonce = (typeof mfeAiConfig !== 'undefined') ? mfeAiConfig.reorderNonce : '';
 
                 $.post(ajaxurl, {
-                    action: 'mfe_update_group_order',
+                    action: 'metaforge_update_group_order',
                     order: order,
                     nonce: nonce
                 }, function (response) {
@@ -3377,7 +4005,7 @@ jQuery(document).ready(function ($) {
                         mfeShowDragToast('Failed to save order. Please try again.', true);
                     }
                 }).fail(function () {
-                    mfeShowDragToast('Network error — order not saved.', true);
+                    mfeShowDragToast('Network error \u2014 order not saved.', true);
                 });
             }
         });
@@ -3432,7 +4060,7 @@ jQuery(document).ready(function ($) {
             var savedValue = $select.attr('data-value') || $select.val() || '';
 
             // Rebuild options list
-            $select.html('<option value="">— None —</option>');
+            $select.html('<option value="">\u2014 None \u2014</option>');
             $.each(postTypeSelectorFields, function (i, item) {
                 var isSelected = (item.name === savedValue) ? 'selected="selected"' : '';
                 $select.append('<option value="' + item.name + '" ' + isSelected + '>' + item.label + ' (' + item.name + ')</option>');
@@ -3555,385 +4183,559 @@ jQuery(document).ready(function ($) {
         if (typeof mfeRenumberAllFields === 'function') {
             mfeRenumberAllFields();
         }
+    });
+
     // --- GLOBAL DELETION & MANAGEMENT HANDLERS ---
-    window.mfeDeleteCpt = function (e, slug, nonce) {
-        if (e) e.preventDefault();
-        if (!confirm('Are you sure you want to delete this custom post type?')) return;
-        jQuery.post(ajaxurl, {
-            action: 'mfe_delete_post_type',
-            slug: slug,
-            nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '')
-        }, function (response) {
-            if (response && response.success) {
-                jQuery('#mfe-cpt-row-' + slug).fadeOut(300);
-            } else {
-                alert(response && response.data && response.data.message ? response.data.message : 'Error deleting post type.');
-            }
-        });
-    };
-
-    window.mfeDeleteTax = function (e, slug, nonce) {
-        if (e) e.preventDefault();
-        if (!confirm('Are you sure you want to delete this taxonomy?')) return;
-        jQuery.post(ajaxurl, {
-            action: 'mfe_delete_taxonomy',
-            slug: slug,
-            nonce: nonce || (window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '')
-        }, function (response) {
-            if (response && response.success) {
-                jQuery('#mfe-tax-row-' + slug).fadeOut(300);
-            } else {
-                alert(response && response.data && response.data.message ? response.data.message : 'Error deleting taxonomy.');
-            }
-        });
-    };
-
-    window.mfeConfirmDuplicateGroup = function (e, index, title) {
-        if (e) e.preventDefault();
-        var slugified = title ? title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '') : 'field_group';
-        var defaultTitle = slugified + '_copy';
-        if (typeof window.mfeConfirm === 'function') {
-            window.mfeConfirm(
-                'Duplicate Field Group',
-                'Enter a unique name for the duplicated field group:',
-                'Duplicate',
-                false,
-                function (newName) {
-                    if (newName === null || newName === undefined) return;
-                    var finalName = newName.trim();
-                    if (!finalName) {
-                        window.mfeConfirm('Error', 'Field group title cannot be empty.', 'OK', true, function () {});
-                        return;
-                    }
-                    jQuery.post(ajaxurl, {
-                        action: 'mfe_duplicate_group',
-                        index: index,
-                        new_name: finalName,
-                        nonce: (window.mfeAiConfig ? window.mfeAiConfig.reorderNonce : '')
-                    }, function (response) {
-                        if (response && response.success) {
-                            window.location.href = 'admin.php?page=metaforge&duplicated=true';
+        window.mfeDeleteCpt = function (e, slug, nonce) {
+            if (e) e.preventDefault();
+            mfeSafeConfirm('Delete Post Type', 'Are you sure you want to delete this custom post type?', 'Delete', function () {
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteCptNonce || window.mfeAiConfig.cptNonce) : '');
+                jQuery.post(ajaxEndpoint, {
+                    action: 'metaforge_delete_post_type',
+                    slug: slug,
+                    nonce: securityNonce
+                }, function (response) {
+                    if (response && response.success) {
+                        var $row = jQuery(document.getElementById('mfe-cpt-row-' + slug));
+                        if ($row.length) {
+                            $row.fadeOut(300, function () {
+                                $row.remove();
+                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
+                                    window.location.reload();
+                                }
+                            });
                         } else {
-                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error duplicating field group.';
-                            window.mfeConfirm('Error', msg, 'OK', true, function () {});
+                            window.location.reload();
                         }
-                    });
-                },
-                defaultTitle
-            );
-        }
-    };
-
-    // --- REGISTER AS BLOCK TOGGLE ---
-    $(document).on('change', '#mfe-register-as-block', function () {
-        var wrap = $('.mfe-block-settings-fields');
-        if (wrap.length) wrap.toggle(this.checked);
-    });
-
-    // --- IMPORT & EXPORT DROPZONE ---
-    $(document).on('change', '#mfe_import_file', function () {
-        if (this.files && this.files[0]) {
-            $('#mfe-file-name').text('Selected: ' + this.files[0].name).show();
-            $('#mfe-drop-zone').css('border-color', '#059669');
-        }
-    });
-
-    $(document).on('dragover dragenter', '#mfe-drop-zone', function (e) {
-        e.preventDefault();
-        $(this).css({ 'border-color': '#6366f1', 'background': '#f0f0ff' });
-    });
-
-    $(document).on('dragleave drop', '#mfe-drop-zone', function (e) {
-        $(this).css({ 'border-color': '#cbd5e1', 'background': '#f8fafc' });
-    });
-
-    // --- ROLE MANAGER HANDLERS ---
-    $(document).on('input', '#mfe-new-role-name', function () {
-        var val = $(this).val().toLowerCase()
-            .replace(/[^a-z0-9\s-_]/g, '')
-            .trim()
-            .replace(/[\s-]+/g, '_');
-        $('#mfe-new-role-slug').val(val);
-    });
-
-    $(document).on('click', '#mfe-delete-role-trigger', function (e) {
-        e.preventDefault();
-        if (confirm('Are you sure you want to delete this custom role? This action cannot be undone.')) {
-            $('#mfe-delete-role-form').submit();
-        }
-        // --- TAXONOMY & CPT AUTO-SLUG / AI GENERATOR ---
-    $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="plural_label"]', function () {
-        var $form = $(this).closest('form');
-        var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
-        if (!isEdit) {
-            var pluralVal = $(this).val();
-            var singularVal = getSingular(pluralVal);
-            $form.find('input[name="singular_label"]').val(singularVal);
-            updateSlug($form.find('input[name="slug"]'), singularVal);
-        }
-        // --- OPTIONS PAGE SLUG CHECKER ---
-    $(document).on('input', '#mfe_opts_title', function () {
-        var $title = $(this);
-        var $slug = $('#mfe_opts_slug');
-        var $form = $title.closest('form');
-        var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
-        if (!isEdit || $slug.val() === '') {
-            var val = $title.val().toLowerCase()
-                .replace(/[^a-z0-9\s_-]/g, '')
-                .replace(/[\s_-]+/g, '_')
-                .replace(/^_+|_+$/g, '');
-            $slug.val(val);
-        }
-    });
-
-});
-
-    $(document).on('input', 'form[action*="mfe_taxonomies"] input[name="singular_label"]', function () {
-        var $form = $(this).closest('form');
-        var isEdit = $form.find('input[name="mfe_edit_index"]').length > 0;
-        if (!isEdit) {
-            updateSlug($form.find('input[name="slug"]'), $(this).val());
-        }
-    });
-
-    function getSingular(plural) {
-        var lower = plural.toLowerCase();
-        if (lower.endsWith('movies') || lower.endsWith('cookies') || lower.endsWith('zombies')) {
-            return plural.substring(0, plural.length - 1);
-        }
-        if (plural.endsWith('ies') || plural.endsWith('IES')) {
-            return plural.substring(0, plural.length - 3) + 'y';
-        }
-        if (plural.endsWith('s') || plural.endsWith('S')) {
-            if (!plural.endsWith('ss') && !plural.endsWith('SS')) {
-                return plural.substring(0, plural.length - 1);
-            }
-        }
-        return plural;
-    }
-
-    function updateSlug($slugInput, text) {
-        var val = text.toLowerCase()
-            .replace(/[^a-z0-9\s-_]/g, '')
-            .trim()
-            .replace(/[\s_]+/g, '-')
-            .substring(0, 20);
-        $slugInput.val(val);
-    }
-
-    // AI Taxonomy Generator handler
-    $(document).on('click', '#mfe-ai-tax-generate-btn', function (e) {
-        e.preventDefault();
-        var prompt = $('#mfe-ai-tax-prompt').val().trim();
-        if (!prompt) {
-            alert('Please enter a description for the taxonomy.');
-            return;
-        }
-
-        var $btn = $(this);
-        var $status = $('#mfe-ai-tax-status');
-
-        $btn.attr('disabled', true).text('Generating...');
-        $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating fields...</span>');
-
-        $.ajax({
-            url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'mfe_ai_generate_taxonomy',
-                nonce: window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '',
-                prompt: prompt
-            },
-            success: function (res) {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
-                if (res.success && res.data) {
-                    var data = res.data;
-                    $('input[name="plural_label"]').val(data.plural_label || '');
-                    $('input[name="singular_label"]').val(data.singular_label || '');
-                    $('input[name="slug"]').val(data.slug || '');
-                    $('input[name="public"]').prop('checked', data.public == 1);
-                    $('input[name="hierarchical"]').prop('checked', data.hierarchical == 1);
-                    $('input[name="show_admin_column"]').prop('checked', data.show_admin_column == 1);
-                    $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
-                    $('input[name="post_types[]"]').prop('checked', false);
-                    if (Array.isArray(data.post_types)) {
-                        data.post_types.forEach(function (pt) {
-                            $('input[name="post_types[]"][value="' + pt + '"]').prop('checked', true);
-                        });
+                    } else {
+                        var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting post type.';
+                        mfeAlert('Delete Post Type', msg, 'error');
                     }
-                    $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Configuration generated successfully! Review the options below.</span>');
-                } else {
-                    var msg = res.data && res.data.message ? res.data.message : 'Failed to generate taxonomy configuration.';
-                    $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
+                }).fail(function (xhr) {
+                    var msg = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message)
+                        ? xhr.responseJSON.data.message
+                        : 'Error deleting post type. Please try again.';
+                    mfeAlert('Delete Post Type', msg, 'error');
+                });
+            });
+        };
+
+        window.mfeDeleteTax = function (e, slug, nonce) {
+            if (e) e.preventDefault();
+            mfeSafeConfirm('Delete Taxonomy', 'Are you sure you want to delete this taxonomy?', 'Delete', function () {
+                var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
+                    ? window.mfeAiConfig.ajaxUrl
+                    : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
+                var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteTaxNonce || window.mfeAiConfig.taxNonce) : '');
+                jQuery.post(ajaxEndpoint, {
+                    action: 'metaforge_delete_taxonomy',
+                    slug: slug,
+                    nonce: securityNonce
+                }, function (response) {
+                    if (response && response.success) {
+                        var $row = jQuery(document.getElementById('mfe-tax-row-' + slug));
+                        if ($row.length) {
+                            $row.fadeOut(300, function () {
+                                $row.remove();
+                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
+                                    window.location.reload();
+                                }
+                            });
+                        } else {
+                            window.location.reload();
+                        }
+                    } else {
+                        var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting taxonomy.';
+                        mfeAlert('Delete Taxonomy', msg, 'error');
+                    }
+                }).fail(function (xhr) {
+                    var msg = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message)
+                        ? xhr.responseJSON.data.message
+                        : 'Error deleting taxonomy. Please try again.';
+                    mfeAlert('Delete Taxonomy', msg, 'error');
+                });
+            });
+        };
+
+        // --- REGISTER AS BLOCK TOGGLE & AUTO-SYNC ---
+        function mfeSlugify(text) {
+            return (text || '').toString().toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w\-]+/g, '')
+                .replace(/\-\-+/g, '-')
+                .replace(/^-+/, '')
+                .replace(/-+$/, '');
+        }
+
+        $(document).on('change', '#mfe-register-as-block', function () {
+            var wrap = $('.mfe-block-settings-fields');
+            if (wrap.length) wrap.toggle(this.checked);
+            if (this.checked) {
+                var groupName = $.trim($('input[name="group_name"]').val());
+                var titleInput = $('#mfe-block-title');
+                var slugInput = $('#mfe-block-slug');
+                if (titleInput.length && !titleInput.val() && groupName) {
+                    titleInput.val(groupName);
                 }
-            },
-            error: function () {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Config');
-                $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
+                if (slugInput.length && !slugInput.val() && groupName) {
+                    var s = mfeSlugify(groupName);
+                    slugInput.val(s);
+                    $('#mfe-block-slug-preview').text(s || 'your-slug');
+                }
             }
         });
-    });
 
-    // AI CPT Generator handler
-    $(document).on('click', '#mfe-ai-cpt-generate-btn', function (e) {
-        e.preventDefault();
-        var prompt = $('#mfe-ai-cpt-prompt').val().trim();
-        if (!prompt) {
-            alert('Please enter a description for the custom post type.');
-            return;
-        }
-
-        var $btn = $(this);
-        var $status = $('#mfe-ai-cpt-status');
-
-        $btn.attr('disabled', true).text('Generating...');
-        $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating post type configuration...</span>');
-
-        $.ajax({
-            url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'mfe_ai_generate_cpt',
-                nonce: window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '',
-                prompt: prompt
-            },
-            success: function (res) {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
-                if (res.success && res.data) {
-                    var data = res.data;
-                    $('input[name="plural_label"]').val(data.plural_label || '');
-                    $('input[name="singular_label"]').val(data.singular_label || '');
-                    $('input[name="slug"]').val(data.slug || '');
-                    if (data.menu_icon) $('input[name="menu_icon"]').val(data.menu_icon);
-                    $('input[name="public"]').prop('checked', data.public == 1);
-                    $('input[name="has_archive"]').prop('checked', data.has_archive == 1);
-                    $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
-                    $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Post Type generated successfully! Review the options below.</span>');
-                } else {
-                    var msg = res.data && res.data.message ? res.data.message : 'Failed to generate post type configuration.';
-                    $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
-                }
-            },
-            error: function () {
-                $btn.attr('disabled', false).html('<span class="dashicons dashicons-admin-network" style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate Post Type');
-                $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
+        $(document).on('input', '#mfe-block-title', function () {
+            var slugInput = $('#mfe-block-slug');
+            if (slugInput.length && !slugInput.data('user-edited')) {
+                var s = mfeSlugify($(this).val());
+                slugInput.val(s);
+                $('#mfe-block-slug-preview').text(s || 'your-slug');
             }
         });
-    });
 
-});
+        $(document).on('input', '#mfe-block-slug', function () {
+            $(this).data('user-edited', true);
+            var s = mfeSlugify($(this).val());
+            $('#mfe-block-slug-preview').text(s || 'your-slug');
+        });
 
-    $(document).on('change', '#mfe-restrict-toggle', function () {
-        if ($(this).is(':checked')) {
-            $('#mfe-modules-container').removeClass('mfe-disabled-overlay');
-        } else {
-            $('#mfe-modules-container').addClass('mfe-disabled-overlay');
-        }
-    });
-
-    $(document).on('change', '.mfe-parent-checkbox', function () {
-        var $parentItem = $(this).closest('.mfe-menu-parent-item');
-        var isChecked = $(this).is(':checked');
-        $parentItem.find('.mfe-child-checkbox').prop('checked', isChecked);
-    });
-
-    $(document).on('change', '.mfe-child-checkbox', function () {
-        if ($(this).is(':checked')) {
-            var $parentItem = $(this).closest('.mfe-menu-parent-item');
-            $parentItem.find('.mfe-parent-checkbox').prop('checked', true);
-        }
-    });
-
-    $(document).on('click', '#mfe-select-all', function (e) {
-        e.preventDefault();
-        $('#mfe-modules-container input[type="checkbox"]').prop('checked', true);
-    });
-
-    // --- EXPORT MULTI-SELECT HANDLERS ---
-    $(document).on('click', '.mfe-export-section-toggle', function () {
-        var $section = $(this).closest('.mfe-export-section');
-        var $content = $section.find('.mfe-export-section-content');
-        var $arrow = $(this).find('.mfe-section-arrow');
-        $content.slideToggle(200);
-        $section.toggleClass('is-open');
-        if ($section.hasClass('is-open')) {
-            $arrow.css('transform', 'rotate(90deg)');
-        } else {
-            $arrow.css('transform', 'rotate(0deg)');
-        }
-    });
-
-    function updateExportState() {
-        var totalSelected = 0;
-        function updateSectionState(classSelector, selectAllSelector, badgeSelector) {
-            var $checkboxes = $(classSelector);
-            var $selectAll = $(selectAllSelector);
-            var $badge = $(badgeSelector);
-            var checkedCount = $checkboxes.filter(':checked').length;
-            var totalCount = $checkboxes.length;
-            totalSelected += checkedCount;
-            $badge.text(checkedCount + ' selected');
-            if (checkedCount > 0) {
-                $badge.css({ 'background': '#dbeafe', 'color': '#2271b1' });
+        // --- IMPORT & EXPORT DROPZONE ---
+        $(document).on('change', '#metaforge_import_file', function () {
+            if (this.files && this.files[0]) {
+                var f = this.files[0];
+                var sizeStr = f.size > 1048576 ? (f.size / 1048576).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
+                $('#mfe-file-name').html('<strong>Selected:</strong> ' + $('<div>').text(f.name).html() + ' <span class="mfe-file-size-tag">(' + sizeStr + ')</span>').css('display', 'block');
+                $('#mfe-drop-zone').css('border-color', '#059669');
             } else {
-                $badge.css({ 'background': '#e2e8f0', 'color': '#475569' });
+                $('#mfe-file-name').empty().hide();
+                $('#mfe-drop-zone').css('border-color', '#cbd5e1');
             }
-            if (checkedCount === totalCount && totalCount > 0) {
-                $selectAll.prop({ checked: true, indeterminate: false });
-            } else if (checkedCount > 0) {
-                $selectAll.prop({ checked: false, indeterminate: true });
-            } else {
-                $selectAll.prop({ checked: false, indeterminate: false });
+        });
+
+        $(document).on('dragover dragenter', '#mfe-drop-zone', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).css({ 'border-color': '#6366f1', 'background': '#f0f0ff' });
+        });
+
+        $(document).on('dragleave', '#mfe-drop-zone', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).css({ 'border-color': '#cbd5e1', 'background': '#f8fafc' });
+        });
+
+        $(document).on('drop', '#mfe-drop-zone', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).css({ 'border-color': '#cbd5e1', 'background': '#f8fafc' });
+
+            var dt = e.originalEvent && e.originalEvent.dataTransfer;
+            if (dt && dt.files && dt.files.length > 0) {
+                var fileInput = document.getElementById('metaforge_import_file');
+                if (fileInput) {
+                    fileInput.files = dt.files;
+                    $(fileInput).trigger('change');
+                }
             }
-            $checkboxes.each(function () {
-                var $row = $(this).closest('.mfe-export-check-row');
-                var $rowBadge = $row.find('.mfe-check-badge');
-                if ($(this).is(':checked')) {
-                    $row.css('background', '#eff6ff');
-                    $rowBadge.show();
-                } else {
-                    $row.css('background', '');
-                    $rowBadge.hide();
+        });
+
+            // --- TAXONOMY & CPT AUTO-SLUG / AI GENERATOR ---
+            $(document).on('input', 'form[action*="metaforge_taxonomies"] input[name="plural_label"]', function () {
+                var $form = $(this).closest('form');
+                var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
+                if (!isEdit) {
+                    var pluralVal = $(this).val();
+                    var singularVal = getSingular(pluralVal);
+                    $form.find('input[name="singular_label"]').val(singularVal);
+                    updateSlug($form.find('input[name="slug"]'), singularVal);
+                }
+                // --- OPTIONS PAGE SLUG CHECKER ---
+                $(document).on('input', '#metaforge_opts_title', function () {
+                    var $title = $(this);
+                    var $slug = $('#metaforge_opts_slug');
+                    var $form = $title.closest('form');
+                    var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
+                    if (!isEdit || $slug.val() === '') {
+                        var val = $title.val().toLowerCase()
+                            .replace(/[^a-z0-9\s_-]/g, '')
+                            .replace(/[\s_-]+/g, '_')
+                            .replace(/^_+|_+$/g, '');
+                        $slug.val(val);
+                    }
+                });
+
+            });
+
+            $(document).on('input', 'form[action*="metaforge_taxonomies"] input[name="singular_label"]', function () {
+                var $form = $(this).closest('form');
+                var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
+                if (!isEdit) {
+                    updateSlug($form.find('input[name="slug"]'), $(this).val());
                 }
             });
+
+            function getSingular(plural) {
+                var lower = plural.toLowerCase();
+                if (lower.endsWith('movies') || lower.endsWith('cookies') || lower.endsWith('zombies')) {
+                    return plural.substring(0, plural.length - 1);
+                }
+                if (plural.endsWith('ies') || plural.endsWith('IES')) {
+                    return plural.substring(0, plural.length - 3) + 'y';
+                }
+                if (plural.endsWith('s') || plural.endsWith('S')) {
+                    if (!plural.endsWith('ss') && !plural.endsWith('SS')) {
+                        return plural.substring(0, plural.length - 1);
+                    }
+                }
+                return plural;
+            }
+
+            function updateSlug($slugInput, text) {
+                var val = text.toLowerCase()
+                    .replace(/[^a-z0-9\s_-]/g, '')
+                    .trim()
+                    .replace(/[\s_]+/g, '-')
+                    .substring(0, 20);
+                $slugInput.val(val);
+            }
+
+            // AI Taxonomy Generator handler
+            $(document).on('click', '#mfe-ai-tax-generate-btn', function (e) {
+                e.preventDefault();
+                var prompt = $('#mfe-ai-tax-prompt').val().trim();
+                if (!prompt) {
+                    mfeAlert('Please enter a description for the taxonomy.', 'AI Taxonomy Generator', 'warning');
+                    return;
+                }
+
+                var $btn = $(this);
+                var $status = $('#mfe-ai-tax-status');
+
+                $btn.attr('disabled', true).text('Generating...');
+                $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating fields...</span>');
+
+                $.ajax({
+                    url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'metaforge_ai_generate_taxonomy',
+                        nonce: window.mfeAiConfig ? window.mfeAiConfig.taxNonce : '',
+                        prompt: prompt
+                    },
+                    success: function (res) {
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
+                        if (res.success && res.data) {
+                            var data = res.data;
+                            $('input[name="plural_label"]').val(data.plural_label || '');
+                            $('input[name="singular_label"]').val(data.singular_label || '');
+                            $('input[name="slug"]').val(data.slug || '');
+                            $('input[name="public"]').prop('checked', data.public == 1);
+                            $('input[name="hierarchical"]').prop('checked', data.hierarchical == 1);
+                            $('input[name="show_admin_column"]').prop('checked', data.show_admin_column == 1);
+                            $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
+                            $('input[name="post_types[]"]').prop('checked', false);
+                            if (Array.isArray(data.post_types)) {
+                                data.post_types.forEach(function (pt) {
+                                    $('input[name="post_types[]"][value="' + pt + '"]').prop('checked', true);
+                                });
+                            }
+                            $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Configuration generated successfully! Review the options below.</span>');
+                        } else {
+                            var msg = res.data && res.data.message ? res.data.message : 'Failed to generate taxonomy configuration.';
+                            $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
+                        }
+                    },
+                    error: function () {
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
+                        $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
+                    }
+                });
+            });
+
+            // AI CPT Generator handler
+            $(document).on('click', '#mfe-ai-cpt-generate-btn', function (e) {
+                e.preventDefault();
+                var prompt = $('#mfe-ai-cpt-prompt').val().trim();
+                if (!prompt) {
+                    mfeAlert('Please enter a description for the custom post type.', 'AI Post Type Generator', 'warning');
+                    return;
+                }
+
+                var $btn = $(this);
+                var $status = $('#mfe-ai-cpt-status');
+
+                $btn.attr('disabled', true).text('Generating...');
+                $status.show().html('<span style="color:#6b21a8;"><span class="dashicons dashicons-update mfe-spin"></span> AI is analyzing and generating post type configuration...</span>');
+
+                $.ajax({
+                    url: window.mfeAiConfig ? window.mfeAiConfig.ajaxUrl : ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'metaforge_ai_generate_cpt',
+                        nonce: window.mfeAiConfig ? window.mfeAiConfig.cptNonce : '',
+                        prompt: prompt
+                    },
+                    success: function (res) {
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
+                        if (res.success && res.data) {
+                            var data = res.data;
+                            $('input[name="plural_label"]').val(data.plural_label || '');
+                            $('input[name="singular_label"]').val(data.singular_label || '');
+                            $('input[name="slug"]').val(data.slug || '');
+                            if (data.menu_icon) $('input[name="menu_icon"]').val(data.menu_icon);
+                            $('input[name="public"]').prop('checked', data.public == 1);
+                            $('input[name="has_archive"]').prop('checked', data.has_archive == 1);
+                            $('input[name="show_in_rest"]').prop('checked', data.show_in_rest == 1);
+                            $status.html('<span style="color:#10b981; font-weight: 500;"><span class="dashicons dashicons-yes-alt"></span> Post Type generated successfully! Review the options below.</span>');
+                        } else {
+                            var msg = res.data && res.data.message ? res.data.message : 'Failed to generate post type configuration.';
+                            $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Error: ' + msg + '</span>');
+                        }
+                    },
+                    error: function () {
+                        $btn.attr('disabled', false).html('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg> <span>Generate Config</span>');
+                        $status.html('<span style="color:#ef4444;"><span class="dashicons dashicons-warning"></span> Network error - could not reach server.</span>');
+                    }
+                });
+            });
+
+        $(document).on('change', '#mfe-restrict-toggle', function () {
+            if ($(this).is(':checked')) {
+                $('#mfe-modules-container').removeClass('mfe-disabled-overlay');
+            } else {
+                $('#mfe-modules-container').addClass('mfe-disabled-overlay');
+            }
+        });
+
+        $(document).on('change', '.mfe-parent-checkbox', function () {
+            var $parentItem = $(this).closest('.mfe-menu-parent-item');
+            var isChecked = $(this).is(':checked');
+            $parentItem.find('.mfe-child-checkbox').prop('checked', isChecked);
+        });
+
+        $(document).on('change', '.mfe-child-checkbox', function () {
+            if ($(this).is(':checked')) {
+                var $parentItem = $(this).closest('.mfe-menu-parent-item');
+                $parentItem.find('.mfe-parent-checkbox').prop('checked', true);
+            }
+        });
+
+        $(document).on('click', '#mfe-select-all', function (e) {
+            e.preventDefault();
+            $('#mfe-modules-container input[type="checkbox"]').prop('checked', true);
+        });
+
+        // --- EXPORT MULTI-SELECT HANDLERS ---
+        $(document).on('click', '.mfe-export-section-toggle', function () {
+            var $section = $(this).closest('.mfe-export-section');
+            var $content = $section.find('.mfe-export-section-content');
+            var $arrow = $(this).find('.mfe-section-arrow');
+            $content.slideToggle(200);
+            $section.toggleClass('is-open');
+            if ($section.hasClass('is-open')) {
+                $arrow.css('transform', 'rotate(90deg)');
+            } else {
+                $arrow.css('transform', 'rotate(0deg)');
+            }
+        });
+
+        function updateExportState() {
+            var totalSelected = 0;
+            function updateSectionState(classSelector, selectAllSelector, badgeSelector) {
+                var $checkboxes = $(classSelector);
+                var $selectAll = $(selectAllSelector);
+                var $badge = $(badgeSelector);
+                var checkedCount = $checkboxes.filter(':checked').length;
+                var totalCount = $checkboxes.length;
+                totalSelected += checkedCount;
+                $badge.text(checkedCount + ' selected');
+                if (checkedCount > 0) {
+                    $badge.css({ 'background': '#dbeafe', 'color': '#2271b1' });
+                } else {
+                    $badge.css({ 'background': '#e2e8f0', 'color': '#475569' });
+                }
+                if (checkedCount === totalCount && totalCount > 0) {
+                    $selectAll.prop({ checked: true, indeterminate: false });
+                } else if (checkedCount > 0) {
+                    $selectAll.prop({ checked: false, indeterminate: true });
+                } else {
+                    $selectAll.prop({ checked: false, indeterminate: false });
+                }
+                $checkboxes.each(function () {
+                    var $row = $(this).closest('.mfe-export-check-row');
+                    var $rowBadge = $row.find('.mfe-check-badge');
+                    if ($(this).is(':checked')) {
+                        $row.css('background', '#eff6ff');
+                        $rowBadge.show();
+                    } else {
+                        $row.css('background', '');
+                        $rowBadge.hide();
+                    }
+                });
+            }
+            updateSectionState('.mfe-group-checkbox', '.mfe-select-all-groups', '.mfe-badge-groups');
+            updateSectionState('.mfe-pt-checkbox', '.mfe-select-all-pts', '.mfe-badge-pts');
+            updateSectionState('.mfe-tax-checkbox', '.mfe-select-all-taxs', '.mfe-badge-taxs');
+            updateSectionState('.mfe-opt-checkbox', '.mfe-select-all-opts', '.mfe-badge-opts');
+            $('#mfe-selected-count').text(totalSelected + ' selected');
+            var $btn = $('#mfe-export-selected-btn');
+            if (totalSelected > 0) {
+                $btn.prop('disabled', false).css({ 'opacity': '1', 'pointer-events': 'auto' });
+            } else {
+                $btn.prop('disabled', true).css({ 'opacity': '.4', 'pointer-events': 'none' });
+            }
         }
-        updateSectionState('.mfe-group-checkbox', '.mfe-select-all-groups', '.mfe-badge-groups');
-        updateSectionState('.mfe-pt-checkbox', '.mfe-select-all-pts', '.mfe-badge-pts');
-        updateSectionState('.mfe-tax-checkbox', '.mfe-select-all-taxs', '.mfe-badge-taxs');
-        updateSectionState('.mfe-opt-checkbox', '.mfe-select-all-opts', '.mfe-badge-opts');
-        $('#mfe-selected-count').text(totalSelected + ' selected');
-        var $btn = $('#mfe-export-selected-btn');
-        if (totalSelected > 0) {
-            $btn.prop('disabled', false).css({ 'opacity': '1', 'pointer-events': 'auto' });
-        } else {
-            $btn.prop('disabled', true).css({ 'opacity': '.4', 'pointer-events': 'none' });
+
+        $(document).on('change', '.mfe-group-checkbox, .mfe-pt-checkbox, .mfe-tax-checkbox, .mfe-opt-checkbox', updateExportState);
+
+        $(document).on('change', '.mfe-select-all-groups', function () { $('.mfe-group-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+        $(document).on('change', '.mfe-select-all-pts', function () { $('.mfe-pt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+        $(document).on('change', '.mfe-select-all-taxs', function () { $('.mfe-tax-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+        $(document).on('change', '.mfe-select-all-opts', function () { $('.mfe-opt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+
+        $(document).on('click', '#mfe-export-selected-btn', function () {
+            var groupIds = $('.mfe-group-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            var ptSlugs = $('.mfe-pt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            var taxSlugs = $('.mfe-tax-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            var optSlugs = $('.mfe-opt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
+            if (!groupIds && !ptSlugs && !taxSlugs && !optSlugs) return;
+            var baseUrl = $(this).data('base-url');
+            var exportUrl = baseUrl;
+            if (groupIds) exportUrl += '&metaforge_ids=' + encodeURIComponent(groupIds);
+            if (ptSlugs) exportUrl += '&metaforge_pts=' + encodeURIComponent(ptSlugs);
+            if (taxSlugs) exportUrl += '&metaforge_taxs=' + encodeURIComponent(taxSlugs);
+            if (optSlugs) exportUrl += '&metaforge_opts=' + encodeURIComponent(optSlugs);
+            window.location.href = exportUrl;
+        });
+
+        if ($('#mfe-export-selected-btn').length > 0) {
+            updateExportState();
         }
-    }
 
-    $(document).on('change', '.mfe-group-checkbox, .mfe-pt-checkbox, .mfe-tax-checkbox, .mfe-opt-checkbox', updateExportState);
+        // ── Navigation Dropdown ("Further" / "More") ──
+        var mfeNavDropdownTimer;
 
-    $(document).on('change', '.mfe-select-all-groups', function () { $('.mfe-group-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
-    $(document).on('change', '.mfe-select-all-pts', function () { $('.mfe-pt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
-    $(document).on('change', '.mfe-select-all-taxs', function () { $('.mfe-tax-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
-    $(document).on('change', '.mfe-select-all-opts', function () { $('.mfe-opt-checkbox').prop('checked', $(this).is(':checked')); updateExportState(); });
+        $(document).on('mouseenter', '.mfe-main-nav-dropdown', function () {
+            clearTimeout(mfeNavDropdownTimer);
+            var $dropdown = $(this);
+            $dropdown.addClass('is-open');
+            $dropdown.find('.mfe-dropdown-toggle').attr('aria-expanded', 'true');
+        }).on('mouseleave', '.mfe-main-nav-dropdown', function () {
+            var $dropdown = $(this);
+            mfeNavDropdownTimer = setTimeout(function () {
+                $dropdown.removeClass('is-open');
+                $dropdown.find('.mfe-dropdown-toggle').attr('aria-expanded', 'false');
+            }, 180);
+        });
 
-    $(document).on('click', '#mfe-export-selected-btn', function () {
-        var groupIds = $('.mfe-group-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        var ptSlugs  = $('.mfe-pt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        var taxSlugs = $('.mfe-tax-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        var optSlugs = $('.mfe-opt-checkbox:checked').map(function () { return $(this).val(); }).get().join(',');
-        if (!groupIds && !ptSlugs && !taxSlugs && !optSlugs) return;
-        var baseUrl = $(this).data('base-url');
-        var exportUrl = baseUrl;
-        if (groupIds) exportUrl += '&mfe_ids=' + encodeURIComponent(groupIds);
-        if (ptSlugs)  exportUrl += '&mfe_pts=' + encodeURIComponent(ptSlugs);
-        if (taxSlugs) exportUrl += '&mfe_taxs=' + encodeURIComponent(taxSlugs);
-        if (optSlugs) exportUrl += '&mfe_opts=' + encodeURIComponent(optSlugs);
-        window.location.href = exportUrl;
+        $(document).on('click', '.mfe-dropdown-toggle', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            clearTimeout(mfeNavDropdownTimer);
+            var $dropdown = $(this).closest('.mfe-main-nav-dropdown');
+            var isOpen = $dropdown.hasClass('is-open');
+            if (!isOpen) {
+                $('.mfe-main-nav-dropdown').removeClass('is-open');
+                $dropdown.addClass('is-open');
+                $(this).attr('aria-expanded', 'true');
+            } else {
+                $dropdown.removeClass('is-open');
+                $(this).attr('aria-expanded', 'false');
+            }
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.mfe-main-nav-dropdown').length) {
+                $('.mfe-main-nav-dropdown').removeClass('is-open');
+                $('.mfe-dropdown-toggle').attr('aria-expanded', 'false');
+            }
+        });
+
+        // ── Community Banner Dismissal (localStorage) ──
+        if (localStorage.getItem('metaforge_community_banner_dismissed') === '1') {
+            $('#mfe-community-banner').hide();
+        }
+
+        $(document).on('click', '#mfe-dismiss-banner-btn', function (e) {
+            e.preventDefault();
+            $('#mfe-community-banner').slideUp(200);
+            localStorage.setItem('metaforge_community_banner_dismissed', '1');
+        });
+
+
+        // ── Auto-fill: Plural Label → Singular Label + Slug ──────────────
+        // Works on Post Type and Taxonomy add/edit forms.
+        // Auto-fill only applies when the target field is empty OR was
+        // previously auto-filled (tracked via jQuery .data('mfe-autofilled')).
+
+        function mfeSingularize(word) {
+            if (!word) return '';
+            var w = word.trim();
+            var irregulars = {
+                'people': 'person', 'men': 'man', 'women': 'woman',
+                'children': 'child', 'teeth': 'tooth', 'feet': 'foot',
+                'mice': 'mouse', 'geese': 'goose', 'oxen': 'ox',
+                'leaves': 'leaf', 'halves': 'half', 'wolves': 'wolf',
+                'knives': 'knife', 'wives': 'wife', 'lives': 'life',
+                'shelves': 'shelf', 'elves': 'elf', 'loaves': 'loaf',
+                'potatoes': 'potato', 'tomatoes': 'tomato', 'heroes': 'hero',
+                'criteria': 'criterion', 'phenomena': 'phenomenon',
+                'analyses': 'analysis', 'theses': 'thesis', 'diagnoses': 'diagnosis',
+                'news': 'news', 'series': 'series', 'species': 'species'
+            };
+            var lower = w.toLowerCase();
+            if (irregulars[lower]) {
+                return w.charAt(0).toUpperCase() + irregulars[lower].slice(1);
+            }
+            if (lower.match(/ies$/))              return w.slice(0, -3) + 'y';
+            if (lower.match(/(ss|us|news)$/))     return w;
+            if (lower.match(/(s|x|z|ch|sh)es$/)) return w.slice(0, -2);
+            if (lower.match(/ves$/))              return w.slice(0, -3) + 'f';
+            if (lower.match(/s$/) && !lower.match(/ss$/)) return w.slice(0, -1);
+            return w;
+        }
+
+        function mfeToSlug(str) {
+            return str.toLowerCase().trim()
+                .replace(/[^a-z0-9\s_-]/g, '')
+                .replace(/[\s-]+/g, '_')
+                .replace(/^_+|_+$/g, '');
+        }
+
+        // Plural Label → auto-fill Singular + Slug
+        $(document).on('input', 'input[name="plural_label"]', function () {
+            var plural    = $(this).val();
+            var $singular = $('input[name="singular_label"]');
+            var $slug     = $('input[name="slug"]');
+
+            if ($singular.length && ($singular.val() === '' || $singular.data('mfe-autofilled') === '1')) {
+                $singular.val(mfeSingularize(plural)).data('mfe-autofilled', '1');
+            }
+            if ($slug.length && ($slug.val() === '' || $slug.data('mfe-autofilled') === '1')) {
+                $slug.val(mfeToSlug(plural)).data('mfe-autofilled', '1');
+            }
+        });
+
+        // Mark singular as manually edited; clearing it re-enables auto-fill
+        $(document).on('input', 'input[name="singular_label"]', function () {
+            if ($(this).val() === '') {
+                $(this).data('mfe-autofilled', '1');
+            } else if ($(this).data('mfe-autofilled') !== '1') {
+                $(this).data('mfe-autofilled', '0');
+            }
+        });
+
+        // Mark slug as manually edited; clearing it re-enables auto-fill
+        $(document).on('input', 'input[name="slug"]', function () {
+            if ($(this).val() === '') {
+                $(this).data('mfe-autofilled', '1');
+            } else if ($(this).data('mfe-autofilled') !== '1') {
+                $(this).data('mfe-autofilled', '0');
+            }
+        });
+
     });
-
-    if ($('#mfe-export-selected-btn').length > 0) {
-        updateExportState();
-    }
-
-});

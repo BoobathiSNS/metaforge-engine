@@ -1,0 +1,10 @@
+WORDPRESS_REVIEW_RESOLUTIONS.md
+.DS_Store
+Thumbs.db
+*.log
+vendor/
+.phpcs.cache
+*.zip
+.vscode/
+.idea/
+build/

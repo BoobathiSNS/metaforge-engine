@@ -1,6 +1,10 @@
 (function ($) {
     'use strict';
 
+    // Bridge localized configurations for backwards and forwards compatibility
+    var metaforgeTaxOrderConfig = window.metaforgeTaxOrderConfig || window.mfeTaxOrderConfig || {};
+    var mfeTaxOrderConfig = metaforgeTaxOrderConfig;
+
     $(document).ready(function () {
         var $list = $('#mfe-term-reorder-list');
         if (!$list.length) return;
@@ -27,22 +31,31 @@
             $.ajax({
                 url:  mfeTaxOrderConfig.ajaxUrl,
                 type: 'POST',
-                data: { action: 'mfe_save_term_order', nonce: mfeTaxOrderConfig.nonce, taxonomy: taxonomy, order: order },
+                data: { action: 'metaforge_save_term_order', nonce: mfeTaxOrderConfig.nonce, taxonomy: taxonomy, order: order },
                 success: function (response) {
                     if (response.success) {
                         $btn.html('<span class="dashicons dashicons-yes" style="margin-top:4px;"></span> Saved!');
                         $('<div class="mfe-notice-success"><p>Order saved successfully!</p></div>').appendTo('.mfe-wrap');
-                        $(document).trigger('mfe_notices_updated');
+                        $(document).trigger('metaforge_notices_updated');
                         setTimeout(function () {
                             $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                         }, 2500);
                     } else {
-                        alert('Error: ' + ((response.data && response.data.message) || 'Unknown error.'));
+                        var errMsg = (response.data && response.data.message) || 'Unknown error.';
+                        if (typeof window.mfeAlert === 'function') {
+                            window.mfeAlert('Taxonomy Order', 'Error: ' + errMsg, 'error');
+                        } else {
+                            alert('Error: ' + errMsg);
+                        }
                         $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                     }
                 },
                 error: function () {
-                    alert('Server error. Please try again.');
+                    if (typeof window.mfeAlert === 'function') {
+                        window.mfeAlert('Taxonomy Order', 'Server error. Please try again.', 'error');
+                    } else {
+                        alert('Server error. Please try again.');
+                    }
                     $btn.prop('disabled', false).html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                 }
             });

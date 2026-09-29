@@ -1,572 +1,615 @@
 <?php
-if (!defined('ABSPATH'))
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-class MFE_PostTypeManager
-{
-    private $form_error = null;
+class MetaForge_PostTypeManager {
 
-    public function __construct()
-    {
-        add_action('init', [$this, 'register_post_types']);
-        add_action('admin_menu', [$this, 'admin_menu'], 15);
-        add_action('admin_init', [$this, 'handle_submission']);
-        add_action('wp_ajax_mfe_delete_post_type', [$this, 'ajax_delete']);
-        add_action('wp_ajax_mfe_ai_generate_cpt', [$this, 'ajax_generate_cpt']);
-    }
+	private $form_error = null;
 
-    public function register_post_types()
-    {
-        $cpts = get_option('mfe_post_types', []);
-        foreach ($cpts as $cpt) {
-            $slug = sanitize_key($cpt['slug'] ?? '');
-            if (empty($slug))
-                continue;
+	public function __construct() {
+		add_action( 'init', array( $this, 'register_post_types' ) );
+		add_action( 'admin_menu', array( $this, 'admin_menu' ), 15 );
+		add_action( 'admin_init', array( $this, 'handle_submission' ) );
+		add_action( 'wp_ajax_metaforge_delete_post_type', array( $this, 'ajax_delete' ) );
+		add_action( 'wp_ajax_metaforge_ai_generate_cpt', array( $this, 'ajax_generate_cpt' ) );
+	}
 
-            $singular = sanitize_text_field($cpt['singular_label'] ?? 'Custom Post');
-            $plural = sanitize_text_field($cpt['plural_label'] ?? $singular . 's');
+	public function register_post_types() {
+		$cpts = get_option( 'metaforge_post_types', array() );
+		foreach ( $cpts as $cpt ) {
+			$slug = sanitize_key( $cpt['slug'] ?? '' );
+			if ( empty( $slug ) ) {
+				continue;
+			}
 
-            $labels = [
-                'name' => $plural,
-                'singular_name' => $singular,
-                'menu_name' => $plural,
-                'name_admin_bar' => $singular,
-                'add_new' => 'Add New',
-                'add_new_item' => 'Add New ' . $singular,
-                'new_item' => 'New ' . $singular,
-                'edit_item' => 'Edit ' . $singular,
-                'view_item' => 'View ' . $singular,
-                'all_items' => 'All ' . $plural,
-                'search_items' => 'Search ' . $plural,
-                'parent_item_colon' => 'Parent ' . $plural . ':',
-                'not_found' => 'No ' . strtolower($plural) . ' found.',
-                'not_found_in_trash' => 'No ' . strtolower($plural) . ' found in Trash.',
-            ];
+			$singular = sanitize_text_field( $cpt['singular_label'] ?? 'Custom Post' );
+			$plural   = sanitize_text_field( $cpt['plural_label'] ?? $singular . 's' );
 
-            $args = [
-                'labels' => $labels,
-                'public' => !empty($cpt['public']),
-                'publicly_queryable' => !empty($cpt['public']),
-                'show_ui' => !empty($cpt['public']),
-                'show_in_menu' => !empty($cpt['public']),
-                'query_var' => true,
-                'rewrite' => ['slug' => $slug],
-                'capability_type' => 'post',
-                'has_archive' => !empty($cpt['has_archive']),
-                'hierarchical' => false,
-                'menu_position' => null,
-                'menu_icon' => sanitize_text_field($cpt['menu_icon'] ?? 'dashicons-admin-post'),
-                'show_in_rest' => !empty($cpt['show_in_rest']),
-                'supports' => isset($cpt['supports']) && is_array($cpt['supports']) ? $cpt['supports'] : ['title', 'editor'],
-            ];
+			$labels = array(
+				'name'               => $plural,
+				'singular_name'      => $singular,
+				'menu_name'          => $plural,
+				'name_admin_bar'     => $singular,
+				'add_new'            => 'Add New',
+				'add_new_item'       => 'Add New ' . $singular,
+				'new_item'           => 'New ' . $singular,
+				'edit_item'          => 'Edit ' . $singular,
+				'view_item'          => 'View ' . $singular,
+				'all_items'          => 'All ' . $plural,
+				'search_items'       => 'Search ' . $plural,
+				'parent_item_colon'  => 'Parent ' . $plural . ':',
+				'not_found'          => 'No ' . strtolower( $plural ) . ' found.',
+				'not_found_in_trash' => 'No ' . strtolower( $plural ) . ' found in Trash.',
+			);
 
-            register_post_type($slug, $args);
-        }
-    }
+			$args = array(
+				'labels'             => $labels,
+				'public'             => ! empty( $cpt['public'] ),
+				'publicly_queryable' => ! empty( $cpt['public'] ),
+				'show_ui'            => ! empty( $cpt['public'] ),
+				'show_in_menu'       => ! empty( $cpt['public'] ),
+				'query_var'          => true,
+				'rewrite'            => array( 'slug' => $slug ),
+				'capability_type'    => 'post',
+				'has_archive'        => ! empty( $cpt['has_archive'] ),
+				'hierarchical'       => false,
+				'menu_position'      => null,
+				'menu_icon'          => sanitize_text_field( $cpt['menu_icon'] ?? 'dashicons-admin-post' ),
+				'show_in_rest'       => ! empty( $cpt['show_in_rest'] ),
+				'supports'           => isset( $cpt['supports'] ) && is_array( $cpt['supports'] ) ? $cpt['supports'] : array( 'title', 'editor' ),
+			);
 
-    public function admin_menu()
-    {
-        add_submenu_page(
-            'metaforge',
-            'Post Types',
-            'Post Types',
-            'manage_metaforge',
-            'mfe_post_types',
-            [$this, 'admin_page']
-        );
+			register_post_type( $slug, $args );
+		}
+	}
 
-        add_submenu_page(
-            null,
-            'Add Post Type',
-            'Add Post Type',
-            'manage_metaforge',
-            'mfe_post_types_add',
-            '__return_null'
-        );
-    }
+	public function admin_menu() {
+		$hook = add_submenu_page(
+			'metaforge',
+			'Post Types',
+			'Post Types',
+			'manage_metaforge',
+			'metaforge_post_types',
+			array( $this, 'admin_page' )
+		);
 
-    public function admin_page()
-    {
+		add_action( "load-{$hook}", array( $this, 'load_screen' ) );
+
+		add_submenu_page(
+			null,
+			'Add Post Type',
+			'Add Post Type',
+			'manage_metaforge',
+			'metaforge_post_types_add',
+			'__return_null'
+		);
+	}
+
+	public function load_screen() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
+		if ( $action !== 'add' && $action !== 'edit' ) {
+			require_once METAFORGE_PATH . 'admin/PostTypeListTable.php';
+			$this->list_table = new MetaForge_PostTypeListTable();
+
+			$screen = get_current_screen();
+			if ( $screen ) {
+				register_column_headers( $screen, $this->list_table->get_columns() );
+			}
+		}
+	}
+
+	public function admin_page() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI action parameter.
-        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
+		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
 
-        if ($action === 'add' || $action === 'edit') {
-            $this->render_form();
-            return;
-        }
+		if ( $action === 'add' || $action === 'edit' ) {
+			$this->render_form();
+			return;
+		}
 
-        $this->render_list();
-    }
+		$this->render_list();
+	}
 
-    private function render_list()
-    {
-        require_once MFE_PATH . 'admin/PostTypeListTable.php';
-        $list_table = new MFE_PostTypeListTable();
-        $list_table->prepare_items();
-        ?>
-        <div class="wrap mfe-wrap">
-            <div class="mfe-top-bar">
-                <div class="mfe-top-bar-left">
-                    <h1>Post Types</h1>
-                </div>
-                <div class="mfe-top-bar-center">
-                    <form method="get" class="mfe-search-form">
-                        <input type="hidden" name="page" value="mfe_post_types">
-                        <div class="mfe-search-wrap">
-                            <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                            <?php
-                            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only UI search field.
-                            $s_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-                            ?>
-                            <input type="search" name="s" value="<?php echo esc_attr($s_val); ?>" placeholder="Search post types...">
-                            <button type="submit">Search</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="mfe-top-bar-right">
-                    <a href="?page=mfe_post_types&action=add" class="mfe-btn-primary">
-                        <span class="dashicons dashicons-plus-alt2"></span> Add New
-                    </a>
-                </div>
-            </div>
+	private function render_list() {
+		if ( isset( $this->list_table ) ) {
+			$list_table = $this->list_table;
+		} else {
+			require_once METAFORGE_PATH . 'admin/PostTypeListTable.php';
+			$list_table = new MetaForge_PostTypeListTable();
+		}
+		$list_table->prepare_items();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$search_val = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : '';
+		$is_empty   = empty( $list_table->items ) && empty( $search_val );
+		?>
+		<div class="wrap mfe-wrap">
+			<?php MetaForge_AdminHeader::render_top_bar( 'post_types' ); ?>
 
-            <form method="get" class="mfe-list-form">
-                <input type="hidden" name="page" value="mfe_post_types">
-                <?php wp_nonce_field('mfe_bulk_post_types', 'mfe_bulk_post_types_nonce'); ?>
-                <?php $list_table->display(); ?>
-            </form>
-        </div>
-        <?php
-    }
+			<?php
+			ob_start();
+			?>
+			<form method="get" class="mfe-search-form">
+				<input type="hidden" name="page" value="metaforge_post_types">
+				<div class="mfe-search-wrap">
+					<span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
+					<input type="search" name="s" value="<?php echo esc_attr( $search_val ); ?>"
+						placeholder="Search post types...">
+					<button type="submit">Search</button>
+				</div>
+			</form>
+			<?php
+			$search_html = ob_get_clean();
 
-    public function handle_submission()
-    {
-        if (!isset($_GET['page']) || $_GET['page'] !== 'mfe_post_types')
-            return;
+			MetaForge_AdminHeader::render_sub_header( 'Post Types', admin_url( 'admin.php?page=metaforge_post_types&action=add' ), $search_html );
+			?>
 
-        if (isset($_POST['mfe_save_cpt'])) {
-            check_admin_referer('mfe_save_cpt_action', 'mfe_save_cpt_nonce');
+			<?php if ( $is_empty ) : ?>
+				<?php MetaForge_AdminHeader::render_empty_state( 'post_types', admin_url( 'admin.php?page=metaforge_post_types&action=add' ) ); ?>
+			<?php else : ?>
+				<form method="get" class="mfe-list-form">
+					<input type="hidden" name="page" value="metaforge_post_types">
+					<?php wp_nonce_field( 'metaforge_bulk_post_types', 'metaforge_bulk_post_types_nonce' ); ?>
+					<?php $list_table->views(); ?>
+					<?php $list_table->display(); ?>
+				</form>
+			<?php endif; ?>
 
-            if (!current_user_can('manage_metaforge')) {
-                wp_die('You do not have sufficient permissions to access this page.');
-            }
+			<?php MetaForge_AdminHeader::render_footer(); ?>
+		</div>
+		<?php
+	}
 
-            $cpts = get_option('mfe_post_types', []);
-            $index = null;
-            if (isset($_GET['slug']) && !empty($_GET['slug'])) {
-                $search_slug = sanitize_key($_GET['slug']);
-                foreach ($cpts as $i => $item) {
-                    if (($item['slug'] ?? '') === $search_slug) {
-                        $index = $i;
-                        break;
-                    }
-                }
-            } elseif (isset($_GET['index'])) {
-                $index = intval($_GET['index']);
-            }
+	public function handle_submission() {
+		if ( ! isset( $_GET['page'] ) || $_GET['page'] !== 'metaforge_post_types' ) {
+			return;
+		}
 
-            $new_cpt = [
-                'plural_label' => sanitize_text_field(wp_unslash($_POST['plural_label'] ?? '')),
-                'singular_label' => sanitize_text_field(wp_unslash($_POST['singular_label'] ?? '')),
-                'slug' => sanitize_key(wp_unslash($_POST['slug'] ?? '')),
-                'menu_icon' => sanitize_text_field(wp_unslash($_POST['menu_icon'] ?? 'dashicons-admin-post')),
-                'public' => isset($_POST['public']) ? 1 : 0,
-                'has_archive' => isset($_POST['has_archive']) ? 1 : 0,
-                'show_in_rest' => isset($_POST['show_in_rest']) ? 1 : 0,
-                'supports' => isset($_POST['supports']) && is_array($_POST['supports']) ? array_map('sanitize_text_field', wp_unslash($_POST['supports'])) : [],
-            ];
+		if ( isset( $_POST['metaforge_save_cpt'] ) ) {
+			check_admin_referer( 'metaforge_save_cpt_action', 'metaforge_save_cpt_nonce' );
 
-            $existing_slugs = array_column($cpts, 'slug');
-            if ($index !== null && isset($cpts[$index])) {
-                $current_slug = $cpts[$index]['slug'];
-                $existing_slugs = array_diff($existing_slugs, [$current_slug]);
-            } else {
-                $current_slug = '';
-            }
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
+			}
 
-            if (empty($new_cpt['slug'])) {
-                $this->form_error = "⚠️ Slug cannot be empty.";
-            } elseif (in_array($new_cpt['slug'], $existing_slugs) || ($new_cpt['slug'] !== $current_slug && post_type_exists($new_cpt['slug']))) {
-                $this->form_error = "⚠️ A Post Type with this slug already exists. Please use a unique slug to prevent conflicts.";
-            }
+			$cpts  = get_option( 'metaforge_post_types', array() );
+			$index = null;
+			if ( isset( $_GET['slug'] ) && ! empty( $_GET['slug'] ) ) {
+				$search_slug = sanitize_key( wp_unslash( $_GET['slug'] ) );
+				foreach ( $cpts as $i => $item ) {
+					if ( ( $item['slug'] ?? '' ) === $search_slug ) {
+						$index = $i;
+						break;
+					}
+				}
+			} elseif ( isset( $_GET['index'] ) ) {
+				$index = absint( wp_unslash( $_GET['index'] ) );
+			}
 
-            if (!$this->form_error) {
-                if ($index !== null && isset($cpts[$index])) {
-                    $cpts[$index] = $new_cpt;
-                } else {
-                    $cpts[] = $new_cpt;
-                    $index = array_key_last($cpts);
-                }
-                update_option('mfe_post_types', $cpts);
-                flush_rewrite_rules();
-                wp_safe_redirect(admin_url('admin.php?page=mfe_post_types&action=edit&slug=' . urlencode($new_cpt['slug']) . '&saved=true'));
-                exit;
-            }
-        }
-    }
+			$new_cpt = array(
+				'plural_label'   => sanitize_text_field( wp_unslash( $_POST['plural_label'] ?? '' ) ),
+				'singular_label' => sanitize_text_field( wp_unslash( $_POST['singular_label'] ?? '' ) ),
+				'slug'           => sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) ),
+				'menu_icon'      => sanitize_text_field( wp_unslash( $_POST['menu_icon'] ?? 'dashicons-admin-post' ) ),
+				'public'         => isset( $_POST['public'] ) ? 1 : 0,
+				'has_archive'    => isset( $_POST['has_archive'] ) ? 1 : 0,
+				'show_in_rest'   => isset( $_POST['show_in_rest'] ) ? 1 : 0,
+				'supports'       => isset( $_POST['supports'] ) && is_array( $_POST['supports'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['supports'] ) ) : array(),
+			);
 
-    private function render_form()
-    {
-        $cpts = get_option('mfe_post_types', []);
+			$existing_slugs = array_column( $cpts, 'slug' );
+			if ( $index !== null && isset( $cpts[ $index ] ) ) {
+				$current_slug   = $cpts[ $index ]['slug'];
+				$existing_slugs = array_diff( $existing_slugs, array( $current_slug ) );
+			} else {
+				$current_slug = '';
+			}
+
+			if ( empty( $new_cpt['plural_label'] ) ) {
+				$this->form_error = '⚠️ Plural label cannot be empty.';
+			} elseif ( empty( $new_cpt['singular_label'] ) ) {
+				$this->form_error = '⚠️ Singular label cannot be empty.';
+			} elseif ( empty( $new_cpt['slug'] ) ) {
+				$this->form_error = '⚠️ Slug cannot be empty.';
+			} elseif ( in_array( $new_cpt['slug'], $existing_slugs ) || ( $new_cpt['slug'] !== $current_slug && post_type_exists( $new_cpt['slug'] ) ) ) {
+				$this->form_error = '⚠️ A Post Type with this slug already exists. Please use a unique slug to prevent conflicts.';
+			}
+
+			if ( ! $this->form_error ) {
+				if ( $index !== null && isset( $cpts[ $index ] ) ) {
+					$cpts[ $index ] = $new_cpt;
+				} else {
+					$cpts[] = $new_cpt;
+					$index  = array_key_last( $cpts );
+				}
+				update_option( 'metaforge_post_types', $cpts );
+				flush_rewrite_rules();
+				wp_safe_redirect( admin_url( 'admin.php?page=metaforge_post_types&action=edit&slug=' . rawurlencode( $new_cpt['slug'] ) . '&saved=true' ) );
+				exit;
+			}
+		}
+	}
+
+	private function render_form() {
+		$cpts  = get_option( 'metaforge_post_types', array() );
+		$index = null;
+		$saved = false;
+		$error = $this->form_error;
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only UI parameters.
-        if (isset($_GET['slug']) && !empty($_GET['slug'])) {
-            $search_slug = sanitize_key(wp_unslash($_GET['slug']));
-            foreach ($cpts as $i => $item) {
-                if (($item['slug'] ?? '') === $search_slug) {
-                    $index = $i;
-                    break;
-                }
-            }
-        } elseif (isset($_GET['index'])) {
-            $index = intval(wp_unslash($_GET['index']));
-        }
-        $cpt = ($index !== null && isset($cpts[$index])) ? $cpts[$index] : [];
+		if ( isset( $_GET['slug'] ) && ! empty( $_GET['slug'] ) ) {
+			$search_slug = sanitize_key( wp_unslash( $_GET['slug'] ) );
+			foreach ( $cpts as $i => $item ) {
+				if ( ( $item['slug'] ?? '' ) === $search_slug ) {
+					$index = $i;
+					break;
+				}
+			}
+		} elseif ( isset( $_GET['index'] ) ) {
+			$index = intval( wp_unslash( $_GET['index'] ) );
+		}
+		$cpt = ( $index !== null && isset( $cpts[ $index ] ) ) ? $cpts[ $index ] : array();
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameter.
-        if (isset($_GET['saved']) && sanitize_text_field(wp_unslash($_GET['saved'])) === 'true') {
-            $saved = true;
-        }
+		if ( isset( $_GET['saved'] ) && sanitize_text_field( wp_unslash( $_GET['saved'] ) ) === 'true' ) {
+			$saved = true;
+		}
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified prior to setting form_error if submitted.
-        if ($error && isset($_POST['mfe_save_cpt'])) {
-            $plural = sanitize_text_field(wp_unslash($_POST['plural_label'] ?? ''));
-            $singular = sanitize_text_field(wp_unslash($_POST['singular_label'] ?? ''));
-            $slug = sanitize_key(wp_unslash($_POST['slug'] ?? ''));
-            $icon = sanitize_text_field(wp_unslash($_POST['menu_icon'] ?? 'dashicons-admin-post'));
-            $public = isset($_POST['public']) ? 1 : 0;
-            $archive = isset($_POST['has_archive']) ? 1 : 0;
-            $rest = isset($_POST['show_in_rest']) ? 1 : 0;
-            $supports = isset($_POST['supports']) && is_array($_POST['supports']) ? array_map('sanitize_text_field', wp_unslash($_POST['supports'])) : [];
-        } else {
-        // phpcs:enable WordPress.Security.NonceVerification.Missing
-            $plural = $cpt['plural_label'] ?? '';
-            $singular = $cpt['singular_label'] ?? '';
-            $slug = $cpt['slug'] ?? '';
-            $icon = $cpt['menu_icon'] ?? 'dashicons-admin-post';
-            $public = $cpt['public'] ?? 1;
-            $archive = $cpt['has_archive'] ?? 0;
-            $rest = $cpt['show_in_rest'] ?? 1;
-            $supports = $cpt['supports'] ?? ['title', 'editor', 'thumbnail'];
-        }
+		if ( $error && isset( $_POST['metaforge_save_cpt'] ) ) {
+			$plural   = sanitize_text_field( wp_unslash( $_POST['plural_label'] ?? '' ) );
+			$singular = sanitize_text_field( wp_unslash( $_POST['singular_label'] ?? '' ) );
+			$slug     = sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) );
+			$icon     = sanitize_text_field( wp_unslash( $_POST['menu_icon'] ?? 'dashicons-admin-post' ) );
+			$public   = isset( $_POST['public'] ) ? 1 : 0;
+			$archive  = isset( $_POST['has_archive'] ) ? 1 : 0;
+			$rest     = isset( $_POST['show_in_rest'] ) ? 1 : 0;
+			$supports = isset( $_POST['supports'] ) && is_array( $_POST['supports'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['supports'] ) ) : array();
+		} else {
+            // phpcs:enable WordPress.Security.NonceVerification.Missing
+			$plural   = $cpt['plural_label'] ?? '';
+			$singular = $cpt['singular_label'] ?? '';
+			$slug     = $cpt['slug'] ?? '';
+			$icon     = $cpt['menu_icon'] ?? 'dashicons-admin-post';
+			$public   = $cpt['public'] ?? 1;
+			$archive  = $cpt['has_archive'] ?? 0;
+			$rest     = $cpt['show_in_rest'] ?? 1;
+			$supports = $cpt['supports'] ?? array( 'title', 'editor', 'thumbnail' );
+		}
 
-        $is_edit = $index !== null;
-        ?>
-        <div class="wrap mfe-wrap">
-            <form method="post">
-                <?php wp_nonce_field('mfe_save_cpt_action', 'mfe_save_cpt_nonce'); ?>
+		$is_edit = $index !== null;
+		?>
+		<div class="wrap mfe-wrap">
+			<?php MetaForge_AdminHeader::render_top_bar( 'post_types' ); ?>
+			<form method="post">
+				<?php wp_nonce_field( 'metaforge_save_cpt_action', 'metaforge_save_cpt_nonce' ); ?>
 
-                <div class="mfe-top-bar">
-                    <div class="mfe-top-bar-left">
-                        <h1><?php echo $is_edit ? 'Edit Post Type' : 'Add Post Type'; ?></h1>
-                        <?php if (!empty($error)): ?>
-                            <span
-                                style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:600;margin-left:15px;">
-                                <span class="dashicons dashicons-warning" style="font-size:14px;width:14px;height:14px;"></span>
-                                <?php echo esc_html($error); ?>
-                            </span>
-                        <?php endif; ?>
-                    </div>
-                    <div class="mfe-top-bar-right">
-                        <a href="?page=mfe_post_types" class="mfe-btn-secondary">← Back</a>
-                        <button type="submit" name="mfe_save_cpt" class="mfe-btn-primary">
-                            <span class="dashicons dashicons-saved"></span> Save Post Type
-                        </button>
-                    </div>
-                </div>
+				<div class="mfe-top-bar">
+					<div class="mfe-top-bar-left">
+						<h1><?php echo $is_edit ? 'Edit Post Type' : 'Add Post Type'; ?></h1>
+						<?php if ( ! empty( $error ) ) : ?>
+							<span class="mfe-badge-warn">
+								<span class="dashicons dashicons-warning"></span>
+								<?php echo esc_html( $error ); ?>
+							</span>
+						<?php endif; ?>
+					</div>
+					<div class="mfe-top-bar-right">
+						<a href="?page=metaforge_post_types" class="mfe-btn-secondary">← Back</a>
+						<button type="submit" name="metaforge_save_cpt" class="mfe-btn-primary">
+							<span class="dashicons dashicons-saved"></span> Save Post Type
+						</button>
+					</div>
+				</div>
 
-                <?php if (isset($saved)): ?>
-                    <div class="mfe-notice-success">
-                        <p>Post type saved.</p>
-                    </div>
-                <?php endif; ?>
+				<?php if ( ! empty( $saved ) ) : ?>
+					<div class="mfe-notice-success">
+						<p>Post type saved.</p>
+					</div>
+				<?php endif; ?>
 
-                <div class="mfe-builder-wrap" style="margin-top: 20px;">
-                    <?php if (!$is_edit): ?>
-                        <!-- AI Assistant Card -->
-                        <div class="mfe-card mfe-ai-assistant-card"
-                            style="margin-bottom: 20px; border: 1px dashed #c084fc; background: linear-gradient(135deg, #faf5ff, #f3e8ff);">
-                            <div class="mfe-card-header" style="border-bottom: 1px solid #e9d5ff;">
-                                <div class="mfe-card-header-left"
-                                    style="color: #6b21a8; display: flex; align-items: center; gap: 8px;">
-                                    <span class="dashicons dashicons-admin-network" style="color: #a855f7;"></span>
-                                    <strong>AI Post Type Generator</strong>
-                                </div>
-                            </div>
-                            <div class="mfe-card-body">
-                                <p style="margin: 0 0 12px 0; color: #581c87; font-size: 13px;">
-                                    Describe the post type you want to create, and the AI will auto-populate the labels, supports,
-                                    and settings for you!
-                                </p>
-                                <div style="display: flex; gap: 10px; align-items: center;">
-                                    <input type="text" id="mfe-ai-cpt-prompt"
-                                        placeholder="e.g., 'Real estate properties with thumbnail support, author, and public archives'..."
-                                        style="flex-grow: 1; border: 1px solid #c084fc; border-radius: 4px; padding: 8px 12px; font-size: 13px;">
-                                    <button type="button" id="mfe-ai-cpt-generate-btn" class="mfe-btn-primary"
-                                        style="background: #8b5cf6; border-color: #7c3aed; height: 35px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;">
-                                        <span class="dashicons dashicons-admin-network"
-                                            style="font-size: 16px; width: 16px; height: 16px; margin-top: 2px;"></span> Generate
-                                        Config
-                                    </button>
-                                </div>
-                                <div id="mfe-ai-cpt-status" style="margin-top: 8px; font-size: 12px; display: none;"></div>
-                            </div>
-                        </div>
-                    <?php endif; ?>
+				<div class="mfe-builder-wrap mfe-mt-20">
+					<?php if ( ! $is_edit ) : ?>
+						<!-- AI Assistant Card -->
+						<div class="mfe-card mfe-card-ai-assistant">
+							<div class="mfe-card-header">
+								<div class="mfe-card-header-left">
+									<span class="dashicons dashicons-admin-network"></span>
+									<strong>AI Post Type Generator</strong>
+								</div>
+							</div>
+							<div class="mfe-card-body">
+								<p class="mfe-ai-prompt-box">
+									Describe the post type you want to create, and the AI will auto-populate the labels, supports,
+									and settings for you!
+								</p>
+								<div class="mfe-ai-prompt-row">
+									<input type="text" id="mfe-ai-cpt-prompt"
+										placeholder="e.g., 'Real estate properties with thumbnail support, author, and public archives'..."
+										class="mfe-ai-prompt-input">
+									<button type="button" id="mfe-ai-cpt-generate-btn" class="mfe-btn-primary mfe-ai-prompt-btn">
+										<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff"
+											stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+											style="display:inline-block; vertical-align:middle; flex-shrink:0;">
+											<circle cx="7.5" cy="15.5" r="5.5" />
+											<path d="m21 2-9.6 9.6" />
+											<path d="m15.5 7.5 3 3M18 5l2 2" />
+										</svg>
+										<span>Generate Config</span>
+									</button>
+								</div>
+								<div id="mfe-ai-cpt-status" class="mfe-ai-status-text"></div>
+							</div>
+						</div>
+					<?php endif; ?>
 
-                    <div class="mfe-card">
-                        <div class="mfe-card-header">
-                            <div class="mfe-card-header-left">General Settings</div>
-                        </div>
-                        <div class="mfe-card-body">
-                            <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Plural Label <small>e.g. Movies</small></div>
-                                <div class="mfe-setting-input">
-                                    <input type="text" name="plural_label" value="<?php echo esc_attr($plural); ?>" required>
-                                </div>
-                            </div>
-                            <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Singular Label <small>e.g. Movie</small></div>
-                                <div class="mfe-setting-input">
-                                    <input type="text" name="singular_label" value="<?php echo esc_attr($singular); ?>"
-                                        required>
-                                </div>
-                            </div>
-                            <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Slug <small>e.g. movies (No spaces)</small></div>
-                                <div class="mfe-setting-input">
-                                    <input type="text" name="slug" value="<?php echo esc_attr($slug); ?>" required>
-                                </div>
-                            </div>
-                            <div class="mfe-setting-row" style="border-bottom:none;">
-                                <div class="mfe-setting-label">Menu Icon <small>Dashicons class<br>(e.g.
-                                        dashicons-video-alt2)</small></div>
-                                <div class="mfe-setting-input">
-                                    <input type="text" name="menu_icon" value="<?php echo esc_attr($icon); ?>">
-                                    <p style="margin:5px 0 0 0;"><a href="https://developer.wordpress.org/resource/dashicons/"
-                                            target="_blank">View Dashicons</a></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+					<div class="mfe-card">
+						<div class="mfe-card-header">
+							<div class="mfe-card-header-left">General Settings</div>
+						</div>
+						<div class="mfe-card-body">
+							<div class="mfe-setting-row">
+								<div class="mfe-setting-label">Plural Label <small>e.g. Projects</small></div>
+								<div class="mfe-setting-input">
+									<input type="text" name="plural_label" value="<?php echo esc_attr( $plural ); ?>" required>
+								</div>
+							</div>
+							<div class="mfe-setting-row">
+								<div class="mfe-setting-label">Singular Label <small>e.g. Project</small></div>
+								<div class="mfe-setting-input">
+									<input type="text" name="singular_label" value="<?php echo esc_attr( $singular ); ?>"
+										required>
+								</div>
+							</div>
+							<div class="mfe-setting-row">
+								<div class="mfe-setting-label">Slug <small>e.g. projects (No spaces)</small></div>
+								<div class="mfe-setting-input">
+									<input type="text" name="slug" value="<?php echo esc_attr( $slug ); ?>" required>
+								</div>
+							</div>
+							<div class="mfe-setting-row mfe-border-none">
+								<div class="mfe-setting-label">Menu Icon <small>Dashicons class<br>(e.g.
+										dashicons-portfolio)</small></div>
+								<div class="mfe-setting-input">
+									<input type="text" name="menu_icon" value="<?php echo esc_attr( $icon ); ?>">
+									<p class="mfe-dashicons-helper"><a
+											href="https://developer.wordpress.org/resource/dashicons/" target="_blank">View
+											Dashicons</a></p>
+								</div>
+							</div>
+						</div>
+					</div>
 
-                    <div class="mfe-card">
-                        <div class="mfe-card-header">
-                            <div class="mfe-card-header-left">Advanced Configuration</div>
-                        </div>
-                        <div class="mfe-card-body">
-                            <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Options</div>
-                                <div class="mfe-setting-input">
-                                    <label class="mfe-switch" style="margin-bottom:10px;">
-                                        <input type="checkbox" name="public" value="1" <?php checked($public, 1); ?>>
-                                        <span>Public (Visible on frontend)</span>
-                                    </label><br>
-                                    <label class="mfe-switch" style="margin-bottom:10px;">
-                                        <input type="checkbox" name="has_archive" value="1" <?php checked($archive, 1); ?>>
-                                        <span>Has Archive (E.g. /movies/)</span>
-                                    </label><br>
-                                    <label class="mfe-switch">
-                                        <input type="checkbox" name="show_in_rest" value="1" <?php checked($rest, 1); ?>>
-                                        <span>Enable Block Editor & REST API</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="mfe-setting-row" style="border-bottom:none;">
-                                <div class="mfe-setting-label">Supports</div>
-                                <div class="mfe-setting-input">
-                                    <?php
-                                    $all_supports = [
-                                        'title' => 'Title',
-                                        'editor' => 'Editor',
-                                        'author' => 'Author',
-                                        'thumbnail' => 'Featured Image',
-                                        'excerpt' => 'Excerpt',
-                                        'trackbacks' => 'Trackbacks',
-                                        'custom-fields' => 'Custom Fields',
-                                        'comments' => 'Comments',
-                                        'revisions' => 'Revisions',
-                                        'page-attributes' => 'Page Attributes'
-                                    ];
-                                    foreach ($all_supports as $val => $lbl): ?>
-                                        <label style="display:inline-block; width:150px; margin-bottom:10px;">
-                                            <input type="checkbox" name="supports[]" value="<?php echo esc_attr($val); ?>" <?php echo in_array($val, $supports) ? 'checked' : ''; ?>>
-                                            <?php echo esc_html($lbl); ?>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-        <?php
-    }
+					<div class="mfe-card">
+						<div class="mfe-card-header">
+							<div class="mfe-card-header-left">Advanced Configuration</div>
+						</div>
+						<div class="mfe-card-body">
+							<div class="mfe-setting-row">
+								<div class="mfe-setting-label">Options</div>
+								<div class="mfe-setting-input">
+									<label class="mfe-switch mfe-mb-10">
+										<input type="checkbox" name="public" value="1" <?php checked( $public, 1 ); ?>>
+										<span>Public (Visible on frontend)</span>
+									</label><br>
+									<label class="mfe-switch mfe-mb-10">
+										<input type="checkbox" name="has_archive" value="1" <?php checked( $archive, 1 ); ?>>
+										<span>Has Archive (E.g. /projects/)</span>
+									</label><br>
+									<label class="mfe-switch">
+										<input type="checkbox" name="show_in_rest" value="1" <?php checked( $rest, 1 ); ?>>
+										<span>Enable Block Editor & REST API</span>
+									</label>
+								</div>
+							</div>
+							<div class="mfe-setting-row mfe-border-none">
+								<div class="mfe-setting-label">Supports</div>
+								<div class="mfe-setting-input">
+									<?php
+									$all_supports = array(
+										'title'           => 'Title',
+										'editor'          => 'Editor',
+										'author'          => 'Author',
+										'thumbnail'       => 'Featured Image',
+										'excerpt'         => 'Excerpt',
+										'trackbacks'      => 'Trackbacks',
+										'custom-fields'   => 'Custom Fields',
+										'comments'        => 'Comments',
+										'revisions'       => 'Revisions',
+										'page-attributes' => 'Page Attributes',
+									);
+									foreach ( $all_supports as $val => $lbl ) :
+										?>
+										<label class="mfe-checkbox-col">
+											<input type="checkbox" name="supports[]" value="<?php echo esc_attr( $val ); ?>" <?php echo in_array( $val, $supports ) ? 'checked' : ''; ?>>
+											<?php echo esc_html( $lbl ); ?>
+										</label>
+									<?php endforeach; ?>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</form>
+			<?php MetaForge_AdminHeader::render_footer(); ?>
+		</div>
+		<?php
+	}
 
-    public function ajax_generate_cpt()
-    {
-        check_ajax_referer('mfe_cpt_generation_nonce', 'nonce');
-        if (!current_user_can('manage_metaforge')) {
-            wp_send_json_error(['message' => 'Unauthorized']);
-        }
+	public function ajax_generate_cpt() {
+		check_ajax_referer( 'metaforge_cpt_generation_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
 
-        $prompt = sanitize_text_field(wp_unslash($_POST['prompt'] ?? ''));
-        if (empty($prompt)) {
-            wp_send_json_error(['message' => 'Please provide a prompt.']);
-        }
+		$prompt = sanitize_text_field( wp_unslash( $_POST['prompt'] ?? '' ) );
+		if ( empty( $prompt ) ) {
+			wp_send_json_error( array( 'message' => 'Please provide a prompt.' ) );
+		}
 
-        $client = new MFE_APIClient();
-        if (!$client->is_ready()) {
-            wp_send_json_error(['message' => 'AI is not configured. Please set your API key in MetaForge -> AI Settings.']);
-        }
+		$client = new MetaForge_APIClient();
+		if ( ! $client->is_ready() ) {
+			wp_send_json_error( array( 'message' => 'AI is not configured. Please set your API key in MetaForge -> AI Settings.' ) );
+		}
 
-        $system_prompt = "You are a WordPress developer assistant.
+		$system_prompt = "You are a WordPress developer assistant.
 Your task is to generate custom post type registration configuration based on the user's prompt.
 Respond ONLY with a valid raw JSON object. Do not include markdown blocks.
 JSON format:
 {
-  \"plural_label\": \"Movies\",
-  \"singular_label\": \"Movie\",
-  \"slug\": \"movie\",
-  \"menu_icon\": \"dashicons-video-alt2\",
+  \"plural_label\": \"Projects\",
+  \"singular_label\": \"Project\",
+  \"slug\": \"project\",
+  \"menu_icon\": \"dashicons-portfolio\",
   \"public\": 1,
-  \"has_archive\": 1,
+  \"has_archive\": 0,
   \"show_in_rest\": 1,
   \"supports\": [\"title\", \"editor\", \"thumbnail\", \"excerpt\"]
 }
-Use a valid dashicons class for menu_icon. In supports, choose from: title, editor, author, thumbnail, excerpt, trackbacks, custom-fields, comments, revisions, page-attributes.";
+Use a valid dashicons class for menu_icon. In supports, choose from: title, editor, author, thumbnail, excerpt, trackbacks, custom-fields, comments, revisions, page-attributes. Note: has_archive must be 0 by default unless specifically requested in the prompt.";
 
-        $response = $client->generate($system_prompt, "Generate a CPT for: " . $prompt, true);
+		$response = $client->generate( $system_prompt, 'Generate a CPT for: ' . $prompt, true );
 
-        if (is_wp_error($response)) {
-            wp_send_json_error(['message' => $response->get_error_message()]);
-        }
+		if ( is_wp_error( $response ) ) {
+			wp_send_json_error( array( 'message' => $response->get_error_message() ) );
+		}
 
-        $response = trim($response);
-        if (strpos($response, '```json') === 0) {
-            $response = trim(substr($response, 7, -3));
-        } elseif (strpos($response, '```') === 0) {
-            $response = trim(substr($response, 3, -3));
-        }
+		$response = trim( $response );
+		if ( strpos( $response, '```json' ) === 0 ) {
+			$response = trim( substr( $response, 7, -3 ) );
+		} elseif ( strpos( $response, '```' ) === 0 ) {
+			$response = trim( substr( $response, 3, -3 ) );
+		}
 
-        $decoded = json_decode($response, true);
-        if (!$decoded || empty($decoded['slug'])) {
-            wp_send_json_error(['message' => 'Failed to parse AI response.']);
-        }
+		$decoded = json_decode( $response, true );
+		if ( ! $decoded || empty( $decoded['slug'] ) ) {
+			wp_send_json_error( array( 'message' => 'Failed to parse AI response.' ) );
+		}
 
-        wp_send_json_success($decoded);
-    }
+		$decoded = map_deep( $decoded, 'sanitize_text_field' );
 
-    public function delete_post_type_completely($slug)
-    {
-        $slug = sanitize_key($slug);
-        if (empty($slug)) {
-            return false;
-        }
+		// has_archive should be unchecked (0) by default unless specifically requested
+		if ( ! isset( $decoded['has_archive'] ) || ! preg_match( '/\b(archive|archives)\b/i', $prompt ) ) {
+			$decoded['has_archive'] = 0;
+		} else {
+			$decoded['has_archive'] = ! empty( $decoded['has_archive'] ) ? 1 : 0;
+		}
 
-        // 1. Remove from mfe_post_types option
-        $cpts = get_option('mfe_post_types', []);
-        $found = false;
-        foreach ($cpts as $index => $cpt) {
-            if (isset($cpt['slug']) && $cpt['slug'] === $slug) {
-                unset($cpts[$index]);
-                $found = true;
-                break;
-            }
-        }
+		wp_send_json_success( $decoded );
+	}
 
-        if ($found) {
-            update_option('mfe_post_types', array_values($cpts));
-        }
+	public function delete_post_type_completely( $slug ) {
+		$slug = sanitize_key( $slug );
+		if ( empty( $slug ) ) {
+			return false;
+		}
 
-        // 2. Unregister post type if active in WP runtime
-        if (post_type_exists($slug)) {
-            unregister_post_type($slug);
-        }
+		// 1. Remove from metaforge_post_types option
+		$cpts  = get_option( 'metaforge_post_types', array() );
+		$found = false;
+		foreach ( $cpts as $index => $cpt ) {
+			if ( isset( $cpt['slug'] ) && $cpt['slug'] === $slug ) {
+				unset( $cpts[ $index ] );
+				$found = true;
+				break;
+			}
+		}
 
-        // 3. Remove post_type from registered taxonomies in mfe_taxonomies option
-        $taxs = get_option('mfe_taxonomies', []);
-        $tax_updated = false;
-        foreach ($taxs as &$tax) {
-            if (isset($tax['post_types']) && is_array($tax['post_types'])) {
-                if (in_array($slug, $tax['post_types'], true)) {
-                    $tax['post_types'] = array_values(array_diff($tax['post_types'], [$slug]));
-                    $tax_updated = true;
-                }
-            }
-        }
-        if ($tax_updated) {
-            update_option('mfe_taxonomies', $taxs);
-        }
+		if ( $found ) {
+			update_option( 'metaforge_post_types', array_values( $cpts ) );
+		}
 
-        // 4. Remove post_type from mfe_post_order_settings
-        $order_settings = get_option('mfe_post_order_settings', []);
-        if (isset($order_settings['enabled_post_types']) && is_array($order_settings['enabled_post_types'])) {
-            if (in_array($slug, $order_settings['enabled_post_types'], true)) {
-                $order_settings['enabled_post_types'] = array_values(array_diff($order_settings['enabled_post_types'], [$slug]));
-                update_option('mfe_post_order_settings', $order_settings);
-            }
-        }
+		// 2. Unregister post type if active in WP runtime
+		if ( post_type_exists( $slug ) ) {
+			unregister_post_type( $slug );
+		}
 
-        // 5. Clean up Field Group location rules referencing this post_type
-        $field_groups = get_posts([
-            'post_type' => 'mfe_field_group',
-            'posts_per_page' => -1,
-            'post_status' => 'any',
-        ]);
-        foreach ($field_groups as $fg) {
-            $config = get_post_meta($fg->ID, '_mfe_group_config', true);
-            if (is_array($config) && !empty($config['location_rules'])) {
-                $rule_groups_changed = false;
-                $new_location_rules = [];
-                foreach ($config['location_rules'] as $rule_group) {
-                    $new_rule_group = [];
-                    foreach ($rule_group as $rule) {
-                        if (($rule['param'] ?? '') === 'post_type' && ($rule['value'] ?? '') === $slug) {
-                            $rule_groups_changed = true;
-                        } else {
-                            $new_rule_group[] = $rule;
-                        }
-                    }
-                    if (!empty($new_rule_group)) {
-                        $new_location_rules[] = $new_rule_group;
-                    }
-                }
-                if ($rule_groups_changed) {
-                    $config['location_rules'] = $new_location_rules;
-                    update_post_meta($fg->ID, '_mfe_group_config', $config);
-                }
-            }
-        }
+		// 3. Remove post_type from registered taxonomies in metaforge_taxonomies option
+		$taxs        = get_option( 'metaforge_taxonomies', array() );
+		$tax_updated = false;
+		foreach ( $taxs as &$tax ) {
+			if ( isset( $tax['post_types'] ) && is_array( $tax['post_types'] ) ) {
+				if ( in_array( $slug, $tax['post_types'], true ) ) {
+					$tax['post_types'] = array_values( array_diff( $tax['post_types'], array( $slug ) ) );
+					$tax_updated       = true;
+				}
+			}
+		}
+		if ( $tax_updated ) {
+			update_option( 'metaforge_taxonomies', $taxs );
+		}
 
-        // 6. Clear field groups cache transient
-        delete_transient('mfe_all_field_groups_cache');
+		// 4. Remove post_type from metaforge_post_order_settings
+		$order_settings = get_option( 'metaforge_post_order_settings', array() );
+		if ( isset( $order_settings['enabled_post_types'] ) && is_array( $order_settings['enabled_post_types'] ) ) {
+			if ( in_array( $slug, $order_settings['enabled_post_types'], true ) ) {
+				$order_settings['enabled_post_types'] = array_values( array_diff( $order_settings['enabled_post_types'], array( $slug ) ) );
+				update_option( 'metaforge_post_order_settings', $order_settings );
+			}
+		}
 
-        // 7. Flush rewrite rules
-        flush_rewrite_rules();
+		// 5. Clean up Field Group location rules referencing this post_type
+		$field_groups = get_posts(
+			array(
+				'post_type'      => 'metaforge_group',
+				'posts_per_page' => -1,
+				'post_status'    => 'any',
+			)
+		);
+		foreach ( $field_groups as $fg ) {
+			$config = get_post_meta( $fg->ID, '_metaforge_group_config', true );
+			if ( is_array( $config ) && ! empty( $config['location_rules'] ) ) {
+				$rule_groups_changed = false;
+				$new_location_rules  = array();
+				foreach ( $config['location_rules'] as $rule_group ) {
+					$new_rule_group = array();
+					foreach ( $rule_group as $rule ) {
+						if ( ( $rule['param'] ?? '' ) === 'post_type' && ( $rule['value'] ?? '' ) === $slug ) {
+							$rule_groups_changed = true;
+						} else {
+							$new_rule_group[] = $rule;
+						}
+					}
+					if ( ! empty( $new_rule_group ) ) {
+						$new_location_rules[] = $new_rule_group;
+					}
+				}
+				if ( $rule_groups_changed ) {
+					$config['location_rules'] = $new_location_rules;
+					update_post_meta( $fg->ID, '_metaforge_group_config', $config );
+				}
+			}
+		}
 
-        return $found;
-    }
+		// 6. Clear field groups cache transient
+		delete_transient( 'metaforge_all_field_groups_cache' );
 
-    public function ajax_delete()
-    {
-        check_ajax_referer('mfe_delete_cpt_nonce', 'nonce');
+		// 7. Flush rewrite rules
+		flush_rewrite_rules();
 
-        if (!current_user_can('manage_metaforge')) {
-            wp_send_json_error(['message' => 'Unauthorized']);
-        }
+		return $found;
+	}
 
-        $slug = isset($_POST['slug']) ? sanitize_key($_POST['slug']) : '';
-        if (empty($slug)) {
-            wp_send_json_error(['message' => 'Invalid post type slug.']);
-        }
+	public function ajax_delete() {
+		if ( ! check_ajax_referer( 'metaforge_delete_cpt_nonce', 'nonce', false ) && ! check_ajax_referer( 'metaforge_cpt_generation_nonce', 'nonce', false ) ) {
+			wp_send_json_error( array( 'message' => 'Security check failed. Please refresh the page and try again.' ) );
+		}
 
-        $success = $this->delete_post_type_completely($slug);
-        if ($success) {
-            wp_send_json_success();
-        }
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
 
-        wp_send_json_error(['message' => 'Post type not found or could not be deleted.']);
-    }
+		$slug = isset( $_POST['slug'] ) ? sanitize_key( $_POST['slug'] ) : '';
+		if ( empty( $slug ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid post type slug.' ) );
+		}
+
+		$success = $this->delete_post_type_completely( $slug );
+		if ( $success ) {
+			wp_send_json_success();
+		}
+
+		wp_send_json_error( array( 'message' => 'Post type not found or could not be deleted.' ) );
+	}
 }

@@ -1,6 +1,10 @@
 (function ($) {
     'use strict';
 
+    // Bridge localized configurations for backwards and forwards compatibility
+    var metaforgeOrderConfig = window.metaforgeOrderConfig || window.mfeOrderConfig || {};
+    var mfeOrderConfig = metaforgeOrderConfig;
+
     $(document).ready(function () {
         var $list = $('#mfe-reorder-list');
         if (!$list.length) return;
@@ -34,7 +38,7 @@
                 url: mfeOrderConfig.ajaxUrl,
                 type: 'POST',
                 data: {
-                    action: 'mfe_update_post_order',
+                    action: 'metaforge_update_post_order',
                     nonce: mfeOrderConfig.nonce,
                     order: order
                 },
@@ -42,17 +46,26 @@
                     if (response.success) {
                         $btn.text('Saved!').addClass('mfe-btn-success');
                         $('<div class="mfe-notice-success"><p>Order saved successfully!</p></div>').appendTo('.mfe-wrap');
-                        $(document).trigger('mfe_notices_updated');
+                        $(document).trigger('metaforge_notices_updated');
                         setTimeout(function () {
                             $btn.prop('disabled', false).removeClass('loading mfe-btn-success').html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                         }, 2000);
                     } else {
-                        alert('Error: ' + (response.data.message || 'Unknown error'));
+                        var errMsg = response.data && response.data.message ? response.data.message : 'Unknown error';
+                        if (typeof window.mfeAlert === 'function') {
+                            window.mfeAlert('Post Order', 'Error: ' + errMsg, 'error');
+                        } else {
+                            alert('Error: ' + errMsg);
+                        }
                         $btn.prop('disabled', false).removeClass('loading').html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                     }
                 },
                 error: function () {
-                    alert('Server error occurred while saving.');
+                    if (typeof window.mfeAlert === 'function') {
+                        window.mfeAlert('Post Order', 'Server error occurred while saving.', 'error');
+                    } else {
+                        alert('Server error occurred while saving.');
+                    }
                     $btn.prop('disabled', false).removeClass('loading').html('<span class="dashicons dashicons-saved" style="margin-top:4px;"></span> Save Order');
                 }
             });

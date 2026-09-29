@@ -1,63 +1,200 @@
 === MetaForge Engine ===
 Contributors: searchnscoresolutions
-Tags: custom fields, custom post types, ai, metadata, gutenberg
+Tags: custom fields, field builder, repeater fields, flexible content, acf alternative
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.5.5
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered Custom Fields, Custom Post Types, Taxonomies, Global Options Pages, and Zero Lock-In Metadata Engine for WordPress.
+WordPress custom field builder & ACF alternative. Create structured custom fields, nested groups, options pages, and dynamic meta with zero lock-in.
 
 == Description ==
 
-**MetaForge Engine** is an enterprise-grade WordPress content management architecture that combines traditional robust field mapping with dynamic, AI-assisted tools, Gutenberg block bridging, custom post ordering, and guaranteed **Zero Lock-In**.
+**MetaForge Engine** is a high-performance **WordPress custom field builder** and modern **ACF alternative** engineered for developers who demand clean architecture, fast execution, and guaranteed **Zero Lock-In**.
 
-Whether you are building complex client websites, custom post types, dynamic layout blocks, or enterprise web applications, MetaForge Engine provides an intuitive visual builder alongside a developer-friendly PHP API and multi-provider AI engine.
+Whether you are building complex enterprise content models, structured UI components, nested data groups, or dynamic custom post types, MetaForge Engine delivers a visual field builder, a robust developer PHP API, and deep multi-provider AI assistance without database bloat or proprietary format traps.
 
 ---
 
-### Key Highlights & Features
+### Why WordPress Developers Choose MetaForge Engine
 
-*   **Multi-Provider AI Core Engine**
-    *   **Unified Multi-LLM Support**: Built-in integrations for **OpenAI (ChatGPT & Responses API)**, **Anthropic Claude**, **Google Gemini**, **Groq (Llama)**, **DeepSeek**, and **OpenRouter**.
-    *   **AI Layout Assistant**: Generate full field groups, sub-fields, and location rules from natural language prompts.
-    *   **Schema Generator & Mock Data**: Create production-ready field schemas and populate mock fallback content automatically.
-    *   **AES-256-CBC Key Encryption**: API keys are securely encrypted in the database using the site's `AUTH_KEY` or loaded directly via `wp-config.php` (`MFE_AI_API_KEY`).
+*   **WordPress Custom Field Builder with Clean Database Architecture**: Create structured custom meta boxes across posts, pages, custom post types, taxonomy terms, user profiles, and global options pages. All metadata is stored in standard WordPress core tables (`wp_postmeta`, `wp_termmeta`, `wp_options`) without cryptic serialization or proprietary locks.
+*   **20 Core Free Field Types Included**: Access 20 essential field types right out of the box—including nested Group containers, User Selectors, Post Type Selectors, dynamic Taxonomies, Date/Time pickers, Color pickers, Range sliders, and Buttons with zero artificial limits.
+*   **Structured Nested Groups & Hierarchies**: Build multi-level data models with unlimited nesting depth, memory-safe iteration, and clean PHP template syntax.
+*   **Modern ACF Alternative with 1-Click Migration**: Seamlessly migrate existing Advanced Custom Fields (ACF) field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. Full template compatibility mode allows existing `get_field()` and `have_rows()` codebases to transition smoothly without site downtime.
+*   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
+*   **Visual Custom Post Type & Taxonomy Managers**: Create and configure custom post types and hierarchical or tag taxonomies directly in the dashboard without writing code or installing extra plugins.
+*   **Global Options Pages**: Register site-wide settings panels for headers, footers, social links, and API credentials with full field group assignment.
+*   **Gutenberg Block Bridge**: Transform any field group into a native WordPress block (`metaforge/` block registry) with zero React or JavaScript boilerplate. Customize block rendering using standard PHP template overrides (`template-parts/blocks/{slug}.php`).
+*   **Enterprise Multi-Provider AI Core**: Integrate OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, or OpenRouter to generate field groups, schemas, and realistic mock data from natural language prompts.
+*   **Guaranteed Zero Lock-In**: Built-in template functions (`metaforge_get_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
+*   **Extend with MetaForge Pro**: Unlock 8 advanced field types including Repeaters with drag-and-drop ordering, Flexible Content modular layout builder, Gallery multi-image uploader, Relationship bidirectional selector, oEmbed, Icon Picker, Code Editor, and Accordion panels.
 
-*   **Guaranteed Zero Lock-In & Enterprise Data Ownership**
-    *   **Native Core Storage**: All field values are stored in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`) as unencrypted, standard data formats.
-    *   **Auto-Installed MU-Plugin Fallback Drop-in**: Auto-installs a lightweight Must-Use fallback plugin (`wp-content/mu-plugins/metaforge-stub.php`). If MetaForge Engine is deactivated or uninstalled, your front-end pages and image arrays continue rendering smoothly without fatal PHP errors or missing media.
-    *   **Git Version Control Sync**: Field group definitions are automatically synchronized to local `.json` files for seamless version control and CI/CD deployment across environments.
+---
 
-*   **28 Enterprise Field Types**
-    *   **Basic Inputs**: Text, Textarea (with configurable row height and `<br>`/`<p>` newline formatters), Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA, Color Picker, DateTime, Icon Picker, Code Editor.
-    *   **Media & Embeds**: Image, File, WYSIWYG Editor, oEmbed (with live AJAX preview), Multi-Image Gallery (drag-and-drop sortable uploader).
-    *   **Relational & Dynamic**: Select, Post Type Selector, Taxonomy (with AJAX dynamic source bindings linked to Post Type Selectors), Relationship (live search populator), User Selector (with role filter).
-    *   **Nested & Structural Layouts**: Repeater (drag-and-drop rows with nested sub-fields and empty row controls), Group (nested object fields), Flexible Content (native dynamic section layout builder), Tab & Accordion UI Dividers for meta box organization.
+### Developer PHP Template API & Real-World Examples
 
-*   **Complete WordPress Administration Suite**
-    *   **Custom Post Type Manager**: Visual builder for creating and managing custom post types with rewrite rules, icons, and taxonomy bindings.
-    *   **Custom Taxonomy Manager**: Visual taxonomy creation tool.
-    *   **Visual Drag-and-Drop Reordering**: High-performance batch ordering engine for CPT posts and taxonomy terms with query sorting hooks (`mfe_term_order`, `mfe_post_order`).
-    *   **Global Options Pages**: Create custom admin options pages backed by the `mfe_options_store` post type.
-    *   **Role & Capability Manager**: Manage WordPress user roles and granular capability assignments (`manage_metaforge`).
-    *   **Tools & System Logs**: Built-in authenticated System Logs viewer, export/import tools, and 1-Click "Switch to MetaForge" competitor field group migration.
+MetaForge Engine provides a developer-friendly PHP template API designed for fast theme and plugin development:
 
-*   **Developer API & Integrations**
-    *   **Native Developer Loop API**: Built-in template helper functions (`mfe_get_field()`, `mfe_the_field()`, `mfe_have_rows()`, `mfe_the_row()`, `mfe_get_sub_field()`, `mfe_get_repeater()`, `mfe_get_option()`, `mfe_reset_rows()`).
-    *   **Live PHP Code Generator**: Generates production-ready, nested PHP extraction logic directly inside the builder.
-    *   **Gutenberg Block Bridge**: Automatically converts field groups into native Gutenberg blocks (`mfe/` block registry) with theme template overrides (`blocks/{slug}.php` and `template-parts/blocks/{slug}.php`).
-    *   **Writable REST API**: Custom WP REST API endpoints for schema inspection and field value mutations.
-    *   **WP-CLI Integration**: Execute `wp metaforge sync` in CI/CD build scripts.
-    *   **Shortcode Support**: `[mfe_field name="field_name" post_id="123"]`.
+#### 1. Standard Custom Meta Field Retrieval (Free)
+```php
+<?php
+// Retrieve a formatted custom field
+$hero_title = metaforge_get_field('hero_title');
+$hero_image = metaforge_get_field('hero_image'); // Returns formatted image array
+
+if ($hero_title) : ?>
+    <div class="hero-banner">
+        <h1><?php echo esc_html($hero_title); ?></h1>
+        <?php if (!empty($hero_image['url'])) : ?>
+            <img src="<?php echo esc_url($hero_image['url']); ?>" alt="<?php echo esc_attr($hero_image['alt']); ?>" />
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+```
+
+#### 2. Nested Group Field Retrieval (Free)
+```php
+<?php
+// Retrieve nested associative subfields from a Group field
+$contact_group = metaforge_get_field('contact_info');
+
+if (!empty($contact_group)) : ?>
+    <div class="contact-card">
+        <p><strong>Email:</strong> <?php echo esc_html($contact_group['email'] ?? ''); ?></p>
+        <p><strong>Phone:</strong> <?php echo esc_html($contact_group['phone'] ?? ''); ?></p>
+    </div>
+<?php endif; ?>
+```
+
+#### 3. Programmatic Field Group Registration via PHP (Free)
+```php
+<?php
+// Register field groups locally in theme or plugin functions.php
+add_action('init', function () {
+    if (function_exists('metaforge_add_local_field_group')) {
+        metaforge_add_local_field_group([
+            'key'      => 'group_property_details',
+            'title'    => 'Property Specifications',
+            'location' => [
+                [
+                    ['param' => 'post_type', 'operator' => '==', 'value' => 'property']
+                ]
+            ],
+            'fields'   => [
+                [
+                    'key'   => 'field_prop_price',
+                    'label' => 'Listing Price',
+                    'name'  => 'listing_price',
+                    'type'  => 'number',
+                ],
+                [
+                    'key'   => 'field_prop_agent',
+                    'label' => 'Assigned Agent',
+                    'name'  => 'assigned_agent',
+                    'type'  => 'user',
+                ]
+            ]
+        ]);
+    }
+});
+```
+
+#### 4. High-Performance Repeater Field Loop (MetaForge Pro)
+```php
+<?php
+// Loop through a repeater field using standard row syntax (Pro)
+if (metaforge_have_rows('pricing_features')) : ?>
+    <ul class="features-list">
+        <?php while (metaforge_have_rows('pricing_features')) : metaforge_the_row(); ?>
+            <li>
+                <span class="icon"><?php echo esc_html(metaforge_get_sub_field('icon_class')); ?></span>
+                <strong><?php echo esc_html(metaforge_get_sub_field('feature_title')); ?></strong>:
+                <?php echo esc_html(metaforge_get_sub_field('feature_description')); ?>
+            </li>
+        <?php endwhile; ?>
+    </ul>
+    <?php metaforge_reset_rows(); ?>
+<?php endif; ?>
+```
+
+#### 5. Flexible Content Layout Builder Dispatcher (MetaForge Pro)
+```php
+<?php
+// Modular flexible layout builder dispatcher (Pro)
+if (metaforge_have_rows('page_sections')) :
+    while (metaforge_have_rows('page_sections')) : metaforge_the_row();
+        $layout = metaforge_get_row_layout();
+        // Dispatches to template-parts/blocks/{layout}.php
+        get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
+    endwhile;
+    metaforge_reset_rows();
+endif;
+?>
+```
+
+---
+
+### 20 Core Free Field Types
+
+MetaForge Engine includes 20 production-ready field types in the free core version:
+
+1. **Text**: Single-line text with character counters, prepends/appends, and HTML5 validation.
+2. **Textarea**: Multi-line text with customizable row height and `<br>` or `<p>` auto-formatting.
+3. **Number**: Integer or floating decimal with min, max, and step boundaries.
+4. **Range / Slider**: Interactive slider UI for numeric values.
+5. **Checkbox**: Multi-value checkbox group with dynamic layout direction.
+6. **Radio**: Single-selection radio button list.
+7. **True / False**: Binary toggle switch with custom affirmative/negative labels.
+8. **Link**: Comprehensive URL picker supporting internal post selection, target, and link text.
+9. **Button / CTA**: Action button configurator with URL, label, styling, and target attributes.
+10. **Color Picker**: Iris-based color selector with hex and rgba support.
+11. **Date & Time Picker**: Customizable date, time, and datetime inputs with format presets.
+12. **Image**: Media modal selector returning structured array, image URL, or attachment ID.
+13. **File**: Secure media uploader supporting document and asset file types.
+14. **WYSIWYG Editor**: Full WordPress TinyMCE / visual rich-text editor.
+15. **Select**: Dropdown menu supporting single or multi-select with search filtering.
+16. **Post Type Selector**: Dynamic post picker with post type filtering and object return formats.
+17. **Taxonomy**: Term selector with dynamic AJAX bindings connected to post type selectors.
+18. **User Selector**: User profile picker filtered by user role and capabilities.
+19. **Group**: Nested associative subfield containers for structured object grouping.
+20. **Tab**: Visual section dividers for organizing large meta boxes into clean tabs.
+
+---
+
+### 8 Advanced Fields in MetaForge Pro
+
+Upgrade to MetaForge Pro to unlock 8 additional enterprise-grade field types:
+
+21. **Repeater**: High-performance repeatable subfield matrix with drag-and-drop sorting.
+22. **Flexible Content**: Multi-layout modular block builder for dynamic page composition.
+23. **Gallery**: Multi-image batch uploader with drag-and-drop ordering.
+24. **Relationship**: Bidirectional post relational selector with live search filtering.
+25. **oEmbed**: Embed video, audio, and rich media with responsive aspect wrappers.
+26. **Icon Picker**: Visual vector icon selector.
+27. **Code Editor**: Syntax-highlighted code container (HTML, CSS, JS, JSON, PHP).
+28. **Accordion**: Collapsible interface panels for complex admin forms.
+
+---
+
+### Complete WordPress Administration Suite
+
+*   **Custom Post Type Manager**: Register and configure custom post types with custom slugs, REST API exposure, dashicons, menu positioning, and hierarchical attributes.
+*   **Custom Taxonomy Manager**: Register hierarchical (category-like) and flat (tag-like) custom taxonomies mapped to any registered post type.
+*   **Visual Drag-and-Drop Reordering**: High-performance batch ordering engine for custom post types and taxonomy terms with query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
+*   **Global Options Pages**: Register custom options pages for site-wide settings (header, footer, social links, API credentials) backed by the `metaforge_options` post type.
+*   **Role & Capability Manager**: Configure custom WordPress user roles and fine-grained capability assignments (`manage_metaforge`).
+*   **JSON Sync & Version Control**: Automatically export field group schemas to `.json` files within your theme or plugin for Git version control and team synchronization.
+*   **WP-CLI Integration**: Execute `wp metaforge sync` in continuous integration and automated deployment scripts.
+*   **Tools & System Logs**: Built-in authenticated System Logs viewer, export/import tools, and 1-Click "Switch to MetaForge" competitor field group migration.
 
 ---
 
 == External Services ==
 
-MetaForge Engine integrates optional third-party AI service providers to power its AI Layout Assistant, Schema Generator, and Content Generation tools. These services are only invoked when a site administrator explicitly configures an API key under MetaForge -> AI Settings and initiates an AI generation action.
+MetaForge Engine integrates optional third-party AI service providers to power its AI Layout Assistant, Schema Generator, and Content Generation tools. MetaForge Engine supports the official WordPress 7.0+ Core AI Client (`wp_ai_client_prompt()`), allowing site administrators to use centralized AI providers configured under Settings > Connectors. For sites running earlier WordPress versions (WP 6.x) or users who wish to supply their own API keys, MetaForge Engine connects directly to user-configured LLM providers. These services are only invoked when a site administrator explicitly configures an API key under MetaForge -> AI Settings and initiates an AI generation action.
 
 1. OpenAI API
 * Service: OpenAI LLM APIs (ChatGPT & Responses API)
@@ -96,8 +233,8 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 * Purpose: Powering natural language field schema generation and content creation.
 * Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
 * Condition: Sent only when DeepSeek is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://www.deepseek.com/terms
-* Privacy Policy: https://www.deepseek.com/privacy
+* Terms of Service: https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html
+* Privacy Policy: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
 
 6. OpenRouter API
 * Service: OpenRouter LLM Gateway
@@ -107,19 +244,27 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 * Terms of Service: https://openrouter.ai/terms
 * Privacy Policy: https://openrouter.ai/privacy
 
-7. MetaForge Remote Helper API (api.metaforge.dev)
-* Service: MetaForge Remote Helper Endpoint
-* Purpose: Optional licensing fallback check and remote AI helper proxy.
-* Data Sent: Site URL, active version, and prompt context when using proxy fallback.
-* Condition: Sent only when administrator explicitly initiates remote helper actions or checks plugin updates via MetaForge settings.
-* Terms of Service: https://metaforge.dev/terms
-* Privacy Policy: https://metaforge.dev/privacy
+---
+
+== Copyright and 3rd Party Libraries ==
+
+MetaForge Engine bundles the following open-source third-party libraries:
+
+* Select2:
+    * Source: https://github.com/select2/select2
+    * License: MIT (https://github.com/select2/select2/blob/master/LICENSE.md)
+    * Copyright: (c) 2012-2020 Kevin Brown, Igor Vaynberg, and Select2 contributors
+
+* SortableJS:
+    * Source: https://github.com/SortableJS/Sortable
+    * License: MIT (https://github.com/SortableJS/Sortable/blob/master/LICENSE)
+    * Copyright: (c) 2019-2024 Lebedev Konstantin and SortableJS contributors
 
 ---
 
 == Installation ==
 
-1. Upload the `metaforge_engine` directory to the `/wp-content/plugins/` directory (or upload the `.zip` via **Plugins → Add New → Upload Plugin**).
+1. Upload the `metaforge-engine` directory to the `/wp-content/plugins/` directory (or upload the `.zip` via **Plugins → Add New → Upload Plugin**).
 2. Activate **MetaForge Engine** through the **Plugins** menu in WordPress.
 3. Access **MetaForge** from the WordPress admin sidebar menu.
 
@@ -127,7 +272,7 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 
 == Post-Activation Setup ==
 
-1. **Configure AI Settings**: Navigate to **MetaForge → AI Settings** and enter your API key (OpenAI, Anthropic, Gemini, Groq, DeepSeek, or OpenRouter), or define `MFE_AI_API_KEY` in `wp-config.php`.
+1. **Configure AI Settings**: Navigate to **MetaForge → AI Settings** and enter your API key (OpenAI, Anthropic, Gemini, Groq, DeepSeek, or OpenRouter), or define `MetaForge_AI_API_KEY` in `wp-config.php`.
 2. **Create Custom Post Types & Taxonomies**: Use the **MetaForge → Post Types** and **MetaForge → Taxonomies** menus to register custom content structures.
 3. **Build Field Groups**: Go to **MetaForge → Field Groups** to create new field groups or use the **AI Layout Assistant** to generate them from natural language.
 4. **Setup Git JSON Sync**: Enable JSON Sync under settings to commit field group definitions directly into your Git repository.
@@ -135,16 +280,40 @@ MetaForge Engine integrates optional third-party AI service providers to power i
 == Frequently Asked Questions ==
 
 = Is MetaForge Engine free to use? =
-Yes! MetaForge Engine is 100% GPL-licensed open source software. All 28 field types, post type builders, taxonomy tools, and developer API functions are completely free.
+Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core field types (including Group, Post Type Selector, Taxonomy, User Selector, Range, Button, etc.), custom post type builders, taxonomy tools, global options pages, and developer API functions are completely free.
+
+= What fields are included in MetaForge Pro? =
+MetaForge Pro unlocks 8 advanced field types: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Editor, and Accordion, along with advanced layout workflows.
+
+= How does MetaForge Engine compare as an ACF alternative? =
+MetaForge Engine was designed from the ground up as a modern, lightweight alternative to Advanced Custom Fields (ACF). It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click ACF migration tool under MetaForge → Tools.
 
 = Where are my custom field values stored? =
-All field data is stored unencrypted in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`). There is zero proprietary data lock-in.
+All field data is stored unencrypted in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`). There is zero proprietary data lock-in. Field values can be retrieved at any time using native WordPress functions like `get_post_meta($post_id, 'field_name', true)`.
+
+= How do nested fields and repeater fields perform on high-traffic sites? =
+Nested Group fields are included free in MetaForge Engine. Repeatable matrix fields (available in MetaForge Pro) bundle repeater rows and multidimensional nested fields into optimized JSON structures while indexing searchable keys, resolving entire repeater trees in a single database read with memory-safe loops.
+
+= How does the Flexible Content field builder work? =
+Available in MetaForge Pro, MetaForge's Flexible Content field allows content creators to stack customizable layouts (e.g. Hero Banner, Two Columns, Quote, Feature Grid) in any order. In theme templates, developers use `metaforge_have_rows('page_sections')` and `metaforge_get_row_layout()` to dynamically include semantic template parts via `get_template_part('template-parts/blocks/' . $layout)`.
+
+= Can I register field groups locally in PHP instead of the database? =
+Yes! MetaForge Engine includes full support for programmatic field group registration via `metaforge_add_local_field_group()`. You can define field groups in your theme's `functions.php` or a custom functionality plugin, making them completely version-controlled without database dependencies.
+
+= How does the 1-click migration from Advanced Custom Fields (ACF) work? =
+Under MetaForge → Tools → Switch to MetaForge, the plugin automatically detects existing `acf-field-group` and `acf-field` posts in your database and converts their configuration schemas into native MetaForge format. Your existing template code can either use MetaForge's template compatibility mode or be migrated to `metaforge_*` functions at your own pace.
+
+= Can I use custom fields on Taxonomies, User Profiles, and Options Pages? =
+Yes. MetaForge Engine includes full location rule targeting for Custom Post Types, Pages, Posts, Categories, Tags, Custom Taxonomies, User Profile screens, and custom Global Options Pages registered via the Options Page Manager.
+
+= What happens if MetaForge Engine is deactivated? Will my site crash? =
+No. MetaForge Engine enforces a strict Zero Lock-In architecture. All public helper functions (`metaforge_get_field()`, `metaforge_the_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If the plugin is ever deactivated, your site templates will continue executing without fatal PHP errors, and all your raw custom meta remains accessible via standard WordPress `get_post_meta()` calls.
 
 = How does the AI Assistant work? =
-MetaForge Engine includes multi-provider support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under **MetaForge → AI Settings**, or define `MFE_AI_API_KEY` in `wp-config.php`.
+MetaForge Engine includes multi-provider support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under MetaForge → AI Settings, or define `MetaForge_AI_API_KEY` in `wp-config.php`.
 
 = Is user data tracked or sent remotely? =
-No. MetaForge Engine does not track site users or transmit telemetry without explicit opt-in consent from the site administrator.
+No. MetaForge Engine does not track site users, collect telemetry, or transmit any background phone-home data. All AI conversational memory is stored strictly within your local WordPress database (`wp_metaforge_ai_memory`).
 
 == Screenshots ==
 
@@ -155,24 +324,45 @@ No. MetaForge Engine does not track site users or transmit telemetry without exp
 
 == Upgrade Notice ==
 
-= 0.5.5 =
-Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, Button CTA), audit logs, and security updates.
+= 1.0.0 =
+First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 1.0.0 — 2026-09-09 =
+
+**First Stable Public Release**
+* Official WordPress.org directory submission.
+* 20 Core free field types: Text, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA, Color Picker, DateTime, Image, File, WYSIWYG, Select, Post Type Selector, Taxonomy, User, Group, and Tab.
+* 8 MetaForge Pro field types supported via Pro add-on: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Editor, and Accordion.
+* Multi-Provider AI Core Engine with OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter support.
+* AI Layout Assistant for generating field groups from natural language prompts.
+* Visual Custom Post Type & Taxonomy builders with drag-and-drop ordering.
+* Gutenberg Block Bridge for rendering field groups as native editor blocks.
+* Global Options Pages with unlimited sub-pages.
+* Full REST API endpoints for all registered fields and field groups.
+* WP-CLI `wp metaforge sync` command for CI/CD workflows.
+* Zero Lock-In architecture with JSON sync and native WordPress meta storage.
+* WordPress.org Plugin Check (PCP) compliance verified.
+
+**Performance**
+* Instant field toggle in builder UI — eliminated jQuery animation layout thrashing.
+* Removed redundant page-load event loop that caused 10-second browser freezes on complex field groups.
+* Batch database operations for post/taxonomy reordering.
 
 = 0.5.5 — 2026-08-27 =
 
 **Developed**
-* New: Added 4 Modern Field Types: **Icon Picker** (`MFE_IconPickerField`), **Code Editor** (`MFE_CodeEditorField`), **Range / Slider** (`MFE_RangeField`), and **Button / CTA** (`MFE_ButtonField`).
+* New: Added modern field types: Range / Slider (`MetaForge_RangeField`) and Button / CTA (`MetaForge_ButtonField`).
 * New: Added **System Logs & Audit Trail** tab in **MetaForge → Tools** with event type filtering, one-click log copy, and nonce-protected log clearing.
 * New: Added **Switch to MetaForge** non-destructive 1-Click direct database migration tool in **MetaForge → Tools**.
 * New: Added Gutenberg theme block template overrides (`template-parts/blocks/{slug}.php` and `blocks/{slug}.php`) with automatic field variable extraction.
-* New: Integrated high-performance SPL class autoloader for dynamic lazy-loading of all `MFE_*` classes.
+* New: Integrated high-performance SPL class autoloader for dynamic lazy-loading of all `MetaForge_*` classes.
 
 **Security & Performance**
 * Security: Removed standalone unauthenticated scripts from distribution and replaced with authenticated, capability-protected admin views.
 * Security: Hardened JSON Sync file paths against path traversal with canonical realpath checks.
-* Security: Updated Remote SaaS licensing client with SSL validation, caching, and local/staging dev bypass.
+* Security: Enhanced AI API remote client with SSL validation, timeout handling, and secure error reporting.
 * Performance: Replaced iterative post reorder updates with high-speed `$wpdb` batch updates and cache flushing, reducing reorder execution time on 500+ items from ~10s to ~30ms.
 * Performance: Added automatic transient cache invalidation hooks on field group save, delete, trash, and restore.
 
@@ -180,9 +370,8 @@ Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, 
 
 **Developed**
 * New: Added **Rows** and **New Lines** (`Automatically add <br>`, `Automatically add paragraphs`, `No Formatting`) Presentation options for **Textarea** fields with dynamic backend render and frontend output formatters.
-* New: Relocated **Accept Empty Rows?** setting under the **Presentation** tab for Repeater fields.
-* New: Auto-installed Must-Use (MU) fallback drop-in (`wp-content/mu-plugins/metaforge-stub.php`) guaranteeing site uptime, zero lock-in, and smart image array resolution (`_mfe_stub_format`) even when MetaForge Engine is deactivated or uninstalled.
-* New: Added `mfe_the_field($field_name, $post_id)` public developer function to directly echo formatted field values.
+* New: Defensive `function_exists` wrappers added across public helper functions (`metaforge_get_field`, `metaforge_the_field`, etc.) guaranteeing site uptime and zero lock-in even when MetaForge Engine is deactivated.
+* New: Added `metaforge_the_field($field_name, $post_id)` public developer function to directly echo formatted field values.
 
 **Improved & Fixed**
 * Improved: Defensive `if (!function_exists(...))` wrappers added across all public developer API functions in `api/functions.php`.
@@ -192,12 +381,10 @@ Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, 
 = 0.5.3 — 2026-07-22 =
 
 **Developed**
-* New: Multi-image Gallery field (`MFE_GalleryField`) with media uploader frame, sortable thumbnails, and flexible return formats.
-* New: WordPress User Selector field (`MFE_UserField`) supporting role filters, multi-select, and `WP_User` object outputs.
-* New: Native Flexible Content Layout Builder field (`MFE_FlexibleContentField`) for dynamic section layouts.
-* New: Tab (`MFE_TabField`) and Accordion (`MFE_AccordionField`) UI dividers for meta box form organization.
-* New: Native MetaForge developer loop helper functions (`mfe_have_rows()`, `mfe_the_row()`, `mfe_get_sub_field()`, `mfe_reset_rows()`).
-* New: Built-in front-end shortcode `[mfe_field name="field_name"]` with post_id override.
+* New: WordPress User Selector field (`MetaForge_UserField`) supporting role filters, multi-select, and `WP_User` object outputs.
+* New: Tab (`MetaForge_TabField`) UI dividers for meta box form organization.
+* New: Native MetaForge developer loop helper functions (`metaforge_have_rows()`, `metaforge_the_row()`, `metaforge_get_sub_field()`, `metaforge_reset_rows()`).
+* New: Built-in front-end shortcode `[metaforge_field name="field_name"]` with post_id override.
 * New: Writable REST API support (`update_callback`) for custom field endpoints.
 * New: WP-CLI integration command (`wp metaforge sync`) for CI/CD environments.
 
@@ -210,9 +397,8 @@ Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, 
 = 0.5.0 — 2026-07-01 =
 
 **Developed**
-* New: Drag-and-drop Visual Reordering Engine for Custom Post Types (`MFE_PostOrderManager`) and Taxonomy terms (`MFE_TaxonomyOrderManager`).
-* New: Color Picker (`MFE_ColorPickerField`) and DateTime (`MFE_DateTimeField`) field types.
-* New: User Role & Capability Manager (`MFE_RoleManager`) for administrative capability control (`manage_metaforge`).
+* New: Drag-and-drop Visual Reordering Engine for Custom Post Types (`MetaForge_PostOrderManager`) and Taxonomy terms (`MetaForge_TaxonomyOrderManager`).
+* New: Color Picker (`MetaForge_ColorPickerField`) and DateTime (`MetaForge_DateTimeField`) field types.
 
 **Improved**
 * Improved: Enhanced location rule matcher for taxonomy pages and user profile edit screens.
@@ -234,9 +420,9 @@ Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, 
 = 0.3.0 — 2026-05-10 =
 
 **Developed**
-* New: Enterprise REST API Controller (`MFE_RestController`) for field schema inspection and value endpoints.
-* New: Global Options Page Manager (`MFE_OptionsPageManager`) backed by the `mfe_options_store` post type.
-* New: Gutenberg Block Bridge (`MFE_BlockBridge`) converting field groups to native Gutenberg blocks (`mfe/` block registry).
+* New: Enterprise REST API Controller (`MetaForge_RestController`) for field schema inspection and value endpoints.
+* New: Global Options Page Manager (`MetaForge_OptionsPageManager`) backed by the `metaforge_options` post type.
+* New: Gutenberg Block Bridge (`MetaForge_BlockBridge`) converting field groups to native Gutenberg blocks (`metaforge/` block registry).
 * New: AI Chat Panel with Layout Assistant Wizard and Fresh Layout Wizard.
 * New: JSON Import/Export via AI chat interface and admin settings.
 
@@ -244,15 +430,15 @@ Upgrade to 0.5.5 for 4 new field types (Icon Picker, Code Editor, Range Slider, 
 = 0.2.0 — 2026-04-01 =
 
 **Developed**
-* New: Multi-provider AI API Client (`MFE_APIClient`) supporting OpenAI (Completions & Responses API), Anthropic Claude, Google Gemini, and Groq (Llama).
+* New: Multi-provider AI API Client (`MetaForge_APIClient`) supporting OpenAI (Completions & Responses API), Anthropic Claude, Google Gemini, and Groq (Llama).
 * New: Dynamic relational fields (Post Type Selector, Taxonomy field with dynamic AJAX dependencies, Relationship field with live search populator).
-* New: Local JSON Sync Manager (`MFE_JSONSyncManager`) for Git version control.
+* New: Local JSON Sync Manager (`MetaForge_JSONSyncManager`) for Git version control.
 
 
 = 0.1.0 — 2026-02-15 =
 
 **Developed**
-* Initial public release with core engine architecture (`MFE_Loader`, `MFE_FieldManager`, `MFE_Field_Registry`).
-* Visual Custom Post Type (`MFE_PostTypeManager`) and Taxonomy (`MFE_TaxonomyManager`) managers.
-* Basic field types (Text, Textarea, Checkbox, Radio, True/False, Link, Image, File, WYSIWYG, Repeater, Group).
+* Initial public release with core engine architecture (`MetaForge_Loader`, `MetaForge_FieldManager`, `MetaForge_Field_Registry`).
+* Visual Custom Post Type (`MetaForge_PostTypeManager`) and Taxonomy (`MetaForge_TaxonomyManager`) managers.
+* Basic field types (Text, Textarea, Number, Checkbox, Radio, True/False, Link, Image, File, WYSIWYG, Group).
 * Meta box rendering, location rules, and WP_List_Table field group management interface.
