@@ -327,13 +327,16 @@ MetaForge Engine registers custom endpoints under the `metaforge/v1` namespace:
 
 ## Supported Field Types
 
-MetaForge Engine includes 28 enterprise-grade field types:
-
+### 20 Core Free Field Types
 * **Basic**: Text, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA.
-* **Content**: WYSIWYG Editor, Image, File, Gallery, oEmbed, Code Editor.
-* **Relational**: Post Type Selector, Taxonomy Selector, User Selector, Relationship.
-* **Layout & Structure**: Repeater, Nested Fields, Flexible Content, Group, Tab, Accordion.
-* **Advanced**: Color Picker, Date & Time Picker, Icon Picker.
+* **Content & Media**: Image, File, WYSIWYG Editor.
+* **Relational**: Post Type Selector, Taxonomy Selector, User Selector.
+* **Layout & Structure**: Group (Nested subfield containers), Tab.
+* **Advanced**: Color Picker, Date & Time Picker.
+
+### 8 Advanced Fields in MetaForge Pro
+* **Matrix & Relational**: Repeater, Flexible Content, Gallery, Relationship.
+* **Embed & Utilities**: oEmbed, Icon Picker, Code Editor, Accordion.
 
 ---
 
