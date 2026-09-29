@@ -43,17 +43,14 @@
 }
 
 /* ── Gutenberg Meta Boxes Resizable Split-Pane & Horizontal Scrollbar Fix ── */
-.edit-post-meta-boxes-main.is-resizable,
-.edit-post-layout__metaboxes,
-.edit-post-meta-boxes-area,
-.editor-meta-boxes-main {
+.block-editor-page .edit-post-meta-boxes-main.is-resizable,
+.block-editor-page .edit-post-layout__metaboxes,
+.block-editor-page .edit-post-meta-boxes-area,
+.block-editor-page .editor-meta-boxes-main {
     overflow-x: hidden !important;
     max-width: 100% !important;
 }
 
-#poststuff,
-#poststuff #post-body,
-#poststuff .postbox-container,
 #metaforge_meta_box,
 #metaforge_meta_box .inside {
     max-width: 100% !important;
