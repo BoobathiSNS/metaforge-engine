@@ -51,7 +51,7 @@ class MetaForge_PostTypeSelectorField extends MetaForge_Field_Type {
                         echo '<select name="' . esc_attr($name_attr) . '" multiple="multiple" class="mfe-select2" data-placeholder="' . esc_attr($placeholder) . '">';
                     } else {
                         echo '<select name="' . esc_attr($name_attr) . '" class="mfe-select2" data-placeholder="' . esc_attr($placeholder) . '">';
-                        echo '<option value="">' . esc_html($placeholder) . '</option>';
+                        echo '<option value=""></option>';
                     }
                     foreach ($post_types as $pt) {
                         $is_selected = in_array($pt->name, $val_array);

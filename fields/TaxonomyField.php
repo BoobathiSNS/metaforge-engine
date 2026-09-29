@@ -57,7 +57,7 @@ class MetaForge_TaxonomyField extends MetaForge_Field_Type {
                             echo '<select class="mfe-tax-target mfe-select2" name="' . esc_attr($name_attr) . '" multiple="multiple" data-placeholder="' . esc_attr($placeholder) . '" data-selected-term="' . esc_attr(wp_json_encode($val_array)) . '">';
                         } else {
                             echo '<select class="mfe-tax-target mfe-select2" name="' . esc_attr($name_attr) . '" data-placeholder="' . esc_attr($placeholder) . '" data-selected-term="' . esc_attr(wp_json_encode($val_array)) . '">';
-                            echo '<option value="">' . esc_html($placeholder) . '</option>';
+                            echo '<option value=""></option>';
                         }
                         if (!empty($val_array)) {
                             foreach ($val_array as $term_id) {
@@ -115,7 +115,7 @@ class MetaForge_TaxonomyField extends MetaForge_Field_Type {
                             echo '<select name="' . esc_attr($name_attr) . '" multiple="multiple" class="mfe-select2" data-placeholder="' . esc_attr($placeholder) . '">';
                         } else {
                             echo '<select name="' . esc_attr($name_attr) . '" class="mfe-select2" data-placeholder="' . esc_attr($placeholder) . '">';
-                            echo '<option value="">' . esc_html($placeholder) . '</option>';
+                            echo '<option value=""></option>';
                         }
                         foreach ($terms as $term) {
                             $is_selected = in_array($term->term_id, $val_array);

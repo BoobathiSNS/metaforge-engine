@@ -33,9 +33,10 @@ class MetaForge_UserField extends MetaForge_Field_Type {
         $input_name = $multiple ? esc_attr($name) . '[]' : esc_attr($name);
         $multi_attr = $multiple ? ' multiple="multiple"' : '';
 
-        echo '<select name="' . esc_attr($input_name) . '" class="mfe-select2 mfe-user-select"' . $multi_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        $placeholder = '— Select ' . esc_attr($field['label']) . ' —';
+        echo '<select name="' . esc_attr($input_name) . '" class="mfe-select2 mfe-user-select" data-placeholder="' . esc_attr($placeholder) . '"' . $multi_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         if (!$multiple) {
-            echo '<option value="">— Select User —</option>';
+            echo '<option value=""></option>';
         }
         foreach ($users as $user) {
             $is_sel = in_array($user->ID, $selected_ids, true);

@@ -45,7 +45,7 @@ class MetaForge_SelectField extends MetaForge_Field_Type {
                         echo '<select name="' . esc_attr($name_attr) . '" multiple="multiple" class="mfe-select2" data-placeholder="' . esc_attr($placeholder) . '">';
                     } else {
                         echo '<select name="' . esc_attr($name_attr) . '" class="mfe-select2" data-placeholder="' . esc_attr($placeholder) . '">';
-                        echo '<option value="">' . esc_html($placeholder) . '</option>';
+                        echo '<option value=""></option>';
                     }
                     foreach ($field['options'] as $key => $label) {
                         $display_label = ($key === $label || (strpos($label, '_') !== false && strpos($label, ' ') === false))
