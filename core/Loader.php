@@ -1159,10 +1159,6 @@ class MetaForge_Loader {
 			return 0;
 		}
 
-		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Extended execution time limit needed for batch image repair; many hosts disable this function.
-		if ( function_exists( 'set_time_limit' ) && false === strpos( (string) ini_get( 'disable_functions' ), 'set_time_limit' ) ) {
-			set_time_limit( 300 );
-		}
 		$repaired_count = 0;
 
 		foreach ( $attachments as $attachment ) {
