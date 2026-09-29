@@ -168,23 +168,24 @@
     user-select: none;
 }
 
-/* Horizontal labels: pill-style to clearly separate items */
+/* Horizontal labels: clean inline layout without pill/border box */
 .mfe-radio-group.mfe-choice-layout-horizontal label,
 .mfe-checkbox-group.mfe-choice-layout-horizontal label {
     display: inline-flex !important;
     align-items: center !important;
-    padding: 5px 14px !important;
-    background: #f0f6fa;
-    border: 1px solid #d1d5db;
-    border-radius: 20px;
+    padding: 4px 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
     line-height: 1.2 !important;
-    transition: background 0.15s, border-color 0.15s;
+    transition: color 0.15s;
 }
 
 .mfe-radio-group.mfe-choice-layout-horizontal label:hover,
 .mfe-checkbox-group.mfe-choice-layout-horizontal label:hover {
-    background: #e0edf7;
-    border-color: #2271b1;
+    background: transparent !important;
+    border: none !important;
+    color: var(--mfe-primary, #2271b1);
 }
 
 .mfe-radio-group input[type="radio"],
