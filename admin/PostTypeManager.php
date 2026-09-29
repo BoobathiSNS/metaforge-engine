@@ -460,11 +460,11 @@ JSON format:
   \"slug\": \"movie\",
   \"menu_icon\": \"dashicons-video-alt2\",
   \"public\": 1,
-  \"has_archive\": 1,
+  \"has_archive\": 0,
   \"show_in_rest\": 1,
   \"supports\": [\"title\", \"editor\", \"thumbnail\", \"excerpt\"]
 }
-Use a valid dashicons class for menu_icon. In supports, choose from: title, editor, author, thumbnail, excerpt, trackbacks, custom-fields, comments, revisions, page-attributes.";
+Use a valid dashicons class for menu_icon. In supports, choose from: title, editor, author, thumbnail, excerpt, trackbacks, custom-fields, comments, revisions, page-attributes. Note: has_archive must be 0 by default unless specifically requested in the prompt.";
 
         $response = $client->generate($system_prompt, "Generate a CPT for: " . $prompt, true);
 
@@ -485,6 +485,14 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
         }
 
         $decoded = map_deep($decoded, 'sanitize_text_field');
+
+        // has_archive should be unchecked (0) by default unless specifically requested
+        if (!isset($decoded['has_archive']) || !preg_match('/\b(archive|archives)\b/i', $prompt)) {
+            $decoded['has_archive'] = 0;
+        } else {
+            $decoded['has_archive'] = !empty($decoded['has_archive']) ? 1 : 0;
+        }
+
         wp_send_json_success($decoded);
     }
 
