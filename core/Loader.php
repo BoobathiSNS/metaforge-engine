@@ -733,10 +733,14 @@ class MetaForge_Loader
         if (!is_array($opt)) {
             return null;
         }
+        $parent = sanitize_text_field($opt['parent'] ?? 'metaforge_options_pages');
+        if ($parent === 'mfe_options_pages' || empty($parent)) {
+            $parent = 'metaforge_options_pages';
+        }
         return [
             'title'  => sanitize_text_field($opt['title'] ?? ''),
             'slug'   => sanitize_key($opt['slug'] ?? ''),
-            'parent' => sanitize_text_field($opt['parent'] ?? 'metaforge_options_pages'),
+            'parent' => $parent,
         ];
     }
 

@@ -134,7 +134,7 @@ class MetaForge_ImportExport
                 'options'    => count($export_data['metaforge_options_pages'] ?? []),
             ]);
 
-            $this->send_download($export_data, 'mfe-selective-export-' . gmdate('Y-m-d') . '.json');
+            $this->send_download($export_data, 'metaforge-selective-export-' . gmdate('Y-m-d') . '.json');
             return;
         }
 
@@ -209,9 +209,33 @@ class MetaForge_ImportExport
         $data = json_decode($json, true, 64);
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) { wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=invalid_json')); exit; }
 
+        // Map legacy mfe_ keys to metaforge_ keys
+        $legacy_key_map = [
+            'mfe_field_groups'  => 'metaforge_field_groups',
+            'mfe_post_types'    => 'metaforge_post_types',
+            'mfe_taxonomies'    => 'metaforge_taxonomies',
+            'mfe_options_pages' => 'metaforge_options_pages',
+        ];
+        foreach ($legacy_key_map as $old_key => $new_key) {
+            if (isset($data[$old_key]) && !isset($data[$new_key])) {
+                $data[$new_key] = $data[$old_key];
+                unset($data[$old_key]);
+            }
+        }
+
         // Check if data is an ACF export format and convert to MFE schema
         if (!isset($data['metaforge_field_groups']) && (isset($data['key']) || (isset($data[0]) && is_array($data[0]) && isset($data[0]['key'])))) {
             $data = self::convert_acf_json_to_mfe($data);
+        }
+
+        // Direct list of groups: [ { "group_name": "..." }, ... ]
+        if (!isset($data['metaforge_field_groups']) && isset($data[0]) && is_array($data[0]) && (isset($data[0]['group_name']) || isset($data[0]['fields']))) {
+            $data = ['metaforge_field_groups' => $data];
+        }
+
+        // Single group object: { "group_name": "...", "fields": [...] }
+        if (!isset($data['metaforge_field_groups']) && isset($data['group_name']) && isset($data['fields'])) {
+            $data = ['metaforge_field_groups' => [$data]];
         }
 
         $data = array_intersect_key($data, array_flip(['metaforge_field_groups', 'metaforge_post_types', 'metaforge_taxonomies', 'metaforge_options_pages']));

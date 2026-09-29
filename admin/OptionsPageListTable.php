@@ -104,6 +104,9 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
 
     public function column_parent($item) {
         $parent = $item['parent'] ?? 'metaforge_options_pages';
+        if ($parent === 'mfe_options_pages') {
+            $parent = 'metaforge_options_pages';
+        }
         
         $labels = [
             'metaforge_options_pages'       => 'Options Pages (Default)',

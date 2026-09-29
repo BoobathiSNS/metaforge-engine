@@ -84,7 +84,7 @@ class MetaForge_OptionsPageManager
             if (!$slug)
                 continue;
 
-            $wp_parent = ($parent === 'metaforge_options_pages') ? 'metaforge' : $parent;
+            $wp_parent = ($parent === 'metaforge_options_pages' || $parent === 'mfe_options_pages') ? 'metaforge' : $parent;
 
             if ($wp_parent === 'none') {
                 // Register as a new top-level menu page
