@@ -138,7 +138,8 @@ class MetaForge_PostTypeManager
                 <input type="hidden" name="page" value="metaforge_post_types">
                 <div class="mfe-search-wrap">
                     <span class="mfe-search-icon"><span class="dashicons dashicons-search"></span></span>
-                    <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>" placeholder="Search post types...">
+                    <input type="search" name="s" value="<?php echo esc_attr($search_val); ?>"
+                        placeholder="Search post types...">
                     <button type="submit">Search</button>
                 </div>
             </form>
@@ -271,7 +272,7 @@ class MetaForge_PostTypeManager
             $rest = isset($_POST['show_in_rest']) ? 1 : 0;
             $supports = isset($_POST['supports']) && is_array($_POST['supports']) ? array_map('sanitize_text_field', wp_unslash($_POST['supports'])) : [];
         } else {
-        // phpcs:enable WordPress.Security.NonceVerification.Missing
+            // phpcs:enable WordPress.Security.NonceVerification.Missing
             $plural = $cpt['plural_label'] ?? '';
             $singular = $cpt['singular_label'] ?? '';
             $slug = $cpt['slug'] ?? '';
@@ -333,7 +334,13 @@ class MetaForge_PostTypeManager
                                         placeholder="e.g., 'Real estate properties with thumbnail support, author, and public archives'..."
                                         class="mfe-ai-prompt-input">
                                     <button type="button" id="mfe-ai-cpt-generate-btn" class="mfe-btn-primary mfe-ai-prompt-btn">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff"
+                                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                            style="display:inline-block; vertical-align:middle; flex-shrink:0;">
+                                            <circle cx="7.5" cy="15.5" r="5.5" />
+                                            <path d="m21 2-9.6 9.6" />
+                                            <path d="m15.5 7.5 3 3M18 5l2 2" />
+                                        </svg>
                                         <span>Generate Config</span>
                                     </button>
                                 </div>
@@ -371,8 +378,9 @@ class MetaForge_PostTypeManager
                                         dashicons-video-alt2)</small></div>
                                 <div class="mfe-setting-input">
                                     <input type="text" name="menu_icon" value="<?php echo esc_attr($icon); ?>">
-                                    <p class="mfe-dashicons-helper"><a href="https://developer.wordpress.org/resource/dashicons/"
-                                            target="_blank">View Dashicons</a></p>
+                                    <p class="mfe-dashicons-helper"><a
+                                            href="https://developer.wordpress.org/resource/dashicons/" target="_blank">View
+                                            Dashicons</a></p>
                                 </div>
                             </div>
                         </div>

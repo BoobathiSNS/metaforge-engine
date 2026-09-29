@@ -245,6 +245,18 @@ class MetaForge_ImportExport
 
         $strategy = sanitize_text_field(wp_unslash($_POST['metaforge_import_strategy'] ?? 'merge'));
 
+        $converted_repeaters = 0;
+        $is_pro = function_exists('metaforge_is_pro_active') ? metaforge_is_pro_active() : (defined('METAFORGE_PRO_VERSION') || apply_filters('metaforge_is_pro_active', false));
+
+        if (!$is_pro && isset($data['metaforge_field_groups']) && is_array($data['metaforge_field_groups'])) {
+            foreach ($data['metaforge_field_groups'] as &$g) {
+                if (!empty($g['fields']) && is_array($g['fields'])) {
+                    $converted_repeaters += self::convert_repeaters_to_groups($g['fields']);
+                }
+            }
+            unset($g);
+        }
+
         if (isset($data['metaforge_field_groups']) && is_array($data['metaforge_field_groups'])) {
             if ($strategy === 'replace') {
                 $valid = array_filter($data['metaforge_field_groups'], function ($g) { return is_array($g) && !empty($g['group_name']); });
@@ -347,14 +359,19 @@ class MetaForge_ImportExport
         }
 
         MetaForge_Logger::log('data_imported', [
-            'strategy'   => $strategy,
-            'groups'     => count($data['metaforge_field_groups'] ?? []),
-            'post_types' => count($data['metaforge_post_types'] ?? []),
-            'taxonomies' => count($data['metaforge_taxonomies'] ?? []),
-            'options'    => count($data['metaforge_options_pages'] ?? []),
+            'strategy'            => $strategy,
+            'groups'              => count($data['metaforge_field_groups'] ?? []),
+            'post_types'          => count($data['metaforge_post_types'] ?? []),
+            'taxonomies'          => count($data['metaforge_taxonomies'] ?? []),
+            'options'             => count($data['metaforge_options_pages'] ?? []),
+            'converted_repeaters' => $converted_repeaters,
         ]);
         flush_rewrite_rules();
-        wp_safe_redirect(admin_url('admin.php?page=metaforge_tools&metaforge_import=success'));
+        $redirect_url = admin_url('admin.php?page=metaforge_tools&metaforge_import=success');
+        if ($converted_repeaters > 0) {
+            $redirect_url = add_query_arg('converted_repeaters', $converted_repeaters, $redirect_url);
+        }
+        wp_safe_redirect($redirect_url);
         exit;
     }
 
@@ -485,7 +502,12 @@ class MetaForge_ImportExport
                 <?php elseif ($status === 'upload_error'): ?><div class="mfe-notice-error"><p><strong>Error:</strong> Upload failed. Check PHP <code>upload_max_filesize</code>.</p></div>
                 <?php elseif ($status === 'empty'): ?><div class="mfe-notice-warning"><p><strong>Notice:</strong> No data provided.</p></div>
                 <?php elseif ($status === 'no_valid_data'): ?><div class="mfe-notice-warning"><p><strong>Notice:</strong> No recognised MetaForge data keys found.</p></div>
-                <?php elseif ($status === 'success'): ?><div class="mfe-notice-success"><p><strong>Success:</strong> Data imported successfully.</p></div>
+                <?php elseif ($status === 'success'): ?>
+                    <?php 
+                    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                    $conv_count = isset($_GET['converted_repeaters']) ? absint($_GET['converted_repeaters']) : 0; 
+                    ?>
+                    <div class="mfe-notice-success"><p><strong>Success:</strong> Data imported successfully.<?php if ($conv_count > 0): ?> Note: <?php echo esc_html($conv_count); ?> Repeater <?php echo $conv_count === 1 ? 'field was' : 'fields were'; ?> automatically converted to Group because MetaForge Pro is deactivated.<?php endif; ?></p></div>
                 <?php endif; ?>
 
                 <div class="mfe-tools-grid">
@@ -714,6 +736,12 @@ class MetaForge_ImportExport
                                     <label for="metaforge_import_file" class="mfe-btn-secondary mfe-import-choose-btn">Choose File</label>
                                     <p id="mfe-file-name" class="mfe-import-filename-preview"></p>
                                 </div>
+                                <?php if (function_exists('metaforge_is_pro_active') && !metaforge_is_pro_active()): ?>
+                                    <div class="mfe-pro-field-warning" style="margin-top: 10px;">
+                                        <span class="dashicons dashicons-warning"></span>
+                                        <span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
+                                    </div>
+                                <?php endif; ?>
                             </div>
 
                             <details class="mfe-import-details">
@@ -721,6 +749,12 @@ class MetaForge_ImportExport
                                 <textarea name="metaforge_import_json" rows="7"
                                     class="mfe-json-textarea"
                                     placeholder='{"metaforge_field_groups":[]}'></textarea>
+                                <?php if (function_exists('metaforge_is_pro_active') && !metaforge_is_pro_active()): ?>
+                                    <div class="mfe-pro-field-warning" style="margin-top: 10px;">
+                                        <span class="dashicons dashicons-warning"></span>
+                                        <span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
+                                    </div>
+                                <?php endif; ?>
                             </details>
 
                             <div class="mfe-import-strategy-box">
@@ -912,6 +946,44 @@ class MetaForge_ImportExport
             </div>
         </div><!-- /.mfe-tools-content-wrap -->
         <?php
+    }
+
+    /**
+     * Recursively convert repeater fields to group fields when MetaForge Pro is not active.
+     */
+    public static function convert_repeaters_to_groups(&$fields)
+    {
+        if (!is_array($fields)) {
+            return 0;
+        }
+
+        $converted = 0;
+        foreach ($fields as &$field) {
+            if (!is_array($field)) {
+                continue;
+            }
+
+            if (isset($field['type']) && $field['type'] === 'repeater') {
+                $field['type'] = 'group';
+                $converted++;
+            }
+
+            if (!empty($field['sub_fields']) && is_array($field['sub_fields'])) {
+                $converted += self::convert_repeaters_to_groups($field['sub_fields']);
+            }
+
+            if (!empty($field['layouts']) && is_array($field['layouts'])) {
+                foreach ($field['layouts'] as &$layout) {
+                    if (!empty($layout['sub_fields']) && is_array($layout['sub_fields'])) {
+                        $converted += self::convert_repeaters_to_groups($layout['sub_fields']);
+                    }
+                }
+                unset($layout);
+            }
+        }
+        unset($field);
+
+        return $converted;
     }
 
     /**
