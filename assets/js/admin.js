@@ -85,7 +85,7 @@ jQuery(document).ready(function ($) {
         // Show Accept Empty Rows only for repeater
         tabPresentation.children('.mfe-repeater-empty-row').toggle(type === 'repeater');
 
-        // Tab and Accordion are structural dividers â€” hide non-essential tabs
+        // Tab and Accordion are structural dividers \u2014 hide non-essential tabs
         var isStructural = ['tab', 'accordion'].indexOf(type) !== -1;
         body.find('.mfe-field-tabs li[data-tab="validation"], .mfe-field-tabs li[data-tab="presentation"], .mfe-field-tabs li[data-tab="conditional-logic"]').toggle(!isStructural);
 
@@ -287,7 +287,7 @@ jQuery(document).ready(function ($) {
     }
     window.mfeSafeConfirm = mfeSafeConfirm;
 
-    // â”€â”€ Global Field Group Duplication with Name Prompt â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Global Field Group Duplication with Name Prompt ────────────────────────
     window.mfeConfirmDuplicateGroup = function (e, index, title, duplicateUrl) {
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
         if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -337,7 +337,7 @@ jQuery(document).ready(function ($) {
         );
     };
 
-    // â”€â”€ Global Field Group Deletion with Danger Confirmation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Global Field Group Deletion with Danger Confirmation ────────────────────
     window.mfeConfirmDeleteGroup = function (e, index, title, deleteUrl) {
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
         if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -392,7 +392,7 @@ jQuery(document).ready(function ($) {
         );
     };
 
-    // â”€â”€ Delegated Click Handlers for Field Groups â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Delegated Click Handlers for Field Groups ──────────────────────────────
     $(document).on('click', '.mfe-action-duplicate', function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -417,7 +417,7 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    // â”€â”€ Delegated Click Handler for Options Pages Delete â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Delegated Click Handler for Options Pages Delete ─────────────────────────
     $(document).on('click', '.mfe-action-delete-opts', function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -435,7 +435,7 @@ jQuery(document).ready(function ($) {
         return false;
     });
 
-    // â”€â”€ List Table Checkbox Select All & Synchronization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── List Table Checkbox Select All & Synchronization ─────────────────────────
     $(document).on('click change', '.mfe-list-form .wp-list-table thead .check-column input[type="checkbox"], .mfe-list-form .wp-list-table thead .column-cb input[type="checkbox"], .mfe-list-form .wp-list-table tfoot .check-column input[type="checkbox"], .mfe-list-form .wp-list-table tfoot .column-cb input[type="checkbox"], .mfe-list-form #cb-select-all-1, .mfe-list-form #cb-select-all-2', function () {
         var isChecked = $(this).prop('checked');
         var $table = $(this).closest('table');
@@ -459,7 +459,7 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    // â”€â”€ Smooth Pagination & Stability (Anti-Jerk) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Smooth Pagination & Stability (Anti-Jerk) ─────────────────────────────────
     $(document).on('click', '.mfe-list-form .tablenav-pages a', function () {
         var $form = $(this).closest('.mfe-list-form');
         if ($form.length) {
@@ -468,7 +468,7 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    // â”€â”€ Bulk Actions Confirmation Guard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Bulk Actions Confirmation Guard ─────────────────────────────────────────
     $(document).on('submit', '.mfe-list-form', function (e) {
         var action = $(this).find('select[name="action"]').val() || $(this).find('select[name="action2"]').val();
         if (action === 'bulk-delete') {
@@ -598,7 +598,7 @@ jQuery(document).ready(function ($) {
         if (!$.fn.sortable) return;
         $('.mfe-sf-list').each(function () {
             var $el = $(this);
-            // Skip the main .mfe-fields container â€” it's handled by mfeInitSortableEngine
+            // Skip the main .mfe-fields container \u2014 it's handled by mfeInitSortableEngine
             if ($el.hasClass('mfe-fields')) return;
             // Destroy existing instance before re-initializing so newly
             // appended sub-field rows become draggable immediately.
@@ -715,7 +715,7 @@ jQuery(document).ready(function ($) {
                 clone.children('.mfe-field-body').hide();
                 clone.removeClass('is-open');
 
-                // â”€â”€ Copy form state from original to clone â”€â”€
+                // ── Copy form state from original to clone ──
                 // Select elements: clone(false) doesn't preserve selected values
                 var origSelects = row.find('select');
                 var cloneSelects = clone.find('select');
@@ -1223,7 +1223,7 @@ jQuery(document).ready(function ($) {
 
             // Rebuild the select options
             var currentVal = sel.val();
-            sel.empty().append('<option value="">â€” Select Field â€”</option>');
+            sel.empty().append('<option value="">\u2014 Select Field \u2014</option>');
 
             validFields.forEach(function (f) {
                 var isSelected = (f.name === selected);
@@ -1235,7 +1235,7 @@ jQuery(document).ready(function ($) {
             // If the previously selected value is now missing from the list, 
             // but it's in data-selected, add it as a "missing" entry to prevent blank
             if (selected && sel.val() === "" && selected !== "") {
-                sel.append($('<option></option>').val(selected).text('âš ï¸ Missing Field: ' + selected).attr('selected', 'selected'));
+                sel.append($('<option></option>').val(selected).text('⚠️ Missing Field: ' + selected).attr('selected', 'selected'));
             }
         });
     };
@@ -1257,7 +1257,7 @@ jQuery(document).ready(function ($) {
         var name = valueInput.attr('name');
 
         if (['select', 'radio', 'checkbox'].indexOf(type) !== -1) {
-            var html = '<option value="">â€” Select Value â€”</option>';
+            var html = '<option value="">\u2014 Select Value \u2014</option>';
             var choicesText = $tabGeneral.find('.mfe-choices-textarea').val() || '';
 
             choicesText.split('\n').forEach(function (line) {
@@ -1280,7 +1280,7 @@ jQuery(document).ready(function ($) {
     $(document).on('mousedown', '.mfe-rule-field', function () { metaforge_refresh_condition_fields(); });
     $(document).on('click', '.mfe-add-rule', function () {
         var prefix = $(this).attr('data-prefix'), rulesCont = $(this).siblings('.mfe-condition-rules'), idx = rulesCont.children().length;
-        rulesCont.append('<div class="mfe-rule-row"><select name="' + prefix + '[conditions][' + idx + '][field]" class="mfe-rule-field"></select><select name="' + prefix + '[conditions][' + idx + '][operator]" class="mfe-rule-operator"><option value="==">is equal to</option><option value="!=">is not equal to</option><option value="has_any_value">has value</option><option value="is_empty">is empty</option></select><input type="text" name="' + prefix + '[conditions][' + idx + '][value]" class="mfe-rule-value" placeholder="Value"><button type="button" class="button mfe-remove-rule">âˆ’</button></div>');
+        rulesCont.append('<div class="mfe-rule-row"><select name="' + prefix + '[conditions][' + idx + '][field]" class="mfe-rule-field"></select><select name="' + prefix + '[conditions][' + idx + '][operator]" class="mfe-rule-operator"><option value="==">is equal to</option><option value="!=">is not equal to</option><option value="has_any_value">has value</option><option value="is_empty">is empty</option></select><input type="text" name="' + prefix + '[conditions][' + idx + '][value]" class="mfe-rule-value" placeholder="Value"><button type="button" class="button mfe-remove-rule">\u2212</button></div>');
         metaforge_refresh_condition_fields();
     });
     $(document).on('click', '.mfe-remove-rule', function () { $(this).closest('.mfe-rule-row').remove(); });
@@ -1359,7 +1359,7 @@ jQuery(document).ready(function ($) {
 
         var opts = '';
         if (val === 'options_page') {
-            opts += '<option value="">â€” Select Options Page â€”</option>';
+            opts += '<option value="">\u2014 Select Options Page \u2014</option>';
         }
         opts += data.map(function (item) {
             return '<option value="' + item.name + '">' + item.label + '</option>';
@@ -1447,7 +1447,7 @@ jQuery(document).ready(function ($) {
             return msg;
         });
 
-        // Ctrl+S / Cmd+S keyboard shortcut â€” submit the builder form
+        // Ctrl+S / Cmd+S keyboard shortcut \u2014 submit the builder form
         $(document).on('keydown', function (e) {
             if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                 var $form = $('#mfe-group-form');
@@ -1461,7 +1461,7 @@ jQuery(document).ready(function ($) {
     }
 
     // --- FORM SERIALIZATION (JSON Strategy) ----------------------------------
-    // Intercept form submit â†’ serialize everything into ONE JSON field â†’ send only that
+    // Intercept form submit \u2192 serialize everything into ONE JSON field \u2192 send only that
     // This bypasses PHP's max_input_vars limit for large forms.
     $(document).on('submit', '#mfe-group-form', function (e) {
         var $form = $(this);
@@ -1477,7 +1477,7 @@ jQuery(document).ready(function ($) {
 
             if (orig && curr && orig !== curr && (isProInactive || wasLayout)) {
                 var fieldLabel = $inp.closest('.mfe-field-wrap').find('.mfe-label-input').first().val() || orig;
-                changedLayoutFields.push(fieldLabel + ' (' + orig + ' â†’ ' + curr + ')');
+                changedLayoutFields.push(fieldLabel + ' (' + orig + ' \u2192 ' + curr + ')');
             }
         });
 
@@ -1485,7 +1485,7 @@ jQuery(document).ready(function ($) {
             e.preventDefault();
             e.stopImmediatePropagation();
             var title = 'Warning: Layout Fields Modified';
-            var msg = 'The following layout field(s) were changed:\n\nâ€¢ ' + changedLayoutFields.join('\nâ€¢ ') + '\n\nSaving now will permanently delete their sub-fields and layout blocks.\n\nDo you want to save anyway?';
+            var msg = 'The following layout field(s) were changed:\n\n\u2022 ' + changedLayoutFields.join('\n\u2022 ') + '\n\nSaving now will permanently delete their sub-fields and layout blocks.\n\nDo you want to save anyway?';
 
             mfeSafeConfirm(
                 title,
@@ -1724,8 +1724,8 @@ jQuery(document).ready(function ($) {
             var barWrap = $('<div></div>').css({ marginTop: '12px' });
             var barRow = $('<div></div>').css({ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' });
             var countdown = $('<span class="mfe-ai-countdown"></span>').css({ fontWeight: 700, color: '#d97706', minWidth: '28px', display: 'inline-block' }).text(remaining + 's');
-            var label = $('<span></span>').text('Auto-retryingâ€¦');
-            var cancelBtn = $('<button type="button">âœ• Cancel</button>').css({
+            var label = $('<span></span>').text('Auto-retrying\u2026');
+            var cancelBtn = $('<button type="button">\u2715 Cancel</button>').css({
                 background: 'transparent', border: '1px solid #fbbf24', borderRadius: '4px',
                 color: '#92400e', padding: '2px 10px', cursor: 'pointer', fontSize: '12px', marginLeft: 'auto'
             });
@@ -1737,13 +1737,13 @@ jQuery(document).ready(function ($) {
             barWrap.append(barRow).append(track);
             banner.append(barWrap);
 
-            btnObj.attr('disabled', true).html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 'sâ€¦');
+            btnObj.attr('disabled', true).html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 's\u2026');
 
             if (mfeAiRetryTimer) clearInterval(mfeAiRetryTimer);
             mfeAiRetryTimer = setInterval(function () {
                 remaining--;
                 countdown.text(remaining + 's');
-                btnObj.html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 'sâ€¦');
+                btnObj.html('<span class="dashicons dashicons-clock"></span> Waiting ' + remaining + 's\u2026');
                 fill.css('width', Math.max(0, (remaining / retryAfter) * 100) + '%');
                 if (remaining <= 0) {
                     clearInterval(mfeAiRetryTimer);
@@ -1761,7 +1761,7 @@ jQuery(document).ready(function ($) {
             });
         } else {
             // Dismissible close button for plain errors
-            var closeBtn = $('<button type="button">âœ•</button>').css({
+            var closeBtn = $('<button type="button">\u2715</button>').css({
                 float: 'right', background: 'transparent', border: 'none',
                 cursor: 'pointer', fontSize: '15px', color: '#9ca3af', lineHeight: '1'
             });
@@ -1827,7 +1827,7 @@ jQuery(document).ready(function ($) {
         var list = $('.mfe-fields');
         var existingSchema = mfeGetCurrentBuilderFields();
 
-        btnObj.attr('disabled', true).html('<span class="dashicons dashicons-update" style="animation:rotation 1s linear infinite;"></span> Generatingâ€¦');
+        btnObj.attr('disabled', true).html('<span class="dashicons dashicons-update" style="animation:rotation 1s linear infinite;"></span> Generating\u2026');
         $('#mfe-ai-error-banner').remove();
 
         $.ajax({
@@ -1872,7 +1872,7 @@ jQuery(document).ready(function ($) {
             },
             error: function () {
                 btnObj.attr('disabled', false).html(oldHtml);
-                mfeShowAiError('Network error â€” could not reach the server.', 0, btnObj, oldHtml, null);
+                mfeShowAiError('Network error \u2014 could not reach the server.', 0, btnObj, oldHtml, null);
             }
         });
     }
@@ -2066,7 +2066,7 @@ jQuery(document).ready(function ($) {
         });
     });
 
-    // â”€â”€ AI CHATBOT PANEL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── AI CHATBOT PANEL ───────────────────────────────────────────────────
     var mfeChatOpen = false;
 
     function mfeOpenChatPanel() {
@@ -2136,7 +2136,7 @@ jQuery(document).ready(function ($) {
         return count;
     }
 
-    // â”€â”€ JSON Import handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── JSON Import handler ──────────────────────────────────────────────────
     function mfeIsImportIntent(prompt) {
         var lower = prompt.toLowerCase();
         return lower.indexOf('import') !== -1 || lower.indexOf('paste json') !== -1 || lower.indexOf('load json') !== -1;
@@ -2237,7 +2237,7 @@ jQuery(document).ready(function ($) {
         });
     }
 
-    // â”€â”€ Layout Builder Wizard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Layout Builder Wizard ──────────────────────────────────────────────
     var MFE_DEFAULT_LAYOUTS = 'Banner Layout\nHero Banner Layout\nContent Layout\nService Layout\nPost Grid Layout\nPhilosophy Layout\nMembership Layout\nBeauty Layout\nTestimonials\nClients Layout\nNews Layout';
 
     function mfeIsWizardIntent(prompt) {
@@ -2320,7 +2320,7 @@ jQuery(document).ready(function ($) {
         bubble.find('#mfe-wiz-cancel').on('click', function () { bubble.remove(); });
     }
 
-    // â”€â”€ Fresh Layout Wizard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Fresh Layout Wizard ──────────────────────────────────────────────
     function mfeIsFreshLayoutIntent(prompt) {
         var lower = prompt.toLowerCase();
         var keywords = ['fresh layout', 'new layout', 'custom layout', 'new group', 'create group', 'new field group', 'fresh group'];
@@ -2451,7 +2451,7 @@ jQuery(document).ready(function ($) {
         mfeAppendBubble('<p>' + safePrompt + '</p>', 'user');
         input.val('').css('height', '');
 
-        // â”€â”€ Handle clear/reset intent locally without calling AI â”€â”€
+        // ── Handle clear/reset intent locally without calling AI ──
         if (mfeIsClearIntent(prompt)) {
             if (typeof window.mfeConfirm === 'function') {
                 window.mfeConfirm(
@@ -2479,7 +2479,7 @@ jQuery(document).ready(function ($) {
             return;
         }
 
-        // â”€â”€ Handle JSON import intent (keyword or raw JSON paste) â”€â”€
+        // ── Handle JSON import intent (keyword or raw JSON paste) ──
         if (mfeIsRawJson(prompt)) {
             mfeDoImportJson(prompt, null);
             return;
@@ -2489,13 +2489,13 @@ jQuery(document).ready(function ($) {
             return;
         }
 
-        // â”€â”€ Handle layout builder wizard intent â”€â”€
+        // ── Handle layout builder wizard intent ──
         if (mfeIsWizardIntent(prompt)) {
             mfeShowLayoutWizard();
             return;
         }
 
-        // â”€â”€ Handle fresh layout wizard intent â”€â”€
+        // ── Handle fresh layout wizard intent ──
         if (mfeIsFreshLayoutIntent(prompt)) {
             mfeShowFreshLayoutWizard();
             return;
@@ -2508,8 +2508,8 @@ jQuery(document).ready(function ($) {
     //
     // DATA MODEL (set by frontend.php):
     //   foreach ($layout_page as $layout) { get_template_part(..., $layout['layout_type']); }
-    //   â†’ Inside each template file, $layout IS already ONE ROW of the layouts repeater.
-    //   â†’ So access is: $layout['content_layout'], NOT $layout['layouts']['content_layout'].
+    //   \u2192 Inside each template file, $layout IS already ONE ROW of the layouts repeater.
+    //   \u2192 So access is: $layout['content_layout'], NOT $layout['layouts']['content_layout'].
 
     // Build live field data from DOM instead of relying on stale data-mfe-field
     function mfeBuildLiveFieldData($wrap) {
@@ -2666,7 +2666,7 @@ jQuery(document).ready(function ($) {
         );
 
         // --- BUILD BREADCRUMB PATH COMMENT ---
-        var breadcrumb = pathItems.map(function (f) { return f.name || '?'; }).join(' â†’ ');
+        var breadcrumb = pathItems.map(function (f) { return f.name || '?'; }).join(' \u2192 ');
         var rootName = hierarchy[0] ? (hierarchy[0].label || hierarchy[0].name) : 'Template';
         var isTemplateClick = (hierarchy.length === 1);
 
@@ -3996,7 +3996,7 @@ jQuery(document).ready(function ($) {
                         mfeShowDragToast('Failed to save order. Please try again.', true);
                     }
                 }).fail(function () {
-                    mfeShowDragToast('Network error â€” order not saved.', true);
+                    mfeShowDragToast('Network error \u2014 order not saved.', true);
                 });
             }
         });
@@ -4027,7 +4027,7 @@ jQuery(document).ready(function ($) {
     }
     mfeInitLocationSortable();
 
-    // â”€â”€ Dynamic Source Selector Helper â”€â”€
+    // ── Dynamic Source Selector Helper ──
     function mfeUpdateDynamicSourceDropdowns() {
         var postTypeSelectorFields = [];
         $('.mfe-field-wrap').each(function () {
@@ -4051,7 +4051,7 @@ jQuery(document).ready(function ($) {
             var savedValue = $select.attr('data-value') || $select.val() || '';
 
             // Rebuild options list
-            $select.html('<option value="">â€” None â€”</option>');
+            $select.html('<option value="">\u2014 None \u2014</option>');
             $.each(postTypeSelectorFields, function (i, item) {
                 var isSelected = (item.name === savedValue) ? 'selected="selected"' : '';
                 $select.append('<option value="' + item.name + '" ' + isSelected + '>' + item.label + ' (' + item.name + ')</option>');
@@ -4607,7 +4607,7 @@ jQuery(document).ready(function ($) {
             updateExportState();
         }
 
-        // â”€â”€ Navigation Dropdown ("Further" / "More") â”€â”€
+        // ── Navigation Dropdown ("Further" / "More") ──
         var mfeNavDropdownTimer;
 
         $(document).on('mouseenter', '.mfe-main-nav-dropdown', function () {
@@ -4646,7 +4646,7 @@ jQuery(document).ready(function ($) {
             }
         });
 
-        // â”€â”€ Community Banner Dismissal (localStorage) â”€â”€
+        // ── Community Banner Dismissal (localStorage) ──
         if (localStorage.getItem('metaforge_community_banner_dismissed') === '1') {
             $('#mfe-community-banner').hide();
         }

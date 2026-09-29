@@ -688,11 +688,11 @@ button.mfe-btn-secondary:hover {
     display: block;
 }
 
-/* Setting rows â€” two-column form layout (Label 28% | Input 72%) */
+/* Setting rows — two-column form layout (Label 28% | Input 72%) */
 .mfe-setting-row {
     display: flex;
     flex-direction: row;
-    /* explicit â€” never inherit column from parent */
+    /* explicit — never inherit column from parent */
     align-items: flex-start;
     width: 100%;
     /* always fill the field body */
@@ -707,7 +707,7 @@ button.mfe-btn-secondary:hover {
 
 .mfe-setting-label {
     width: 200px;
-    /* fixed px width â€” immune to percentage of narrow flex parents */
+    /* fixed px width — immune to percentage of narrow flex parents */
     min-width: 160px;
     max-width: 240px;
     padding-right: 20px;
@@ -767,7 +767,7 @@ button.mfe-btn-secondary:hover {
     max-width: 500px;
 }
 
-/* â”€â”€ Image return format radio pills â”€â”€ */
+/* ── Image return format radio pills ── */
 .mfe-radio-pill-group {
     display: flex;
     gap: 8px;
@@ -936,7 +936,7 @@ button.mfe-btn-secondary:hover {
     text-decoration: none;
 }
 
-/* â”€â”€ Settings card â”€â”€ */
+/* ── Settings card ── */
 .mfe-settings-tabs {
     display: flex;
     list-style: none;
@@ -1079,7 +1079,7 @@ button.mfe-btn-secondary:hover {
     background: #fff;
 }
 
-/* â”€â”€ Conditional logic â”€â”€ */
+/* ── Conditional logic ── */
 .mfe-condition-rules-wrap {
     margin-top: 14px;
     padding: 14px;
@@ -1176,7 +1176,7 @@ button.mfe-btn-secondary:hover {
 }
 
 
-/* â”€â”€ Misc (builder) â”€â”€ */
+/* ── Misc (builder) ── */
 .mfe-switch {
     display: inline-flex;
     align-items: center;
