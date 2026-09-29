@@ -27,10 +27,6 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links)
     return $links;
 });
 
-// Load plugin textdomain for translations (WordPress i18n Handbook)
-add_action('init', function () {
-    load_plugin_textdomain('metaforge-engine', false, dirname(plugin_basename(__FILE__)) . '/languages');
-});
 
 // Register suggested privacy policy content (WordPress Privacy Handbook)
 add_action('admin_init', function () {
