@@ -150,7 +150,7 @@
 .mfe-checkbox-group.mfe-choice-layout-horizontal {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 4px 8px;
 }
 
 .mfe-radio-group label,
@@ -168,12 +168,13 @@
     user-select: none;
 }
 
-/* Horizontal labels: clean inline layout without pill/border box */
+/* Horizontal labels: clean inline layout with padding 7px 7px */
 .mfe-radio-group.mfe-choice-layout-horizontal label,
 .mfe-checkbox-group.mfe-choice-layout-horizontal label {
     display: inline-flex !important;
     align-items: center !important;
-    padding: 4px 0 !important;
+    gap: 6px !important;
+    padding: 7px 7px !important;
     background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
@@ -2742,7 +2743,43 @@ select.mfe-select2.select2-hidden-accessible {
 
 .select2-container--default .select2-selection--single .select2-selection__arrow {
     display: none !important;
-    /* Hide old clunky default arrow */
+    /* Hide old clunky default arrow — replaced by SVG background */
+}
+
+/* ── Select2 clear (×) button — match size with chevron SVG icon ── */
+.select2-container--default .select2-selection--single .select2-selection__clear {
+    position: absolute !important;
+    right: 30px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    height: auto !important;
+    line-height: 1 !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    color: #64748b !important;
+    background: transparent !important;
+    border: none !important;
+    cursor: pointer !important;
+    width: 14px !important;
+    text-align: center !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 0.7;
+    transition: opacity 0.15s, color 0.15s;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__clear:hover {
+    opacity: 1;
+    color: #dc2626 !important;
+}
+
+/* When clear button is present, shift the selection text to avoid overlap */
+.select2-container--default .select2-selection--single:has(.select2-selection__clear) {
+    padding-right: 48px !important;
 }
 
 .select2-container--default .select2-selection--multiple {
