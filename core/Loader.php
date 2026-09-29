@@ -385,6 +385,25 @@ class MetaForge_Loader
 
     private function render_group_list()
     {
+        // If viewing sync status and no sync items remain, redirect back to main list
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $status = isset($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all';
+        $sync_count = MetaForge_JSONSyncManager::count_pending_sync();
+        if ($status === 'sync' && $sync_count === 0) {
+            $redirect_args = [];
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended
+            if (isset($_GET['synced'])) {
+                $redirect_args['synced'] = intval(wp_unslash($_GET['synced']));
+            }
+            if (isset($_GET['sync_deleted'])) {
+                $redirect_args['sync_deleted'] = 1;
+            }
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
+            $target_url = !empty($redirect_args) ? add_query_arg($redirect_args, admin_url('admin.php?page=metaforge')) : admin_url('admin.php?page=metaforge');
+            wp_safe_redirect($target_url);
+            exit;
+        }
+
         if (isset($this->field_group_list_table)) {
             $list_table = $this->field_group_list_table;
         } else {
@@ -394,7 +413,9 @@ class MetaForge_Loader
         $list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
-        $is_empty = empty($list_table->items) && empty($search_val);
+        wp_cache_delete('metaforge_group', 'counts');
+        $total_groups = (int) (wp_count_posts('metaforge_group')->publish ?? 0);
+        $is_empty = ($total_groups === 0 && $sync_count === 0 && empty($search_val) && ($status === 'all' || empty($status)));
         ?>
         <div class="wrap mfe-wrap">
             <?php MetaForge_AdminHeader::render_top_bar('field_groups'); ?>
@@ -775,7 +796,11 @@ class MetaForge_Loader
             $key = isset($_GET['key']) ? sanitize_key(wp_unslash($_GET['key'])) : '';
             if ($key) {
                 $count = MetaForge_JSONSyncManager::sync_groups([$key]);
-                wp_safe_redirect(admin_url('admin.php?page=metaforge&status=sync&synced=' . $count));
+                $remaining = MetaForge_JSONSyncManager::count_pending_sync();
+                $redirect_url = ($remaining > 0)
+                    ? admin_url('admin.php?page=metaforge&status=sync&synced=' . $count)
+                    : admin_url('admin.php?page=metaforge&synced=' . $count);
+                wp_safe_redirect($redirect_url);
                 exit;
             }
         }
@@ -790,7 +815,11 @@ class MetaForge_Loader
             if ($key) {
                 MetaForge_JSONSyncManager::delete_sync_file_by_key($key);
             }
-            wp_safe_redirect(admin_url('admin.php?page=metaforge&status=sync&sync_deleted=1'));
+            $remaining = MetaForge_JSONSyncManager::count_pending_sync();
+            $redirect_url = ($remaining > 0)
+                ? admin_url('admin.php?page=metaforge&status=sync&sync_deleted=1')
+                : admin_url('admin.php?page=metaforge&sync_deleted=1');
+            wp_safe_redirect($redirect_url);
             exit;
         }
 

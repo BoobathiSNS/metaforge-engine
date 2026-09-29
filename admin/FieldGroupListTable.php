@@ -21,19 +21,18 @@ if (!class_exists('MetaForge_FieldGroupListTable')) {
             $total_posts = wp_count_posts('metaforge_group');
             $all_count = (int) ($total_posts->publish ?? 0);
 
-            $pending = MetaForge_JSONSyncManager::get_sync_status();
-            $sync_count = count($pending);
+            $sync_count = MetaForge_JSONSyncManager::count_pending_sync();
 
-            $all_class = ($current === 'all') ? 'class="current"' : '';
+            $all_class = ($current === 'all' || empty($current)) ? 'class="current"' : '';
             $views['all'] = sprintf(
-                '<a href="%s" %s>%s <span class="count">(%d)</span></a>',
+                '<a href="%s" %s>%s <span class="count mfe-views-count">(%d)</span></a>',
                 admin_url('admin.php?page=metaforge'),
                 $all_class,
                 __('All', 'metaforge-engine'),
                 $all_count
             );
 
-            if ($sync_count > 0) {
+            if ($sync_count > 0 || $current === 'sync') {
                 $sync_class = ($current === 'sync') ? 'class="current"' : '';
                 $views['sync'] = sprintf(
                     '<a href="%s" %s>%s <span class="count mfe-views-count">(%d)</span></a>',
@@ -101,7 +100,8 @@ if (!class_exists('MetaForge_FieldGroupListTable')) {
                         wp_delete_post(intval($id), true);
                     }
                     MetaForge_Loader::clear_cache();
-                    echo '<div class="mfe-notice-success"><p>Items deleted.</p></div>';
+                    wp_safe_redirect(admin_url('admin.php?page=metaforge&deleted=true'));
+                    exit;
                 }
             } elseif ('bulk-sync' === $this->current_action()) {
                 check_admin_referer('metaforge_bulk_field_groups', 'metaforge_bulk_field_groups_nonce');
@@ -111,7 +111,12 @@ if (!class_exists('MetaForge_FieldGroupListTable')) {
                 $keys = isset($_GET['bulk-delete']) ? array_map('sanitize_text_field', wp_unslash((array)$_GET['bulk-delete'])) : [];
                 if (!empty($keys)) {
                     $count = MetaForge_JSONSyncManager::sync_groups($keys);
-                    echo '<div class="mfe-notice-success"><p>' . esc_html(sprintf('%d field groups synchronized.', $count)) . '</p></div>';
+                    $remaining = MetaForge_JSONSyncManager::count_pending_sync();
+                    $redirect_url = ($remaining > 0)
+                        ? admin_url('admin.php?page=metaforge&status=sync&synced=' . $count)
+                        : admin_url('admin.php?page=metaforge&synced=' . $count);
+                    wp_safe_redirect($redirect_url);
+                    exit;
                 }
             } elseif ('bulk-delete-sync' === $this->current_action()) {
                 check_admin_referer('metaforge_bulk_field_groups', 'metaforge_bulk_field_groups_nonce');
@@ -126,7 +131,12 @@ if (!class_exists('MetaForge_FieldGroupListTable')) {
                             $del_count++;
                         }
                     }
-                    echo '<div class="mfe-notice-success"><p>' . esc_html(sprintf('%d sync files deleted.', $del_count)) . '</p></div>';
+                    $remaining = MetaForge_JSONSyncManager::count_pending_sync();
+                    $redirect_url = ($remaining > 0)
+                        ? admin_url('admin.php?page=metaforge&status=sync&sync_deleted=' . $del_count)
+                        : admin_url('admin.php?page=metaforge&sync_deleted=' . $del_count);
+                    wp_safe_redirect($redirect_url);
+                    exit;
                 }
             }
         }
@@ -160,8 +170,7 @@ if (!class_exists('MetaForge_FieldGroupListTable')) {
                     'delete' => '<a href="' . esc_url($delete_sync_url) . '" class="mfe-action-delete" style="color:#dc2626;" onclick="return confirm(\'Are you sure you want to delete this JSON sync file? This cannot be undone.\')">Delete JSON</a>',
                 ];
                 return sprintf(
-                    '<div class="mfe-title-row">%s<div class="mfe-title-content"><strong>%s</strong> %s</div></div>',
-                    $drag_handle,
+                    '<div class="mfe-title-row"><div class="mfe-title-content"><strong>%s</strong> %s</div></div>',
                     $title,
                     $this->row_actions($actions)
                 );
@@ -368,6 +377,17 @@ if (!class_exists('MetaForge_FieldGroupListTable')) {
                 'per_page'    => $per_page,
                 'total_pages' => ceil($total_items / $per_page)
             ]);
+        }
+
+        public function no_items()
+        {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $status = isset($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all';
+            if ($status === 'sync') {
+                esc_html_e('No field groups available to sync.', 'metaforge-engine');
+            } else {
+                esc_html_e('No field groups found.', 'metaforge-engine');
+            }
         }
     }
 }

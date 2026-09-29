@@ -244,4 +244,14 @@ class MetaForge_JSONSyncManager
         MetaForge_Loader::clear_cache();
         return $synced_count;
     }
+
+    /**
+     * Count pending sync items.
+     *
+     * @return int
+     */
+    public static function count_pending_sync()
+    {
+        return count(self::get_sync_status());
+    }
 }
