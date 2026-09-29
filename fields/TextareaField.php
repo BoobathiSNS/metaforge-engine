@@ -22,7 +22,7 @@ class MetaForge_TextareaField extends MetaForge_Field_Type {
                 echo '<div class="mfe-embed-wrap" data-uid="' . esc_attr($uid) . '">';
                     echo '<textarea name="' . esc_attr($name) . '" id="' . esc_attr($uid) . '" class="' . ($allow_embed ? 'mfe-embed-code-textarea' : '') . '" rows="' . esc_attr($rows) . '">' . esc_textarea($value) . '</textarea>';
                     if ($allow_embed) {
-                        echo '<button type="button" class="button mfe-insert-code-btn" data-target="' . esc_attr($uid) . '"><span class="dashicons dashicons-editor-code"></span> Insert Code</button>';
+                        echo '<button type="button" class="button mfe-insert-code-btn" data-target="' . esc_attr($uid) . '"><span class="dashicons dashicons-editor-code"></span> <span class="mfe-btn-text">Insert Code</span></button>';
                     }
                 echo '</div>';
             echo '</div>';

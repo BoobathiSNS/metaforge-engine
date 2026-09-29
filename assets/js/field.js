@@ -1065,7 +1065,8 @@ jQuery(document).ready(function ($) {
                         width: '100%',
                         placeholder: placeholder,
                         allowClear: !isMultiple,
-                        closeOnSelect: !isMultiple
+                        closeOnSelect: !isMultiple,
+                        minimumResultsForSearch: 8
                     });
                 }
             }
@@ -1144,7 +1145,8 @@ jQuery(document).ready(function ($) {
                 width: '100%',
                 placeholder: placeholder,
                 allowClear: !isMultiple,
-                closeOnSelect: !isMultiple
+                closeOnSelect: !isMultiple,
+                minimumResultsForSearch: 8
             });
         });
     }
@@ -1825,6 +1827,7 @@ jQuery(document).ready(function ($) {
         var $newRow = $(rowHtml).hide();
         $rowsContainer.append($newRow);
         $newRow.slideDown(200);
+        $(document).trigger('mfe:row-added', [$newRow]);
     });
 
     $(document).on('click', '.mfe-fc-remove-row', function (e) {

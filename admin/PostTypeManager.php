@@ -355,27 +355,27 @@ class MetaForge_PostTypeManager
                         </div>
                         <div class="mfe-card-body">
                             <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Plural Label <small>e.g. Movies</small></div>
+                                <div class="mfe-setting-label">Plural Label <small>e.g. Projects</small></div>
                                 <div class="mfe-setting-input">
                                     <input type="text" name="plural_label" value="<?php echo esc_attr($plural); ?>" required>
                                 </div>
                             </div>
                             <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Singular Label <small>e.g. Movie</small></div>
+                                <div class="mfe-setting-label">Singular Label <small>e.g. Project</small></div>
                                 <div class="mfe-setting-input">
                                     <input type="text" name="singular_label" value="<?php echo esc_attr($singular); ?>"
                                         required>
                                 </div>
                             </div>
                             <div class="mfe-setting-row">
-                                <div class="mfe-setting-label">Slug <small>e.g. movies (No spaces)</small></div>
+                                <div class="mfe-setting-label">Slug <small>e.g. projects (No spaces)</small></div>
                                 <div class="mfe-setting-input">
                                     <input type="text" name="slug" value="<?php echo esc_attr($slug); ?>" required>
                                 </div>
                             </div>
                             <div class="mfe-setting-row mfe-border-none">
                                 <div class="mfe-setting-label">Menu Icon <small>Dashicons class<br>(e.g.
-                                        dashicons-video-alt2)</small></div>
+                                        dashicons-portfolio)</small></div>
                                 <div class="mfe-setting-input">
                                     <input type="text" name="menu_icon" value="<?php echo esc_attr($icon); ?>">
                                     <p class="mfe-dashicons-helper"><a
@@ -400,7 +400,7 @@ class MetaForge_PostTypeManager
                                     </label><br>
                                     <label class="mfe-switch mfe-mb-10">
                                         <input type="checkbox" name="has_archive" value="1" <?php checked($archive, 1); ?>>
-                                        <span>Has Archive (E.g. /movies/)</span>
+                                        <span>Has Archive (E.g. /projects/)</span>
                                     </label><br>
                                     <label class="mfe-switch">
                                         <input type="checkbox" name="show_in_rest" value="1" <?php checked($rest, 1); ?>>
@@ -463,10 +463,10 @@ Your task is to generate custom post type registration configuration based on th
 Respond ONLY with a valid raw JSON object. Do not include markdown blocks.
 JSON format:
 {
-  \"plural_label\": \"Movies\",
-  \"singular_label\": \"Movie\",
-  \"slug\": \"movie\",
-  \"menu_icon\": \"dashicons-video-alt2\",
+  \"plural_label\": \"Projects\",
+  \"singular_label\": \"Project\",
+  \"slug\": \"project\",
+  \"menu_icon\": \"dashicons-portfolio\",
   \"public\": 1,
   \"has_archive\": 0,
   \"show_in_rest\": 1,

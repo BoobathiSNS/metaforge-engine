@@ -318,7 +318,7 @@ class MetaForge_TaxonomyManager {
                                 Describe the taxonomy you want to create, and the AI will auto-populate the labels, post type associations, and settings for you!
                             </p>
                             <div class="mfe-ai-prompt-row">
-                                <input type="text" id="mfe-ai-tax-prompt" placeholder="e.g., 'Genres for movies and TV shows, hierarchical like categories'..." class="mfe-ai-prompt-input">
+                                <input type="text" id="mfe-ai-tax-prompt" placeholder="e.g., 'Project Categories or Departments, hierarchical like categories'..." class="mfe-ai-prompt-input">
                                 <button type="button" id="mfe-ai-tax-generate-btn" class="mfe-btn-primary mfe-ai-prompt-btn">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; flex-shrink:0;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3M18 5l2 2"/></svg>
                                     <span>Generate Config</span>

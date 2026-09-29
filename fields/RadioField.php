@@ -28,8 +28,8 @@ class MetaForge_RadioField extends MetaForge_Field_Type {
                         $is_checked = ($value === (string)$key) ? 'checked' : '';
 
                         echo '<label>';
-                        echo '<input type="radio" name="' . esc_attr($name) . '" value="' . esc_attr($key) . '" ' . checked(!empty($is_checked), true, false) . '> ';
-                        echo esc_html($display_label);
+                        echo '<input type="radio" name="' . esc_attr($name) . '" value="' . esc_attr($key) . '" ' . checked(!empty($is_checked), true, false) . '>';
+                        echo '<span>' . esc_html($display_label) . '</span>';
                         echo '</label>';
                     }
                 } else {

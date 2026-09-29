@@ -110,7 +110,7 @@
 .mfe-input input[type="url"],
 .mfe-input input[type="password"],
 .mfe-input textarea,
-.mfe-input select {
+.mfe-input select:not(.select2-hidden-accessible) {
     width: 100%;
     margin: 0;
     border: 1px solid var(--mfe-border);
@@ -131,7 +131,7 @@
 
 .mfe-input input:focus,
 .mfe-input textarea:focus,
-.mfe-input select:focus {
+.mfe-input select:not(.select2-hidden-accessible):focus {
     border-color: var(--mfe-primary);
     box-shadow: 0 0 0 2px var(--mfe-primary-soft);
     outline: none;
@@ -155,24 +155,29 @@
 
 .mfe-radio-group label,
 .mfe-checkbox-group label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
     padding: 4px 0;
     cursor: pointer;
     font-weight: 400 !important;
     font-size: 13px;
+    line-height: 1.2 !important;
     color: #374151;
     white-space: nowrap;
+    user-select: none;
 }
 
 /* Horizontal labels: pill-style to clearly separate items */
 .mfe-radio-group.mfe-choice-layout-horizontal label,
 .mfe-checkbox-group.mfe-choice-layout-horizontal label {
-    padding: 4px 12px;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 5px 14px !important;
     background: #f0f6fa;
     border: 1px solid #d1d5db;
     border-radius: 20px;
+    line-height: 1.2 !important;
     transition: background 0.15s, border-color 0.15s;
 }
 
@@ -184,10 +189,25 @@
 
 .mfe-radio-group input[type="radio"],
 .mfe-checkbox-group input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    vertical-align: middle !important;
     accent-color: #0073aa;
     cursor: pointer;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    top: 0 !important;
+}
+
+.mfe-radio-group label span,
+.mfe-checkbox-group label span {
+    display: inline-block !important;
+    line-height: 1.2 !important;
+    vertical-align: middle !important;
 }
 
 /* ── 4. Group field ── */
@@ -720,7 +740,7 @@
 }
 
 /* ── 10. Select dropdown arrow fix ── */
-.mfe-input select {
+.mfe-input select:not(.select2-hidden-accessible) {
     -webkit-appearance: none !important;
     -moz-appearance: none !important;
     appearance: none !important;
@@ -843,7 +863,7 @@
 }
 
 .mfe-layout-table .mfe-input input[type="text"],
-.mfe-layout-table .mfe-input select {
+.mfe-layout-table .mfe-input select:not(.select2-hidden-accessible) {
     padding: 6px 10px;
     font-size: 13px;
 }
@@ -1632,7 +1652,7 @@
 .mfe-layout-table .mfe-input input[type="text"],
 .mfe-layout-table .mfe-input input[type="url"],
 .mfe-layout-table .mfe-input input[type="email"],
-.mfe-layout-table .mfe-input select,
+.mfe-layout-table .mfe-input select:not(.select2-hidden-accessible),
 .mfe-layout-table .mfe-input textarea {
     padding: 5px 9px !important;
     font-size: 13px !important;
@@ -2623,6 +2643,29 @@ button.mfe-add-row-btn.mfe-add-row span {
     color: #9ca3af;
 }
 
+/* ── Ensure Select2 hidden original select is completely invisible and takes no space/border ── */
+select.select2-hidden-accessible,
+.mfe-input select.select2-hidden-accessible,
+select.mfe-select2.select2-hidden-accessible {
+    border: 0 !important;
+    clip: rect(0, 0, 0, 0) !important;
+    -webkit-clip-path: inset(50%) !important;
+    clip-path: inset(50%) !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    position: absolute !important;
+    width: 1px !important;
+    white-space: nowrap !important;
+    margin: -1px !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
 /* ── select / multi_select: native fallback (no Select2) ── */
 .mfe-input select.mfe-select2:not(.select2-hidden-accessible) {
     -webkit-appearance: none !important;
@@ -2682,6 +2725,18 @@ button.mfe-add-row-btn.mfe-add-row span {
     padding-left: 12px !important;
     color: var(--mfe-text-dark);
     font-size: 13px;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: #9ca3af !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
 }
 
 .select2-container--default .select2-selection--single .select2-selection__arrow {
@@ -2824,14 +2879,33 @@ button.mfe-add-row-btn.mfe-add-row span {
 .mfe-insert-code-btn {
     align-self: flex-start;
     display: inline-flex !important;
-    align-items: center;
-    gap: 5px;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    vertical-align: middle !important;
+    line-height: 1 !important;
+    padding: 4px 12px !important;
+    min-height: 30px !important;
+    font-size: 13px !important;
 }
 
 .mfe-insert-code-btn .dashicons {
-    font-size: 14px;
-    width: 14px;
-    height: 14px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+    margin: 0 !important;
+    top: 0 !important;
+}
+
+.mfe-insert-code-btn .mfe-btn-text {
+    display: inline-block !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
 }
 
 .mfe-wysiwyg-embed-toolbar {
@@ -3061,7 +3135,7 @@ button.mfe-add-row-btn.mfe-add-row span {
 .mfe-input input[type="email"],
 .mfe-input input[type="number"],
 .mfe-input input[type="password"],
-.mfe-input select,
+.mfe-input select:not(.select2-hidden-accessible),
 .mfe-input textarea {
     width: 100% !important;
     max-width: 100% !important;
@@ -3081,7 +3155,7 @@ button.mfe-add-row-btn.mfe-add-row span {
 .mfe-input input[type="email"]:focus,
 .mfe-input input[type="number"]:focus,
 .mfe-input input[type="password"]:focus,
-.mfe-input select:focus,
+.mfe-input select:not(.select2-hidden-accessible):focus,
 .mfe-input textarea:focus {
     border-color: var(--mfe-primary) !important;
     outline: none !important;
@@ -3903,7 +3977,7 @@ button.mfe-add-row:hover {
 .mfe-input,
 .mfe-input input,
 .mfe-input textarea,
-.mfe-input select,
+.mfe-input select:not(.select2-hidden-accessible),
 .mfe-input .select2-container {
     margin-left: 0 !important;
     box-sizing: border-box !important;
