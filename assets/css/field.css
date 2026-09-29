@@ -42,6 +42,25 @@
     --mfe-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
+/* ── Gutenberg Meta Boxes Resizable Split-Pane & Horizontal Scrollbar Fix ── */
+.edit-post-meta-boxes-main.is-resizable,
+.edit-post-layout__metaboxes,
+.edit-post-meta-boxes-area,
+.editor-meta-boxes-main {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+}
+
+#poststuff,
+#poststuff #post-body,
+#poststuff .postbox-container,
+#metaforge_meta_box,
+#metaforge_meta_box .inside {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden;
+}
+
 /* ── 1. Meta box group wrapper ── */
 .mfe-post-edit-group {
     background: var(--mfe-bg-white);
@@ -51,6 +70,8 @@
     margin-bottom: 20px;
     border-radius: var(--mfe-radius);
     box-shadow: var(--mfe-shadow-sm);
+    box-sizing: border-box !important;
+    max-width: 100% !important;
 }
 
 .mfe-post-edit-group h3 {
@@ -2931,6 +2952,12 @@ button.mfe-add-row-btn.mfe-add-row span {
     border-color: #74c7ec !important;
 }
 
+.mfe-tabs-nav-wrap,
+.mfe-tab-panels-wrap {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+}
+
 /* Individual field cells */
 .mfe-post-edit-group>.mfe-condition-watcher,
 .mfe-tab-panel>.mfe-condition-watcher {
@@ -2939,6 +2966,7 @@ button.mfe-add-row-btn.mfe-add-row span {
     margin-right: -1px !important;
     margin-bottom: -1px !important;
     padding: 0 !important;
+    max-width: 100% !important;
 }
 
 /* Make top-level fields block (full-width stacked) inside the watcher cells */
@@ -2949,43 +2977,57 @@ button.mfe-add-row-btn.mfe-add-row span {
     border-bottom: none !important;
     background: transparent !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
 }
 
 .mfe-tab-panel {
     display: flex;
     flex-wrap: wrap;
     width: 100%;
+    max-width: 100%;
     box-sizing: border-box;
+    overflow-x: hidden;
 }
 
 /* Width utility classes for flex layouts */
 .mfe-condition-watcher.mfe-width-100 {
     width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    margin-right: 0 !important;
 }
 
 .mfe-condition-watcher.mfe-width-75 {
     width: 75% !important;
+    max-width: 75% !important;
 }
 
 .mfe-condition-watcher.mfe-width-66 {
     width: 66.66% !important;
+    max-width: 66.66% !important;
 }
 
 .mfe-condition-watcher.mfe-width-50 {
     width: 50% !important;
+    max-width: 50% !important;
 }
 
 .mfe-condition-watcher.mfe-width-33 {
     width: 33.33% !important;
+    max-width: 33.33% !important;
 }
 
 .mfe-condition-watcher.mfe-width-25 {
     width: 25% !important;
+    max-width: 25% !important;
 }
 
 /* Full-width label on top */
 .mfe-post-edit-group>.mfe-condition-watcher>.mfe-field>label,
-.mfe-post-edit-group>.mfe-condition-watcher>.mfe-field>.mfe-field-label {
+.mfe-post-edit-group>.mfe-condition-watcher>.mfe-field>.mfe-field-label,
+.mfe-tab-panel>.mfe-condition-watcher>.mfe-field>label,
+.mfe-tab-panel>.mfe-condition-watcher>.mfe-field>.mfe-field-label {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -2995,13 +3037,17 @@ button.mfe-add-row-btn.mfe-add-row span {
     font-weight: 600 !important;
     color: #1d2327 !important;
     line-height: 1.4 !important;
+    box-sizing: border-box !important;
 }
 
 /* Full-width input below */
-.mfe-post-edit-group>.mfe-condition-watcher>.mfe-field>.mfe-input {
+.mfe-post-edit-group>.mfe-condition-watcher>.mfe-field>.mfe-input,
+.mfe-tab-panel>.mfe-condition-watcher>.mfe-field>.mfe-input {
     display: block !important;
     width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
+    box-sizing: border-box !important;
 }
 
 /* ── 2. Sleek Inputs, Selects, Textareas & Focus States ── */

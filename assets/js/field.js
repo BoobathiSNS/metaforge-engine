@@ -1851,7 +1851,7 @@ jQuery(document).ready(function ($) {
             });
 
             if (hasTabs) {
-                var $tabNav = $('<div class="mfe-tabs-nav-wrap" style="margin:16px 0 20px 0; border-bottom:2px solid #e2e8f0; width:100%;"><ul class="mfe-tabs-nav-list" style="display:flex; gap:6px; margin:0; padding:0; list-style:none; flex-wrap:wrap;"></ul></div>');
+                var $tabNav = $('<div class="mfe-tabs-nav-wrap" style="margin:16px 0 20px 0; border-bottom:2px solid #e2e8f0; width:100%; max-width:100%; box-sizing:border-box;"><ul class="mfe-tabs-nav-list" style="display:flex; gap:6px; margin:0; padding:0; list-style:none; flex-wrap:wrap; box-sizing:border-box;"></ul></div>');
                 var tabs = [];
                 var currentTab = null;
                 var globalFields = [];
@@ -1900,16 +1900,16 @@ jQuery(document).ready(function ($) {
                         $group.prepend($tabNav);
                     }
 
-                    var $panelsContainer = $('<div class="mfe-tab-panels-wrap" style="width:100%;"></div>');
+                    var $panelsContainer = $('<div class="mfe-tab-panels-wrap" style="width:100%; max-width:100%; box-sizing:border-box;"></div>');
                     $tabNav.after($panelsContainer);
 
                     tabs.forEach(function (tabObj, tabIdx) {
                         // Create tab navigation button
-                        var $tabBtn = $('<li style="margin:0;"><button type="button" class="mfe-tab-nav-btn" data-tab-index="' + tabIdx + '" style="background:#f8fafc; border:1px solid #cbd5e1; border-bottom:none; padding:9px 18px; border-radius:6px 6px 0 0; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all .15s; outline:none;"><span class="dashicons dashicons-category" style="font-size:16px;width:16px;height:16px;line-height:16px;"></span>' + $('<div>').text(tabObj.label).html() + '</button></li>');
+                        var $tabBtn = $('<li style="margin:0; box-sizing:border-box;"><button type="button" class="mfe-tab-nav-btn" data-tab-index="' + tabIdx + '" style="background:#f8fafc; border:1px solid #cbd5e1; border-bottom:none; padding:9px 18px; border-radius:6px 6px 0 0; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all .15s; outline:none; box-sizing:border-box;"><span class="dashicons dashicons-category" style="font-size:16px;width:16px;height:16px;line-height:16px;"></span>' + $('<div>').text(tabObj.label).html() + '</button></li>');
                         $tabNav.find('.mfe-tabs-nav-list').append($tabBtn);
 
                         // Create tab panel
-                        var $panel = $('<div class="mfe-tab-panel" data-tab-index="' + tabIdx + '" style="display:none;"></div>');
+                        var $panel = $('<div class="mfe-tab-panel" data-tab-index="' + tabIdx + '" style="display:none; width:100%; max-width:100%; box-sizing:border-box;"></div>');
                         $panelsContainer.append($panel);
 
                         // Move fields belonging to this tab into the panel
