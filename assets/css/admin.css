@@ -6018,6 +6018,54 @@ body[class*="page_mfe_"] #screen-meta {
     display: none !important;
 }
 
+/* Pro Inactive Field Fallback Notice */
+.mfe-pro-inactive-field-box {
+    padding: 16px 20px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    margin: 8px 0;
+}
+
+.mfe-pro-inactive-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.mfe-pro-inactive-title {
+    color: #0f172a;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mfe-pro-inactive-badge {
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.mfe-pro-inactive-lock {
+    color: #64748b;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.mfe-pro-inactive-desc {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
 a:focus,
 a:focus .media-icon img,
 a:focus .plugin-icon,
