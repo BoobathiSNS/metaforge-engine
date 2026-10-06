@@ -858,7 +858,7 @@ class MetaForge_ImportExport {
 									<p id="mfe-file-name" class="mfe-import-filename-preview"></p>
 								</div>
 								<?php if ( function_exists( 'metaforge_is_pro_active' ) && ! metaforge_is_pro_active() ) : ?>
-									<div class="mfe-pro-field-warning" style="margin-top: 10px;">
+									<div class="mfe-pro-field-warning mfe-mt-10">
 										<span class="dashicons dashicons-warning"></span>
 										<span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
 									</div>
@@ -871,7 +871,7 @@ class MetaForge_ImportExport {
 									class="mfe-json-textarea"
 									placeholder='{"metaforge_field_groups":[]}'></textarea>
 								<?php if ( function_exists( 'metaforge_is_pro_active' ) && ! metaforge_is_pro_active() ) : ?>
-									<div class="mfe-pro-field-warning" style="margin-top: 10px;">
+									<div class="mfe-pro-field-warning mfe-mt-10">
 										<span class="dashicons dashicons-warning"></span>
 										<span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
 									</div>

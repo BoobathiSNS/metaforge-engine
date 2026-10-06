@@ -1440,7 +1440,7 @@ class MetaForge_Loader
         );
         if (empty($groups)) {
             wp_add_inline_style('metaforge-field-css', '#metaforge_meta_box { display: none !important; }');
-            echo '<p class="mfe-no-groups-notice" style="display:none;">' . esc_html__('No field groups assigned to this post.', 'metaforge-engine') . '</p>';
+            echo '<p class="mfe-no-groups-notice">' . esc_html__('No field groups assigned to this post.', 'metaforge-engine') . '</p>';
             return;
         }
         foreach ($groups as $group) {

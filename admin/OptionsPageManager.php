@@ -446,7 +446,7 @@ class MetaForge_OptionsPageManager {
 				MetaForge_AdminHeader::render_sub_header( esc_html( $page['title'] ), admin_url( 'admin.php?page=metaforge&action=add' ) );
 				?>
 				<div class="mfe-builder-wrap">
-					<div class="mfe-notice-warning" style="margin-top:20px;">
+					<div class="mfe-notice-warning mfe-mt-20">
 						<p>No field groups are assigned to this options page yet. <a
 								href="<?php echo esc_url( admin_url( 'admin.php?page=metaforge&action=add' ) ); ?>">Create a Field Group</a>
 							and set its Location to <strong>Options Page &rarr; <?php echo esc_html( $title ); ?></strong>.</p>
@@ -463,7 +463,7 @@ class MetaForge_OptionsPageManager {
 					?>
 
 					<?php if ( $saved ) : ?>
-						<div class="mfe-notice-success" style="margin:16px 0 0;">
+						<div class="mfe-notice-success mfe-mt-16">
 							<p><?php esc_html_e( 'Options saved successfully.', 'metaforge-engine' ); ?></p>
 						</div>
 					<?php endif; ?>

@@ -172,7 +172,7 @@ class MetaForge_AdminHeader {
 				</div>
 			<?php endif; ?>
 		</div>
-		<hr class="wp-header-end" style="display:none;margin:0;border:0;">
+		<hr class="wp-header-end">
 		<?php
 	}
 
