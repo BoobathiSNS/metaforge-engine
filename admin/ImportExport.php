@@ -241,8 +241,7 @@ class MetaForge_ImportExport {
 			}
 			$json = $wp_filesystem ? $wp_filesystem->get_contents( $f['tmp_name'] ) : false;
 		} else {
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and schema validated below.
-			$json = wp_unslash( $_POST['metaforge_import_json'] ?? '' );
+			$json = sanitize_textarea_field( wp_unslash( $_POST['metaforge_import_json'] ?? '' ) );
 			if ( strlen( $json ) > 500000 ) {
 				wp_safe_redirect( admin_url( 'admin.php?page=metaforge_tools&metaforge_import=too_large' ) );
 				exit; }

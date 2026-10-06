@@ -454,9 +454,12 @@ class MetaForge_BlockBridge {
 
 			case 'button':
 				if ( is_array( $value ) && ! empty( $value['url'] ) ) {
-					$target    = ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '"' : '';
 					$btn_class = 'mfe-btn mfe-btn-' . esc_attr( $value['style'] ?? 'primary' );
-					echo '<a href="' . esc_url( $value['url'] ) . '"' . $target . ' class="' . esc_attr( $btn_class ) . '">' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo '<a href="' . esc_url( $value['url'] ) . '"';
+					if ( ! empty( $value['target'] ) ) {
+						echo ' target="' . esc_attr( $value['target'] ) . '"';
+					}
+					echo ' class="' . esc_attr( $btn_class ) . '">'
 						. esc_html( $value['title'] ?: $value['url'] )
 						. '</a>';
 				}
@@ -464,8 +467,11 @@ class MetaForge_BlockBridge {
 
 			case 'link':
 				if ( ! empty( $value['url'] ) ) {
-					$target = ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '"' : '';
-					echo '<a href="' . esc_url( $value['url'] ) . '"' . $target . ' class="mfe-block__link">' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo '<a href="' . esc_url( $value['url'] ) . '"';
+					if ( ! empty( $value['target'] ) ) {
+						echo ' target="' . esc_attr( $value['target'] ) . '"';
+					}
+					echo ' class="mfe-block__link">'
 						. esc_html( $value['title'] ?: $value['url'] )
 						. '</a>';
 				}

@@ -111,9 +111,8 @@ class MetaForge_LayoutAssistant {
 		}
 		set_transient( $rate_key, true, 3 );
 
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and sanitized via map_deep below.
-		$raw_json    = wp_unslash( $_POST['json'] ?? '' );
-		$start_index = intval( $_POST['start_index'] ?? 0 );
+		$raw_json    = sanitize_textarea_field( wp_unslash( $_POST['json'] ?? '' ) );
+		$start_index = isset( $_POST['start_index'] ) ? intval( wp_unslash( $_POST['start_index'] ) ) : 0;
 		$prefix      = sanitize_text_field( wp_unslash( $_POST['prefix'] ?? 'fields' ) );
 
 		if ( empty( $raw_json ) ) {
@@ -188,8 +187,7 @@ class MetaForge_LayoutAssistant {
 		$prompt       = sanitize_text_field( wp_unslash( $_POST['prompt'] ?? '' ) );
 		$group_name   = sanitize_text_field( wp_unslash( $_POST['group_name'] ?? '' ) );
 		$schema_array = array();
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and sanitized via map_deep below.
-		$existing_schema = wp_unslash( $_POST['existing_schema'] ?? '' );
+		$existing_schema = sanitize_textarea_field( wp_unslash( $_POST['existing_schema'] ?? '' ) );
 
 		$search_context = trim( $prompt . ' ' . $group_name );
 		if ( ! empty( $existing_schema ) && $existing_schema !== '[]' ) {
@@ -298,9 +296,9 @@ CRITICAL FORMATTING RULES:
 		}
 
 		if ( class_exists( 'MetaForge_Memory' ) ) {
-			$history = MetaForge_Memory::get_recent_history( get_current_user_id(), $group_name, 3 );
+			$history = MetaForge_Memory::get_recent_history( get_current_user_id(), $group_name, 1 );
 			if ( ! empty( $history ) ) {
-				$user_prompt .= "PREVIOUS CONVERSATION HISTORY (Do not duplicate these fields unless asked, but use them for context):\n";
+				$user_prompt .= "PREVIOUS CONVERSATION CONTEXT:\n";
 				foreach ( $history as $h ) {
 					$user_prompt .= 'User: ' . $h['prompt'] . "\nAssistant: " . $this->condense_response_json( $h['response_json'] ) . "\n\n";
 				}
@@ -354,7 +352,7 @@ CRITICAL FORMATTING RULES:
 			$metaforge_loader = new MetaForge_Loader();
 		}
 
-		$start_index = intval( $_POST['start_index'] ?? 0 );
+		$start_index = isset( $_POST['start_index'] ) ? intval( wp_unslash( $_POST['start_index'] ) ) : 0;
 		$prefix      = sanitize_text_field( wp_unslash( $_POST['prefix'] ?? 'fields' ) );
 
 		// Helper to collect all conditional values associated with a specific field name

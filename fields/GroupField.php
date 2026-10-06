@@ -93,11 +93,23 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 			if ( isset( $value[ $sub_key ] ) ) {
 				$sub_type          = $sub['type'] ?? 'text';
 				$registry_instance = MetaForge_Field_Registry::get_field_type( $sub_type );
+				if ( ! $registry_instance ) {
+					$pro_class = 'MetaForge_' . str_replace( ' ', '', ucwords( str_replace( '_', ' ', $sub_type ) ) ) . 'Field';
+					if ( class_exists( $pro_class ) ) {
+						$registry_instance = new $pro_class();
+					}
+				}
 				if ( $registry_instance ) {
 					$sanitized[ $sub_key ] = $registry_instance->sanitize( $value[ $sub_key ], $sub );
 				} else {
-					$sanitized[ $sub_key ] = sanitize_text_field( $value[ $sub_key ] );
+					$sanitized[ $sub_key ] = is_array( $value[ $sub_key ] )
+						? map_deep( $value[ $sub_key ], 'sanitize_text_field' )
+						: sanitize_text_field( $value[ $sub_key ] );
 				}
+			} elseif ( ( $sub['type'] ?? '' ) === 'checkbox' ) {
+				$sanitized[ $sub_key ] = array();
+			} elseif ( ( $sub['type'] ?? '' ) === 'true_false' ) {
+				$sanitized[ $sub_key ] = '0';
 			}
 		}
 		return $sanitized;

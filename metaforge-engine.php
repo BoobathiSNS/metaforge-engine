@@ -92,7 +92,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI && file_exists( METAFORGE_PATH . 'core/CLICom
  */
 if ( ! function_exists( 'metaforge_is_pro_active' ) ) {
 	function metaforge_is_pro_active() {
-		return defined( 'METAFORGE_PRO_VERSION' ) || (bool) apply_filters( 'metaforge_is_pro_active', false );
+		return (bool) apply_filters( 'metaforge_is_pro_active', defined( 'METAFORGE_PRO_VERSION' ) );
 	}
 }
 

@@ -28,8 +28,13 @@ class MetaForge_SchemaGenerator {
 		// Check if schema is already cached
 		$cached_schema = get_post_meta( $post_id, '_metaforge_ai_schema', true );
 		if ( ! empty( $cached_schema ) ) {
-			echo "\n<!-- MetaForge Engine AI Schema -->\n";
-			echo "<script type=\"application/ld+json\">\n" . $cached_schema . "\n</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$decoded = json_decode( $cached_schema, true );
+			if ( is_array( $decoded ) ) {
+				echo "\n<!-- MetaForge Engine AI Schema -->\n";
+				echo "<script type=\"application/ld+json\">\n"
+					. wp_json_encode( $decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
+					. "\n</script>\n";
+			}
 		}
 	}
 

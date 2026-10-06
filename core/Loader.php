@@ -629,7 +629,7 @@ class MetaForge_Loader
                 }
                 $raw_options_string = implode("\n", $opt_lines);
             } else {
-                $raw_options_string = is_string($raw_field['options']) ? wp_unslash($raw_field['options']) : '';
+                $raw_options_string = is_string($raw_field['options']) ? sanitize_textarea_field(wp_unslash($raw_field['options'])) : '';
                 foreach (explode("\n", $raw_options_string) as $line) {
                     $line = trim($line);
                     if (empty($line)) {
@@ -968,8 +968,7 @@ class MetaForge_Loader
 
             // Check for JSON-based payload first (to bypass max_input_vars limits)
             if (!empty($_POST['metaforge_group_json'])) {
-                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and sanitized via map_deep below.
-                $raw_json = wp_unslash($_POST['metaforge_group_json']);
+                $raw_json = sanitize_textarea_field(wp_unslash($_POST['metaforge_group_json']));
                 $json_data = json_decode($raw_json, true, 64);
                 if (is_array($json_data)) {
                     $_POST = array_merge($_POST, map_deep($json_data, 'sanitize_textarea_field'));
@@ -1452,14 +1451,14 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_post_meta($post->ID, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
                         // Strip ghost template rows (key=999) written by older
                         // plugin versions, then re-index to 0-based sequential.
                         $value = $this->strip_template_rows($value);
-                        if ($field['type'] === 'repeater') {
+                        if (in_array($field['type'], array('repeater', 'flexible_content'), true)) {
                             $value = array_values($value);
                         }
                     }
@@ -1500,12 +1499,14 @@ class MetaForge_Loader
 
     public function save_fields($object_id, $object_type, $groups)
     {
-        // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in caller save_post hook handler; raw JSON decoded and mapped via map_deep below.
+        // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in caller save_post hook handler; raw JSON decoded and meta values sanitized per field type below.
         if (!empty($_POST['metaforge_post_json'])) {
             $raw_json = wp_unslash($_POST['metaforge_post_json']);
-            $json_data = json_decode($raw_json, true);
-            if (is_array($json_data)) {
-                $_POST['metaforge'] = map_deep($json_data, 'sanitize_textarea_field');
+            if (is_string($raw_json) && $raw_json !== '' && $raw_json !== '{}' && $raw_json !== '[]') {
+                $json_data = json_decode($raw_json, true);
+                if (is_array($json_data) && !empty($json_data)) {
+                    $_POST['metaforge'] = $json_data;
+                }
             }
         }
         // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -1543,6 +1544,12 @@ class MetaForge_Loader
             $field_type = $field['type'] ?? 'text';
             $value = isset(($_POST['metaforge'] ?? $_POST['mfe'])[$field_key]) ? wp_unslash(($_POST['metaforge'] ?? $_POST['mfe'])[$field_key]) : null;
             // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+
+            // Protect existing Pro field data in database if MetaForge Pro extension is inactive
+            $is_pro_type = in_array($field_type, array('flexible_content', 'repeater', 'gallery', 'relationship', 'icon_picker', 'code_editor', 'accordion', 'oembed'), true);
+            if ($is_pro_type && !MetaForge_Field_Registry::get_field_type($field_type) && !class_exists('MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field')) {
+                continue;
+            }
 
             if ($value === null && $field_type === 'checkbox') {
                 $value = array();
@@ -1595,7 +1602,7 @@ class MetaForge_Loader
             }
 
             if ($value === null) {
-                if ($field_type === 'repeater') {
+                if ($field_type === 'repeater' || $field_type === 'flexible_content') {
                     $value = array();
                 } else {
                     if ($object_type === 'post') {
@@ -1615,11 +1622,17 @@ class MetaForge_Loader
                     $field['allow_embed'] = 1;
                 }
                 $registry_instance = MetaForge_Field_Registry::get_field_type($field_type);
+                if (!$registry_instance) {
+                    $class_name = 'MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field';
+                    if (class_exists($class_name)) {
+                        $registry_instance = new $class_name();
+                    }
+                }
                 if ($registry_instance) {
                     $clean = $registry_instance->sanitize($value, $field);
-                    if (is_array($clean) && in_array($field_type, array('repeater', 'group'), true)) {
+                    if (is_array($clean) && in_array($field_type, array('repeater', 'group', 'flexible_content'), true)) {
                         $clean = $this->strip_template_rows($clean);
-                        if ($field_type === 'repeater') {
+                        if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
                             $clean = array_values($clean);
                         }
                     }
@@ -1627,7 +1640,7 @@ class MetaForge_Loader
                     $clean = $this->sanitize_recursive($value, $is_embed, $embed_fields);
                     if (is_array($clean)) {
                         $clean = $this->strip_template_rows($clean);
-                        if ($field_type === 'repeater') {
+                        if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
                             $clean = array_values($clean);
                         }
                     }
@@ -1703,12 +1716,12 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_term_meta($term->term_id, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
                         $value = $this->strip_template_rows($value);
-                        if ($field['type'] === 'repeater') {
+                        if (in_array($field['type'], array('repeater', 'flexible_content'), true)) {
                             $value = array_values($value);
                         }
                     }
@@ -1766,12 +1779,12 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_user_meta($user->ID, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
                         $value = $this->strip_template_rows($value);
-                        if ($field['type'] === 'repeater') {
+                        if (in_array($field['type'], array('repeater', 'flexible_content'), true)) {
                             $value = array_values($value);
                         }
                     }
@@ -1846,12 +1859,12 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_comment_meta($comment->comment_ID, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
                         $value = $this->strip_template_rows($value);
-                        if ($field['type'] === 'repeater') {
+                        if (in_array($field['type'], array('repeater', 'flexible_content'), true)) {
                             $value = array_values($value);
                         }
                     }

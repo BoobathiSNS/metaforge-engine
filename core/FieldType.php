@@ -58,10 +58,6 @@ abstract class MetaForge_Field_Type {
 			return $out;
 		}
 
-		if ( current_user_can( 'unfiltered_html' ) ) {
-			return wp_unslash( (string) $value );
-		}
-
 		$allowed = array_merge(
 			wp_kses_allowed_html( 'post' ),
 			array(
@@ -75,23 +71,10 @@ abstract class MetaForge_Field_Type {
 					'title'           => true,
 					'loading'         => true,
 					'sandbox'         => true,
-					'style'           => true,
 					'class'           => true,
 					'id'              => true,
 					'name'            => true,
 					'referrerpolicy'  => true,
-				),
-				'script' => array(
-					'src'   => true,
-					'type'  => true,
-					'async' => true,
-					'defer' => true,
-					'id'    => true,
-					'class' => true,
-				),
-				'style'  => array(
-					'type' => true,
-					'id'   => true,
 				),
 				'embed'  => array(
 					'src'    => true,

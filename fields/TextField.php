@@ -25,7 +25,7 @@ class MetaForge_TextField extends MetaForge_Field_Type {
 			$uid = 'metaforge_embed_' . substr( md5( $name ), 0, 8 );
 			echo '<div class="mfe-embed-wrap" data-uid="' . esc_attr( $uid ) . '">';
 				echo '<textarea name="' . esc_attr( $name ) . '" id="' . esc_attr( $uid ) . '" class="mfe-embed-code-textarea" rows="3" placeholder="Paste embed / iframe code here...">' . esc_textarea( $value ) . '</textarea>';
-				echo '<button type="button" class="button mfe-insert-code-btn" data-target="' . esc_attr( $uid ) . '"><span class="dashicons dashicons-editor-code"></span> <span class="mfe-btn-text">Insert Code</span></button>';
+				echo '<button type="button" class="button mfe-insert-code-btn" data-target="' . esc_attr( $uid ) . '"><span class="dashicons dashicons-editor-code"></span> <span class="mfe-btn-text">Insert Embed</span></button>';
 			echo '</div>';
 		} else {
 			echo '<input type="text" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="regular-text">';

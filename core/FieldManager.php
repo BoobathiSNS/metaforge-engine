@@ -309,7 +309,11 @@ class MetaForge_FieldManager {
 		}
 		$width_class = " mfe-width-{$width}";
 
-		echo '<div class="' . esc_attr( 'mfe-condition-watcher' . $width_class . $cond_class ) . '" data-field-name="' . esc_attr( $field['name'] ) . '"' . $cond_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<div class="' . esc_attr( 'mfe-condition-watcher' . $width_class . $cond_class ) . '" data-field-name="' . esc_attr( $field['name'] ) . '"';
+		if ( ! empty( $conditions ) ) {
+			echo ' data-conditions="' . esc_attr( wp_json_encode( $conditions ) ) . '"';
+		}
+		echo '>';
 
 		$type              = $field['type'] ?? 'text';
 		$registry_instance = MetaForge_Field_Registry::get_field_type( $type );
@@ -323,7 +327,6 @@ class MetaForge_FieldManager {
 				'number'             => 'MetaForge_NumberField',
 				'select'             => 'MetaForge_SelectField',
 				'image'              => 'MetaForge_ImageField',
-				'repeater'           => 'MetaForge_RepeaterField',
 				'file'               => 'MetaForge_FileField',
 				'wysiwyg'            => 'MetaForge_WysiwygField',
 				'checkbox'           => 'MetaForge_CheckboxField',
@@ -335,15 +338,8 @@ class MetaForge_FieldManager {
 				'group'              => 'MetaForge_GroupField',
 				'color_picker'       => 'MetaForge_ColorPickerField',
 				'date_time'          => 'MetaForge_DateTimeField',
-				'oembed'             => 'MetaForge_OembedField',
-				'relationship'       => 'MetaForge_RelationshipField',
-				'gallery'            => 'MetaForge_GalleryField',
 				'user'               => 'MetaForge_UserField',
-				'flexible_content'   => 'MetaForge_FlexibleContentField',
 				'tab'                => 'MetaForge_TabField',
-				'accordion'          => 'MetaForge_AccordionField',
-				'icon_picker'        => 'MetaForge_IconPickerField',
-				'code_editor'        => 'MetaForge_CodeEditorField',
 				'range'              => 'MetaForge_RangeField',
 				'button'             => 'MetaForge_ButtonField',
 			);
@@ -353,6 +349,17 @@ class MetaForge_FieldManager {
 			if ( isset( $field_types[ $type ] ) && class_exists( $field_types[ $type ] ) ) {
 				$renderer = new $field_types[ $type ]();
 				$renderer->render( $field, $value, $name );
+			} elseif ( in_array( $type, array( 'flexible_content', 'repeater', 'gallery', 'relationship', 'icon_picker', 'code_editor', 'accordion', 'oembed' ), true ) ) {
+				// Graceful Pro Inactive Display: Do NOT render as TextField/Embed box, and protect existing data!
+				$label     = ! empty( $field['label'] ) ? $field['label'] : ucwords( str_replace( '_', ' ', $type ) );
+				$type_name = ucwords( str_replace( '_', ' ', $type ) );
+				echo '<div class="mfe-pro-inactive-field-box" style="padding: 16px 20px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; margin: 8px 0;">';
+					echo '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">';
+						echo '<strong style="color: #0f172a; font-size: 14px;">' . esc_html( $label ) . ' <span style="background: #e2e8f0; color: #475569; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-left: 6px;">' . esc_html( $type_name ) . ' (Pro)</span></strong>';
+						echo '<span class="dashicons dashicons-lock" style="color: #64748b;"></span>';
+					echo '</div>';
+					echo '<p style="margin: 0; color: #64748b; font-size: 13px; line-height: 1.5;">' . esc_html__( 'This field is powered by MetaForge Pro. Activate the MetaForge Pro plugin to view and edit this content. Existing layout data is safely preserved.', 'metaforge-engine' ) . '</p>';
+				echo '</div>';
 			} else {
 				$renderer = new MetaForge_TextField();
 				$renderer->render( $field, $value, $name );

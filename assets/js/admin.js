@@ -1338,7 +1338,7 @@ jQuery(document).ready(function ($) {
             '<select class="mfe-location-operator"><option value="==">is equal to</option><option value="!=">is not equal to</option></select>' +
             '<div class="mfe-location-value-wrap" style="display:inline-block;"><select class="mfe-location-value">' + opts + '</select></div>' +
             '<button type="button" class="mfe-rule-and-btn mfe-add-location-rule">and</button>' +
-            '<button type="button" class="button mfe-remove-location-rule">Ã—</button>' +
+            '<button type="button" class="button mfe-remove-location-rule" title="Remove">&times;</button>' +
             '</div>';
     }
 

@@ -424,14 +424,15 @@ class MetaForge_OptionsPageManager {
 			check_admin_referer( 'metaforge_options_save_' . $slug, 'metaforge_options_nonce' );
 			if ( current_user_can( 'manage_metaforge' ) ) {
 				if ( ! empty( $_POST['metaforge_opts_json'] ) ) {
-                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload unslashed and sanitized via map_deep below.
-					$raw_json  = wp_unslash( $_POST['metaforge_opts_json'] );
-					$json_data = json_decode( $raw_json, true );
-					if ( is_array( $json_data ) ) {
-						$_POST['metaforge_option'] = map_deep( $json_data, 'sanitize_textarea_field' );
+					$raw_json = wp_unslash( $_POST['metaforge_opts_json'] );
+					if ( is_string( $raw_json ) && $raw_json !== '' && $raw_json !== '{}' && $raw_json !== '[]' ) {
+						$json_data = json_decode( $raw_json, true );
+						if ( is_array( $json_data ) && ! empty( $json_data ) ) {
+							$_POST['metaforge_option'] = $json_data;
+						}
 					}
 				}
-				$options_input = isset( $_POST['metaforge_option'] ) && is_array( $_POST['metaforge_option'] ) ? map_deep( wp_unslash( $_POST['metaforge_option'] ), 'sanitize_textarea_field' ) : array();
+				$options_input = isset( $_POST['metaforge_option'] ) && is_array( $_POST['metaforge_option'] ) ? wp_unslash( $_POST['metaforge_option'] ) : array();
 				$this->save_options_values( $store_id, $groups, $options_input );
 				$saved = true;
 			}
@@ -560,11 +561,17 @@ class MetaForge_OptionsPageManager {
 
 				// Sanitize based on field type to preserve data integrity
 				$registry_instance = MetaForge_Field_Registry::get_field_type( $type );
+				if ( ! $registry_instance ) {
+					$class_name = 'MetaForge_' . str_replace( ' ', '', ucwords( str_replace( '_', ' ', $type ) ) ) . 'Field';
+					if ( class_exists( $class_name ) ) {
+						$registry_instance = new $class_name();
+					}
+				}
 				if ( $registry_instance ) {
 					$clean = $registry_instance->sanitize( $raw, $field );
-					if ( is_array( $clean ) && in_array( $type, array( 'repeater', 'group' ), true ) ) {
+					if ( is_array( $clean ) && in_array( $type, array( 'repeater', 'group', 'flexible_content' ), true ) ) {
 						$clean = $this->strip_template_rows_options( $clean );
-						if ( $type === 'repeater' ) {
+						if ( in_array( $type, array( 'repeater', 'flexible_content' ), true ) ) {
 							$clean = array_values( $clean );
 						}
 					}

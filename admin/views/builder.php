@@ -285,7 +285,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 													<button type="button"
 														class="mfe-rule-and-btn mfe-add-location-rule">and</button>
 												<?php endif; ?>
-												<button type="button" class="button mfe-remove-location-rule">×</button>
+												<button type="button" class="button mfe-remove-location-rule" title="<?php esc_attr_e( 'Remove Rule', 'metaforge-engine' ); ?>">&times;</button>
 											</div>
 										<?php endforeach; ?>
 									</div>

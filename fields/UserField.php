@@ -36,11 +36,14 @@ class MetaForge_UserField extends MetaForge_Field_Type {
 			echo '<label class="mfe-field-label" for="' . esc_attr( $name ) . '">' . esc_html( $field['label'] ) . '</label>';
 		}
 
-		$input_name  = $multiple ? esc_attr( $name ) . '[]' : esc_attr( $name );
-		$multi_attr  = $multiple ? ' multiple="multiple"' : '';
-		$placeholder = '— Select ' . esc_attr( $field['label'] ?? 'User' ) . ' —';
+		$input_name  = $multiple ? $name . '[]' : $name;
+		$placeholder = '— Select ' . ( $field['label'] ?? 'User' ) . ' —';
 
-		echo '<select name="' . esc_attr( $input_name ) . '" class="mfe-select2 mfe-user-select" data-placeholder="' . esc_attr( $placeholder ) . '"' . $multi_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<select name="' . esc_attr( $input_name ) . '" class="mfe-select2 mfe-user-select" data-placeholder="' . esc_attr( $placeholder ) . '"';
+		if ( $multiple ) {
+			echo ' multiple="multiple"';
+		}
+		echo '>';
 		if ( ! $multiple ) {
 			echo '<option value=""></option>';
 		}

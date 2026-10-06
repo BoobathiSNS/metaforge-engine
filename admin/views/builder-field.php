@@ -108,10 +108,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="mfe-setting-label">Field Type</div>
 				<div class="mfe-setting-input">
 					<?php
-					$registered_types = MetaForge_Field_Registry::get_all();
-					$is_pro_type      = in_array( $type, array( 'repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion' ), true );
-					$is_pro_active    = defined( 'METAFORGE_PRO_VERSION' ) && isset( $registered_types[ $type ] );
-					$is_pro_inactive  = ! $is_pro_active;
+					$registered_types  = MetaForge_Field_Registry::get_all();
+					$is_pro_type       = in_array( $type, array( 'repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion' ), true );
+					$is_license_active = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : defined( 'METAFORGE_PRO_VERSION' );
+					$is_pro_active     = $is_license_active && isset( $registered_types[ $type ] );
+					$is_pro_inactive   = ! $is_pro_active;
 					?>
 					<select name="<?php echo esc_attr( $name_prefix . '[type]' ); ?>" class="mfe-type-input" data-original-type="<?php echo esc_attr( $type ); ?>" data-pro-inactive="<?php echo ( $is_pro_type && $is_pro_inactive ) ? '1' : '0'; ?>">
 						<optgroup label="Basic">
@@ -124,19 +125,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</optgroup>
 						<optgroup label="Content & Media">
 							<option value="image" <?php selected( $type, 'image' ); ?>>Image</option>
-							<?php if ( isset( $registered_types['gallery'] ) || ( ! $is_template && $type === 'gallery' ) ) : ?>
-								<option value="gallery" <?php selected( $type, 'gallery' ); ?>>Gallery<?php echo ! isset( $registered_types['gallery'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['gallery'] ) ) || ( ! $is_template && $type === 'gallery' ) ) : ?>
+								<option value="gallery" <?php selected( $type, 'gallery' ); ?>>Gallery<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
 							<option value="file" <?php selected( $type, 'file' ); ?>>File</option>
 							<option value="wysiwyg" <?php selected( $type, 'wysiwyg' ); ?>>Wysiwyg Editor</option>
-							<?php if ( isset( $registered_types['icon_picker'] ) || ( ! $is_template && $type === 'icon_picker' ) ) : ?>
-								<option value="icon_picker" <?php selected( $type, 'icon_picker' ); ?>>Icon Picker<?php echo ! isset( $registered_types['icon_picker'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['icon_picker'] ) ) || ( ! $is_template && $type === 'icon_picker' ) ) : ?>
+								<option value="icon_picker" <?php selected( $type, 'icon_picker' ); ?>>Icon Picker<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
-							<?php if ( isset( $registered_types['code_editor'] ) || ( ! $is_template && $type === 'code_editor' ) ) : ?>
-								<option value="code_editor" <?php selected( $type, 'code_editor' ); ?>>Code Editor<?php echo ! isset( $registered_types['code_editor'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['code_editor'] ) ) || ( ! $is_template && $type === 'code_editor' ) ) : ?>
+								<option value="code_editor" <?php selected( $type, 'code_editor' ); ?>>Code Editor<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
-							<?php if ( isset( $registered_types['oembed'] ) || ( ! $is_template && $type === 'oembed' ) ) : ?>
-								<option value="oembed" <?php selected( $type, 'oembed' ); ?>>oEmbed Field<?php echo ! isset( $registered_types['oembed'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['oembed'] ) ) || ( ! $is_template && $type === 'oembed' ) ) : ?>
+								<option value="oembed" <?php selected( $type, 'oembed' ); ?>>oEmbed Field<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
 						</optgroup>
 						<optgroup label="Choice">
@@ -150,29 +151,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<option value="button" <?php selected( $type, 'button' ); ?>>Button / CTA</option>
 							<option value="post_type_selector" <?php selected( $type, 'post_type_selector' ); ?>>Post Type Selector</option>
 							<option value="taxonomy" <?php selected( $type, 'taxonomy' ); ?>>Taxonomy</option>
-							<?php if ( isset( $registered_types['relationship'] ) || ( ! $is_template && $type === 'relationship' ) ) : ?>
-								<option value="relationship" <?php selected( $type, 'relationship' ); ?>>Relationship Field<?php echo ! isset( $registered_types['relationship'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['relationship'] ) ) || ( ! $is_template && $type === 'relationship' ) ) : ?>
+								<option value="relationship" <?php selected( $type, 'relationship' ); ?>>Relationship Field<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
 							<option value="user" <?php selected( $type, 'user' ); ?>>User Selector</option>
 						</optgroup>
 						<optgroup label="Layout">
 							<option value="group" <?php selected( $type, 'group' ); ?>>Group</option>
-							<?php if ( isset( $registered_types['repeater'] ) || ( ! $is_template && $type === 'repeater' ) ) : ?>
-								<option value="repeater" <?php selected( $type, 'repeater' ); ?>>Repeater<?php echo ! isset( $registered_types['repeater'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['repeater'] ) ) || ( ! $is_template && $type === 'repeater' ) ) : ?>
+								<option value="repeater" <?php selected( $type, 'repeater' ); ?>>Repeater<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
-							<?php if ( isset( $registered_types['flexible_content'] ) || ( ! $is_template && $type === 'flexible_content' ) ) : ?>
-								<option value="flexible_content" <?php selected( $type, 'flexible_content' ); ?>>Flexible Content<?php echo ! isset( $registered_types['flexible_content'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['flexible_content'] ) ) || ( ! $is_template && $type === 'flexible_content' ) ) : ?>
+								<option value="flexible_content" <?php selected( $type, 'flexible_content' ); ?>>Flexible Content<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
 							<option value="tab" <?php selected( $type, 'tab' ); ?>>Tab</option>
-							<?php if ( isset( $registered_types['accordion'] ) || ( ! $is_template && $type === 'accordion' ) ) : ?>
-								<option value="accordion" <?php selected( $type, 'accordion' ); ?>>Accordion<?php echo ! isset( $registered_types['accordion'] ) ? ' (Pro)' : ''; ?></option>
+							<?php if ( ( $is_license_active && isset( $registered_types['accordion'] ) ) || ( ! $is_template && $type === 'accordion' ) ) : ?>
+								<option value="accordion" <?php selected( $type, 'accordion' ); ?>>Accordion<?php echo ! $is_pro_active ? ' (Pro)' : ''; ?></option>
 							<?php endif; ?>
 						</optgroup>
 					</select>
 					<?php if ( $is_pro_type && $is_pro_inactive && ! $is_template ) : ?>
 						<div class="mfe-pro-field-warning">
 							<span class="dashicons dashicons-warning"></span>
-							<span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. If you change this field type, its sub-fields will be removed.</span>
+							<span><strong><?php esc_html_e( 'MetaForge Pro license is inactive or expired.', 'metaforge-engine' ); ?></strong> <?php esc_html_e( 'Existing layout and sub-fields are preserved. Renew your Pro license to add new Pro fields.', 'metaforge-engine' ); ?></span>
 						</div>
 					<?php endif; ?>
 				</div>

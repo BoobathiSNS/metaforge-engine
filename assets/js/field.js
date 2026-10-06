@@ -1160,7 +1160,7 @@ jQuery(document).ready(function ($) {
 
     // --- EMBED / INSERT CODE MODAL -------------------------------------------
     /**
-     * Shared modal for pasting raw embed code (iframe, script, etc.)
+     * Shared modal for pasting raw embed code (iframe, embed, etc.)
      * into text, textarea, and wysiwyg fields that have allow_embed enabled.
      */
     function mfeEnsureCodeModal() {
@@ -1172,13 +1172,13 @@ jQuery(document).ready(function ($) {
             '<h4><span class="dashicons dashicons-editor-code" style="margin-right:6px;vertical-align:middle;font-size:16px;width:16px;height:16px;"></span>Insert Embed Code</h4>' +
             '<button type="button" class="mfe-code-modal-close" title="Close">&times;</button>' +
             '</div>' +
-            '<p class="mfe-code-modal-hint">Paste your iframe, embed, or script code below and click Insert.</p>' +
+            '<p class="mfe-code-modal-hint">Paste your iframe or embed code below and click Insert.</p>' +
             '<div class="mfe-code-modal-body">' +
             '<textarea id="mfe-code-modal-textarea" placeholder="&lt;iframe src=&quot;...&quot;&gt;&lt;/iframe&gt;"></textarea>' +
             '</div>' +
             '<div class="mfe-code-modal-footer">' +
             '<button type="button" class="button mfe-code-modal-cancel">Cancel</button>' +
-            '<button type="button" class="button button-primary mfe-code-modal-insert">Insert Code</button>' +
+            '<button type="button" class="button button-primary mfe-code-modal-insert">Insert Embed</button>' +
             '</div>' +
             '</div>' +
             '</div>'
@@ -1552,8 +1552,10 @@ jQuery(document).ready(function ($) {
         $form.find(selector).each(function() {
             var $input = $(this);
             if ($input.prop('disabled')) return;
+            if ($input.closest('.mfe-repeater-template, .mfe-flexible-template').length) return;
 
             var name = $input.attr('name');
+            if (!name) return;
             var value = $input.val();
 
             if ($input.is(':checkbox')) {
@@ -1567,7 +1569,7 @@ jQuery(document).ready(function ($) {
 
             var parts = name.match(/[^\[\]]+/g);
             if (!parts || parts[0] !== prefix) return;
-            if (parts.indexOf('999') !== -1) return; // Skip repeater templates
+            if (parts.indexOf('999') !== -1 || parts.indexOf('__INDEX__') !== -1) return; // Skip repeater/layout templates
 
             var current = data;
             for (var i = 1; i < parts.length; i++) {
@@ -1598,36 +1600,51 @@ jQuery(document).ready(function ($) {
     }
 
     function serializeMfeInputs($form) {
-        return serializeInputsWithPrefix($form, 'mfe');
+        var data = serializeInputsWithPrefix($form, 'metaforge');
+        var legacy = serializeInputsWithPrefix($form, 'mfe');
+        return $.extend(true, {}, legacy, data);
     }
 
     function serializeMfeOptionInputs($form) {
         return serializeInputsWithPrefix($form, 'metaforge_option');
     }
 
+    function syncMfePostJson($form) {
+        if (typeof tinymce !== 'undefined') {
+            try { tinymce.triggerSave(); } catch (e) {}
+        }
+        var $jsonField = $form.find('.mfe-post-json-field');
+        if ($jsonField.length) {
+            var serialized = serializeMfeInputs($form);
+            if (serialized && Object.keys(serialized).length > 0) {
+                $jsonField.val(JSON.stringify(serialized));
+            } else {
+                $jsonField.val('');
+            }
+        }
+        var $optsJsonField = $form.find('.mfe-opts-json-field');
+        if ($optsJsonField.length) {
+            var serializedOpts = serializeMfeOptionInputs($form);
+            if (serializedOpts && Object.keys(serializedOpts).length > 0) {
+                $optsJsonField.val(JSON.stringify(serializedOpts));
+            } else {
+                $optsJsonField.val('');
+            }
+        }
+    }
+
     var mfeSaveTimeout;
     function updateMfePostJson($form) {
         clearTimeout(mfeSaveTimeout);
         mfeSaveTimeout = setTimeout(function () {
-            // Update mfe
-            var $jsonField = $form.find('.mfe-post-json-field');
-            if ($jsonField.length) {
-                var serialized = serializeMfeInputs($form);
-                $jsonField.val(JSON.stringify(serialized));
-            }
-            // Update metaforge_option
-            var $optsJsonField = $form.find('.mfe-opts-json-field');
-            if ($optsJsonField.length) {
-                var serializedOpts = serializeMfeOptionInputs($form);
-                $optsJsonField.val(JSON.stringify(serializedOpts));
-            }
+            syncMfePostJson($form);
         }, 150);
     }
 
     function initMfePostJson() {
         $('form').each(function () {
             var $form = $(this);
-            var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["]').length;
+            var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["]').length;
             var hasMetaForgeOption = $form.find('input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]').length;
 
             if (hasMfe || hasMetaForgeOption) {
@@ -1646,7 +1663,7 @@ jQuery(document).ready(function ($) {
     setTimeout(initMfePostJson, 200);
 
     // Watch for row changes and row added
-    $(document).on('change input', 'input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]', function () {
+    $(document).on('change input', 'input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["], input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]', function () {
         var $form = $(this).closest('form');
         if ($form.length) {
             updateMfePostJson($form);
@@ -1656,7 +1673,7 @@ jQuery(document).ready(function ($) {
     $(document).on('mfe:row-added', function () {
         $('form').each(function () {
             var $form = $(this);
-            var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["]').length;
+            var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["]').length;
             var hasMetaForgeOption = $form.find('input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]').length;
 
             if (hasMfe || hasMetaForgeOption) {
@@ -1680,19 +1697,10 @@ jQuery(document).ready(function ($) {
         }, 50);
     });
 
-    // Make sure we capture the final state on form submission
+    // Make sure we capture the final state synchronously on form submission
     $(document).on('submit', 'form', function () {
         var $form = $(this);
-        var $jsonField = $form.find('.mfe-post-json-field');
-        if ($jsonField.length) {
-            var serialized = serializeMfeInputs($form);
-            $jsonField.val(JSON.stringify(serialized));
-        }
-        var $optsJsonField = $form.find('.mfe-opts-json-field');
-        if ($optsJsonField.length) {
-            var serializedOpts = serializeMfeOptionInputs($form);
-            $optsJsonField.val(JSON.stringify(serializedOpts));
-        }
+        syncMfePostJson($form);
     });
 
     // --- GALLERY FIELD MULTI-MEDIA FRAME HANDLER -------------------------------

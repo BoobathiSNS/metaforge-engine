@@ -30,7 +30,7 @@ Whether you are building complex enterprise content models, structured UI compon
 *   **Gutenberg Block Bridge**: Transform any field group into a native WordPress block (`metaforge/` block registry) with zero React or JavaScript boilerplate. Customize block rendering using standard PHP template overrides (`template-parts/blocks/{slug}.php`).
 *   **Enterprise Multi-Provider AI Core**: Integrate OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, or OpenRouter to generate field groups, schemas, and realistic mock data from natural language prompts.
 *   **Guaranteed Zero Lock-In**: Built-in template functions (`metaforge_get_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
-*   **Extend with MetaForge Pro**: Unlock 8 advanced field types including Repeaters with drag-and-drop ordering, Flexible Content modular layout builder, Gallery multi-image uploader, Relationship bidirectional selector, oEmbed, Icon Picker, Code Editor, and Accordion panels.
+*   **Extend with MetaForge Pro**: Unlock 8 advanced field types including Repeaters with drag-and-drop ordering, Flexible Content modular layout builder, Gallery multi-image uploader, Relationship bidirectional selector, oEmbed, Icon Picker, Code Snippet container, and Accordion panels.
 
 ---
 
@@ -174,7 +174,7 @@ Upgrade to MetaForge Pro to unlock 8 additional enterprise-grade field types:
 24. **Relationship**: Bidirectional post relational selector with live search filtering.
 25. **oEmbed**: Embed video, audio, and rich media with responsive aspect wrappers.
 26. **Icon Picker**: Visual vector icon selector.
-27. **Code Editor**: Syntax-highlighted code container (HTML, CSS, JS, JSON, PHP).
+27. **Code Snippet**: Syntax-formatted read-only code display container for documentation and code block presentation.
 28. **Accordion**: Collapsible interface panels for complex admin forms.
 
 ---
@@ -283,7 +283,7 @@ MetaForge Engine bundles the following open-source third-party libraries:
 Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core field types (including Group, Post Type Selector, Taxonomy, User Selector, Range, Button, etc.), custom post type builders, taxonomy tools, global options pages, and developer API functions are completely free.
 
 = What fields are included in MetaForge Pro? =
-MetaForge Pro unlocks 8 advanced field types: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Editor, and Accordion, along with advanced layout workflows.
+MetaForge Pro unlocks 8 advanced field types: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, and Accordion, along with advanced layout workflows.
 
 = How does MetaForge Engine compare as an ACF alternative? =
 MetaForge Engine was designed from the ground up as a modern, lightweight alternative to Advanced Custom Fields (ACF). It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click ACF migration tool under MetaForge → Tools.
@@ -334,7 +334,7 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 **First Stable Public Release**
 * Official WordPress.org directory submission.
 * 20 Core free field types: Text, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA, Color Picker, DateTime, Image, File, WYSIWYG, Select, Post Type Selector, Taxonomy, User, Group, and Tab.
-* 8 MetaForge Pro field types supported via Pro add-on: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Editor, and Accordion.
+* 8 MetaForge Pro field types supported via Pro add-on: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, and Accordion.
 * Multi-Provider AI Core Engine with OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter support.
 * AI Layout Assistant for generating field groups from natural language prompts.
 * Visual Custom Post Type & Taxonomy builders with drag-and-drop ordering.
