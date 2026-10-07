@@ -558,24 +558,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php MetaForge_AdminHeader::render_footer(); ?>
 </div><!-- /.mfe-wrap -->
 
-<!-- Code Generator Modal -->
-<div id="mfe-code-modal" class="mfe-code-modal-overlay">
-	<div class="mfe-code-modal-box">
-		<div class="mfe-code-modal-header">
-			<div class="mfe-code-modal-title">
+<!-- PHP Template Code Generator Modal -->
+<div id="metaforge-php-code-modal" class="metaforge-template-modal-overlay">
+	<div class="metaforge-template-modal-box">
+		<div class="metaforge-template-modal-header">
+			<div class="metaforge-template-modal-title">
 				<span class="dashicons dashicons-editor-code"></span>
 				PHP Template Code
 			</div>
-			<div class="mfe-code-modal-actions">
+			<div class="metaforge-template-modal-actions">
 				<button type="button" id="mfe-copy-code" class="mfe-btn-primary mfe-btn-sm">
 					<span class="dashicons dashicons-admin-page"></span> Copy Code
 				</button>
-				<button type="button" id="mfe-close-modal" class="mfe-code-modal-close">
+				<button type="button" id="mfe-close-modal" class="metaforge-template-modal-close">
 					<span class="dashicons dashicons-no-alt"></span>
 				</button>
 			</div>
 		</div>
-		<div class="mfe-code-modal-body">
+		<div class="metaforge-template-modal-body">
 			<p class="mfe-code-desc">Copy this block to the top of your layout template to extract fields into
 				variables.</p>
 			<div class="mfe-code-viewport">

@@ -329,13 +329,21 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 
 == Changelog ==
 
-= 1.0.0 — 2026-09-09 =
+= 1.0.0 — 2026-10-07 =
 
-**First Stable Public Release**
-* Official WordPress.org directory submission.
+**First Stable Public Release — WordPress.org Review Approved**
+* Official WordPress.org directory submission and comprehensive review compliance.
 * 20 Core free field types: Text, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA, Color Picker, DateTime, Image, File, WYSIWYG, Select, Post Type Selector, Taxonomy, User, Group, and Tab.
-* 8 MetaForge Pro field types supported via Pro add-on: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, and Accordion.
-* Multi-Provider AI Core Engine with OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter support.
+* 8 MetaForge Pro field types decoupled to companion plugin (`metaforge-pro`): Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, and Accordion.
+* Security: Removed arbitrary code and script insertion ("Allow Embed Code" option and embed modal removed from free builder; standard WordPress sanitizers enforced on all fields).
+* Security: Hardened script-context JSON-LD output in Schema Generator using JSON_HEX_TAG to prevent script block breakout.
+* Security: Context-appropriate late output escaping applied across all admin templates, eliminating unescaped echoes.
+* Security: Shortcode [metaforge_field] return values sanitized and escaped using esc_html and wp_kses_post.
+* Standards: Consistent >= 4 character distinctive prefixing standardized across entire codebase (metaforge_ / METAFORGE_ / MetaForge_).
+* Standards: "Tested up to" declared strictly in readme.txt only (removed from main PHP plugin header).
+* Libraries: Upgraded bundled Select2 to official stable release 4.1.0 (removed pre-release tags).
+* External Services: Eliminated external image service calls in favor of 100% self-contained local SVG placeholder generation.
+* Multi-Provider AI Core Engine with OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter support with verified HTTP 200 terms and privacy agreements.
 * AI Layout Assistant for generating field groups from natural language prompts.
 * Visual Custom Post Type & Taxonomy builders with drag-and-drop ordering.
 * Gutenberg Block Bridge for rendering field groups as native editor blocks.
@@ -343,7 +351,6 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 * Full REST API endpoints for all registered fields and field groups.
 * WP-CLI `wp metaforge sync` command for CI/CD workflows.
 * Zero Lock-In architecture with JSON sync and native WordPress meta storage.
-* WordPress.org Plugin Check (PCP) compliance verified.
 
 **Performance**
 * Instant field toggle in builder UI — eliminated jQuery animation layout thrashing.

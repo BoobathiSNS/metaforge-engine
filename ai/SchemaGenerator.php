@@ -31,9 +31,9 @@ class MetaForge_SchemaGenerator {
 			$decoded = json_decode( $cached_schema, true );
 			if ( is_array( $decoded ) ) {
 				echo "\n<!-- MetaForge Engine AI Schema -->\n";
-				echo "<script type=\"application/ld+json\">\n"
-					. wp_json_encode( $decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
-					. "\n</script>\n";
+				echo "<script type=\"application/ld+json\">\n";
+				echo wp_json_encode( $decoded, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
+				echo "\n</script>\n";
 			}
 		}
 	}
@@ -103,7 +103,7 @@ Return ONLY valid JSON. Do not return markdown blocks or HTML tags.';
 			$decoded = json_decode( $response, true );
 			if ( json_last_error() === JSON_ERROR_NONE && is_array( $decoded ) ) {
 				$decoded    = map_deep( $decoded, 'sanitize_textarea_field' );
-				$clean_json = wp_json_encode( $decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+				$clean_json = wp_json_encode( $decoded, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
 				update_post_meta( $post_id, '_metaforge_ai_schema', $clean_json );
 			}
 		}

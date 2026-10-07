@@ -409,19 +409,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
-			<!-- Allow Embed Code (text / textarea / wysiwyg only) -->
-			<div class="mfe-setting-row mfe-allow-embed-row<?php echo in_array( $type, array( 'text', 'textarea', 'wysiwyg' ) ) ? '' : ' mfe-hidden'; ?>">
-				<div class="mfe-setting-label">Allow Embed Code <small>Enables iframe/script insertion in this field</small></div>
-				<div class="mfe-setting-input">
-					<label class="mfe-switch">
-						<input type="checkbox" name="<?php echo esc_attr( $name_prefix . '[allow_embed]' ); ?>"
-							class="mfe-allow-embed-toggle" value="1"
-							<?php echo ! empty( $field['allow_embed'] ) ? 'checked' : ''; ?>>
-						<span>Allow raw embed code (iframe, script, etc.)</span>
-					</label>
-				</div>
-			</div>
-
 			<!-- Number Field Settings (Min, Max, Step, Placeholder) -->
 			<div class="mfe-setting-row mfe-number-settings-row<?php echo ( $type === 'number' ) ? '' : ' mfe-hidden'; ?>">
 				<div class="mfe-setting-label">Number Constraints <small>Min, Max, Step, Placeholder</small></div>

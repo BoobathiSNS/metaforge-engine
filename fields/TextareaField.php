@@ -13,20 +13,13 @@ class MetaForge_TextareaField extends MetaForge_Field_Type {
 	}
 
 	public function render( $field, $value = '', $name = null ) {
-		$name        = $name ?: "metaforge[{$field['name']}]";
-		$allow_embed = ! empty( $field['allow_embed'] );
-		$rows        = ! empty( $field['rows'] ) ? intval( $field['rows'] ) : 4;
-		$uid         = 'metaforge_embed_' . substr( md5( $name ), 0, 8 );
+		$name = $name ?: "metaforge[{$field['name']}]";
+		$rows = ! empty( $field['rows'] ) ? intval( $field['rows'] ) : 4;
 
 		echo '<div class="mfe-field">';
 			echo '<label>' . esc_html( $field['label'] ) . '</label>';
 			echo '<div class="mfe-input">';
-				echo '<div class="mfe-embed-wrap" data-uid="' . esc_attr( $uid ) . '">';
-					echo '<textarea name="' . esc_attr( $name ) . '" id="' . esc_attr( $uid ) . '" class="' . ( $allow_embed ? 'mfe-embed-code-textarea' : '' ) . '" rows="' . esc_attr( $rows ) . '">' . esc_textarea( $value ) . '</textarea>';
-		if ( $allow_embed ) {
-			echo '<button type="button" class="button mfe-insert-code-btn" data-target="' . esc_attr( $uid ) . '"><span class="dashicons dashicons-editor-code"></span> <span class="mfe-btn-text">Insert Embed</span></button>';
-		}
-				echo '</div>';
+				echo '<textarea name="' . esc_attr( $name ) . '" rows="' . esc_attr( $rows ) . '" class="large-text">' . esc_textarea( $value ) . '</textarea>';
 			echo '</div>';
 		echo '</div>';
 	}
@@ -45,9 +38,6 @@ class MetaForge_TextareaField extends MetaForge_Field_Type {
 	}
 
 	public function sanitize( $value, $field ) {
-		if ( ! empty( $field['allow_embed'] ) ) {
-			return self::sanitize_embed_value( $value );
-		}
 		return sanitize_textarea_field( $value );
 	}
 }

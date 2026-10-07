@@ -84,9 +84,6 @@ jQuery(document).ready(function ($) {
         // Show FC layouts panel only for flexible_content
         mfeToggleRow(tabGeneral.children('.mfe-fc-layouts-row'), type === 'flexible_content');
 
-        // Show "Allow Embed Code" only for text / textarea / wysiwyg
-        mfeToggleRow(tabGeneral.children('.mfe-allow-embed-row'), ['text', 'textarea', 'wysiwyg'].indexOf(type) !== -1);
-
         // Show Textarea rows & newlines options only for textarea
         mfeToggleRow(tabPresentation.children('.mfe-textarea-rows-row'), type === 'textarea');
         mfeToggleRow(tabPresentation.children('.mfe-textarea-newlines-row'), type === 'textarea');
@@ -647,7 +644,7 @@ jQuery(document).ready(function ($) {
             if (el.closest('.mfe-field-row, .mfe-sub-field-row, .mfe-fc-layout-block').is(row)) {
                 var currentName = el.attr('name');
                 if (!currentName) return;
-                var match = currentName.match(/\[(type|label|name|image_return_format|options|layout|sub_layout|conditional_logic|conditions|taxonomy_slug|dynamic_source|appearance|allow_embed|width|rows|new_lines|min|max|step|placeholder|allow_empty|required)\](.*)$/);
+                var match = currentName.match(/\[(type|label|name|image_return_format|options|layout|sub_layout|conditional_logic|conditions|taxonomy_slug|dynamic_source|appearance|width|rows|new_lines|min|max|step|placeholder|allow_empty|required)\](.*)$/);
                 if (match) el.attr('name', prefix + '[' + match[1] + ']' + match[2]);
             }
         });
@@ -1563,7 +1560,6 @@ jQuery(document).ready(function ($) {
                     dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val(),
                     appearance: $tabGeneral.find('select[name$="[appearance]"]').val(),
 
-                    allow_embed: $tabGeneral.find('.mfe-allow-embed-toggle').is(':checked') ? 1 : 0,
                     allow_empty: $body.find('.mfe-allow-empty-toggle').is(':checked') ? 1 : 0,
                     endpoint: $tabGeneral.find('.mfe-tab-endpoint-checkbox').is(':checked') ? 1 : 0,
                     unit: $tabGeneral.find('input[name$="[unit]"]').val() || 'px',
@@ -2720,7 +2716,7 @@ jQuery(document).ready(function ($) {
         code += "?>";
 
         $('#mfe-generated-code code').html(mfeHighlightPHP(code));
-        $('#mfe-code-modal').fadeIn(200);
+        $('#metaforge-php-code-modal').fadeIn(200);
     };
 
     window.mfeShowGroupCode = function () {
@@ -2960,7 +2956,7 @@ jQuery(document).ready(function ($) {
         }
 
         $('#mfe-generated-code code').html(mfeHighlightPHP(code));
-        $('#mfe-code-modal').fadeIn(200);
+        $('#metaforge-php-code-modal').fadeIn(200);
     };
 
     function mfeHighlightPHP(code) {
@@ -3690,7 +3686,7 @@ jQuery(document).ready(function ($) {
                 var innerPad = ifBlock ? pad + "    " : pad;
                 var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
                     innerPad + "    <div class=\"mfe-oembed-container\">\n" +
-                    innerPad + "        <?php echo $" + name + "; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>\n" +
+                    innerPad + "        <?php echo wp_kses_post( $" + name + " ); ?>\n" +
                     innerPad + "    </div>\n" +
                     innerPad + "<?php } ?>\n";
 
@@ -3899,13 +3895,13 @@ jQuery(document).ready(function ($) {
         return out;
     }
 
-    $(document).on('click', '#mfe-close-modal, #mfe-code-modal', function (e) {
-        if (e.target === this || $(this).hasClass('mfe-code-modal-close') || $(this).attr('id') === 'mfe-close-modal') {
-            $('#mfe-code-modal').fadeOut(200);
+    $(document).on('click', '#mfe-close-modal, #metaforge-php-code-modal', function (e) {
+        if (e.target === this || $(this).hasClass('metaforge-template-modal-close') || $(this).attr('id') === 'mfe-close-modal') {
+            $('#metaforge-php-code-modal').fadeOut(200);
         }
     });
 
-    $(document).on('click', '.mfe-code-modal-box', function (e) {
+    $(document).on('click', '.metaforge-template-modal-box', function (e) {
         e.stopPropagation();
     });
 

@@ -44,61 +44,6 @@ abstract class MetaForge_Field_Type {
 	}
 
 	/**
-	 * Helper method to sanitize raw embed HTML (iframe, script, embed, etc.)
-	 *
-	 * @param mixed $value
-	 * @return mixed
-	 */
-	public static function sanitize_embed_value( $value ) {
-		if ( is_array( $value ) ) {
-			$out = array();
-			foreach ( $value as $k => $v ) {
-				$out[ $k ] = self::sanitize_embed_value( $v );
-			}
-			return $out;
-		}
-
-		$allowed = array_merge(
-			wp_kses_allowed_html( 'post' ),
-			array(
-				'iframe' => array(
-					'src'             => true,
-					'width'           => true,
-					'height'          => true,
-					'frameborder'     => true,
-					'allowfullscreen' => true,
-					'allow'           => true,
-					'title'           => true,
-					'loading'         => true,
-					'sandbox'         => true,
-					'class'           => true,
-					'id'              => true,
-					'name'            => true,
-					'referrerpolicy'  => true,
-				),
-				'embed'  => array(
-					'src'    => true,
-					'type'   => true,
-					'width'  => true,
-					'height' => true,
-				),
-				'object' => array(
-					'width'  => true,
-					'height' => true,
-					'data'   => true,
-					'type'   => true,
-				),
-				'param'  => array(
-					'name'  => true,
-					'value' => true,
-				),
-			)
-		);
-
-		return wp_kses( wp_unslash( (string) $value ), $allowed );
-	}
-
-	/**
 	 * Sanitize the field value before saving to the database.
 	 *
 	 * @param mixed $value The raw input value.
@@ -106,9 +51,6 @@ abstract class MetaForge_Field_Type {
 	 * @return mixed
 	 */
 	public function sanitize( $value, $field ) {
-		if ( ! empty( $field['allow_embed'] ) ) {
-			return self::sanitize_embed_value( $value );
-		}
 		return sanitize_text_field( $value );
 	}
 }

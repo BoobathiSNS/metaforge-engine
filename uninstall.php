@@ -10,6 +10,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // 1. Remove MU-plugin fallback stub file
 if ( defined( 'WPMU_PLUGIN_DIR' ) ) {
 	$metaforge_stub_file = WPMU_PLUGIN_DIR . '/metaforge-stub.php';

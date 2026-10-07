@@ -194,7 +194,7 @@ class MetaForge_Loader
                             ? get_post_meta($post_id, '_metaforge_rev_' . $name, true)
                             : get_post_meta($post_id, $name, true);
                         if (is_array($val)) {
-                            return wp_json_encode($val, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                            return wp_json_encode($val, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
                         }
                         return (string) $val;
                     },
@@ -733,7 +733,6 @@ class MetaForge_Loader
             'dynamic_source' => sanitize_key($raw_field['dynamic_source'] ?? ''),
             'taxonomy_slug' => sanitize_key($raw_field['taxonomy_slug'] ?? ''),
             'appearance' => sanitize_key($raw_field['appearance'] ?? 'select'),
-            'allow_embed' => !empty($raw_field['allow_embed']) ? 1 : 0,
             'allow_empty' => (!empty($raw_field['allow_empty']) || !empty($raw_field['sub_allow_empty'])) ? 1 : 0,
             'endpoint' => !empty($raw_field['endpoint']) ? 1 : 0,
             'unit' => isset($raw_field['unit']) ? sanitize_text_field($raw_field['unit']) : 'px',
@@ -1524,20 +1523,6 @@ class MetaForge_Loader
             }
         }
 
-        $embed_fields = array();
-        foreach ($all_fields as $f) {
-            if (!empty($f['allow_embed'])) {
-                $embed_fields[$f['name']] = true;
-            }
-            if (!empty($f['sub_fields']) && is_array($f['sub_fields'])) {
-                foreach ($f['sub_fields'] as $sf) {
-                    if (!empty($sf['allow_embed']) && !empty($sf['name'])) {
-                        $embed_fields[$sf['name']] = true;
-                    }
-                }
-            }
-        }
-
         // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Meta values sanitized per field type below.
         foreach ($all_fields as $field) {
             $field_key = $field['name'];
@@ -1616,44 +1601,40 @@ class MetaForge_Loader
                     }
                     continue;
                 }
+            }
+
+            $registry_instance = MetaForge_Field_Registry::get_field_type($field_type);
+            if (!$registry_instance) {
+                $class_name = 'MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field';
+                if (class_exists($class_name)) {
+                    $registry_instance = new $class_name();
+                }
+            }
+            if ($registry_instance) {
+                $clean = $registry_instance->sanitize($value, $field);
+                if (is_array($clean) && in_array($field_type, array('repeater', 'group', 'flexible_content'), true)) {
+                    $clean = $this->strip_template_rows($clean);
+                    if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
+                        $clean = array_values($clean);
+                    }
+                }
             } else {
-                $is_embed = !empty($embed_fields[$field_key]);
-                if ($is_embed) {
-                    $field['allow_embed'] = 1;
-                }
-                $registry_instance = MetaForge_Field_Registry::get_field_type($field_type);
-                if (!$registry_instance) {
-                    $class_name = 'MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field';
-                    if (class_exists($class_name)) {
-                        $registry_instance = new $class_name();
+                $clean = $this->sanitize_recursive($value);
+                if (is_array($clean)) {
+                    $clean = $this->strip_template_rows($clean);
+                    if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
+                        $clean = array_values($clean);
                     }
                 }
-                if ($registry_instance) {
-                    $clean = $registry_instance->sanitize($value, $field);
-                    if (is_array($clean) && in_array($field_type, array('repeater', 'group', 'flexible_content'), true)) {
-                        $clean = $this->strip_template_rows($clean);
-                        if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
-                            $clean = array_values($clean);
-                        }
-                    }
-                } else {
-                    $clean = $this->sanitize_recursive($value, $is_embed, $embed_fields);
-                    if (is_array($clean)) {
-                        $clean = $this->strip_template_rows($clean);
-                        if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
-                            $clean = array_values($clean);
-                        }
-                    }
-                }
-                if ($object_type === 'post') {
-                    update_post_meta($object_id, sanitize_key($field_key), $clean);
-                } elseif ($object_type === 'term') {
-                    update_term_meta($object_id, sanitize_key($field_key), $clean);
-                } elseif ($object_type === 'user') {
-                    update_user_meta($object_id, sanitize_key($field_key), $clean);
-                } elseif ($object_type === 'comment') {
-                    update_comment_meta($object_id, sanitize_key($field_key), $clean);
-                }
+            }
+            if ($object_type === 'post') {
+                update_post_meta($object_id, sanitize_key($field_key), $clean);
+            } elseif ($object_type === 'term') {
+                update_term_meta($object_id, sanitize_key($field_key), $clean);
+            } elseif ($object_type === 'user') {
+                update_user_meta($object_id, sanitize_key($field_key), $clean);
+            } elseif ($object_type === 'comment') {
+                update_comment_meta($object_id, sanitize_key($field_key), $clean);
             }
         }
     }
@@ -1974,55 +1955,19 @@ class MetaForge_Loader
     }
 
     /**
-     * Recursively sanitize field values.
+     * Recursively sanitize field values using standard post HTML sanitization.
      *
-     * @param mixed $value       The raw value to sanitize.
-     * @param bool  $allow_embed Whether the current value is for an embed field.
-     * @param array $embed_fields Map of field name => true for embed-allowed fields.
+     * @param mixed $value The raw value to sanitize.
+     * @return mixed
      */
-    private function sanitize_recursive($value, $allow_embed = false, $embed_fields = array())
+    private function sanitize_recursive($value)
     {
         if (is_array($value)) {
             $out = array();
             foreach ($value as $k => $v) {
-                // For arrays (repeater rows / group), check if the key is an embed field
-                $child_embed = $allow_embed || !empty($embed_fields[$k]);
-                $out[$k] = $this->sanitize_recursive($v, $child_embed, $embed_fields);
+                $out[$k] = $this->sanitize_recursive($v);
             }
             return $out;
-        }
-
-        if ($allow_embed) {
-            // Allow iframe, embed, script (for trusted admins) — use extended kses
-            $allowed = array_merge(
-                wp_kses_allowed_html('post'),
-                array(
-                    'iframe' => array(
-                        'src' => true,
-                        'width' => true,
-                        'height' => true,
-                        'frameborder' => true,
-                        'allowfullscreen' => true,
-                        'allow' => true,
-                        'title' => true,
-                        'loading' => true,
-                        'sandbox' => true,
-                        'style' => true,
-                        'class' => true,
-                        'id' => true,
-                        'name' => true,
-                        'referrerpolicy' => true,
-                    ),
-                    'script' => array(
-                        'src' => true,
-                        'type' => true,
-                        'async' => true,
-                        'defer' => true,
-                        'id' => true,
-                    ),
-                )
-            );
-            return wp_kses(wp_unslash((string) $value), $allowed);
         }
 
         return wp_kses_post(wp_unslash((string) $value));

@@ -423,6 +423,7 @@ class MetaForge_OptionsPageManager {
 		if ( isset( $_POST['metaforge_save_options'] ) ) {
 			check_admin_referer( 'metaforge_options_save_' . $slug, 'metaforge_options_nonce' );
 			if ( current_user_can( 'manage_metaforge' ) ) {
+				// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload validated via json_decode() and options input array sanitized per field schema in save_options_values().
 				if ( ! empty( $_POST['metaforge_opts_json'] ) ) {
 					$raw_json = wp_unslash( $_POST['metaforge_opts_json'] );
 					if ( is_string( $raw_json ) && $raw_json !== '' && $raw_json !== '{}' && $raw_json !== '[]' ) {
@@ -433,6 +434,7 @@ class MetaForge_OptionsPageManager {
 					}
 				}
 				$options_input = isset( $_POST['metaforge_option'] ) && is_array( $_POST['metaforge_option'] ) ? wp_unslash( $_POST['metaforge_option'] ) : array();
+				// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				$this->save_options_values( $store_id, $groups, $options_input );
 				$saved = true;
 			}
@@ -520,22 +522,6 @@ class MetaForge_OptionsPageManager {
 	 * Save submitted options values to post meta on the store post.
 	 */
 	private function save_options_values( int $store_id, array $groups, array $submitted ) {
-		// Build the embed fields map
-		$embed_fields = array();
-		foreach ( $groups as $group ) {
-			foreach ( $group['fields'] ?? array() as $f ) {
-				if ( ! empty( $f['allow_embed'] ) ) {
-					$embed_fields[ $f['name'] ] = true;
-				}
-				if ( ! empty( $f['sub_fields'] ) && is_array( $f['sub_fields'] ) ) {
-					foreach ( $f['sub_fields'] as $sf ) {
-						if ( ! empty( $sf['allow_embed'] ) && ! empty( $sf['name'] ) ) {
-							$embed_fields[ $sf['name'] ] = true;
-						}
-					}
-				}
-			}
-		}
 
 		foreach ( $groups as $group ) {
 			foreach ( $group['fields'] ?? array() as $field ) {
@@ -555,9 +541,6 @@ class MetaForge_OptionsPageManager {
 					}
 				}
 
-				if ( ! empty( $embed_fields[ $name ] ) ) {
-					$field['allow_embed'] = 1;
-				}
 
 				// Sanitize based on field type to preserve data integrity
 				$registry_instance = MetaForge_Field_Registry::get_field_type( $type );
@@ -578,41 +561,10 @@ class MetaForge_OptionsPageManager {
 				} else {
 					switch ( $type ) {
 						case 'textarea':
+							$clean = sanitize_textarea_field( $raw );
+							break;
 						case 'wysiwyg':
-							$is_embed = ! empty( $embed_fields[ $name ] );
-							if ( $is_embed ) {
-								$allowed = array_merge(
-									wp_kses_allowed_html( 'post' ),
-									array(
-										'iframe' => array(
-											'src'         => true,
-											'width'       => true,
-											'height'      => true,
-											'frameborder' => true,
-											'allowfullscreen' => true,
-											'allow'       => true,
-											'title'       => true,
-											'loading'     => true,
-											'sandbox'     => true,
-											'style'       => true,
-											'class'       => true,
-											'id'          => true,
-											'name'        => true,
-											'referrerpolicy' => true,
-										),
-										'script' => array(
-											'src'   => true,
-											'type'  => true,
-											'async' => true,
-											'defer' => true,
-											'id'    => true,
-										),
-									)
-								);
-								$clean   = wp_kses( wp_unslash( (string) $raw ), $allowed );
-							} else {
-								$clean = wp_kses_post( $raw );
-							}
+							$clean = wp_kses_post( $raw );
 							break;
 						case 'true_false':
 							$clean = (bool) $raw ? 1 : 0;
@@ -630,8 +582,7 @@ class MetaForge_OptionsPageManager {
 							break;
 						case 'repeater':
 						case 'group':
-							$is_embed = ! empty( $embed_fields[ $name ] );
-							$clean    = $this->sanitize_recursive_options( $raw, $is_embed, $embed_fields );
+							$clean = $this->sanitize_recursive_options( $raw );
 							if ( is_array( $clean ) ) {
 								$clean = $this->strip_template_rows_options( $clean );
 								if ( $type === 'repeater' ) {
@@ -732,46 +683,13 @@ class MetaForge_OptionsPageManager {
 		);
 	}
 
-	private function sanitize_recursive_options( $value, $allow_embed = false, $embed_fields = array() ) {
+	private function sanitize_recursive_options( $value ) {
 		if ( is_array( $value ) ) {
 			$out = array();
 			foreach ( $value as $k => $v ) {
-				$child_embed = $allow_embed || ! empty( $embed_fields[ $k ] );
-				$out[ $k ]   = $this->sanitize_recursive_options( $v, $child_embed, $embed_fields );
+				$out[ $k ] = $this->sanitize_recursive_options( $v );
 			}
 			return $out;
-		}
-
-		if ( $allow_embed ) {
-			$allowed = array_merge(
-				wp_kses_allowed_html( 'post' ),
-				array(
-					'iframe' => array(
-						'src'             => true,
-						'width'           => true,
-						'height'          => true,
-						'frameborder'     => true,
-						'allowfullscreen' => true,
-						'allow'           => true,
-						'title'           => true,
-						'loading'         => true,
-						'sandbox'         => true,
-						'style'           => true,
-						'class'           => true,
-						'id'              => true,
-						'name'            => true,
-						'referrerpolicy'  => true,
-					),
-					'script' => array(
-						'src'   => true,
-						'type'  => true,
-						'async' => true,
-						'defer' => true,
-						'id'    => true,
-					),
-				)
-			);
-			return wp_kses( wp_unslash( (string) $value ), $allowed );
 		}
 
 		return wp_kses_post( wp_unslash( (string) $value ) );

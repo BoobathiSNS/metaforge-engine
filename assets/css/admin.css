@@ -1631,7 +1631,7 @@ button.mfe-btn-secondary:hover {
 }
 
 /* --- Code Generator Modal --- */
-.mfe-code-modal-overlay {
+.metaforge-template-modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -1648,11 +1648,11 @@ button.mfe-btn-secondary:hover {
     animation: mfeFadeIn 0.2s ease;
 }
 
-.mfe-code-modal-overlay[style*="display: block"] {
+.metaforge-template-modal-overlay[style*="display: block"] {
     display: flex !important;
 }
 
-.mfe-code-modal-box {
+.metaforge-template-modal-box {
     background: #fff;
     width: 90%;
     max-width: 800px;
@@ -1666,7 +1666,7 @@ button.mfe-btn-secondary:hover {
     animation: mfeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.mfe-code-modal-header {
+.metaforge-template-modal-header {
     padding: 16px 24px;
     border-bottom: 1px solid #f1f5f9;
     display: flex;
@@ -1675,7 +1675,7 @@ button.mfe-btn-secondary:hover {
     background: #f8fafc;
 }
 
-.mfe-code-modal-title {
+.metaforge-template-modal-title {
     font-size: 15px;
     font-weight: 700;
     color: #1e293b;
@@ -1684,17 +1684,17 @@ button.mfe-btn-secondary:hover {
     gap: 8px;
 }
 
-.mfe-code-modal-title .dashicons {
+.metaforge-template-modal-title .dashicons {
     color: #6366f1;
 }
 
-.mfe-code-modal-actions {
+.metaforge-template-modal-actions {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.mfe-code-modal-close {
+.metaforge-template-modal-close {
     background: transparent;
     border: none;
     cursor: pointer;
@@ -1704,12 +1704,12 @@ button.mfe-btn-secondary:hover {
     transition: all 0.2s;
 }
 
-.mfe-code-modal-close:hover {
+.metaforge-template-modal-close:hover {
     background: #f1f5f9;
     color: #ef4444;
 }
 
-.mfe-code-modal-body {
+.metaforge-template-modal-body {
     padding: 24px;
     overflow-y: auto;
 }

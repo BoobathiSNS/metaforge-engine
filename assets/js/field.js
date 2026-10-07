@@ -1158,122 +1158,6 @@ jQuery(document).ready(function ($) {
         mfeInitEnhancedSelects($row || $(document));
     });
 
-    // --- EMBED / INSERT CODE MODAL -------------------------------------------
-    /**
-     * Shared modal for pasting raw embed code (iframe, embed, etc.)
-     * into text, textarea, and wysiwyg fields that have allow_embed enabled.
-     */
-    function mfeEnsureCodeModal() {
-        if ($('#mfe-code-modal').length) return;
-        $('body').append(
-            '<div id="mfe-code-modal">' +
-            '<div class="mfe-code-modal-inner">' +
-            '<div class="mfe-code-modal-header">' +
-            '<h4><span class="dashicons dashicons-editor-code" style="margin-right:6px;vertical-align:middle;font-size:16px;width:16px;height:16px;"></span>Insert Embed Code</h4>' +
-            '<button type="button" class="mfe-code-modal-close" title="Close">&times;</button>' +
-            '</div>' +
-            '<p class="mfe-code-modal-hint">Paste your iframe or embed code below and click Insert.</p>' +
-            '<div class="mfe-code-modal-body">' +
-            '<textarea id="mfe-code-modal-textarea" placeholder="&lt;iframe src=&quot;...&quot;&gt;&lt;/iframe&gt;"></textarea>' +
-            '</div>' +
-            '<div class="mfe-code-modal-footer">' +
-            '<button type="button" class="button mfe-code-modal-cancel">Cancel</button>' +
-            '<button type="button" class="button button-primary mfe-code-modal-insert">Insert Embed</button>' +
-            '</div>' +
-            '</div>' +
-            '</div>'
-        );
-    }
-
-    // Open modal for text/textarea fields (data-target = textarea ID)
-    $(document).on('click', '.mfe-insert-code-btn:not(.mfe-insert-code-wysiwyg)', function () {
-        mfeEnsureCodeModal();
-        var targetId = $(this).data('target');
-        var modal = $('#mfe-code-modal');
-        var modalTA = $('#mfe-code-modal-textarea');
-
-        // Pre-fill with current value
-        modalTA.val($('#' + targetId).val());
-        modal.css('display', 'flex');
-        setTimeout(function () { modalTA.focus(); }, 50);
-
-        modal.data('target-id', targetId).data('target-type', 'textarea');
-    });
-
-    // Open modal for wysiwyg fields (data-editor = TinyMCE editor ID)
-    $(document).on('click', '.mfe-insert-code-wysiwyg', function () {
-        mfeEnsureCodeModal();
-        var editorId = $(this).data('editor');
-        var modal = $('#mfe-code-modal');
-        var modalTA = $('#mfe-code-modal-textarea');
-
-        modalTA.val('');
-        modal.css('display', 'flex');
-        setTimeout(function () { modalTA.focus(); }, 50);
-
-        modal.data('target-id', editorId).data('target-type', 'wysiwyg');
-    });
-
-    // Insert button handler
-    $(document).on('click', '.mfe-code-modal-insert', function () {
-        var modal = $('#mfe-code-modal');
-        var code = $('#mfe-code-modal-textarea').val().trim();
-        var targetId = modal.data('target-id');
-        var targetType = modal.data('target-type');
-
-        if (!code) {
-            modal.hide();
-            return;
-        }
-
-        if (targetType === 'wysiwyg') {
-            // Try TinyMCE first, fallback to the underlying textarea
-            if (typeof tinymce !== 'undefined' && tinymce.get(targetId)) {
-                if (!tinymce.get(targetId).isHidden()) {
-                    tinymce.get(targetId).execCommand('mceInsertContent', false, code);
-                } else {
-                    var $ta = $('#' + targetId);
-                    if ($ta.length) {
-                        var val = $ta.val();
-                        $ta.val(val + "\n" + code);
-                        tinymce.get(targetId).load();
-                    }
-                }
-            } else {
-                var $ta = $('#' + targetId);
-                if ($ta.length) {
-                    $ta.val($ta.val() + code);
-                }
-            }
-        } else {
-            // text or textarea fields
-            var $field = $('#' + targetId);
-            if ($field.length) {
-                $field.val(code);
-            }
-        }
-
-        modal.hide();
-    });
-
-    // Cancel / close
-    $(document).on('click', '.mfe-code-modal-cancel, .mfe-code-modal-close', function () {
-        $('#mfe-code-modal').hide();
-    });
-
-    // Click outside to close
-    $(document).on('click', '#mfe-code-modal', function (e) {
-        if ($(e.target).is('#mfe-code-modal')) {
-            $(this).hide();
-        }
-    });
-
-    // Keyboard: Escape to close
-    $(document).on('keydown', function (e) {
-        if (e.key === 'Escape' && $('#mfe-code-modal').is(':visible')) {
-            $('#mfe-code-modal').hide();
-        }
-    });
 
     // --- WYSIWYG EDITOR (TinyMCE) DYNAMIC INITIALIZATION ---------------------
     var mfeEditorSettings = {
@@ -1368,10 +1252,6 @@ jQuery(document).ready(function ($) {
             var newId = 'metaforge_editor_' + Math.random().toString(36).substr(2, 9);
             $ta.attr('id', newId);
 
-            var wrapper = $ta.closest('.mfe-wysiwyg-field');
-            if (wrapper.length) {
-                wrapper.find('.mfe-insert-code-wysiwyg').attr('data-editor', newId);
-            }
 
             mfeInitWysiwyg(this);
         });

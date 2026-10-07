@@ -168,7 +168,7 @@ class MetaForge_AdminHeader {
 			</div>
 			<?php if ( ! empty( $extra_html ) ) : ?>
 				<div class="mfe-sub-header-right">
-					<?php echo $extra_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo wp_kses_post( $extra_html ); ?>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -234,7 +234,7 @@ class MetaForge_AdminHeader {
 		?>
 		<div class="mfe-empty-card">
 			<div class="mfe-empty-glyph-pill">
-				<?php echo $glyphs_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo wp_kses_post( $glyphs_html ); ?>
 			</div>
 			<h2 class="mfe-empty-heading"><?php echo esc_html( $heading ); ?></h2>
 			<p class="mfe-empty-desc"><?php echo esc_html( $subtext ); ?></p>
