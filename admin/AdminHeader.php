@@ -169,46 +169,40 @@ class MetaForge_AdminHeader {
 			<?php if ( ! empty( $extra_html ) ) : ?>
 				<div class="mfe-sub-header-right">
 					<?php
-					$allowed_extra_html = array(
-						'form'   => array(
-							'action' => true,
-							'method' => true,
-							'class'  => true,
-							'id'     => true,
-						),
-						'input'  => array(
-							'type'         => true,
-							'name'         => true,
-							'value'        => true,
-							'placeholder'  => true,
-							'class'        => true,
-							'id'           => true,
-							'autocomplete' => true,
-						),
-						'button' => array(
-							'type'  => true,
-							'class' => true,
-							'id'    => true,
-							'name'  => true,
-							'value' => true,
-						),
-						'div'    => array(
-							'class' => true,
-							'id'    => true,
-						),
-						'span'   => array(
-							'class' => true,
-							'id'    => true,
-							'title' => true,
-						),
-						'a'      => array(
-							'href'   => true,
-							'class'  => true,
-							'id'     => true,
-							'target' => true,
-							'rel'    => true,
-							'title'  => true,
-						),
+					$allowed_extra_html = array_merge(
+						wp_kses_allowed_html( 'post' ),
+						array(
+							'form'   => array(
+								'action' => true,
+								'method' => true,
+								'class'  => true,
+								'id'     => true,
+								'role'   => true,
+							),
+							'input'  => array(
+								'type'         => true,
+								'name'         => true,
+								'value'        => true,
+								'placeholder'  => true,
+								'class'        => true,
+								'id'           => true,
+								'autocomplete' => true,
+								'aria-label'   => true,
+							),
+							'button' => array(
+								'type'       => true,
+								'class'      => true,
+								'id'         => true,
+								'name'       => true,
+								'value'      => true,
+								'aria-label' => true,
+							),
+							'label'  => array(
+								'for'   => true,
+								'class' => true,
+								'id'    => true,
+							),
+						)
 					);
 					echo wp_kses( $extra_html, $allowed_extra_html );
 					?>
