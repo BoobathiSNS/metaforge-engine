@@ -77,7 +77,7 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
 	public function column_cb( $item ) {
 		return sprintf(
 			'<input type="checkbox" name="bulk-delete[]" value="%s" />',
-			$item['index']
+			esc_attr( $item['index'] )
 		);
 	}
 

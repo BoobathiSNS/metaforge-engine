@@ -81,11 +81,11 @@ class MetaForge_PostTypeListTable extends WP_List_Table {
 		$icon     = isset( $item['menu_icon'] ) ? esc_attr( $item['menu_icon'] ) : 'dashicons-admin-post';
 
 		$actions = array(
-			'edit'   => '<a href="' . $edit_url . '">Edit</a>',
+			'edit'   => '<a href="' . esc_url( $edit_url ) . '">Edit</a>',
 			'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteCpt(event, \'' . esc_js( $slug ) . '\', \'' . wp_create_nonce( 'metaforge_delete_cpt_nonce' ) . '\')">Delete</a>',
 		);
 
-		return '<strong><a href="' . $edit_url . '"><span class="dashicons ' . $icon . ' mfe-row-icon"></span> ' . esc_html( $item['plural_label'] ) . '</a></strong>'
+		return '<strong><a href="' . esc_url( $edit_url ) . '"><span class="dashicons ' . $icon . ' mfe-row-icon"></span> ' . esc_html( $item['plural_label'] ) . '</a></strong>'
 			. $this->row_actions( $actions );
 	}
 

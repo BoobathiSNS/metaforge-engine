@@ -141,7 +141,7 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 		}
 
 		public function column_cb( $item ) {
-			return sprintf( '<input type="checkbox" name="bulk-delete[]" value="%s" />', $item['index'] );
+			return sprintf( '<input type="checkbox" name="bulk-delete[]" value="%s" />', esc_attr( $item['index'] ) );
 		}
 
 		public function column_title( $item ) {
