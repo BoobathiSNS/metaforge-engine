@@ -168,7 +168,50 @@ class MetaForge_AdminHeader {
 			</div>
 			<?php if ( ! empty( $extra_html ) ) : ?>
 				<div class="mfe-sub-header-right">
-					<?php echo wp_kses_post( $extra_html ); ?>
+					<?php
+					$allowed_extra_html = array(
+						'form'   => array(
+							'action' => true,
+							'method' => true,
+							'class'  => true,
+							'id'     => true,
+						),
+						'input'  => array(
+							'type'         => true,
+							'name'         => true,
+							'value'        => true,
+							'placeholder'  => true,
+							'class'        => true,
+							'id'           => true,
+							'autocomplete' => true,
+						),
+						'button' => array(
+							'type'  => true,
+							'class' => true,
+							'id'    => true,
+							'name'  => true,
+							'value' => true,
+						),
+						'div'    => array(
+							'class' => true,
+							'id'    => true,
+						),
+						'span'   => array(
+							'class' => true,
+							'id'    => true,
+							'title' => true,
+						),
+						'a'      => array(
+							'href'   => true,
+							'class'  => true,
+							'id'     => true,
+							'target' => true,
+							'rel'    => true,
+							'title'  => true,
+						),
+					);
+					echo wp_kses( $extra_html, $allowed_extra_html );
+					?>
 				</div>
 			<?php endif; ?>
 		</div>
