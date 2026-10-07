@@ -3,7 +3,7 @@ Contributors: searchnscoresolutions
 Donate link: https://searchnscore.com/
 Tags: custom fields, custom post type, field builder, meta box, post meta
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
