@@ -127,13 +127,6 @@ function metaforge_deactivate() {
 }
 register_deactivation_hook( __FILE__, 'metaforge_deactivate' );
 
-// Load plugin textdomain for internationalization
-add_action(
-	'init',
-	function () {
-		load_plugin_textdomain( 'metaforge-engine', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-	}
-);
 // ---------------------------------------
 
 // --- REGISTER CORE CPT ---
