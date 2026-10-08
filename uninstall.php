@@ -28,7 +28,17 @@ if ( $metaforge_role && $metaforge_role->has_cap( 'manage_metaforge' ) ) {
 	$metaforge_role->remove_cap( 'manage_metaforge' );
 }
 
-// 3. Clear transient caches & leftover options
+// 3. Drop custom database tables
+global $wpdb;
+$metaforge_ai_memory_table = $wpdb->prefix . 'metaforge_ai_memory';
+$wpdb->query( "DROP TABLE IF EXISTS {$metaforge_ai_memory_table}" );
+
+// 4. Clear transient caches & leftover options
 delete_transient( 'metaforge_all_field_groups_cache' );
+delete_transient( 'metaforge_field_flat_map' );
 delete_transient( 'metaforge_github_updater' );
 delete_option( 'metaforge_role_restrictions' );
+delete_option( 'metaforge_ai_settings' );
+delete_option( 'metaforge_db_version' );
+delete_option( 'metaforge_post_order_settings' );
+delete_option( 'metaforge_taxonomy_order_settings' );

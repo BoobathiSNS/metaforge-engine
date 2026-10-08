@@ -96,7 +96,7 @@ if ( ! function_exists( 'metaforge_is_pro_active' ) ) {
 	}
 }
 
-// --- CAPABILITY BOOTSTRAP ---
+// --- ACTIVATION & DEACTIVATION HOOKS ---
 // Idempotent function: safely grants manage_metaforge to administrators
 function metaforge_sync_capabilities() {
 	$roles_to_grant = array( 'administrator' );
@@ -108,19 +108,33 @@ function metaforge_sync_capabilities() {
 	}
 }
 
+function metaforge_activate() {
+	metaforge_sync_capabilities();
+	metaforge_register_core_cpts();
+	flush_rewrite_rules( false );
+}
+register_activation_hook( __FILE__, 'metaforge_activate' );
 
-register_activation_hook( __FILE__, 'metaforge_sync_capabilities' );
+function metaforge_deactivate() {
+	$admin = get_role( 'administrator' );
+	if ( $admin ) {
+		$admin->remove_cap( 'manage_metaforge' );
+	}
+	wp_clear_scheduled_hook( 'metaforge_async_fallback_generation' );
+	delete_transient( 'metaforge_all_field_groups_cache' );
+	delete_transient( 'metaforge_field_flat_map' );
+	flush_rewrite_rules( false );
+}
+register_deactivation_hook( __FILE__, 'metaforge_deactivate' );
 
-register_deactivation_hook(
-	__FILE__,
+// Load plugin textdomain for internationalization
+add_action(
+	'init',
 	function () {
-		$admin = get_role( 'administrator' );
-		if ( $admin ) {
-			$admin->remove_cap( 'manage_metaforge' );
-		}
+		load_plugin_textdomain( 'metaforge-engine', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	}
 );
-// ----------------------------
+// ---------------------------------------
 
 // --- REGISTER CORE CPT ---
 function metaforge_register_core_cpts() {
