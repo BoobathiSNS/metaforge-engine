@@ -30,8 +30,8 @@ if ( $metaforge_role && $metaforge_role->has_cap( 'manage_metaforge' ) ) {
 
 // 3. Drop custom database tables
 global $wpdb;
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Dropping custom table upon plugin uninstall is expected behavior.
-$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'metaforge_ai_memory' ) );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Hardcoded table name with $wpdb->prefix cannot be prepared in WP < 6.2; dropping custom table upon uninstall is expected behavior.
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}metaforge_ai_memory" );
 
 // 4. Clear transient caches & leftover options
 delete_transient( 'metaforge_all_field_groups_cache' );
