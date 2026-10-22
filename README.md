@@ -80,7 +80,7 @@ Empower content teams to build bespoke landing pages using developer-defined mod
 
 Designed as a modern drop-in replacement for Advanced Custom Fields:
 * **1-Click ACF Migration**: Scan your database for `acf-field-group` and `acf-field` posts under **MetaForge &rarr; Tools &rarr; Switch to MetaForge** and convert them to native MetaForge schemas in seconds.
-* **Familiar Developer Workflows**: Syntax parallels `get_field()`, `have_rows()`, and `the_row()`.
+* **Familiar Developer Workflows**: Syntax parallels classic workflows with native `metaforge_*` equivalents (`metaforge_get_field()`, `metaforge_have_rows()`, and `metaforge_the_row()`).
 * **Zero Query Overhead**: Single-read database lookups avoid ACF's multi-key postmeta fragmentation.
 
 ### WordPress Custom Meta Fields & Dynamic Fields

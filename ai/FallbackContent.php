@@ -22,6 +22,10 @@ class MetaForge_FallbackContent {
 			return;
 		}
 
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
 		// Schedule async event to avoid blocking UI during post save
 		if ( ! wp_next_scheduled( 'metaforge_async_fallback_generation', array( $post_id ) ) ) {
 			wp_schedule_single_event( time(), 'metaforge_async_fallback_generation', array( $post_id ) );

@@ -54,6 +54,10 @@ class MetaForge_SchemaGenerator {
 			return;
 		}
 
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
 		$client = new MetaForge_APIClient();
 		if ( ! $client->is_ready() ) {
 			return;

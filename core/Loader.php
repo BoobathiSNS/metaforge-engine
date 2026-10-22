@@ -1479,9 +1479,13 @@ class MetaForge_Loader
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
             return;
         }
-        if (!current_user_can('edit_post', $post_id) && !current_user_can('edit_page', $post_id)) {
-            $post_type_obj = get_post_type_object(get_post_type($post_id));
-            if ($post_type_obj && !current_user_can($post_type_obj->cap->edit_posts)) {
+        $post_type = get_post_type($post_id);
+        if ('page' === $post_type) {
+            if (!current_user_can('edit_page', $post_id)) {
+                return;
+            }
+        } else {
+            if (!current_user_can('edit_post', $post_id)) {
                 return;
             }
         }
@@ -1731,6 +1735,11 @@ class MetaForge_Loader
             return;
         }
 
+        $taxonomy_obj = get_taxonomy($term->taxonomy);
+        if (!$taxonomy_obj || !current_user_can($taxonomy_obj->cap->edit_terms) || !current_user_can('edit_term', $term_id)) {
+            return;
+        }
+
         $groups = $this->field_manager->get_groups_by_context(
             array(
                 'taxonomy' => $term->taxonomy,
@@ -1865,6 +1874,10 @@ class MetaForge_Loader
             return;
         }
 
+        if (!current_user_can('edit_comment', $comment_id)) {
+            return;
+        }
+
         $groups = $this->field_manager->get_groups_by_context(
             array(
                 'comment' => 'all',
@@ -1876,6 +1889,10 @@ class MetaForge_Loader
 
     public function save_revision_meta($revision_id, $post_id)
     {
+        if (!current_user_can('edit_post', $post_id)) {
+            return;
+        }
+
         $post_type = get_post_type($post_id);
         $groups = $this->field_manager->get_groups_by_context(array('post_type' => $post_type));
         if (empty($groups)) {
@@ -1899,6 +1916,10 @@ class MetaForge_Loader
 
     public function restore_revision_meta($post_id, $revision_id)
     {
+        if (!current_user_can('edit_post', $post_id)) {
+            return;
+        }
+
         $post_type = get_post_type($post_id);
         $groups = $this->field_manager->get_groups_by_context(array('post_type' => $post_type));
         if (empty($groups)) {
