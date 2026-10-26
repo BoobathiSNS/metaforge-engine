@@ -34,7 +34,6 @@ It delivers a visual field builder with 20 core free field types, nested groups,
 - [WP-CLI & CI/CD Integration](#wp-cli--cicd-integration)
 - [REST API Endpoints](#rest-api-endpoints)
 - [Supported Field Types](#supported-field-types)
-- [Product Goals & WordPress Submission](#product-goals--wordpress-submission)
 - [License & Contributions](#license--contributions)
 
 ---
@@ -346,14 +345,6 @@ MetaForge Engine registers custom endpoints under the `metaforge/v1` namespace:
 ### 8 Advanced Fields in MetaForge Pro
 * **Matrix & Relational**: Repeater, Flexible Content, Gallery, Relationship.
 * **Embed & Utilities**: oEmbed, Icon Picker, Code Editor, Accordion.
-
----
-
-## Product Goals & WordPress Submission
-
-* **WordPress.org Directory Submission**: MetaForge Engine is undergoing official WordPress.org Plugin Directory review (Review Round 5 resolution complete with 100% Guideline 16 compliance and capability-hardened save hooks).
-* **Launch Objective**: Release on the official directory as a modern, lightweight, 100% free ACF alternative with zero database lock-in.
-* **Master Roadmap & KPIs**: For the full strategic roadmap across the free engine, companion Pro extension, and web platform, see [Master Goals & Roadmap](../GOALS.md).
 
 ---
 

@@ -1,7 +1,7 @@
 === MetaForge Engine ===
 Contributors: searchnscoresolutions
 Donate link: https://searchnscore.com/
-Tags: custom fields, custom post type, field builder, meta box, post meta
+Tags: acf, custom fields, field builder, meta box, custom post type
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -40,101 +40,96 @@ Whether you are building complex enterprise content models, structured UI compon
 MetaForge Engine provides a developer-friendly PHP template API designed for fast theme and plugin development:
 
 #### 1. Standard Custom Meta Field Retrieval (Free)
-```php
-<?php
-// Retrieve a formatted custom field
-$hero_title = metaforge_get_field('hero_title');
-$hero_image = metaforge_get_field('hero_image'); // Returns formatted image array
 
-if ($hero_title) : ?>
-    <div class="hero-banner">
-        <h1><?php echo esc_html($hero_title); ?></h1>
-        <?php if (!empty($hero_image['url'])) : ?>
-            <img src="<?php echo esc_url($hero_image['url']); ?>" alt="<?php echo esc_attr($hero_image['alt']); ?>" />
-        <?php endif; ?>
-    </div>
-<?php endif; ?>
-```
+    <?php
+    // Retrieve a formatted custom field
+    $hero_title = metaforge_get_field('hero_title');
+    $hero_image = metaforge_get_field('hero_image'); // Returns formatted image array
+
+    if ($hero_title) : ?>
+        <div class="hero-banner">
+            <h1><?php echo esc_html($hero_title); ?></h1>
+            <?php if (!empty($hero_image['url'])) : ?>
+                <img src="<?php echo esc_url($hero_image['url']); ?>" alt="<?php echo esc_attr($hero_image['alt']); ?>" />
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
 #### 2. Nested Group Field Retrieval (Free)
-```php
-<?php
-// Retrieve nested associative subfields from a Group field
-$contact_group = metaforge_get_field('contact_info');
 
-if (!empty($contact_group)) : ?>
-    <div class="contact-card">
-        <p><strong>Email:</strong> <?php echo esc_html($contact_group['email'] ?? ''); ?></p>
-        <p><strong>Phone:</strong> <?php echo esc_html($contact_group['phone'] ?? ''); ?></p>
-    </div>
-<?php endif; ?>
-```
+    <?php
+    // Retrieve nested associative subfields from a Group field
+    $contact_group = metaforge_get_field('contact_info');
+
+    if (!empty($contact_group)) : ?>
+        <div class="contact-card">
+            <p><strong>Email:</strong> <?php echo esc_html($contact_group['email'] ?? ''); ?></p>
+            <p><strong>Phone:</strong> <?php echo esc_html($contact_group['phone'] ?? ''); ?></p>
+        </div>
+    <?php endif; ?>
 
 #### 3. Programmatic Field Group Registration via PHP (Free)
-```php
-<?php
-// Register field groups locally in theme or plugin functions.php
-add_action('init', function () {
-    if (function_exists('metaforge_add_local_field_group')) {
-        metaforge_add_local_field_group([
-            'key'      => 'group_property_details',
-            'title'    => 'Property Specifications',
-            'location' => [
-                [
-                    ['param' => 'post_type', 'operator' => '==', 'value' => 'property']
-                ]
-            ],
-            'fields'   => [
-                [
-                    'key'   => 'field_prop_price',
-                    'label' => 'Listing Price',
-                    'name'  => 'listing_price',
-                    'type'  => 'number',
+
+    <?php
+    // Register field groups locally in theme or plugin functions.php
+    add_action('init', function () {
+        if (function_exists('metaforge_add_local_field_group')) {
+            metaforge_add_local_field_group([
+                'key'      => 'group_property_details',
+                'title'    => 'Property Specifications',
+                'location' => [
+                    [
+                        ['param' => 'post_type', 'operator' => '==', 'value' => 'property']
+                    ]
                 ],
-                [
-                    'key'   => 'field_prop_agent',
-                    'label' => 'Assigned Agent',
-                    'name'  => 'assigned_agent',
-                    'type'  => 'user',
+                'fields'   => [
+                    [
+                        'key'   => 'field_prop_price',
+                        'label' => 'Listing Price',
+                        'name'  => 'listing_price',
+                        'type'  => 'number',
+                    ],
+                    [
+                        'key'   => 'field_prop_agent',
+                        'label' => 'Assigned Agent',
+                        'name'  => 'assigned_agent',
+                        'type'  => 'user',
+                    ]
                 ]
-            ]
-        ]);
-    }
-});
-```
+            ]);
+        }
+    });
 
 #### 4. High-Performance Repeater Field Loop (MetaForge Pro)
-```php
-<?php
-// Loop through a repeater field using standard row syntax (Pro)
-if (metaforge_have_rows('pricing_features')) : ?>
-    <ul class="features-list">
-        <?php while (metaforge_have_rows('pricing_features')) : metaforge_the_row(); ?>
-            <li>
-                <span class="icon"><?php echo esc_html(metaforge_get_sub_field('icon_class')); ?></span>
-                <strong><?php echo esc_html(metaforge_get_sub_field('feature_title')); ?></strong>:
-                <?php echo esc_html(metaforge_get_sub_field('feature_description')); ?>
-            </li>
-        <?php endwhile; ?>
-    </ul>
-    <?php metaforge_reset_rows(); ?>
-<?php endif; ?>
-```
+
+    <?php
+    // Loop through a repeater field using standard row syntax (Pro)
+    if (metaforge_have_rows('pricing_features')) : ?>
+        <ul class="features-list">
+            <?php while (metaforge_have_rows('pricing_features')) : metaforge_the_row(); ?>
+                <li>
+                    <span class="icon"><?php echo esc_html(metaforge_get_sub_field('icon_class')); ?></span>
+                    <strong><?php echo esc_html(metaforge_get_sub_field('feature_title')); ?></strong>:
+                    <?php echo esc_html(metaforge_get_sub_field('feature_description')); ?>
+                </li>
+            <?php endwhile; ?>
+        </ul>
+        <?php metaforge_reset_rows(); ?>
+    <?php endif; ?>
 
 #### 5. Flexible Content Layout Builder Dispatcher (MetaForge Pro)
-```php
-<?php
-// Modular flexible layout builder dispatcher (Pro)
-if (metaforge_have_rows('page_sections')) :
-    while (metaforge_have_rows('page_sections')) : metaforge_the_row();
-        $layout = metaforge_get_row_layout();
-        // Dispatches to template-parts/blocks/{layout}.php
-        get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
-    endwhile;
-    metaforge_reset_rows();
-endif;
-?>
-```
+
+    <?php
+    // Modular flexible layout builder dispatcher (Pro)
+    if (metaforge_have_rows('page_sections')) :
+        while (metaforge_have_rows('page_sections')) : metaforge_the_row();
+            $layout = metaforge_get_row_layout();
+            // Dispatches to template-parts/blocks/{layout}.php
+            get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
+        endwhile;
+        metaforge_reset_rows();
+    endif;
+    ?>
 
 ---
 
