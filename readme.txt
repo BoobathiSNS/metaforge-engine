@@ -9,11 +9,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress custom field builder & Advanced Custom Fields alternative. Create structured custom fields, nested groups, options pages, and dynamic meta with zero lock-in.
+WordPress custom field builder and Advanced Custom Fields solution. Create structured custom fields, nested groups, options pages, and dynamic meta with zero lock-in.
 
 == Description ==
 
-**MetaForge Engine** is a high-performance **WordPress custom field builder** and modern **Advanced Custom Fields alternative** engineered for developers who demand clean architecture, fast execution, and guaranteed **Zero Lock-In**.
+**MetaForge Engine** is a high-performance **WordPress custom field builder** and modern **Advanced Custom Fields engine** engineered for developers who demand clean architecture, fast execution, and guaranteed **Zero Lock-In**.
 
 Whether you are building complex enterprise content models, structured UI components, nested data groups, or dynamic custom post types, MetaForge Engine delivers a visual field builder, a robust developer PHP API, and deep multi-provider AI assistance without database bloat or proprietary format traps.
 
@@ -24,7 +24,7 @@ Whether you are building complex enterprise content models, structured UI compon
 *   **WordPress Custom Field Builder with Clean Database Architecture**: Create structured custom meta boxes across posts, pages, custom post types, taxonomy terms, user profiles, and global options pages. All metadata is stored in standard WordPress core tables (`wp_postmeta`, `wp_termmeta`, `wp_options`) without cryptic serialization or proprietary locks.
 *   **20 Core Free Field Types Included**: Access 20 essential field types right out of the box—including nested Group containers, User Selectors, Post Type Selectors, dynamic Taxonomies, Date/Time pickers, Color pickers, Range sliders, and Buttons with zero artificial limits.
 *   **Structured Nested Groups & Hierarchies**: Build multi-level data models with unlimited nesting depth, memory-safe iteration, and clean PHP template syntax.
-*   **Modern Advanced Custom Fields Alternative with 1-Click Migration**: Seamlessly migrate existing Advanced Custom Fields field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. The importer automatically converts existing field groups into native MetaForge schemas, allowing developers to query fields using familiar, zero-lock-in `metaforge_*` template helpers (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`).
+*   **Seamless 1-Click Migration for Advanced Custom Fields**: Seamlessly migrate existing Advanced Custom Fields field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. The importer automatically converts existing field groups into native MetaForge schemas, allowing developers to query fields using familiar, zero-lock-in `metaforge_*` template helpers (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`).
 *   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
 *   **Visual Custom Post Type & Taxonomy Managers**: Create and configure custom post types and hierarchical or tag taxonomies directly in the dashboard without writing code or installing extra plugins.
 *   **Global Options Pages**: Register site-wide settings panels for headers, footers, social links, and API credentials with full field group assignment.
@@ -281,8 +281,8 @@ Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core fie
 = What fields are included in MetaForge Pro? =
 MetaForge Pro unlocks 8 advanced field types: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, and Accordion, along with advanced layout workflows.
 
-= How does MetaForge Engine compare as an Advanced Custom Fields alternative? =
-MetaForge Engine was designed from the ground up as a modern, lightweight Advanced Custom Fields alternative. It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click migration tool under MetaForge → Tools.
+= How does MetaForge Engine compare to traditional custom field plugins? =
+MetaForge Engine was designed from the ground up as a modern, high-performance Advanced Custom Fields builder. It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click migration tool under MetaForge → Tools.
 
 = Where are my custom field values stored? =
 All field data is stored unencrypted in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`). There is zero proprietary data lock-in. Field values can be retrieved at any time using native WordPress functions like `get_post_meta($post_id, 'field_name', true)`.

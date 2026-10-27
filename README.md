@@ -1,11 +1,11 @@
-# MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Alternative
+# MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
 [![Zero Lock-In](https://img.shields.io/badge/Architecture-Zero%20Lock--In-success.svg)](#zero-lock-in--data-ownership)
 
-**MetaForge Engine** is a high-performance **WordPress custom field builder**, dynamic layout engine, and modern **Advanced Custom Fields alternative** built for WordPress developers, agency engineers, and technical teams.
+**MetaForge Engine** is a high-performance **WordPress custom field builder**, dynamic layout engine, and modern **Advanced Custom Fields engine** built for WordPress developers, agency engineers, and technical teams.
 
 It delivers a visual field builder with 20 core free field types, nested groups, custom post type management, and an enterprise multi-provider AI core—engineered to eliminate database bloat, avoid N+1 query loops, and guarantee complete data ownership with **Zero Lock-In**. Advanced matrix fields (Repeaters, Flexible Content, Gallery, Relationship) are available via the companion plugin **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**.
 
@@ -18,7 +18,7 @@ It delivers a visual field builder with 20 core free field types, nested groups,
   - [WordPress Repeater Fields (MetaForge Pro)](#wordpress-repeater-fields-metaforge-pro)
   - [WordPress Nested Fields & Multi-Dimensional Hierarchies](#wordpress-nested-fields--multi-dimensional-hierarchies)
   - [WordPress Flexible Content & Modular Layout Builder (MetaForge Pro)](#wordpress-flexible-content--modular-layout-builder-metaforge-pro)
-  - [High-Performance Advanced Custom Fields Alternative](#high-performance-advanced-custom-fields-alternative)
+  - [High-Performance Advanced Custom Fields Architecture](#high-performance-advanced-custom-fields-architecture)
   - [WordPress Custom Meta Fields & Dynamic Fields](#wordpress-custom-meta-fields--dynamic-fields)
   - [Gutenberg Block Bridge](#gutenberg-block-bridge)
   - [Multi-Provider AI Core](#multi-provider-ai-core)
@@ -76,7 +76,7 @@ Empower content teams to build bespoke landing pages using developer-defined mod
 * Reorder, duplicate, and toggle layouts on the fly
 * Developers maintain 100% control over clean, semantic HTML markup via `get_template_part()` dispatchers
 
-### High-Performance Advanced Custom Fields Alternative
+### High-Performance Advanced Custom Fields Architecture
 
 Designed as a modern drop-in replacement for Advanced Custom Fields:
 * **1-Click Migration**: Scan your database for existing field groups and postmeta under **MetaForge &rarr; Tools &rarr; Switch to MetaForge** and convert them to native MetaForge schemas in seconds.
