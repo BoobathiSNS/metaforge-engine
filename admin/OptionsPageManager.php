@@ -423,15 +423,18 @@ class MetaForge_OptionsPageManager {
 		if ( isset( $_POST['metaforge_save_options'] ) ) {
 			check_admin_referer( 'metaforge_options_save_' . $slug, 'metaforge_options_nonce' );
 			if ( current_user_can( 'manage_metaforge' ) ) {
+				// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload validated via json_decode() and options input array sanitized per field schema in save_options_values().
 				if ( ! empty( $_POST['metaforge_opts_json'] ) ) {
-                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload unslashed and sanitized via map_deep below.
-					$raw_json  = wp_unslash( $_POST['metaforge_opts_json'] );
-					$json_data = json_decode( $raw_json, true );
-					if ( is_array( $json_data ) ) {
-						$_POST['metaforge_option'] = map_deep( $json_data, 'sanitize_textarea_field' );
+					$raw_json = wp_unslash( $_POST['metaforge_opts_json'] );
+					if ( is_string( $raw_json ) && $raw_json !== '' && $raw_json !== '{}' && $raw_json !== '[]' ) {
+						$json_data = json_decode( $raw_json, true );
+						if ( is_array( $json_data ) && ! empty( $json_data ) ) {
+							$_POST['metaforge_option'] = $json_data;
+						}
 					}
 				}
-				$options_input = isset( $_POST['metaforge_option'] ) && is_array( $_POST['metaforge_option'] ) ? map_deep( wp_unslash( $_POST['metaforge_option'] ), 'sanitize_textarea_field' ) : array();
+				$options_input = isset( $_POST['metaforge_option'] ) && is_array( $_POST['metaforge_option'] ) ? wp_unslash( $_POST['metaforge_option'] ) : array();
+				// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				$this->save_options_values( $store_id, $groups, $options_input );
 				$saved = true;
 			}
@@ -445,7 +448,7 @@ class MetaForge_OptionsPageManager {
 				MetaForge_AdminHeader::render_sub_header( esc_html( $page['title'] ), admin_url( 'admin.php?page=metaforge&action=add' ) );
 				?>
 				<div class="mfe-builder-wrap">
-					<div class="mfe-notice-warning" style="margin-top:20px;">
+					<div class="mfe-notice-warning mfe-mt-20">
 						<p>No field groups are assigned to this options page yet. <a
 								href="<?php echo esc_url( admin_url( 'admin.php?page=metaforge&action=add' ) ); ?>">Create a Field Group</a>
 							and set its Location to <strong>Options Page &rarr; <?php echo esc_html( $title ); ?></strong>.</p>
@@ -462,7 +465,7 @@ class MetaForge_OptionsPageManager {
 					?>
 
 					<?php if ( $saved ) : ?>
-						<div class="mfe-notice-success" style="margin:16px 0 0;">
+						<div class="mfe-notice-success mfe-mt-16">
 							<p><?php esc_html_e( 'Options saved successfully.', 'metaforge-engine' ); ?></p>
 						</div>
 					<?php endif; ?>
@@ -519,22 +522,6 @@ class MetaForge_OptionsPageManager {
 	 * Save submitted options values to post meta on the store post.
 	 */
 	private function save_options_values( int $store_id, array $groups, array $submitted ) {
-		// Build the embed fields map
-		$embed_fields = array();
-		foreach ( $groups as $group ) {
-			foreach ( $group['fields'] ?? array() as $f ) {
-				if ( ! empty( $f['allow_embed'] ) ) {
-					$embed_fields[ $f['name'] ] = true;
-				}
-				if ( ! empty( $f['sub_fields'] ) && is_array( $f['sub_fields'] ) ) {
-					foreach ( $f['sub_fields'] as $sf ) {
-						if ( ! empty( $sf['allow_embed'] ) && ! empty( $sf['name'] ) ) {
-							$embed_fields[ $sf['name'] ] = true;
-						}
-					}
-				}
-			}
-		}
 
 		foreach ( $groups as $group ) {
 			foreach ( $group['fields'] ?? array() as $field ) {
@@ -554,58 +541,30 @@ class MetaForge_OptionsPageManager {
 					}
 				}
 
-				if ( ! empty( $embed_fields[ $name ] ) ) {
-					$field['allow_embed'] = 1;
-				}
 
 				// Sanitize based on field type to preserve data integrity
 				$registry_instance = MetaForge_Field_Registry::get_field_type( $type );
+				if ( ! $registry_instance ) {
+					$class_name = 'MetaForge_' . str_replace( ' ', '', ucwords( str_replace( '_', ' ', $type ) ) ) . 'Field';
+					if ( class_exists( $class_name ) ) {
+						$registry_instance = new $class_name();
+					}
+				}
 				if ( $registry_instance ) {
 					$clean = $registry_instance->sanitize( $raw, $field );
-					if ( is_array( $clean ) && in_array( $type, array( 'repeater', 'group' ), true ) ) {
+					if ( is_array( $clean ) && in_array( $type, array( 'repeater', 'group', 'flexible_content' ), true ) ) {
 						$clean = $this->strip_template_rows_options( $clean );
-						if ( $type === 'repeater' ) {
+						if ( in_array( $type, array( 'repeater', 'flexible_content' ), true ) ) {
 							$clean = array_values( $clean );
 						}
 					}
 				} else {
 					switch ( $type ) {
 						case 'textarea':
+							$clean = sanitize_textarea_field( $raw );
+							break;
 						case 'wysiwyg':
-							$is_embed = ! empty( $embed_fields[ $name ] );
-							if ( $is_embed ) {
-								$allowed = array_merge(
-									wp_kses_allowed_html( 'post' ),
-									array(
-										'iframe' => array(
-											'src'         => true,
-											'width'       => true,
-											'height'      => true,
-											'frameborder' => true,
-											'allowfullscreen' => true,
-											'allow'       => true,
-											'title'       => true,
-											'loading'     => true,
-											'sandbox'     => true,
-											'style'       => true,
-											'class'       => true,
-											'id'          => true,
-											'name'        => true,
-											'referrerpolicy' => true,
-										),
-										'script' => array(
-											'src'   => true,
-											'type'  => true,
-											'async' => true,
-											'defer' => true,
-											'id'    => true,
-										),
-									)
-								);
-								$clean   = wp_kses( wp_unslash( (string) $raw ), $allowed );
-							} else {
-								$clean = wp_kses_post( $raw );
-							}
+							$clean = wp_kses_post( $raw );
 							break;
 						case 'true_false':
 							$clean = (bool) $raw ? 1 : 0;
@@ -623,8 +582,7 @@ class MetaForge_OptionsPageManager {
 							break;
 						case 'repeater':
 						case 'group':
-							$is_embed = ! empty( $embed_fields[ $name ] );
-							$clean    = $this->sanitize_recursive_options( $raw, $is_embed, $embed_fields );
+							$clean = $this->sanitize_recursive_options( $raw );
 							if ( is_array( $clean ) ) {
 								$clean = $this->strip_template_rows_options( $clean );
 								if ( $type === 'repeater' ) {
@@ -725,46 +683,13 @@ class MetaForge_OptionsPageManager {
 		);
 	}
 
-	private function sanitize_recursive_options( $value, $allow_embed = false, $embed_fields = array() ) {
+	private function sanitize_recursive_options( $value ) {
 		if ( is_array( $value ) ) {
 			$out = array();
 			foreach ( $value as $k => $v ) {
-				$child_embed = $allow_embed || ! empty( $embed_fields[ $k ] );
-				$out[ $k ]   = $this->sanitize_recursive_options( $v, $child_embed, $embed_fields );
+				$out[ $k ] = $this->sanitize_recursive_options( $v );
 			}
 			return $out;
-		}
-
-		if ( $allow_embed ) {
-			$allowed = array_merge(
-				wp_kses_allowed_html( 'post' ),
-				array(
-					'iframe' => array(
-						'src'             => true,
-						'width'           => true,
-						'height'          => true,
-						'frameborder'     => true,
-						'allowfullscreen' => true,
-						'allow'           => true,
-						'title'           => true,
-						'loading'         => true,
-						'sandbox'         => true,
-						'style'           => true,
-						'class'           => true,
-						'id'              => true,
-						'name'            => true,
-						'referrerpolicy'  => true,
-					),
-					'script' => array(
-						'src'   => true,
-						'type'  => true,
-						'async' => true,
-						'defer' => true,
-						'id'    => true,
-					),
-				)
-			);
-			return wp_kses( wp_unslash( (string) $value ), $allowed );
 		}
 
 		return wp_kses_post( wp_unslash( (string) $value ) );

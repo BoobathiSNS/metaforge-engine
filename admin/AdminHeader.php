@@ -168,11 +168,48 @@ class MetaForge_AdminHeader {
 			</div>
 			<?php if ( ! empty( $extra_html ) ) : ?>
 				<div class="mfe-sub-header-right">
-					<?php echo $extra_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php
+					$allowed_extra_html = array_merge(
+						wp_kses_allowed_html( 'post' ),
+						array(
+							'form'   => array(
+								'action' => true,
+								'method' => true,
+								'class'  => true,
+								'id'     => true,
+								'role'   => true,
+							),
+							'input'  => array(
+								'type'         => true,
+								'name'         => true,
+								'value'        => true,
+								'placeholder'  => true,
+								'class'        => true,
+								'id'           => true,
+								'autocomplete' => true,
+								'aria-label'   => true,
+							),
+							'button' => array(
+								'type'       => true,
+								'class'      => true,
+								'id'         => true,
+								'name'       => true,
+								'value'      => true,
+								'aria-label' => true,
+							),
+							'label'  => array(
+								'for'   => true,
+								'class' => true,
+								'id'    => true,
+							),
+						)
+					);
+					echo wp_kses( $extra_html, $allowed_extra_html );
+					?>
 				</div>
 			<?php endif; ?>
 		</div>
-		<hr class="wp-header-end" style="display:none;margin:0;border:0;">
+		<hr class="wp-header-end">
 		<?php
 	}
 
@@ -234,7 +271,7 @@ class MetaForge_AdminHeader {
 		?>
 		<div class="mfe-empty-card">
 			<div class="mfe-empty-glyph-pill">
-				<?php echo $glyphs_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo wp_kses_post( $glyphs_html ); ?>
 			</div>
 			<h2 class="mfe-empty-heading"><?php echo esc_html( $heading ); ?></h2>
 			<p class="mfe-empty-desc"><?php echo esc_html( $subtext ); ?></p>

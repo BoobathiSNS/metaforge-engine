@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: MetaForge Engine
- * Description: WordPress custom field builder & ACF alternative. Create repeater fields, nested fields, flexible content, dynamic layout blocks, and custom meta with zero lock-in.
+ * Description: WordPress custom field builder & ACF alternative. Create structured custom fields, nested groups, options pages, and dynamic meta with zero lock-in.
  * Version: 1.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -92,11 +92,11 @@ if ( defined( 'WP_CLI' ) && WP_CLI && file_exists( METAFORGE_PATH . 'core/CLICom
  */
 if ( ! function_exists( 'metaforge_is_pro_active' ) ) {
 	function metaforge_is_pro_active() {
-		return defined( 'METAFORGE_PRO_VERSION' ) || (bool) apply_filters( 'metaforge_is_pro_active', false );
+		return (bool) apply_filters( 'metaforge_is_pro_active', defined( 'METAFORGE_PRO_VERSION' ) );
 	}
 }
 
-// --- CAPABILITY BOOTSTRAP ---
+// --- ACTIVATION & DEACTIVATION HOOKS ---
 // Idempotent function: safely grants manage_metaforge to administrators
 function metaforge_sync_capabilities() {
 	$roles_to_grant = array( 'administrator' );
@@ -108,19 +108,26 @@ function metaforge_sync_capabilities() {
 	}
 }
 
+function metaforge_activate() {
+	metaforge_sync_capabilities();
+	metaforge_register_core_cpts();
+	flush_rewrite_rules( false );
+}
+register_activation_hook( __FILE__, 'metaforge_activate' );
 
-register_activation_hook( __FILE__, 'metaforge_sync_capabilities' );
-
-register_deactivation_hook(
-	__FILE__,
-	function () {
-		$admin = get_role( 'administrator' );
-		if ( $admin ) {
-			$admin->remove_cap( 'manage_metaforge' );
-		}
+function metaforge_deactivate() {
+	$admin = get_role( 'administrator' );
+	if ( $admin ) {
+		$admin->remove_cap( 'manage_metaforge' );
 	}
-);
-// ----------------------------
+	wp_clear_scheduled_hook( 'metaforge_async_fallback_generation' );
+	delete_transient( 'metaforge_all_field_groups_cache' );
+	delete_transient( 'metaforge_field_flat_map' );
+	flush_rewrite_rules( false );
+}
+register_deactivation_hook( __FILE__, 'metaforge_deactivate' );
+
+// ---------------------------------------
 
 // --- REGISTER CORE CPT ---
 function metaforge_register_core_cpts() {

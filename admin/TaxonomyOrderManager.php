@@ -343,6 +343,11 @@ if ( ! class_exists( 'MetaForge_TaxonomyOrderManager' ) ) {
 				return;
 			}
 
+			$taxonomy_obj = get_taxonomy( $taxonomy );
+			if ( ! $taxonomy_obj || ! current_user_can( $taxonomy_obj->cap->edit_terms ) || ! current_user_can( 'edit_term', $term_id ) ) {
+				return;
+			}
+
 			// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Querying max term order meta.
 			$terms = get_terms(
 				array(

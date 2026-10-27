@@ -183,12 +183,12 @@ class MetaForge_ImportExport {
 	}
 
 	private function send_download( $data, $filename ) {
-		$json = wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		$json = wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
+		nocache_headers();
 		header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) );
-		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $filename ) . '"' );
 		header( 'Content-Length: ' . strlen( $json ) );
-		header( 'Cache-Control: must-revalidate' );
-		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
 		exit;
 	}
 
@@ -241,8 +241,7 @@ class MetaForge_ImportExport {
 			}
 			$json = $wp_filesystem ? $wp_filesystem->get_contents( $f['tmp_name'] ) : false;
 		} else {
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON payload decoded and schema validated below.
-			$json = wp_unslash( $_POST['metaforge_import_json'] ?? '' );
+			$json = sanitize_textarea_field( wp_unslash( $_POST['metaforge_import_json'] ?? '' ) );
 			if ( strlen( $json ) > 500000 ) {
 				wp_safe_redirect( admin_url( 'admin.php?page=metaforge_tools&metaforge_import=too_large' ) );
 				exit; }
@@ -859,7 +858,7 @@ class MetaForge_ImportExport {
 									<p id="mfe-file-name" class="mfe-import-filename-preview"></p>
 								</div>
 								<?php if ( function_exists( 'metaforge_is_pro_active' ) && ! metaforge_is_pro_active() ) : ?>
-									<div class="mfe-pro-field-warning" style="margin-top: 10px;">
+									<div class="mfe-pro-field-warning mfe-mt-10">
 										<span class="dashicons dashicons-warning"></span>
 										<span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
 									</div>
@@ -872,7 +871,7 @@ class MetaForge_ImportExport {
 									class="mfe-json-textarea"
 									placeholder='{"metaforge_field_groups":[]}'></textarea>
 								<?php if ( function_exists( 'metaforge_is_pro_active' ) && ! metaforge_is_pro_active() ) : ?>
-									<div class="mfe-pro-field-warning" style="margin-top: 10px;">
+									<div class="mfe-pro-field-warning mfe-mt-10">
 										<span class="dashicons dashicons-warning"></span>
 										<span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
 									</div>

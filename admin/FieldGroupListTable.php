@@ -141,7 +141,7 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 		}
 
 		public function column_cb( $item ) {
-			return sprintf( '<input type="checkbox" name="bulk-delete[]" value="%s" />', $item['index'] );
+			return sprintf( '<input type="checkbox" name="bulk-delete[]" value="%s" />', esc_attr( $item['index'] ) );
 		}
 
 		public function column_title( $item ) {
@@ -159,7 +159,7 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 				);
 				$actions         = array(
 					'sync'   => '<a href="' . esc_url( $sync_url ) . '" class="mfe-action-sync">Sync Now</a>',
-					'delete' => '<a href="' . esc_url( $delete_sync_url ) . '" class="mfe-action-delete" style="color:#dc2626;" onclick="return confirm(\'Are you sure you want to delete this JSON sync file? This cannot be undone.\')">Delete JSON</a>',
+					'delete' => '<a href="' . esc_url( $delete_sync_url ) . '" class="mfe-action-delete" onclick="return confirm(\'Are you sure you want to delete this JSON sync file? This cannot be undone.\')">Delete JSON</a>',
 				);
 				return sprintf(
 					'<div class="mfe-title-row"><div class="mfe-title-content"><strong>%s</strong> %s</div></div>',

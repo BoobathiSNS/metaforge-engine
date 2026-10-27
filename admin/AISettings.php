@@ -223,27 +223,33 @@ class MetaForge_AISettings {
 										?>
 
 										<?php if ( $is_wp_ai ) : ?>
-											<div id="mfe-wp-connector-notice" class="mfe-connector-connected-box"
-												data-connected="<?php echo $connector_connected ? '1' : '0'; ?>"
-												style="margin-bottom: 14px; <?php echo ( $is_connector_selected || ( ! $has_key && $connector_connected ) ) ? 'display:flex;' : 'display:none;'; ?> align-items: flex-start; gap: 10px; border-radius: 6px; padding: 12px 16px; <?php echo $connector_connected ? 'background: #ecfdf5; border: 1px solid #6ee7b7; border-left: 4px solid #10b981;' : 'background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;'; ?>">
+											<?php
+											$connector_box_classes   = array( 'mfe-connector-connected-box' );
+											$connector_box_classes[] = $connector_connected ? 'is-connected' : 'is-disconnected';
+											if ( ! ( $is_connector_selected || ( ! $has_key && $connector_connected ) ) ) {
+												$connector_box_classes[] = 'mfe-hidden';
+											}
+											?>
+											<div id="mfe-wp-connector-notice" class="<?php echo esc_attr( implode( ' ', $connector_box_classes ) ); ?>"
+												data-connected="<?php echo $connector_connected ? '1' : '0'; ?>">
 												<?php if ( $connector_connected ) : ?>
-													<span class="dashicons dashicons-yes-alt" style="color: #059669; font-size: 20px; line-height: 1.2; margin-top: 1px;"></span>
+													<span class="dashicons dashicons-yes-alt mfe-connector-icon"></span>
 													<div>
-														<strong style="color: #065f46; font-size: 13px;"><?php esc_html_e( 'Connected via WordPress AI Connector', 'metaforge-engine' ); ?></strong>
-														<p style="margin: 4px 0 0; color: #047857; font-size: 12px; line-height: 1.4;">
+														<strong class="mfe-connector-title"><?php esc_html_e( 'Connected via WordPress AI Connector', 'metaforge-engine' ); ?></strong>
+														<p class="mfe-connector-desc">
 															<?php esc_html_e( 'Your site uses centralized AI credentials configured in Settings > Connectors. When no direct API key is entered, MetaForge automatically uses your connected AI provider.', 'metaforge-engine' ); ?>
-															<a href="<?php echo esc_url( admin_url( 'options-connectors.php' ) ); ?>" target="_blank" style="color: #065f46; font-weight: 600; text-decoration: underline; margin-left: 4px;">
+															<a href="<?php echo esc_url( admin_url( 'options-connectors.php' ) ); ?>" target="_blank" class="mfe-connector-link">
 																<?php esc_html_e( 'Settings > Connectors &rarr;', 'metaforge-engine' ); ?>
 															</a>
 														</p>
 													</div>
 												<?php else : ?>
-													<span class="dashicons dashicons-warning" style="color: #d97706; font-size: 20px; line-height: 1.2; margin-top: 1px;"></span>
+													<span class="dashicons dashicons-warning mfe-connector-icon"></span>
 													<div>
-														<strong style="color: #92400e; font-size: 13px;"><?php esc_html_e( 'WordPress AI Connector Not Connected Yet', 'metaforge-engine' ); ?></strong>
-														<p style="margin: 4px 0 0; color: #b45309; font-size: 12px; line-height: 1.4;">
+														<strong class="mfe-connector-title"><?php esc_html_e( 'WordPress AI Connector Not Connected Yet', 'metaforge-engine' ); ?></strong>
+														<p class="mfe-connector-desc">
 															<?php esc_html_e( 'Default Site AI Provider is selected, but no AI connector is connected yet in WordPress.', 'metaforge-engine' ); ?>
-															<a href="<?php echo esc_url( admin_url( 'options-connectors.php' ) ); ?>" target="_blank" style="color: #92400e; font-weight: 600; text-decoration: underline; margin-left: 4px;">
+															<a href="<?php echo esc_url( admin_url( 'options-connectors.php' ) ); ?>" target="_blank" class="mfe-connector-link">
 																<?php esc_html_e( 'Connect a provider in Settings > Connectors &rarr;', 'metaforge-engine' ); ?>
 															</a>
 															<?php esc_html_e( 'or enter a direct API key below.', 'metaforge-engine' ); ?>
@@ -258,7 +264,7 @@ class MetaForge_AISettings {
 												<input type="password" name="metaforge_ai_settings[api_key]" id="mfe-ai-api-key"
 													value="<?php echo ( $options['model'] === 'auto_wp_ai' ) ? '' : esc_attr( $display_api_key ); ?>"
 													class="regular-text mfe-ai-key-input <?php echo $has_key ? 'is-configured' : ''; ?>"
-													<?php echo ( $options['model'] === 'auto_wp_ai' ) ? 'disabled="disabled" style="background:#f1f5f9; cursor:not-allowed;"' : ( $has_key ? 'readonly="readonly"' : '' ); ?>
+													<?php echo ( $options['model'] === 'auto_wp_ai' ) ? 'disabled="disabled"' : ( $has_key ? 'readonly="readonly"' : '' ); ?>
 													placeholder="<?php echo ( $options['model'] === 'auto_wp_ai' ) ? esc_attr__( 'WordPress AI Connector mode (Direct key disabled)', 'metaforge-engine' ) : esc_attr__( 'Enter your API key', 'metaforge-engine' ); ?>" />
 
 												<button type="button" class="mfe-toggle-eye-btn mfe-ai-eye-btn"

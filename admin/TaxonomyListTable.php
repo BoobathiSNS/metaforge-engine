@@ -81,11 +81,11 @@ class MetaForge_TaxonomyListTable extends WP_List_Table {
 		$edit_url = '?page=metaforge_taxonomies&action=edit&slug=' . rawurlencode( $slug );
 
 		$actions = array(
-			'edit'   => '<a href="' . $edit_url . '">Edit</a>',
+			'edit'   => '<a href="' . esc_url( $edit_url ) . '">Edit</a>',
 			'delete' => '<a href="#" class="mfe-action-delete" onclick="mfeDeleteTax(event, \'' . esc_js( $slug ) . '\', \'' . wp_create_nonce( 'metaforge_delete_tax_nonce' ) . '\')">Delete</a>',
 		);
 
-		return '<strong><a href="' . $edit_url . '"><span class="dashicons dashicons-category mfe-row-icon"></span> ' . esc_html( $item['plural_label'] ) . '</a></strong>'
+		return '<strong><a href="' . esc_url( $edit_url ) . '"><span class="dashicons dashicons-category mfe-row-icon"></span> ' . esc_html( $item['plural_label'] ) . '</a></strong>'
 			. $this->row_actions( $actions );
 	}
 

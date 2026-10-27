@@ -7,17 +7,17 @@
 
 **MetaForge Engine** is a high-performance **WordPress custom field builder**, dynamic layout engine, and modern **ACF alternative** built for WordPress developers, agency engineers, and technical teams.
 
-It delivers a visual field builder, nested repeaters, flexible content layouts, custom post type management, and an enterprise multi-provider AI core—engineered to eliminate database bloat, avoid N+1 query loops, and guarantee complete data ownership with **Zero Lock-In**.
+It delivers a visual field builder with 20 core free field types, nested groups, custom post type management, and an enterprise multi-provider AI core—engineered to eliminate database bloat, avoid N+1 query loops, and guarantee complete data ownership with **Zero Lock-In**. Advanced matrix fields (Repeaters, Flexible Content, Gallery, Relationship) are available via the companion plugin **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**.
 
 ---
 
 ## Table of Contents
 
 - [Core Capabilities](#core-capabilities)
-  - [WordPress Custom Field Builder](#wordpress-custom-field-builder)
-  - [WordPress Repeater Fields](#wordpress-repeater-fields)
+  - [WordPress Custom Field Builder (20 Core Free Fields)](#wordpress-custom-field-builder-20-core-free-fields)
+  - [WordPress Repeater Fields (MetaForge Pro)](#wordpress-repeater-fields-metaforge-pro)
   - [WordPress Nested Fields & Multi-Dimensional Hierarchies](#wordpress-nested-fields--multi-dimensional-hierarchies)
-  - [WordPress Flexible Content & Modular Layout Builder](#wordpress-flexible-content--modular-layout-builder)
+  - [WordPress Flexible Content & Modular Layout Builder (MetaForge Pro)](#wordpress-flexible-content--modular-layout-builder-metaforge-pro)
   - [High-Performance ACF Alternative](#high-performance-acf-alternative)
   - [WordPress Custom Meta Fields & Dynamic Fields](#wordpress-custom-meta-fields--dynamic-fields)
   - [Gutenberg Block Bridge](#gutenberg-block-bridge)
@@ -40,7 +40,7 @@ It delivers a visual field builder, nested repeaters, flexible content layouts, 
 
 ## Core Capabilities
 
-### WordPress Custom Field Builder
+### WordPress Custom Field Builder (20 Core Free Fields)
 
 MetaForge Engine provides an intuitive drag-and-drop visual builder to construct custom field groups across:
 * **Custom Post Types & Core Posts/Pages**
@@ -50,7 +50,9 @@ MetaForge Engine provides an intuitive drag-and-drop visual builder to construct
 
 All field settings support custom default values, placeholder text, character limits, prepends/appends, and granular location rules.
 
-### WordPress Repeater Fields
+### WordPress Repeater Fields (Available in MetaForge Pro)
+
+> *Note: Repeater fields and nested sub-repeaters are unlocked with the **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)** companion plugin.*
 
 Traditional WordPress field builders save each subfield as a separate database row, causing hundreds of queries per page. MetaForge Engine stores repeater data as optimized, normalized structures with single-transient cache lookup:
 * Unlimited subfield types (text, images, relational pickers, date pickers)
@@ -60,12 +62,14 @@ Traditional WordPress field builders save each subfield as a separate database r
 
 ### WordPress Nested Fields & Multi-Dimensional Hierarchies
 
-Structure multidimensional data models with nested groups and sub-repeaters:
+Structure multidimensional data models with nested groups (Free) and sub-repeaters (Pro):
 * Nest repeaters inside repeaters (e.g. Schedule &rarr; Days &rarr; Sessions &rarr; Speakers)
 * Automatic depth tracking without recursion memory spikes
 * Standardized loop semantics using `metaforge_have_rows()` and `metaforge_the_row()`
 
-### WordPress Flexible Content & Modular Layout Builder
+### WordPress Flexible Content & Modular Layout Builder (Available in MetaForge Pro)
+
+> *Note: Flexible Content layout components are powered by the **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)** companion plugin.*
 
 Empower content teams to build bespoke landing pages using developer-defined modular blocks:
 * Define modular row layouts (Hero Banner, 3-Column Features, Testimonial Slider, CTA)
@@ -76,7 +80,7 @@ Empower content teams to build bespoke landing pages using developer-defined mod
 
 Designed as a modern drop-in replacement for Advanced Custom Fields:
 * **1-Click ACF Migration**: Scan your database for `acf-field-group` and `acf-field` posts under **MetaForge &rarr; Tools &rarr; Switch to MetaForge** and convert them to native MetaForge schemas in seconds.
-* **Familiar Developer Workflows**: Syntax parallels `get_field()`, `have_rows()`, and `the_row()`.
+* **Familiar Developer Workflows**: Syntax parallels classic workflows with native `metaforge_*` equivalents (`metaforge_get_field()`, `metaforge_have_rows()`, and `metaforge_the_row()`).
 * **Zero Query Overhead**: Single-read database lookups avoid ACF's multi-key postmeta fragmentation.
 
 ### WordPress Custom Meta Fields & Dynamic Fields
@@ -130,7 +134,9 @@ if ($hero_image) : ?>
 <?php endif; ?>
 ```
 
-### Repeater Field Loops
+### Repeater Field Loops *(Requires MetaForge Pro)*
+
+> *Note: Loop helper functions (`metaforge_have_rows()`, `metaforge_the_row()`, `metaforge_get_sub_field()`) are built into MetaForge Engine for zero lock-in theme compatibility, while the Repeater field UI and builder are unlocked via **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**.*
 
 ```php
 <?php
@@ -152,7 +158,7 @@ if (metaforge_have_rows('team_members')) : ?>
 <?php endif; ?>
 ```
 
-### Nested Repeater Hierarchy
+### Nested Repeater Hierarchy *(Requires MetaForge Pro)*
 
 ```php
 <?php
@@ -186,7 +192,7 @@ if (metaforge_have_rows('event_days')) : ?>
 <?php endif; ?>
 ```
 
-### Flexible Content Layout Dispatching
+### Flexible Content Layout Dispatching *(Requires MetaForge Pro)*
 
 ```php
 <?php
@@ -282,6 +288,8 @@ add_action('init', function () {
 | **Multi-Provider AI Core** | OpenAI, Claude, Gemini, Groq, DeepSeek, OpenRouter | None |
 | **Zero Lock-In Guarantee** | Safe `function_exists()` wrappers; pure core meta tables | Templates throw fatal PHP errors if plugin deactivated |
 | **1-Click Competitor Migration** | Native ACF scanner and converter | Manual export/import |
+
+> *Note: Repeaters and Flexible Content layouts are unlocked when paired with **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**. Core database normalization, nested group containers, CPT/Taxonomy managers, Gutenberg Block Bridge, and AI Core are 100% free built-in features.*
 
 ---
 
