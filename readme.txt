@@ -275,41 +275,51 @@ MetaForge Engine bundles the following open-source third-party libraries:
 
 == Frequently Asked Questions ==
 
-= Is MetaForge Engine free to use? =
-Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core field types (including Group, Post Type Selector, Taxonomy, User Selector, Range, Button, etc.), custom post type builders, taxonomy tools, global options pages, and developer API functions are completely free.
+= Is MetaForge Engine free to use for WordPress custom fields? =
+Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core field types (including Group, Post Type Selector, Taxonomy, User Selector, Date/Time, Color Picker, Range, and Button), visual custom post type builders, taxonomy managers, global options pages, and developer PHP helper functions are completely free.
 
-= What fields are included in MetaForge Pro? =
-MetaForge Pro unlocks 8 advanced field types: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, and Accordion, along with advanced layout workflows.
+= What advanced fields are included in MetaForge Pro? =
+MetaForge Pro unlocks 8 advanced enterprise field types: Repeater fields with drag-and-drop reordering, Flexible Content modular layout builder, Gallery multi-image uploader, Relationship bidirectional selector, oEmbed, Icon Picker, Code Snippet container, and Accordion panels, along with advanced layout workflows.
 
-= How does MetaForge Engine compare to traditional custom field plugins? =
-MetaForge Engine was designed from the ground up as a modern, high-performance Advanced Custom Fields builder. It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click migration tool under MetaForge → Tools.
+= What makes MetaForge Engine different from other custom field builders? =
+MetaForge Engine was designed from the ground up as a modern, high-performance Advanced Custom Fields builder. It delivers familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) combined with modern architectural advantages: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click migration tool under MetaForge → Tools.
 
-= Where are my custom field values stored? =
-All field data is stored unencrypted in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`). There is zero proprietary data lock-in. Field values can be retrieved at any time using native WordPress functions like `get_post_meta($post_id, 'field_name', true)`.
+= Where is my custom field and meta box data stored in WordPress? =
+All custom field data is stored in standard WordPress core database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`). There is zero proprietary data lock-in. Field values can be retrieved at any time using native WordPress functions like `get_post_meta($post_id, 'field_name', true)`.
 
-= How do nested fields and repeater fields perform on high-traffic sites? =
-Nested Group fields are included free in MetaForge Engine. Repeatable matrix fields (available in MetaForge Pro) bundle repeater rows and multidimensional nested fields into optimized JSON structures while indexing searchable keys, resolving entire repeater trees in a single database read with memory-safe loops.
-
-= How does the Flexible Content field builder work? =
-Available in MetaForge Pro, MetaForge's Flexible Content field allows content creators to stack customizable layouts (e.g. Hero Banner, Two Columns, Quote, Feature Grid) in any order. In theme templates, developers use `metaforge_have_rows('page_sections')` and `metaforge_get_row_layout()` to dynamically include semantic template parts via `get_template_part('template-parts/blocks/' . $layout)`.
-
-= Can I register field groups locally in PHP instead of the database? =
-Yes! MetaForge Engine includes full support for programmatic field group registration via `metaforge_add_local_field_group()`. You can define field groups in your theme's `functions.php` or a custom functionality plugin, making them completely version-controlled without database dependencies.
+= How do I display custom fields in WordPress theme templates? =
+MetaForge Engine provides clean, zero-lock-in template helpers:
+* `metaforge_get_field('field_name')`: Returns formatted field data.
+* `metaforge_the_field('field_name')`: Directly echoes sanitized field output.
+* `metaforge_have_rows('repeater_name')` & `metaforge_the_row()`: Iterates through repeaters and flexible content layouts.
+All functions are defensively wrapped with `function_exists()`, ensuring your templates never crash if the plugin is deactivated.
 
 = How does the 1-click migration from Advanced Custom Fields work? =
-Under MetaForge → Tools → Switch to MetaForge, the plugin automatically detects existing custom field groups and legacy fields in your database and converts their configuration schemas into native MetaForge format. Once imported, you can query your data cleanly in templates using MetaForge's developer helpers like `metaforge_get_field()`, `metaforge_have_rows()`, and `metaforge_the_row()`.
+Under **MetaForge → Tools → Switch to MetaForge**, the plugin automatically scans your database for existing custom field groups and legacy configurations and converts them into native MetaForge format in seconds. Once imported, your existing content remains intact, and you can query your data cleanly using MetaForge's template helpers.
 
-= Can I use custom fields on Taxonomies, User Profiles, and Options Pages? =
-Yes. MetaForge Engine includes full location rule targeting for Custom Post Types, Pages, Posts, Categories, Tags, Custom Taxonomies, User Profile screens, and custom Global Options Pages registered via the Options Page Manager.
+= How do nested fields and Repeater fields perform on high-traffic websites? =
+Nested Group fields are included free in MetaForge Engine. Repeatable matrix fields (available in MetaForge Pro) bundle repeater rows into optimized, indexed JSON structures, resolving entire repeater trees in a single database read. This eliminates the multi-query performance bottleneck (N+1 queries) found in older custom field plugins.
+
+= How does the Flexible Content modular layout builder work? =
+Available in MetaForge Pro, MetaForge's Flexible Content field allows content creators to stack customizable layouts (such as Hero Banners, 2-Column Text, Quote blocks, or Feature Grids) in any order. In theme templates, developers use `metaforge_have_rows('page_sections')` and `metaforge_get_row_layout()` to dynamically include semantic template parts via `get_template_part('template-parts/blocks/' . $layout)`.
+
+= Can I create Gutenberg blocks using MetaForge custom fields? =
+Yes! The Gutenberg Block Bridge automatically registers any field group as a native WordPress block (`metaforge/` block registry) with zero React or JavaScript boilerplate. Developers can render the block output using simple PHP template files (`template-parts/blocks/{slug}.php`).
+
+= Can I register custom field groups programmatically in PHP code? =
+Yes! MetaForge Engine includes full support for programmatic field group registration via `metaforge_add_local_field_group()`. You can define field groups in your theme's `functions.php` or a custom functionality plugin, keeping your schemas under version control alongside automated Git JSON Sync.
+
+= Can I add custom fields to Taxonomies, User Profiles, and Options Pages? =
+Yes. MetaForge Engine includes comprehensive location rule targeting for Custom Post Types, Pages, Posts, Categories, Tags, Custom Taxonomies, User Profile screens, and custom Global Options Pages registered via the built-in Options Page Manager.
 
 = What happens if MetaForge Engine is deactivated? Will my site crash? =
-No. MetaForge Engine enforces a strict Zero Lock-In architecture. All public helper functions (`metaforge_get_field()`, `metaforge_the_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If the plugin is ever deactivated, your site templates will continue executing without fatal PHP errors, and all your raw custom meta remains accessible via standard WordPress `get_post_meta()` calls.
+No. MetaForge Engine enforces a strict Zero Lock-In architecture. All public helper functions (`metaforge_get_field()`, `metaforge_the_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If the plugin is ever deactivated, your theme templates continue executing without fatal PHP errors, and all your raw custom meta remains 100% accessible via standard WordPress `get_post_meta()` calls.
 
-= How does the AI Assistant work? =
-MetaForge Engine includes multi-provider support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under MetaForge → AI Settings, or define `MetaForge_AI_API_KEY` in `wp-config.php`.
+= How does the built-in AI Schema Assistant work? =
+MetaForge Engine includes multi-provider AI support for OpenAI, Anthropic Claude, Google Gemini, Groq, DeepSeek, and OpenRouter. You provide your own API key under **MetaForge → AI Settings** or define `MetaForge_AI_API_KEY` in `wp-config.php`. The assistant can generate complete field schemas, post types, and realistic mock data from simple natural language prompts.
 
-= Is user data tracked or sent remotely? =
-No. MetaForge Engine does not track site users, collect telemetry, or transmit any background phone-home data. All AI conversational memory is stored strictly within your local WordPress database (`wp_metaforge_ai_memory`).
+= Is user data or metadata tracked or transmitted remotely? =
+No. MetaForge Engine is completely private. It does not track site users, collect telemetry, or transmit any background phone-home data. All AI conversational memory is stored strictly within your local WordPress database (`wp_metaforge_ai_memory`).
 
 == Screenshots ==
 
