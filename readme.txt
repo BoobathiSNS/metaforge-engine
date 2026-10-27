@@ -9,7 +9,7 @@ Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress custom field builder and Advanced Custom Fields solution. Create structured custom fields, nested groups, options pages, and dynamic meta with zero lock-in.
+WordPress custom field builder & Advanced Custom Fields engine. Create custom fields, meta boxes, options pages & dynamic meta with zero lock-in.
 
 == Description ==
 
