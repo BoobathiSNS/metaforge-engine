@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -330,10 +330,20 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Upgrade Notice ==
 
+= 1.0.1 =
+Includes enhanced FAQ documentation, refined SEO repository tags and descriptions, and UI improvements for companion plugin Pro fields.
+
 = 1.0.0 =
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 1.0.1 — 2026-10-27 =
+
+**Improved & Documentation**
+* Improved: Field builder dropdown gracefully displays companion Pro fields with '(PRO Only)' disabled status when MetaForge Pro is active without an active license.
+* Documentation: Complete overhaul of the Frequently Asked Questions (FAQ) section addressing developer template helpers, data storage, and zero lock-in architecture.
+* Documentation: Refined tags, descriptions, and keywords for WordPress.org repository search optimization.
 
 = 1.0.0 — 2026-10-07 =
 
