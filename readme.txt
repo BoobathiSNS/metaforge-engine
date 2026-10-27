@@ -331,7 +331,7 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 == Upgrade Notice ==
 
 = 1.0.1 =
-Includes enhanced FAQ documentation, refined SEO repository tags and descriptions, and UI improvements for companion plugin Pro fields.
+Version 1.0.1 introduces field builder UI handling for companion Pro fields, a comprehensive FAQ overhaul covering developer template functions and data storage, and refreshed repository search tags and descriptions.
 
 = 1.0.0 =
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
@@ -340,10 +340,17 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 
 = 1.0.1 — 2026-10-27 =
 
-**Improved & Documentation**
-* Improved: Field builder dropdown gracefully displays companion Pro fields with '(PRO Only)' disabled status when MetaForge Pro is active without an active license.
-* Documentation: Complete overhaul of the Frequently Asked Questions (FAQ) section addressing developer template helpers, data storage, and zero lock-in architecture.
-* Documentation: Refined tags, descriptions, and keywords for WordPress.org repository search optimization.
+**Field Builder & UI Improvements**
+* Improved: Companion Pro field types (Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, Accordion) now display in the field type selector with clear '(PRO Only)' indicators and disabled status when MetaForge Pro is installed without an active license key.
+* Improved: Prevented invalid field group configuration saves when attempting to add unlicensed Pro fields without proper activation.
+
+**Documentation & Repository Optimization**
+* Documentation: Complete overhaul of the Frequently Asked Questions (FAQ) section with 14 comprehensive questions addressing developer workflows, zero lock-in guarantees, and performance benchmarks.
+* Documentation: Added real-world theme template code examples demonstrating `metaforge_get_field()`, `metaforge_the_field()`, `metaforge_have_rows()`, and `metaforge_the_row()`.
+* Documentation: Added detailed explanations of database storage architecture (`wp_postmeta`, `wp_termmeta`, `wp_options`) and single-read performance caching to eliminate N+1 query loops.
+* Documentation: Detailed the 1-Click Migration scanner under MetaForge → Tools for converting existing Advanced Custom Fields groups into native MetaForge schemas.
+* Documentation: Refined repository search tags (`advanced custom fields, custom fields, field builder, meta box, custom post type`) and tagline for improved WordPress.org directory indexing.
+* Documentation: Standardized phrasing across plugin descriptions and documentation headers.
 
 = 1.0.0 — 2026-10-07 =
 
