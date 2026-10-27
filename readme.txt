@@ -1,7 +1,7 @@
 === MetaForge Engine ===
 Contributors: searchnscoresolutions
 Donate link: https://searchnscore.com/
-Tags: acf, custom fields, field builder, meta box, custom post type
+Tags: advanced custom fields, custom fields, field builder, meta box, custom post type
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -9,11 +9,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress custom field builder & ACF alternative. Create structured custom fields, nested groups, options pages, and dynamic meta with zero lock-in.
+WordPress custom field builder & Advanced Custom Fields alternative. Create structured custom fields, nested groups, options pages, and dynamic meta with zero lock-in.
 
 == Description ==
 
-**MetaForge Engine** is a high-performance **WordPress custom field builder** and modern **ACF alternative** engineered for developers who demand clean architecture, fast execution, and guaranteed **Zero Lock-In**.
+**MetaForge Engine** is a high-performance **WordPress custom field builder** and modern **Advanced Custom Fields alternative** engineered for developers who demand clean architecture, fast execution, and guaranteed **Zero Lock-In**.
 
 Whether you are building complex enterprise content models, structured UI components, nested data groups, or dynamic custom post types, MetaForge Engine delivers a visual field builder, a robust developer PHP API, and deep multi-provider AI assistance without database bloat or proprietary format traps.
 
@@ -24,7 +24,7 @@ Whether you are building complex enterprise content models, structured UI compon
 *   **WordPress Custom Field Builder with Clean Database Architecture**: Create structured custom meta boxes across posts, pages, custom post types, taxonomy terms, user profiles, and global options pages. All metadata is stored in standard WordPress core tables (`wp_postmeta`, `wp_termmeta`, `wp_options`) without cryptic serialization or proprietary locks.
 *   **20 Core Free Field Types Included**: Access 20 essential field types right out of the box—including nested Group containers, User Selectors, Post Type Selectors, dynamic Taxonomies, Date/Time pickers, Color pickers, Range sliders, and Buttons with zero artificial limits.
 *   **Structured Nested Groups & Hierarchies**: Build multi-level data models with unlimited nesting depth, memory-safe iteration, and clean PHP template syntax.
-*   **Modern ACF Alternative with 1-Click Migration**: Seamlessly migrate existing Advanced Custom Fields (ACF) field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. The importer automatically converts ACF field groups into native MetaForge schemas, allowing developers to query fields using familiar, zero-lock-in `metaforge_*` template helpers (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`).
+*   **Modern Advanced Custom Fields Alternative with 1-Click Migration**: Seamlessly migrate existing Advanced Custom Fields field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. The importer automatically converts existing field groups into native MetaForge schemas, allowing developers to query fields using familiar, zero-lock-in `metaforge_*` template helpers (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`).
 *   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
 *   **Visual Custom Post Type & Taxonomy Managers**: Create and configure custom post types and hierarchical or tag taxonomies directly in the dashboard without writing code or installing extra plugins.
 *   **Global Options Pages**: Register site-wide settings panels for headers, footers, social links, and API credentials with full field group assignment.
@@ -281,8 +281,8 @@ Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core fie
 = What fields are included in MetaForge Pro? =
 MetaForge Pro unlocks 8 advanced field types: Repeater, Flexible Content, Gallery, Relationship, oEmbed, Icon Picker, Code Snippet, and Accordion, along with advanced layout workflows.
 
-= How does MetaForge Engine compare as an ACF alternative? =
-MetaForge Engine was designed from the ground up as a modern, lightweight alternative to Advanced Custom Fields (ACF). It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click ACF migration tool under MetaForge → Tools.
+= How does MetaForge Engine compare as an Advanced Custom Fields alternative? =
+MetaForge Engine was designed from the ground up as a modern, lightweight Advanced Custom Fields alternative. It provides familiar developer workflows (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`) alongside significant architectural improvements: single-transient configuration caching to eliminate N+1 database queries, native multi-provider AI schema generation, built-in visual custom post type & taxonomy managers, drag-and-drop post/term ordering, and a 1-click migration tool under MetaForge → Tools.
 
 = Where are my custom field values stored? =
 All field data is stored unencrypted in standard WordPress database tables (`wp_postmeta`, `wp_termmeta`, `wp_options`). There is zero proprietary data lock-in. Field values can be retrieved at any time using native WordPress functions like `get_post_meta($post_id, 'field_name', true)`.
@@ -296,8 +296,8 @@ Available in MetaForge Pro, MetaForge's Flexible Content field allows content cr
 = Can I register field groups locally in PHP instead of the database? =
 Yes! MetaForge Engine includes full support for programmatic field group registration via `metaforge_add_local_field_group()`. You can define field groups in your theme's `functions.php` or a custom functionality plugin, making them completely version-controlled without database dependencies.
 
-= How does the 1-click migration from Advanced Custom Fields (ACF) work? =
-Under MetaForge → Tools → Switch to MetaForge, the plugin automatically detects existing `acf-field-group` and `acf-field` posts in your database and converts their configuration schemas into native MetaForge format. Once imported, you can query your data cleanly in templates using MetaForge's developer helpers like `metaforge_get_field()`, `metaforge_have_rows()`, and `metaforge_the_row()`.
+= How does the 1-click migration from Advanced Custom Fields work? =
+Under MetaForge → Tools → Switch to MetaForge, the plugin automatically detects existing custom field groups and legacy fields in your database and converts their configuration schemas into native MetaForge format. Once imported, you can query your data cleanly in templates using MetaForge's developer helpers like `metaforge_get_field()`, `metaforge_have_rows()`, and `metaforge_the_row()`.
 
 = Can I use custom fields on Taxonomies, User Profiles, and Options Pages? =
 Yes. MetaForge Engine includes full location rule targeting for Custom Post Types, Pages, Posts, Categories, Tags, Custom Taxonomies, User Profile screens, and custom Global Options Pages registered via the Options Page Manager.

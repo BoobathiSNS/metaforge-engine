@@ -1,11 +1,11 @@
-# MetaForge Engine — Modern WordPress Custom Field Builder & ACF Alternative
+# MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Alternative
 
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
 [![Zero Lock-In](https://img.shields.io/badge/Architecture-Zero%20Lock--In-success.svg)](#zero-lock-in--data-ownership)
 
-**MetaForge Engine** is a high-performance **WordPress custom field builder**, dynamic layout engine, and modern **ACF alternative** built for WordPress developers, agency engineers, and technical teams.
+**MetaForge Engine** is a high-performance **WordPress custom field builder**, dynamic layout engine, and modern **Advanced Custom Fields alternative** built for WordPress developers, agency engineers, and technical teams.
 
 It delivers a visual field builder with 20 core free field types, nested groups, custom post type management, and an enterprise multi-provider AI core—engineered to eliminate database bloat, avoid N+1 query loops, and guarantee complete data ownership with **Zero Lock-In**. Advanced matrix fields (Repeaters, Flexible Content, Gallery, Relationship) are available via the companion plugin **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**.
 
@@ -18,7 +18,7 @@ It delivers a visual field builder with 20 core free field types, nested groups,
   - [WordPress Repeater Fields (MetaForge Pro)](#wordpress-repeater-fields-metaforge-pro)
   - [WordPress Nested Fields & Multi-Dimensional Hierarchies](#wordpress-nested-fields--multi-dimensional-hierarchies)
   - [WordPress Flexible Content & Modular Layout Builder (MetaForge Pro)](#wordpress-flexible-content--modular-layout-builder-metaforge-pro)
-  - [High-Performance ACF Alternative](#high-performance-acf-alternative)
+  - [High-Performance Advanced Custom Fields Alternative](#high-performance-advanced-custom-fields-alternative)
   - [WordPress Custom Meta Fields & Dynamic Fields](#wordpress-custom-meta-fields--dynamic-fields)
   - [Gutenberg Block Bridge](#gutenberg-block-bridge)
   - [Multi-Provider AI Core](#multi-provider-ai-core)
@@ -29,7 +29,7 @@ It delivers a visual field builder with 20 core free field types, nested groups,
   - [Flexible Content Layout Dispatching](#flexible-content-layout-dispatching)
   - [Global Options & Taxonomy Meta](#global-options--taxonomy-meta)
   - [Programmatic Local Field Group Registration](#programmatic-local-field-group-registration)
-- [Comparison: MetaForge Engine vs ACF](#comparison-metaforge-engine-vs-acf)
+- [Comparison: MetaForge Engine vs Advanced Custom Fields](#comparison-metaforge-engine-vs-advanced-custom-fields)
 - [Zero Lock-In & Data Ownership](#zero-lock-in--data-ownership)
 - [WP-CLI & CI/CD Integration](#wp-cli--cicd-integration)
 - [REST API Endpoints](#rest-api-endpoints)
@@ -76,12 +76,12 @@ Empower content teams to build bespoke landing pages using developer-defined mod
 * Reorder, duplicate, and toggle layouts on the fly
 * Developers maintain 100% control over clean, semantic HTML markup via `get_template_part()` dispatchers
 
-### High-Performance ACF Alternative
+### High-Performance Advanced Custom Fields Alternative
 
 Designed as a modern drop-in replacement for Advanced Custom Fields:
-* **1-Click ACF Migration**: Scan your database for `acf-field-group` and `acf-field` posts under **MetaForge &rarr; Tools &rarr; Switch to MetaForge** and convert them to native MetaForge schemas in seconds.
+* **1-Click Migration**: Scan your database for existing field groups and postmeta under **MetaForge &rarr; Tools &rarr; Switch to MetaForge** and convert them to native MetaForge schemas in seconds.
 * **Familiar Developer Workflows**: Syntax parallels classic workflows with native `metaforge_*` equivalents (`metaforge_get_field()`, `metaforge_have_rows()`, and `metaforge_the_row()`).
-* **Zero Query Overhead**: Single-read database lookups avoid ACF's multi-key postmeta fragmentation.
+* **Zero Query Overhead**: Single-read database lookups avoid legacy multi-key postmeta fragmentation.
 
 ### WordPress Custom Meta Fields & Dynamic Fields
 
@@ -273,21 +273,21 @@ add_action('init', function () {
 
 ---
 
-## Comparison: MetaForge Engine vs ACF
+## Comparison: MetaForge Engine vs Advanced Custom Fields
 
-| Feature | MetaForge Engine | Advanced Custom Fields (ACF) |
+| Feature | MetaForge Engine | Advanced Custom Fields |
 | :--- | :--- | :--- |
 | **Core Database Architecture** | Normalized, non-polluting storage with single-read query resolution | Multi-row key/reference fragmentation per field (`wp_postmeta`) |
 | **Repeater Performance** | Single-transient cached array; 0 N+1 query loops | Individual row metadata lookup; up to 100+ SQL queries on large lists |
 | **Nested Fields Depth** | Unlimited nested repeaters & groups | Limited by query count and server recursion timeouts |
-| **Modular Flexible Content** | Native row layouts with template part dispatching | Proprietary format requiring ACF Pro license |
-| **Gutenberg Block Bridge** | Automatic PHP block generation (`template-parts/blocks/`) | Requires manual `acf_register_block_type()` |
+| **Modular Flexible Content** | Native row layouts with template part dispatching | Proprietary format requiring expensive paid add-ons |
+| **Gutenberg Block Bridge** | Automatic PHP block generation (`template-parts/blocks/`) | Requires manual `register_block_type` boilerplate |
 | **Custom Post Type Manager** | Visual CPT builder with custom icons and rewrite rules | Requires separate CPT plugin or manual PHP code |
 | **Custom Taxonomy Manager** | Visual taxonomy builder with post type associations | Requires separate plugin or manual PHP code |
 | **Visual Drag-and-Drop Ordering** | Batch ordering for custom posts and terms | Not available natively |
 | **Multi-Provider AI Core** | OpenAI, Claude, Gemini, Groq, DeepSeek, OpenRouter | None |
 | **Zero Lock-In Guarantee** | Safe `function_exists()` wrappers; pure core meta tables | Templates throw fatal PHP errors if plugin deactivated |
-| **1-Click Competitor Migration** | Native ACF scanner and converter | Manual export/import |
+| **1-Click Migration** | Native automated scanner and converter | Manual export/import |
 
 > *Note: Repeaters and Flexible Content layouts are unlocked when paired with **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**. Core database normalization, nested group containers, CPT/Taxonomy managers, Gutenberg Block Bridge, and AI Core are 100% free built-in features.*
 
