@@ -51,11 +51,17 @@ class MetaForge_LinkField extends MetaForge_Field_Type {
 
 	public function format_value( $value, $post_id, $field ) {
 		if ( is_array( $value ) ) {
+			if ( ! isset( $value['title'] ) && isset( $value['text'] ) ) {
+				$value['title'] = $value['text'];
+			} elseif ( ! isset( $value['text'] ) && isset( $value['title'] ) ) {
+				$value['text'] = $value['title'];
+			}
 			return $value;
 		}
 		return array(
 			'url'    => (string) $value,
 			'title'  => '',
+			'text'   => '',
 			'target' => '',
 		);
 	}

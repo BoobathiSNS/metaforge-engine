@@ -55,7 +55,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<?php if ( $saved ) : ?>
 			<div class="mfe-notice-success">
-				<p>Field group saved.</p>
+				<span class="dashicons dashicons-yes mfe-notice-icon"></span>
+				<p><?php esc_html_e( 'Field group saved.', 'metaforge-engine' ); ?></p>
+				<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
 			</div>
 		<?php endif; ?>
 
@@ -112,15 +114,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<span class="mfe-card-toggle dashicons dashicons-arrow-up-alt2"></span>
 				</div>
 				<div class="mfe-card-body">
+					<?php
+					$active_stab = 'location';
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL query parameter for active settings tab.
+					if ( ! empty( $_GET['stab'] ) ) {
+						$active_stab = sanitize_key( wp_unslash( $_GET['stab'] ) );
+					} elseif ( ! empty( $group['active_settings_tab'] ) ) {
+						$active_stab = sanitize_key( $group['active_settings_tab'] );
+					} elseif ( ! empty( $group['register_as_block'] ) ) {
+						$active_stab = 'block-settings';
+					}
+
+					$allowed_stabs = array( 'location', 'presentation', 'group-settings', 'block-settings' );
+					if ( ! in_array( $active_stab, $allowed_stabs, true ) ) {
+						$active_stab = 'location';
+					}
+					?>
+					<input type="hidden" name="active_settings_tab" id="mfe-active-settings-tab" value="<?php echo esc_attr( $active_stab ); ?>">
 					<ul class="mfe-settings-tabs">
-						<li class="active" data-stab="location">Location Rules</li>
-						<li data-stab="presentation">Presentation</li>
-						<li data-stab="group-settings">Group Settings</li>
-						<li data-stab="block-settings">⬛ Block Settings</li>
+						<li class="<?php echo $active_stab === 'location' ? 'active' : ''; ?>" data-stab="location">Location Rules</li>
+						<li class="<?php echo $active_stab === 'presentation' ? 'active' : ''; ?>" data-stab="presentation">Presentation</li>
+						<li class="<?php echo $active_stab === 'group-settings' ? 'active' : ''; ?>" data-stab="group-settings">Group Settings</li>
+						<li class="<?php echo $active_stab === 'block-settings' ? 'active' : ''; ?>" data-stab="block-settings">⬛ Block Settings</li>
 					</ul>
 
 					<!-- Location Rules -->
-					<div class="mfe-stab-content mfe-stab-location">
+					<div class="mfe-stab-content mfe-stab-location<?php echo $active_stab === 'location' ? ' is-active' : ''; ?>"<?php echo $active_stab === 'location' ? '' : ' style="display:none;"'; ?>>
 						<div class="mfe-location-rules">
 							<div class="mfe-rules-label">Rules</div>
 							<div class="mfe-rules-sublabel">Show this field group if</div>
@@ -389,7 +408,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</div>
 
 					<!-- Presentation -->
-					<div class="mfe-stab-content mfe-stab-presentation">
+					<div class="mfe-stab-content mfe-stab-presentation<?php echo $active_stab === 'presentation' ? ' is-active' : ''; ?>"<?php echo $active_stab === 'presentation' ? '' : ' style="display:none;"'; ?>>
 						<div class="mfe-presentation-row">
 							<div class="mfe-presentation-label">Style</div>
 							<div class="mfe-presentation-input">
@@ -411,7 +430,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</div>
 
 					<!-- Group Settings -->
-					<div class="mfe-stab-content mfe-stab-group-settings">
+					<div class="mfe-stab-content mfe-stab-group-settings<?php echo $active_stab === 'group-settings' ? ' is-active' : ''; ?>"<?php echo $active_stab === 'group-settings' ? '' : ' style="display:none;"'; ?>>
 						<div class="mfe-presentation-row">
 							<div class="mfe-presentation-label">Active</div>
 							<div class="mfe-presentation-input">
@@ -431,7 +450,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					$block_category    = ! empty( $group['block_category'] ) && $group['block_category'] !== 'common' ? $group['block_category'] : 'metaforge';
 					$block_icon        = esc_attr( ! empty( $group['block_icon'] ) ? $group['block_icon'] : 'admin-generic' );
 					?>
-					<div class="mfe-stab-content mfe-stab-block-settings">
+					<div class="mfe-stab-content mfe-stab-block-settings<?php echo $active_stab === 'block-settings' ? ' is-active' : ''; ?>"<?php echo $active_stab === 'block-settings' ? '' : ' style="display:none;"'; ?>>
 						<div class="mfe-presentation-row">
 							<div class="mfe-presentation-label">Register as Block
 								<small class="mfe-helper-text">Exposes this

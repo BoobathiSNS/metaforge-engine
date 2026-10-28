@@ -6,7 +6,33 @@ jQuery(document).ready(function ($) {
     var metaforgeFieldConfig = window.metaforgeFieldConfig;
 
     // --- NOTICES CLOSE & AUTO DISMISS -----------------------------------------
+    function mfeDismissNoticeElement($notice) {
+        if (!$notice || !$notice.length || $notice.data('mfe-dismissing')) {
+            return;
+        }
+        $notice.data('mfe-dismissing', true);
+
+        if ($notice.hasClass('mfe-notice-success')) {
+            $notice.css({
+                'transition': 'all 0.35s ease',
+                'transform': 'translateY(40px)',
+                'opacity': '0'
+            });
+            setTimeout(function () {
+                $notice.remove();
+            }, 350);
+        } else {
+            $notice.slideUp(300, function () {
+                $notice.remove();
+            });
+        }
+    }
+    window.mfeDismissNoticeElement = window.mfeDismissNoticeElement || mfeDismissNoticeElement;
+
     function mfeApplyNoticeDismiss($notices) {
+        if (!$notices || !$notices.length) {
+            return;
+        }
         $notices.each(function () {
             var $notice = $(this);
             if ($notice.hasClass('mfe-dismissible-applied')) {
@@ -14,86 +40,109 @@ jQuery(document).ready(function ($) {
             }
             $notice.addClass('mfe-dismissible-applied');
 
-            // Prepend a nice icon based on the notice class
-            var iconClass = 'dashicons-info';
-            if ($notice.hasClass('mfe-notice-success')) {
-                iconClass = 'dashicons-yes';
-            } else if ($notice.hasClass('mfe-notice-error')) {
-                iconClass = 'dashicons-dismiss';
-            } else if ($notice.hasClass('mfe-notice-warning')) {
-                iconClass = 'dashicons-warning';
-            }
-
-            // Create icon element
-            var $icon = $('<span class="dashicons ' + iconClass + ' mfe-notice-icon" style="margin-right:10px; font-size:20px; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex-shrink:0;"></span>');
-            
-            var $p = $notice.find('p');
-            if ($p.length > 0) {
-                $p.prepend($icon);
-                $p.css({
-                    'display': 'flex',
-                    'align-items': 'center',
-                    'margin': '0'
-                });
-            } else {
-                $notice.prepend($icon);
-                $notice.css({
-                    'display': 'flex',
-                    'align-items': 'center'
-                });
-            }
-
-            // Add a close button
-            var $closeBtn = $('<button type="button" class="mfe-notice-close" style="background:none; border:none; color:inherit; font-size:18px; cursor:pointer; padding: 0 10px; line-height:1; position:absolute; right:10px; top:50%; transform:translateY(-50%);">&times;</button>');
-            if (!$notice.hasClass('mfe-notice-success')) {
-                $notice.css({
-                    'position': 'relative'
-                });
-            }
-            $notice.css({
-                'padding-right': '40px'
-            });
-            $notice.append($closeBtn);
-
-            var dismissNotice = function () {
+            // Prepend a nice icon based on the notice class if not present
+            if ($notice.find('.mfe-notice-icon').length === 0) {
+                var iconClass = 'dashicons-info';
                 if ($notice.hasClass('mfe-notice-success')) {
-                    $notice.css({
-                        'transition': 'all 0.3s ease',
-                        'transform': 'translateY(40px)',
-                        'opacity': '0'
+                    iconClass = 'dashicons-yes';
+                } else if ($notice.hasClass('mfe-notice-error')) {
+                    iconClass = 'dashicons-dismiss';
+                } else if ($notice.hasClass('mfe-notice-warning')) {
+                    iconClass = 'dashicons-warning';
+                }
+
+                var $icon = $('<span class="dashicons ' + iconClass + ' mfe-notice-icon" style="margin-right:10px; font-size:20px; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex-shrink:0;"></span>');
+                var $p = $notice.find('p');
+                if ($p.length > 0) {
+                    $p.prepend($icon);
+                    $p.css({
+                        'display': 'flex',
+                        'align-items': 'center',
+                        'margin': '0'
                     });
-                    setTimeout(function () {
-                        $notice.remove();
-                    }, 300);
                 } else {
-                    $notice.slideUp(300, function () {
-                        $notice.remove();
+                    $notice.prepend($icon);
+                    $notice.css({
+                        'display': 'flex',
+                        'align-items': 'center'
                     });
                 }
-            };
+            }
 
-            $closeBtn.on('click', function (e) {
+            // Add a close button if not present
+            var $closeBtn = $notice.find('.mfe-notice-close');
+            if ($closeBtn.length === 0) {
+                $closeBtn = $('<button type="button" class="mfe-notice-close" aria-label="Dismiss notice">&times;</button>');
+                $notice.append($closeBtn);
+            }
+            if (!$notice.hasClass('mfe-notice-success')) {
+                $notice.css('position', 'relative');
+            }
+            $notice.css('padding-right', '40px');
+
+            $closeBtn.off('click.mfeNotice').on('click.mfeNotice', function (e) {
                 e.preventDefault();
-                dismissNotice();
+                e.stopPropagation();
+                window.mfeDismissNoticeElement($notice);
             });
 
             // Auto close after 4 seconds for success toast, 10 seconds for others
             var duration = $notice.hasClass('mfe-notice-success') ? 4000 : 10000;
-            setTimeout(function () {
+            var autoDismissTimer = setTimeout(function () {
                 if ($notice.is(':visible')) {
-                    dismissNotice();
+                    window.mfeDismissNoticeElement($notice);
                 }
             }, duration);
+
+            // Pause auto-dismiss timer on hover
+            $notice.off('mouseenter.mfeNotice mouseleave.mfeNotice')
+                .on('mouseenter.mfeNotice', function () {
+                    clearTimeout(autoDismissTimer);
+                })
+                .on('mouseleave.mfeNotice', function () {
+                    clearTimeout(autoDismissTimer);
+                    autoDismissTimer = setTimeout(function () {
+                        if ($notice.is(':visible')) {
+                            window.mfeDismissNoticeElement($notice);
+                        }
+                    }, 2000);
+                });
         });
     }
+    window.mfeApplyNoticeDismiss = window.mfeApplyNoticeDismiss || mfeApplyNoticeDismiss;
+
+    // Delegated click handler so clicking .mfe-notice-close always works
+    $(document).off('click.mfeGlobalNoticeClose', '.mfe-notice-close')
+        .on('click.mfeGlobalNoticeClose', '.mfe-notice-close', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $notice = $(this).closest('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning');
+            if ($notice.length) {
+                window.mfeDismissNoticeElement($notice);
+            }
+        });
 
     // Apply to existing notices on page load
-    mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
+    window.mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
 
     // Support dynamically injected notices
     $(document).on('metaforge_notices_updated', function () {
-        mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
+        window.mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
     });
+
+    // Clean ?saved=1 from URL so refresh doesn't keep showing the message
+    try {
+        if (window.history && window.history.replaceState && window.location.search.indexOf('saved=') !== -1) {
+            var cleanUrl = window.location.href.replace(/([&?])saved=[^&]+(&|$)/, function (match, p1, p2) {
+                return p2 === '&' ? p1 : '';
+            }).replace(/[?&]$/, '');
+            if (cleanUrl !== window.location.href) {
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        }
+    } catch (e) {
+        // Safe failover
+    }
 
     // --- ICON PICKER QUICK SELECT DELEGATED HANDLER -------------------------
     $(document).on('change', '.mfe-icon-quick-select', function () {

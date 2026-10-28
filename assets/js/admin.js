@@ -6,7 +6,144 @@ jQuery(document).ready(function ($) {
     var mfeAiConfig = window.metaforgeAiConfig;
     var metaforgeAiConfig = window.metaforgeAiConfig;
 
-    // Note: Notice Close & Auto-Dismiss handler has been moved to field.js to support options pages.
+    // --- NOTICES CLOSE & AUTO DISMISS -----------------------------------------
+    function mfeDismissNoticeElement($notice) {
+        if (!$notice || !$notice.length || $notice.data('mfe-dismissing')) {
+            return;
+        }
+        $notice.data('mfe-dismissing', true);
+
+        if ($notice.hasClass('mfe-notice-success')) {
+            $notice.css({
+                'transition': 'all 0.35s ease',
+                'transform': 'translateY(40px)',
+                'opacity': '0'
+            });
+            setTimeout(function () {
+                $notice.remove();
+            }, 350);
+        } else {
+            $notice.slideUp(300, function () {
+                $notice.remove();
+            });
+        }
+    }
+    window.mfeDismissNoticeElement = window.mfeDismissNoticeElement || mfeDismissNoticeElement;
+
+    function mfeApplyNoticeDismiss($notices) {
+        if (!$notices || !$notices.length) {
+            return;
+        }
+        $notices.each(function () {
+            var $notice = $(this);
+            if ($notice.hasClass('mfe-dismissible-applied')) {
+                return;
+            }
+            $notice.addClass('mfe-dismissible-applied');
+
+            // Prepend a nice icon based on the notice class if not present
+            if ($notice.find('.mfe-notice-icon').length === 0) {
+                var iconClass = 'dashicons-info';
+                if ($notice.hasClass('mfe-notice-success')) {
+                    iconClass = 'dashicons-yes';
+                } else if ($notice.hasClass('mfe-notice-error')) {
+                    iconClass = 'dashicons-dismiss';
+                } else if ($notice.hasClass('mfe-notice-warning')) {
+                    iconClass = 'dashicons-warning';
+                }
+
+                var $icon = $('<span class="dashicons ' + iconClass + ' mfe-notice-icon" style="margin-right:10px; font-size:20px; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex-shrink:0;"></span>');
+                var $p = $notice.find('p');
+                if ($p.length > 0) {
+                    $p.prepend($icon);
+                    $p.css({
+                        'display': 'flex',
+                        'align-items': 'center',
+                        'margin': '0'
+                    });
+                } else {
+                    $notice.prepend($icon);
+                    $notice.css({
+                        'display': 'flex',
+                        'align-items': 'center'
+                    });
+                }
+            }
+
+            // Add a close button if not present
+            var $closeBtn = $notice.find('.mfe-notice-close');
+            if ($closeBtn.length === 0) {
+                $closeBtn = $('<button type="button" class="mfe-notice-close" aria-label="Dismiss notice">&times;</button>');
+                $notice.append($closeBtn);
+            }
+            if (!$notice.hasClass('mfe-notice-success')) {
+                $notice.css('position', 'relative');
+            }
+            $notice.css('padding-right', '40px');
+
+            $closeBtn.off('click.mfeNotice').on('click.mfeNotice', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.mfeDismissNoticeElement($notice);
+            });
+
+            // Auto close after 4 seconds for success toast, 10 seconds for others
+            var duration = $notice.hasClass('mfe-notice-success') ? 4000 : 10000;
+            var autoDismissTimer = setTimeout(function () {
+                if ($notice.is(':visible')) {
+                    window.mfeDismissNoticeElement($notice);
+                }
+            }, duration);
+
+            // Pause auto-dismiss timer on hover
+            $notice.off('mouseenter.mfeNotice mouseleave.mfeNotice')
+                .on('mouseenter.mfeNotice', function () {
+                    clearTimeout(autoDismissTimer);
+                })
+                .on('mouseleave.mfeNotice', function () {
+                    clearTimeout(autoDismissTimer);
+                    autoDismissTimer = setTimeout(function () {
+                        if ($notice.is(':visible')) {
+                            window.mfeDismissNoticeElement($notice);
+                        }
+                    }, 2000);
+                });
+        });
+    }
+    window.mfeApplyNoticeDismiss = window.mfeApplyNoticeDismiss || mfeApplyNoticeDismiss;
+
+    // Delegated click handler so clicking .mfe-notice-close always works
+    $(document).off('click.mfeGlobalNoticeClose', '.mfe-notice-close')
+        .on('click.mfeGlobalNoticeClose', '.mfe-notice-close', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $notice = $(this).closest('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning');
+            if ($notice.length) {
+                window.mfeDismissNoticeElement($notice);
+            }
+        });
+
+    // Apply to existing notices on page load
+    window.mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
+
+    // Support dynamically injected notices
+    $(document).on('metaforge_notices_updated', function () {
+        window.mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
+    });
+
+    // Clean ?saved=1 from URL so refresh doesn't keep showing the message
+    try {
+        if (window.history && window.history.replaceState && window.location.search.indexOf('saved=') !== -1) {
+            var cleanUrl = window.location.href.replace(/([&?])saved=[^&]+(&|$)/, function (match, p1, p2) {
+                return p2 === '&' ? p1 : '';
+            }).replace(/[?&]$/, '');
+            if (cleanUrl !== window.location.href) {
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        }
+    } catch (e) {
+        // Safe failover
+    }
 
     // Sticky top-bar shadow toggle on scroll
     var $builderTopBar = $('#mfe-group-form .mfe-top-bar');
@@ -1313,9 +1450,26 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click', '.mfe-settings-tabs li', function () {
         var tab = $(this).data('stab');
-        $('.mfe-settings-tabs li').removeClass('active'); $(this).addClass('active');
-        $('.mfe-stab-content').hide(); $('.mfe-stab-' + tab).show();
+        $('.mfe-settings-tabs li').removeClass('active');
+        $(this).addClass('active');
+        $('.mfe-stab-content').removeClass('is-active').hide();
+        $('.mfe-stab-' + tab).addClass('is-active').show();
+        $('#mfe-active-settings-tab').val(tab);
+        try {
+            var idx = new URLSearchParams(window.location.search).get('index') || 'new';
+            localStorage.setItem('mfe_active_stab_' + idx, tab);
+        } catch (e) {}
     });
+
+    // Restore or sync active settings tab on page load
+    try {
+        var idx = new URLSearchParams(window.location.search).get('index') || 'new';
+        var urlParams = new URLSearchParams(window.location.search);
+        var activeStab = urlParams.get('stab') || $('#mfe-active-settings-tab').val() || localStorage.getItem('mfe_active_stab_' + idx);
+        if (activeStab && $('.mfe-settings-tabs li[data-stab="' + activeStab + '"]').length) {
+            $('.mfe-settings-tabs li[data-stab="' + activeStab + '"]').trigger('click');
+        }
+    } catch (e) {}
 
     function getLocationRuleHtml() {
         var $btn = $('#mfe-add-location-group');
@@ -1509,14 +1663,21 @@ jQuery(document).ready(function ($) {
         }
 
         // 1. Basic Group Info
+        var isBlock = $('#mfe-register-as-block').is(':checked') ? 1 : 0;
+        var groupNameVal = $.trim($('input[name="group_name"]').val()) || '';
+        var blockTitleVal = $.trim($('#mfe-block-title').val()) || (isBlock ? groupNameVal : '');
+        var blockSlugVal = $.trim($('#mfe-block-slug').val()) || (isBlock ? mfeSlugify(blockTitleVal || groupNameVal) : '');
+        var currentStab = $('#mfe-active-settings-tab').val() || (isBlock ? 'block-settings' : 'location');
+
         var data = {
-            group_name: $('input[name="group_name"]').val(),
+            group_name: groupNameVal,
             style: $('select[name="style"]').val(),
             position: $('select[name="position"]').val(),
             active: $('input[name="active"]').is(':checked') ? 1 : 0,
-            register_as_block: $('#mfe-register-as-block').is(':checked') ? 1 : 0,
-            block_title: $('#mfe-block-title').val() || '',
-            block_slug: $('#mfe-block-slug').val() || '',
+            active_settings_tab: currentStab,
+            register_as_block: isBlock,
+            block_title: blockTitleVal,
+            block_slug: blockSlugVal,
             block_category: $('select[name="block_category"]').val() || 'metaforge',
             block_icon: $('input[name="block_icon"]').val() || 'admin-generic',
             location_rules: [],
@@ -2528,7 +2689,7 @@ jQuery(document).ready(function ($) {
             type: $tabGeneral.find('.mfe-type-input').first().val() || 'text',
             label: $tabGeneral.find('.mfe-label-input').first().val() || '',
             name: $tabGeneral.find('.mfe-name-input').first().val() || '',
-            image_return_format: $tabGeneral.find('input[name$="[image_return_format]"]:checked').val() || 'array',
+            image_return_format: $tabGeneral.find('input[name*="image_return_format"]:checked').val() || $tabGeneral.find('.mfe-radio-pill.active input[name*="image_return_format"]').val() || ($wrap.data('mfe-field') && $wrap.data('mfe-field').image_return_format) || 'array',
             options_raw: $tabGeneral.children('.mfe-options-row').find('.mfe-choices-textarea').val() || '',
             taxonomy_slug: $tabGeneral.find('select[name$="[taxonomy_slug]"]').val() || '',
             dynamic_source: $tabGeneral.find('input[name$="[dynamic_source]"]').val() || '',
@@ -3026,7 +3187,7 @@ jQuery(document).ready(function ($) {
         var name = groupField.name || 'layout';
         var out = "\n";
 
-        out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+        out += pad + "$" + name + " = function_exists('metaforge_format_field') ? metaforge_format_field('" + name + "', " + parentVar + "['" + name + "'] ?? []) : (" + parentVar + "['" + name + "'] ?? []);\n";
 
         if (!groupField.sub_fields || !groupField.sub_fields.length) return out;
 
@@ -3120,7 +3281,7 @@ jQuery(document).ready(function ($) {
                 openLoops++;
             } else {
                 if (currentParent) {
-                    out += iPad + "$" + name + " = " + currentParent + "['" + name + "'] ?? [];\n";
+                    out += iPad + "$" + name + " = function_exists('metaforge_format_field') ? metaforge_format_field('" + name + "', " + currentParent + "['" + name + "'] ?? []) : (" + currentParent + "['" + name + "'] ?? []);\n";
                 } else {
                     if (context && context.optionsPageSlug) {
                         out += iPad + "$" + name + " = metaforge_get_option('" + name + "', '" + context.optionsPageSlug + "') ?? [];\n";
@@ -3233,7 +3394,7 @@ jQuery(document).ready(function ($) {
         } else if (type === 'group') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "$" + name + " = function_exists('metaforge_format_field') ? metaforge_format_field('" + name + "', " + parentVar + "['" + name + "'] ?? []) : (" + parentVar + "['" + name + "'] ?? []);\n";
                 } else {
                     out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
@@ -3462,19 +3623,71 @@ jQuery(document).ready(function ($) {
             }
 
         } else if (type === 'image') {
+            var imgReturnFmt = field.image_return_format || 'array';
+
             if (mode === 'vars') {
-                if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                if (imgReturnFmt === 'url') {
+                    if (parentVar) {
+                        out += pad + "$" + name + "_url = " + parentVar + "['" + name + "'] ?? '';\n";
+                        out += pad + "if (is_array($" + name + "_url)) { $" + name + "_url = $" + name + "_url['url'] ?? ''; }\n";
+                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: ''; }\n";
+                    } else {
+                        out += pad + "$" + name + "_url = " + getRootExtractionCode() + " ?? '';\n";
+                        out += pad + "if (is_array($" + name + "_url)) { $" + name + "_url = $" + name + "_url['url'] ?? ''; }\n";
+                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: ''; }\n";
+                    }
+                } else if (imgReturnFmt === 'id') {
+                    if (parentVar) {
+                        out += pad + "$" + name + "_id = " + parentVar + "['" + name + "'] ?? 0;\n";
+                        out += pad + "if (is_array($" + name + "_id)) { $" + name + "_id = (int)($" + name + "_id['ID'] ?? ($" + name + "_id['id'] ?? 0)); }\n";
+                        out += pad + "else { $" + name + "_id = (int)$" + name + "_id; }\n";
+                    } else {
+                        out += pad + "$" + name + "_id = " + getRootExtractionCode() + " ?? 0;\n";
+                        out += pad + "if (is_array($" + name + "_id)) { $" + name + "_id = (int)($" + name + "_id['ID'] ?? ($" + name + "_id['id'] ?? 0)); }\n";
+                        out += pad + "else { $" + name + "_id = (int)$" + name + "_id; }\n";
+                    }
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    // Default: 'array'
+                    if (parentVar) {
+                        out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                        out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
+                        out += pad + "    $" + name + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + name + ", 'array') : [\n";
+                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: '',\n";
+                        out += pad + "        'alt' => (string)get_post_meta((int)$" + name + ", '_wp_attachment_image_alt', true),\n";
+                        out += pad + "        'id'  => (int)$" + name + ",\n";
+                        out += pad + "    ];\n";
+                        out += pad + "}\n";
+                    } else {
+                        out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                        out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
+                        out += pad + "    $" + name + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + name + ", 'array') : [\n";
+                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: '',\n";
+                        out += pad + "        'alt' => (string)get_post_meta((int)$" + name + ", '_wp_attachment_image_alt', true),\n";
+                        out += pad + "        'id'  => (int)$" + name + ",\n";
+                        out += pad + "    ];\n";
+                        out += pad + "}\n";
+                    }
+                    out += pad + "$" + name + "_url = is_array($" + name + ") ? ($" + name + "['url'] ?? '') : '';\n";
                 }
-                out += pad + "$" + name + "_url = $" + name + "['url'] ?? '';\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
-                htmlOut += innerPad + "    <img src=\"<?php echo esc_url($" + name + "_url); ?>\" alt=\"<?php echo esc_attr($" + name + "['alt'] ?? ''); ?>\" />\n";
-                htmlOut += innerPad + "<?php } ?>\n";
+                var htmlOut = "";
+
+                if (imgReturnFmt === 'url') {
+                    htmlOut += innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
+                    htmlOut += innerPad + "    <img src=\"<?php echo esc_url($" + name + "_url); ?>\" alt=\"\" />\n";
+                    htmlOut += innerPad + "<?php } ?>\n";
+                } else if (imgReturnFmt === 'id') {
+                    htmlOut += innerPad + "<?php if (!empty($" + name + "_id)) { ?>\n";
+                    htmlOut += innerPad + "    <?php echo wp_get_attachment_image($" + name + "_id, 'full'); ?>\n";
+                    htmlOut += innerPad + "<?php } ?>\n";
+                } else {
+                    // Default: 'array'
+                    htmlOut += innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
+                    htmlOut += innerPad + "    <img src=\"<?php echo esc_url($" + name + "_url); ?>\" alt=\"<?php echo esc_attr(is_array($" + name + ") ? ($" + name + "['alt'] ?? '') : ''); ?>\" />\n";
+                    htmlOut += innerPad + "<?php } ?>\n";
+                }
 
                 if (ifBlock) {
                     out += ifBlock + htmlOut + pad + "<?php } ?>\n";
@@ -3490,11 +3703,19 @@ jQuery(document).ready(function ($) {
             if (mode === 'vars') {
                 if (parentVar) {
                     out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
+                    out += pad + "    $" + name + " = function_exists('metaforge_format_file') ? metaforge_format_file($" + name + ") : [\n";
+                    out += pad + "        'url'      => wp_get_attachment_url((int)$" + name + ") ?: '',\n";
+                    out += pad + "        'title'    => get_the_title((int)$" + name + ") ?: 'Download File',\n";
+                    out += pad + "        'filename' => basename((string)get_attached_file((int)$" + name + ") ?: ''),\n";
+                    out += pad + "        'id'       => (int)$" + name + ",\n";
+                    out += pad + "    ];\n";
+                    out += pad + "}\n";
                 } else {
                     out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
-                out += pad + "$" + name + "_url   = $" + name + "['url']   ?? '';\n";
-                out += pad + "$" + name + "_title = $" + name + "['title'] ?? ($" + name + "['filename'] ?? 'Download File');\n";
+                out += pad + "$" + name + "_url   = is_array($" + name + ") ? ($" + name + "['url'] ?? '') : (is_string($" + name + ") ? $" + name + " : '');\n";
+                out += pad + "$" + name + "_title = is_array($" + name + ") ? ($" + name + "['title'] ?? ($" + name + "['filename'] ?? 'Download File')) : 'Download File';\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
@@ -3519,13 +3740,13 @@ jQuery(document).ready(function ($) {
                     out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
                 out += pad + "$" + name + "_url    = $" + name + "['url']    ?? '';\n";
-                out += pad + "$" + name + "_title  = $" + name + "['title']  ?? '';\n";
+                out += pad + "$" + name + "_title  = $" + name + "['title']  ?? ($" + name + "['text'] ?? '');\n";
                 out += pad + "$" + name + "_target = $" + name + "['target'] ?? '_self';\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
                 var htmlOut = innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
-                htmlOut += innerPad + "    <a href=\"<?php echo esc_url($" + name + "_url); ?>\" target=\"<?php echo esc_attr($" + name + "_target); ?>\"><?php echo esc_html($" + name + "_title); ?></a>\n";
+                htmlOut += innerPad + "    <a href=\"<?php echo esc_url($" + name + "_url); ?>\" target=\"<?php echo esc_attr($" + name + "_target); ?>\"><?php echo esc_html($" + name + "_title ?: $" + name + "_url); ?></a>\n";
                 htmlOut += innerPad + "<?php } ?>\n";
 
                 if (ifBlock) {
@@ -4266,6 +4487,22 @@ jQuery(document).ready(function ($) {
                 .replace(/-+$/, '');
         }
 
+        $(document).on('input', 'input[name="group_name"]', function () {
+            var groupName = $.trim($(this).val());
+            if ($('#mfe-register-as-block').is(':checked')) {
+                var titleInput = $('#mfe-block-title');
+                var slugInput = $('#mfe-block-slug');
+                if (titleInput.length && (!titleInput.val() || !titleInput.data('user-edited'))) {
+                    titleInput.val(groupName);
+                }
+                if (slugInput.length && (!slugInput.val() || !slugInput.data('user-edited'))) {
+                    var s = mfeSlugify(groupName);
+                    slugInput.val(s);
+                    $('#mfe-block-slug-preview').text(s || 'your-slug');
+                }
+            }
+        });
+
         $(document).on('change', '#mfe-register-as-block', function () {
             var wrap = $('.mfe-block-settings-fields');
             if (wrap.length) wrap.toggle(this.checked);
@@ -4273,10 +4510,10 @@ jQuery(document).ready(function ($) {
                 var groupName = $.trim($('input[name="group_name"]').val());
                 var titleInput = $('#mfe-block-title');
                 var slugInput = $('#mfe-block-slug');
-                if (titleInput.length && !titleInput.val() && groupName) {
+                if (titleInput.length && (!titleInput.val() || !titleInput.data('user-edited')) && groupName) {
                     titleInput.val(groupName);
                 }
-                if (slugInput.length && !slugInput.val() && groupName) {
+                if (slugInput.length && (!slugInput.val() || !slugInput.data('user-edited')) && groupName) {
                     var s = mfeSlugify(groupName);
                     slugInput.val(s);
                     $('#mfe-block-slug-preview').text(s || 'your-slug');
@@ -4285,6 +4522,7 @@ jQuery(document).ready(function ($) {
         });
 
         $(document).on('input', '#mfe-block-title', function () {
+            $(this).data('user-edited', true);
             var slugInput = $('#mfe-block-slug');
             if (slugInput.length && !slugInput.data('user-edited')) {
                 var s = mfeSlugify($(this).val());

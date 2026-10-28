@@ -65,8 +65,15 @@ function metaforge_build_flat_map_recursive( array $fields, array &$flat_map ) {
 		if ( ! empty( $field['name'] ) ) {
 			$flat_map[ $field['name'] ] = $field;
 		}
-		if ( ! empty( $field['sub_fields'] ) ) {
+		if ( ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
 			metaforge_build_flat_map_recursive( $field['sub_fields'], $flat_map );
+		}
+		if ( ! empty( $field['layouts'] ) && is_array( $field['layouts'] ) ) {
+			foreach ( $field['layouts'] as $fc_layout ) {
+				if ( ! empty( $fc_layout['sub_fields'] ) && is_array( $fc_layout['sub_fields'] ) ) {
+					metaforge_build_flat_map_recursive( $fc_layout['sub_fields'], $flat_map );
+				}
+			}
 		}
 	}
 }
@@ -87,10 +94,21 @@ function metaforge_build_flat_map_recursive( array $fields, array &$flat_map ) {
 function metaforge_format_value( $value, array $field ) {
 	$type = $field['type'] ?? 'text';
 
+	if ( $type === 'repeater' ) {
+		return metaforge_format_repeater_rows( $value, $field['sub_fields'] ?? array() );
+	}
+
+	if ( $type === 'group' ) {
+		return metaforge_format_group_value( $value, $field['sub_fields'] ?? array() );
+	}
+
 	if ( class_exists( 'MetaForge_Field_Registry' ) ) {
 		$registry_instance = MetaForge_Field_Registry::get_field_type( $type );
 		if ( $registry_instance ) {
-			return $registry_instance->format_value( $value, 0, $field );
+			$reflector = new ReflectionMethod( $registry_instance, 'format_value' );
+			if ( $reflector->getDeclaringClass()->getName() !== 'MetaForge_Field_Type' ) {
+				return $registry_instance->format_value( $value, 0, $field );
+			}
 		}
 	}
 
@@ -138,11 +156,17 @@ function metaforge_format_value( $value, array $field ) {
 
 		case 'link':
 			if ( is_array( $value ) ) {
+				if ( ! isset( $value['title'] ) && isset( $value['text'] ) ) {
+					$value['title'] = $value['text'];
+				} elseif ( ! isset( $value['text'] ) && isset( $value['title'] ) ) {
+					$value['text'] = $value['title'];
+				}
 				return $value;
 			}
 			return array(
 				'url'    => (string) $value,
 				'title'  => '',
+				'text'   => '',
 				'target' => '',
 			);
 
@@ -232,23 +256,34 @@ function metaforge_format_value( $value, array $field ) {
  * ]
  */
 function metaforge_format_image( $attachment_id, $format = 'array' ) {
+	if ( is_array( $attachment_id ) ) {
+		if ( $format === 'url' ) {
+			return $attachment_id['url'] ?? '';
+		}
+		if ( $format === 'id' ) {
+			return $attachment_id['ID'] ?? ( $attachment_id['id'] ?? 0 );
+		}
+		return $attachment_id;
+	}
+
 	$attachment_id = intval( $attachment_id );
 	if ( ! $attachment_id ) {
-		return null;
+		return ( $format === 'id' ) ? 0 : ( ( $format === 'url' ) ? '' : null );
 	}
 
 	if ( $format === 'id' ) {
-		return $attachment_id;
+		return (int) $attachment_id;
 	}
 	if ( $format === 'url' ) {
-		return wp_get_attachment_url( $attachment_id ) ?: null;
+		return wp_get_attachment_url( $attachment_id ) ?: '';
 	}
 
 	// format === 'array'
 	$post     = get_post( $attachment_id );
 	$meta     = wp_get_attachment_metadata( $attachment_id );
 	$full_src = wp_get_attachment_image_src( $attachment_id, 'full' );
-	if ( ! $post || ! $full_src ) {
+	$img_url  = $full_src ? $full_src[0] : ( wp_get_attachment_url( $attachment_id ) ?: '' );
+	if ( ! $post || empty( $img_url ) ) {
 		return null;
 	}
 
@@ -288,6 +323,9 @@ function metaforge_format_image( $attachment_id, $format = 'array' ) {
 
 /** File: attachment ID → structured array */
 function metaforge_format_file( $attachment_id ) {
+	if ( is_array( $attachment_id ) ) {
+		return $attachment_id;
+	}
 	$attachment_id = intval( $attachment_id );
 	if ( ! $attachment_id ) {
 		return null;
@@ -297,11 +335,11 @@ function metaforge_format_file( $attachment_id ) {
 	return array(
 		'ID'        => $attachment_id,
 		'id'        => $attachment_id,
-		'title'     => get_the_title( $post ),
-		'filename'  => basename( get_attached_file( $attachment_id ) ),
-		'url'       => wp_get_attachment_url( $attachment_id ),
-		'mime_type' => get_post_mime_type( $attachment_id ),
-		'link'      => get_attachment_link( $attachment_id ),
+		'title'     => $post ? get_the_title( $post ) : 'Download File',
+		'filename'  => basename( (string) get_attached_file( $attachment_id ) ),
+		'url'       => wp_get_attachment_url( $attachment_id ) ?: '',
+		'mime_type' => get_post_mime_type( $attachment_id ) ?: '',
+		'link'      => get_attachment_link( $attachment_id ) ?: '',
 	);
 }
 
@@ -328,9 +366,12 @@ function metaforge_format_repeater_rows( $rows, array $sub_field_configs ) {
 		}
 		$formatted_row = array();
 		foreach ( $row as $key => $val ) {
-			$formatted_row[ $key ] = isset( $config_map[ $key ] )
-				? metaforge_format_value( $val, $config_map[ $key ] )
-				: $val;
+			if ( isset( $config_map[ $key ] ) ) {
+				$formatted_row[ $key ] = metaforge_format_value( $val, $config_map[ $key ] );
+			} else {
+				$field_cfg             = metaforge_find_field_config( $key );
+				$formatted_row[ $key ] = $field_cfg ? metaforge_format_value( $val, $field_cfg ) : $val;
+			}
 		}
 		$formatted[] = $formatted_row;
 	}
@@ -355,13 +396,33 @@ function metaforge_format_group_value( $value, array $sub_field_configs ) {
 
 	$formatted = array();
 	foreach ( $value as $key => $val ) {
-		$formatted[ $key ] = isset( $config_map[ $key ] )
-			? metaforge_format_value( $val, $config_map[ $key ] )
-			: $val;
+		if ( isset( $config_map[ $key ] ) ) {
+			$formatted[ $key ] = metaforge_format_value( $val, $config_map[ $key ] );
+		} else {
+			$field_cfg         = metaforge_find_field_config( $key );
+			$formatted[ $key ] = $field_cfg ? metaforge_format_value( $val, $field_cfg ) : $val;
+		}
 	}
 	return $formatted;
 }
 
+
+if ( ! function_exists( 'metaforge_format_field' ) ) {
+	/**
+	 * Format any raw field, group, or subfield value using its registered configuration.
+	 *
+	 * @param  string $field_name Field name.
+	 * @param  mixed  $value      Raw value from postmeta or layout row.
+	 * @return mixed              Formatted value (e.g. image array, formatted group, etc.)
+	 */
+	function metaforge_format_field( $field_name, $value = null ) {
+		$field = metaforge_find_field_config( $field_name );
+		if ( ! $field ) {
+			return $value;
+		}
+		return metaforge_format_value( $value, $field );
+	}
+}
 
 // ┌─────────────────────────────────────────────────────────────────────────┐
 // │  PUBLIC API                                                             │
@@ -376,6 +437,21 @@ function metaforge_format_group_value( $value, array $sub_field_configs ) {
  * @return mixed
  */
 function metaforge_resolve_raw_meta( $field_name, $post_id = null ) {
+	// 1. Check if we are inside a layout template with global $layout
+	if ( isset( $GLOBALS['layout'] ) && is_array( $GLOBALS['layout'] ) && array_key_exists( $field_name, $GLOBALS['layout'] ) ) {
+		return $GLOBALS['layout'][ $field_name ];
+	}
+
+	// 2. Check if we are in an active metaforge loop stack (metaforge_have_rows)
+	global $metaforge_loop_stack;
+	if ( ! empty( $metaforge_loop_stack ) && is_array( $metaforge_loop_stack ) ) {
+		$i   = count( $metaforge_loop_stack ) - 1;
+		$idx = $metaforge_loop_stack[ $i ]['index'] ?? -1;
+		if ( $idx >= 0 && isset( $metaforge_loop_stack[ $i ]['rows'][ $idx ][ $field_name ] ) ) {
+			return $metaforge_loop_stack[ $i ]['rows'][ $idx ][ $field_name ];
+		}
+	}
+
 	if ( $post_id === null || $post_id === false || $post_id === '' ) {
 		$post_id = get_the_ID();
 	}
@@ -508,7 +584,20 @@ if ( ! function_exists( 'metaforge_get_sub_field' ) ) {
 	 * Only needed when working with raw rows. If using metaforge_get_repeater(),
 	 * rows are already formatted — access $row['field_name'] directly.
 	 */
-	function metaforge_get_sub_field( $sub_field_name, array $row ) {
+	function metaforge_get_sub_field( $sub_field_name, $row = null ) {
+		if ( null === $row ) {
+			global $metaforge_loop_stack;
+			if ( ! empty( $metaforge_loop_stack ) ) {
+				$i   = count( $metaforge_loop_stack ) - 1;
+				$idx = $metaforge_loop_stack[ $i ]['index'] ?? -1;
+				if ( $idx >= 0 && isset( $metaforge_loop_stack[ $i ]['rows'][ $idx ] ) ) {
+					$row = $metaforge_loop_stack[ $i ]['rows'][ $idx ];
+				}
+			}
+		}
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
 		$value = $row[ $sub_field_name ] ?? null;
 		$field = metaforge_find_field_config( $sub_field_name );
 		return $field ? metaforge_format_value( $value, $field ) : $value;
@@ -734,3 +823,37 @@ add_shortcode(
 		return wp_kses_post( (string) $val );
 	}
 );
+
+// ┌─────────────────────────────────────────────────────────────────────────┐
+// │  UNIVERSAL THEME COMPATIBILITY ALIASES (get_field, have_rows, etc.)     │
+// └─────────────────────────────────────────────────────────────────────────┘
+if ( ! function_exists( 'get_field' ) ) {
+	function get_field( $field_name, $post_id = false, $format_value = true ) {
+		return metaforge_get_field( $field_name, $post_id );
+	}
+}
+if ( ! function_exists( 'the_field' ) ) {
+	function the_field( $field_name, $post_id = false ) {
+		metaforge_the_field( $field_name, $post_id );
+	}
+}
+if ( ! function_exists( 'have_rows' ) ) {
+	function have_rows( $field_name, $post_id = false ) {
+		return metaforge_have_rows( $field_name, $post_id );
+	}
+}
+if ( ! function_exists( 'the_row' ) ) {
+	function the_row() {
+		return metaforge_the_row();
+	}
+}
+if ( ! function_exists( 'get_sub_field' ) ) {
+	function get_sub_field( $field_name, $row = null ) {
+		return metaforge_get_sub_field( $field_name, $row );
+	}
+}
+if ( ! function_exists( 'reset_rows' ) ) {
+	function reset_rows() {
+		metaforge_reset_rows();
+	}
+}

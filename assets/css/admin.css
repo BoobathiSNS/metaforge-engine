@@ -2036,12 +2036,34 @@ button.mfe-btn-secondary:hover {
 }
 
 .mfe-notice-close {
-    transition: opacity 0.15s, transform 0.15s !important;
-    opacity: 0.6 !important;
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: opacity 0.15s, background-color 0.15s, transform 0.15s !important;
+    opacity: 0.75 !important;
 }
 
 .mfe-notice-close:hover {
     opacity: 1 !important;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.mfe-notice-error .mfe-notice-close:hover,
+.mfe-notice-warning .mfe-notice-close:hover {
+    background: rgba(0, 0, 0, 0.08);
 }
 
 @keyframes mfe-notice-appear {
@@ -5676,8 +5698,7 @@ body[class*="page_mfe_"] #screen-meta {
     display: none;
 }
 
-.mfe-stab-content.is-active,
-.mfe-stab-content.mfe-stab-location {
+.mfe-stab-content.is-active {
     display: block;
 }
 

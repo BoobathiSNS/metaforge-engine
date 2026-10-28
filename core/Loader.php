@@ -276,7 +276,7 @@ class MetaForge_Loader
                 'oembedNonce' => wp_create_nonce('metaforge_oembed_nonce'),
             )
         );
-        wp_register_script('metaforge-admin-js', METAFORGE_URL . 'assets/js/admin.js', array('jquery', 'metaforge-field-js', 'jquery-ui-sortable'), $admin_js_ver, true);
+        wp_register_script('metaforge-admin-js', METAFORGE_URL . 'assets/js/admin.js', array('jquery', 'jquery-ui-sortable'), $admin_js_ver, true);
 
         // Enqueue correctly based on screen
         if ($is_builder) {
@@ -485,7 +485,9 @@ class MetaForge_Loader
             if (isset($_GET['deleted']) && sanitize_text_field(wp_unslash($_GET['deleted'])) === 'true'):
                 ?>
                 <div class="mfe-notice-success">
-                    <p>Field group deleted.</p>
+                    <span class="dashicons dashicons-yes mfe-notice-icon"></span>
+                    <p><?php esc_html_e('Field group deleted.', 'metaforge-engine'); ?></p>
+                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
             <?php endif; ?>
             <?php
@@ -493,7 +495,9 @@ class MetaForge_Loader
             if (isset($_GET['duplicated']) && sanitize_text_field(wp_unslash($_GET['duplicated'])) === 'true'):
                 ?>
                 <div class="mfe-notice-success">
-                    <p>Field group duplicated.</p>
+                    <span class="dashicons dashicons-yes mfe-notice-icon"></span>
+                    <p><?php esc_html_e('Field group duplicated.', 'metaforge-engine'); ?></p>
+                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
                 <?php
             endif;
@@ -502,17 +506,21 @@ class MetaForge_Loader
                 $synced_num = intval(wp_unslash($_GET['synced']));
                 ?>
                 <div class="mfe-notice-success">
+                    <span class="dashicons dashicons-yes mfe-notice-icon"></span>
                     <p>
                         <?php
                         /* translators: %d: Number of field groups synchronized. */
                         echo esc_html(sprintf(_n('%d field group synchronized.', '%d field groups synchronized.', $synced_num, 'metaforge-engine'), $synced_num));
                         ?>
                     </p>
+                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
             <?php endif; ?>
             <?php if (isset($_GET['sync_deleted'])): ?>
                 <div class="mfe-notice-success">
+                    <span class="dashicons dashicons-yes mfe-notice-icon"></span>
                     <p><?php esc_html_e('JSON sync file deleted.', 'metaforge-engine'); ?></p>
+                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
                 <?php
             endif;
@@ -1076,6 +1084,7 @@ class MetaForge_Loader
                 'style' => sanitize_text_field(wp_unslash($_POST['style'] ?? 'default')),
                 'position' => sanitize_text_field(wp_unslash($_POST['position'] ?? 'normal')),
                 'active' => !empty($_POST['active']) ? 1 : 0,
+                'active_settings_tab' => !empty($_POST['active_settings_tab']) ? sanitize_key(wp_unslash($_POST['active_settings_tab'])) : (!empty($_POST['register_as_block']) ? 'block-settings' : 'location'),
                 'schema_version' => 1,
                 // Block Bridge settings
                 'register_as_block' => !empty($_POST['register_as_block']) ? 1 : 0,
@@ -1125,7 +1134,12 @@ class MetaForge_Loader
                 )
             );
 
-            wp_safe_redirect(admin_url('admin.php?page=metaforge&action=edit&index=' . $post_id . '&saved=1'));
+            $active_stab = !empty($new_group['active_settings_tab']) ? $new_group['active_settings_tab'] : (!empty($new_group['register_as_block']) ? 'block-settings' : 'location');
+            $redirect_url = admin_url('admin.php?page=metaforge&action=edit&index=' . $post_id . '&saved=1');
+            if (!empty($active_stab)) {
+                $redirect_url = add_query_arg('stab', $active_stab, $redirect_url);
+            }
+            wp_safe_redirect($redirect_url);
             exit;
         }
     }

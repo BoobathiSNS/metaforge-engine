@@ -130,7 +130,11 @@ class MetaForge_PostOrderManager {
 				</div>
 
 				<?php if ( $saved ) : ?>
-					<div class="mfe-notice-success"><p>Settings saved.</p></div>
+					<div class="mfe-notice-success">
+						<span class="dashicons dashicons-yes mfe-notice-icon"></span>
+						<p><?php esc_html_e( 'Settings saved.', 'metaforge-engine' ); ?></p>
+						<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
+					</div>
 				<?php endif; ?>
 
 

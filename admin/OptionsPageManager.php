@@ -466,7 +466,9 @@ class MetaForge_OptionsPageManager {
 
 					<?php if ( $saved ) : ?>
 						<div class="mfe-notice-success mfe-mt-16">
+							<span class="dashicons dashicons-yes mfe-notice-icon"></span>
 							<p><?php esc_html_e( 'Options saved successfully.', 'metaforge-engine' ); ?></p>
+							<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
 						</div>
 					<?php endif; ?>
 

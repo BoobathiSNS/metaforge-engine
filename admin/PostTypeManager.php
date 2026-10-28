@@ -305,7 +305,9 @@ class MetaForge_PostTypeManager {
 
 				<?php if ( ! empty( $saved ) ) : ?>
 					<div class="mfe-notice-success">
-						<p>Post type saved.</p>
+						<span class="dashicons dashicons-yes mfe-notice-icon"></span>
+						<p><?php esc_html_e( 'Post type saved.', 'metaforge-engine' ); ?></p>
+						<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
 					</div>
 				<?php endif; ?>
 
