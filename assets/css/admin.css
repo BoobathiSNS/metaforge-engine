@@ -3582,7 +3582,7 @@ body.folded .mfe-wrap,
     align-items: center;
     box-sizing: border-box !important;
     position: relative;
-    z-index: 99;
+    z-index: 1005;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
 }
 
@@ -3721,6 +3721,7 @@ body.folded .mfe-wrap,
 .mfe-main-nav-dropdown {
     position: relative;
     display: inline-block;
+    z-index: 1010;
 }
 
 .mfe-dropdown-arrow {
@@ -3746,7 +3747,7 @@ body.folded .mfe-wrap,
     border-radius: 8px;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(124, 58, 237, 0.18);
     padding: 6px 0;
-    z-index: 1000;
+    z-index: 1020;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-6px) scale(0.98);
