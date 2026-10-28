@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -330,6 +330,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Upgrade Notice ==
 
+= 1.0.2 =
+Version 1.0.2 adds dynamic image return formats (array/url/id), auto-dismissing toast notifications with manual close buttons, persistent Gutenberg block settings tabs, robust image URL resolution fallbacks, and complete WordPress Plugin Check compliance.
+
 = 1.0.1 =
 Version 1.0.1 introduces field builder UI handling for companion Pro fields, a comprehensive FAQ overhaul covering developer template functions and data storage, and refreshed repository search tags and descriptions.
 
@@ -337,6 +340,20 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 1.0.2 — 2026-10-28 =
+
+**Core & Field Formatting**
+* New: Dynamic image return format options ('array', 'url', 'id') in field group settings, format value engine, and PHP template code generator.
+* New: Universal theme compatibility aliases (`get_field()`, `the_field()`, `have_rows()`, `the_row()`, `get_sub_field()`, `reset_rows()`) for seamless migration from legacy field engines.
+* New: Recursive repeater and group sub-field value formatter (`metaforge_format_field()`).
+* Fixed: Image URL resolution fallback when `image_downsize()` returns false (e.g. for PNGs, SVGs, or uncompressed media), ensuring reliable fallback to `wp_get_attachment_url()`. Built-in template generator updated with dual fallback.
+
+**Admin UI & Builder Improvements**
+* New: Auto-dismissing toast notifications (4s for success, 10s for warnings/errors) with manual close button and hover-pause behavior.
+* New: URL query parameter cleaner removing `?saved=1` on load so page refresh does not re-display old messages.
+* Improved: Gutenberg Block Settings tab automatically remains active upon saving when block registration is enabled.
+* Security: Replaced unescaped `$pro_disabled_attr` with WordPress native `disabled()` helper across all companion Pro field selector options for strict WordPress Security escaping compliance (`WordPress.Security.EscapeOutput`).
 
 = 1.0.1 — 2026-10-27 =
 
