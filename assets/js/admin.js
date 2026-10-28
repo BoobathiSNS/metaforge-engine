@@ -3630,11 +3630,11 @@ jQuery(document).ready(function ($) {
                     if (parentVar) {
                         out += pad + "$" + name + "_url = " + parentVar + "['" + name + "'] ?? '';\n";
                         out += pad + "if (is_array($" + name + "_url)) { $" + name + "_url = $" + name + "_url['url'] ?? ''; }\n";
-                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: ''; }\n";
+                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: (wp_get_attachment_url((int)$" + name + "_url) ?: ''); }\n";
                     } else {
                         out += pad + "$" + name + "_url = " + getRootExtractionCode() + " ?? '';\n";
                         out += pad + "if (is_array($" + name + "_url)) { $" + name + "_url = $" + name + "_url['url'] ?? ''; }\n";
-                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: ''; }\n";
+                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: (wp_get_attachment_url((int)$" + name + "_url) ?: ''); }\n";
                     }
                 } else if (imgReturnFmt === 'id') {
                     if (parentVar) {
@@ -3652,7 +3652,7 @@ jQuery(document).ready(function ($) {
                         out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
                         out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
                         out += pad + "    $" + name + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + name + ", 'array') : [\n";
-                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: '',\n";
+                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: (wp_get_attachment_url((int)$" + name + ") ?: ''),\n";
                         out += pad + "        'alt' => (string)get_post_meta((int)$" + name + ", '_wp_attachment_image_alt', true),\n";
                         out += pad + "        'id'  => (int)$" + name + ",\n";
                         out += pad + "    ];\n";
@@ -3661,13 +3661,13 @@ jQuery(document).ready(function ($) {
                         out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
                         out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
                         out += pad + "    $" + name + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + name + ", 'array') : [\n";
-                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: '',\n";
+                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: (wp_get_attachment_url((int)$" + name + ") ?: ''),\n";
                         out += pad + "        'alt' => (string)get_post_meta((int)$" + name + ", '_wp_attachment_image_alt', true),\n";
                         out += pad + "        'id'  => (int)$" + name + ",\n";
                         out += pad + "    ];\n";
                         out += pad + "}\n";
                     }
-                    out += pad + "$" + name + "_url = is_array($" + name + ") ? ($" + name + "['url'] ?? '') : '';\n";
+                    out += pad + "$" + name + "_url = is_array($" + name + ") ? ($" + name + "['url'] ?? '') : (is_string($" + name + ") ? $" + name + " : '');\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);

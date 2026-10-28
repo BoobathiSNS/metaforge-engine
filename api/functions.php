@@ -291,32 +291,36 @@ function metaforge_format_image( $attachment_id, $format = 'array' ) {
 	$alt  = (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
 
 	$sizes = array();
-	if ( ! empty( $meta['sizes'] ) ) {
+	if ( ! empty( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
 		$upload_dir = wp_upload_dir();
 		$base_url   = trailingslashit( $upload_dir['baseurl'] );
 		$dir        = isset( $meta['file'] ) ? trailingslashit( dirname( $meta['file'] ) ) : '';
 		foreach ( $meta['sizes'] as $size_name => $data ) {
-			$sizes[ $size_name ] = array(
-				'url'    => $base_url . $dir . $data['file'],
-				'width'  => (int) $data['width'],
-				'height' => (int) $data['height'],
-				'mime'   => $data['mime-type'] ?? $mime,
-			);
+			if ( ! empty( $data['file'] ) ) {
+				$sizes[ $size_name ] = array(
+					'url'    => $base_url . $dir . $data['file'],
+					'width'  => (int) ( $data['width'] ?? 0 ),
+					'height' => (int) ( $data['height'] ?? 0 ),
+					'mime'   => $data['mime-type'] ?? $mime,
+				);
+			}
 		}
 	}
+
+	$file_path = (string) get_attached_file( $attachment_id );
 
 	return array(
 		'ID'          => $attachment_id,
 		'id'          => $attachment_id,
 		'title'       => get_the_title( $post ),
-		'filename'    => basename( get_attached_file( $attachment_id ) ),
-		'url'         => $full_src[0],
+		'filename'    => ! empty( $file_path ) ? basename( $file_path ) : '',
+		'url'         => $img_url,
 		'alt'         => $alt,
 		'caption'     => $post->post_excerpt,
 		'description' => $post->post_content,
 		'mime_type'   => $mime,
-		'width'       => (int) $full_src[1],
-		'height'      => (int) $full_src[2],
+		'width'       => ! empty( $full_src[1] ) ? (int) $full_src[1] : ( ! empty( $meta['width'] ) ? (int) $meta['width'] : 0 ),
+		'height'      => ! empty( $full_src[2] ) ? (int) $full_src[2] : ( ! empty( $meta['height'] ) ? (int) $meta['height'] : 0 ),
 		'sizes'       => $sizes,
 	);
 }
@@ -827,6 +831,7 @@ add_shortcode(
 // ┌─────────────────────────────────────────────────────────────────────────┐
 // │  UNIVERSAL THEME COMPATIBILITY ALIASES (get_field, have_rows, etc.)     │
 // └─────────────────────────────────────────────────────────────────────────┘
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Universal theme compatibility polyfills for seamless ACF theme migration.
 if ( ! function_exists( 'get_field' ) ) {
 	function get_field( $field_name, $post_id = false, $format_value = true ) {
 		return metaforge_get_field( $field_name, $post_id );
@@ -857,3 +862,4 @@ if ( ! function_exists( 'reset_rows' ) ) {
 		metaforge_reset_rows();
 	}
 }
+// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound

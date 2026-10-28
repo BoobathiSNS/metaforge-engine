@@ -116,7 +116,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="mfe-card-body">
 					<?php
 					$active_stab = 'location';
-					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL query parameter for active settings tab.
+					// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only URL query parameter for active settings tab display.
 					if ( ! empty( $_GET['stab'] ) ) {
 						$active_stab = sanitize_key( wp_unslash( $_GET['stab'] ) );
 					} elseif ( ! empty( $group['active_settings_tab'] ) ) {
@@ -124,6 +124,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					} elseif ( ! empty( $group['register_as_block'] ) ) {
 						$active_stab = 'block-settings';
 					}
+					// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 					$allowed_stabs = array( 'location', 'presentation', 'group-settings', 'block-settings' );
 					if ( ! in_array( $active_stab, $allowed_stabs, true ) ) {
