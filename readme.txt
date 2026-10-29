@@ -347,7 +347,7 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 = 1.0.3 — 2026-10-29 =
 
 **UI & Field Enhancements**
-* New: Differentiated Group and nested Sub-Group fields on post/page edit screens using semantic heading tags (<h3> for root groups, <h4> for nested sub-groups), icon badges, and clean card containers (.mfe-group-card).
+* New: Differentiated Group and nested Sub-Group fields on post/page edit screens using semantic heading tags (H3 for root groups, H4 for nested sub-groups), icon badges, and clean card containers (.mfe-group-card).
 * New: Redesigned Color Picker field UI with a compact inline layout, custom rounded swatch preview box, uppercase monospace hex input with `#` prefix, 8 quick preset color dots, and one-click default reset button.
 * Improved: Real-time synchronization across color picker swatch, native color dialog, text hex input, presets, and reset buttons in `assets/js/field.js`.
 * Fixed: Field body accordion expand/collapse toggle behavior in field builder views.
