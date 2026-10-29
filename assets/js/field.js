@@ -1787,174 +1787,239 @@ jQuery(document).ready(function ($) {
     });
 
     // --- POST-EDIT TABS & ACCORDIONS ORCHESTRATION ---------------------------
-    function mfeInitTabsAndAccordions() {
-        $('.mfe-post-edit-group').each(function () {
-            var $group = $(this);
-            if ($group.hasClass('mfe-tabs-initialized')) return;
-            $group.addClass('mfe-tabs-initialized');
+    function isDirectTabDivider($el) {
+        if (!$el || !$el.length) return false;
+        if ($el.hasClass('mfe-tab-field-divider') || $el.is('[data-type="tab"]')) {
+            return true;
+        }
+        // ONLY direct child check — never deep .find()!
+        return $el.children('.mfe-tab-field-divider, [data-type="tab"]').length > 0;
+    }
 
-            var $directChildren = $group.children('.mfe-condition-watcher, .mfe-field');
-            
-            // Check if there are tabs
-            var hasTabs = false;
-            $directChildren.each(function () {
-                var $el = $(this);
-                if ($el.hasClass('mfe-tab-field-divider') || $el.find('.mfe-tab-field-divider').length > 0) {
-                    hasTabs = true;
+    function isDirectAccordionDivider($el) {
+        if (!$el || !$el.length) return false;
+        if ($el.hasClass('mfe-accordion-field-divider') || $el.is('[data-type="accordion"]')) {
+            return true;
+        }
+        return $el.children('.mfe-accordion-field-divider, [data-type="accordion"]').length > 0;
+    }
+
+    function mfeProcessTabsInContainer($container) {
+        if (!$container || !$container.length) return;
+        // Never process templates (cloned on row-added)
+        if ($container.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
+        if ($container.hasClass('mfe-tabs-initialized')) return;
+
+        // Direct children fields only!
+        var $directChildren = $container.children('.mfe-condition-watcher, .mfe-field, .mfe-table-cell-field, .mfe-row-cell-field');
+        if (!$directChildren.length) return;
+
+        // Check if there are any DIRECT tab dividers in this container
+        var hasDirectTabs = false;
+        $directChildren.each(function () {
+            if (isDirectTabDivider($(this))) {
+                hasDirectTabs = true;
+                return false; // break
+            }
+        });
+
+        if (!hasDirectTabs) return;
+
+        $container.addClass('mfe-tabs-initialized');
+
+        var $tabNav = $('<div class="mfe-tabs-nav-wrap" style="margin:16px 0 20px 0; border-bottom:2px solid #e2e8f0; width:100%; max-width:100%; box-sizing:border-box;"><ul class="mfe-tabs-nav-list" style="display:flex; gap:6px; margin:0; padding:0; list-style:none; flex-wrap:wrap; box-sizing:border-box;"></ul></div>');
+        var tabs = [];
+        var currentTab = null;
+        var globalFields = [];
+        var footerFields = [];
+        var inFooter = false;
+
+        $directChildren.each(function () {
+            var $el = $(this);
+
+            if (isDirectTabDivider($el)) {
+                var $tabDivider = ($el.hasClass('mfe-tab-field-divider') || $el.is('[data-type="tab"]'))
+                    ? $el
+                    : $el.children('.mfe-tab-field-divider, [data-type="tab"]').first();
+
+                var isEndpoint = ($tabDivider.data('endpoint') == 1 || $tabDivider.hasClass('mfe-tab-endpoint'));
+
+                // Hide divider wrapper completely so it doesn't appear inside panels
+                $el.hide().addClass('mfe-tab-hidden-divider');
+
+                if (isEndpoint) {
+                    // Close active tab group so all following fields appear below the tabs!
+                    currentTab = null;
+                    inFooter = true;
+                } else {
+                    inFooter = false;
+                    var tabLabel = $tabDivider.find('.mfe-tab-title').text().trim() || $tabDivider.find('h4').text().trim() || ('Tab ' + (tabs.length + 1));
+                    currentTab = {
+                        label: tabLabel,
+                        fields: []
+                    };
+                    tabs.push(currentTab);
+                }
+            } else {
+                if (inFooter) {
+                    footerFields.push($el);
+                } else if (currentTab) {
+                    currentTab.fields.push($el);
+                } else {
+                    globalFields.push($el);
+                }
+            }
+        });
+
+        if (tabs.length > 0) {
+            if (globalFields.length > 0) {
+                globalFields[globalFields.length - 1].after($tabNav);
+            } else {
+                $container.prepend($tabNav);
+            }
+
+            var $panelsContainer = $('<div class="mfe-tab-panels-wrap" style="width:100%; max-width:100%; box-sizing:border-box;"></div>');
+            $tabNav.after($panelsContainer);
+
+            tabs.forEach(function (tabObj, tabIdx) {
+                // Create tab navigation button
+                var $tabBtn = $('<li style="margin:0; box-sizing:border-box;"><button type="button" class="mfe-tab-nav-btn" data-tab-index="' + tabIdx + '" style="background:#f8fafc; border:1px solid #cbd5e1; border-bottom:none; padding:9px 18px; border-radius:6px 6px 0 0; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all .15s; outline:none; box-sizing:border-box;"><span class="dashicons dashicons-category" style="font-size:16px;width:16px;height:16px;line-height:16px;"></span>' + $('<div>').text(tabObj.label).html() + '</button></li>');
+                $tabNav.find('.mfe-tabs-nav-list').append($tabBtn);
+
+                // Create tab panel
+                var $panel = $('<div class="mfe-tab-panel" data-tab-index="' + tabIdx + '" style="display:none; width:100%; max-width:100%; box-sizing:border-box;"></div>');
+                $panelsContainer.append($panel);
+
+                // Move fields belonging to this tab into the panel
+                tabObj.fields.forEach(function ($fieldEl) {
+                    $panel.append($fieldEl);
+                });
+            });
+
+            // Position footer fields below the tabs container
+            if (footerFields.length > 0) {
+                var $lastNode = $panelsContainer;
+                footerFields.forEach(function ($footerEl) {
+                    $lastNode.after($footerEl);
+                    $lastNode = $footerEl;
+                });
+            }
+
+            // Tab switching
+            $tabNav.on('click', '.mfe-tab-nav-btn', function (e) {
+                e.preventDefault();
+                var idx = $(this).data('tab-index');
+
+                $tabNav.find('.mfe-tab-nav-btn').css({
+                    'background': '#f8fafc',
+                    'color': '#64748b',
+                    'border-color': '#cbd5e1',
+                    'border-bottom': '1px solid #cbd5e1',
+                    'margin-bottom': '0'
+                });
+
+                $(this).css({
+                    'background': '#fff',
+                    'color': '#2563eb',
+                    'border-color': '#cbd5e1 #cbd5e1 #fff #cbd5e1',
+                    'border-top': '2px solid #2563eb',
+                    'border-bottom': '1px solid #fff',
+                    'margin-bottom': '-2px'
+                });
+
+                $panelsContainer.children('.mfe-tab-panel').hide();
+                var $activePanel = $panelsContainer.children('.mfe-tab-panel[data-tab-index="' + idx + '"]');
+                $activePanel.show();
+
+                $(window).trigger('resize');
+                if (typeof window.metaforge_evaluate_conditions === 'function') {
+                    window.metaforge_evaluate_conditions();
                 }
             });
 
-            if (hasTabs) {
-                var $tabNav = $('<div class="mfe-tabs-nav-wrap" style="margin:16px 0 20px 0; border-bottom:2px solid #e2e8f0; width:100%; max-width:100%; box-sizing:border-box;"><ul class="mfe-tabs-nav-list" style="display:flex; gap:6px; margin:0; padding:0; list-style:none; flex-wrap:wrap; box-sizing:border-box;"></ul></div>');
-                var tabs = [];
-                var currentTab = null;
-                var globalFields = [];
-                var footerFields = [];
-                var inFooter = false;
+            // Activate first tab
+            $tabNav.find('.mfe-tab-nav-btn').first().trigger('click');
+        }
+    }
 
-                $directChildren.each(function () {
-                    var $el = $(this);
-                    var isTabDivider = $el.hasClass('mfe-tab-field-divider') || $el.find('.mfe-tab-field-divider').length > 0;
+    function mfeInitTabsAndAccordions(context) {
+        var $root = context ? $(context) : $(document);
 
-                    if (isTabDivider) {
-                        var $tabDivider = $el.hasClass('mfe-tab-field-divider') ? $el : $el.find('.mfe-tab-field-divider');
-                        var isEndpoint = ($tabDivider.data('endpoint') == 1 || $tabDivider.hasClass('mfe-tab-endpoint'));
-                        
-                        // Hide divider wrapper completely so it doesn't appear inside panels
-                        $el.hide().addClass('mfe-tab-hidden-divider');
+        // 1. Process top-level post edit groups
+        var $groups = $root.hasClass('mfe-post-edit-group') ? $root : $root.find('.mfe-post-edit-group');
+        $groups.each(function () {
+            mfeProcessTabsInContainer($(this));
+        });
 
-                        if (isEndpoint) {
-                            // Close active tab group so all following fields appear below the tabs!
-                            currentTab = null;
-                            inFooter = true;
-                        } else {
-                            inFooter = false;
-                            var tabLabel = $tabDivider.find('h4').text().trim() || ('Tab ' + (tabs.length + 1));
-                            currentTab = {
-                                label: tabLabel,
-                                fields: []
-                            };
-                            tabs.push(currentTab);
-                        }
-                    } else {
-                        if (inFooter) {
-                            footerFields.push($el);
-                        } else if (currentTab) {
-                            currentTab.fields.push($el);
-                        } else {
-                            globalFields.push($el);
-                        }
-                    }
-                });
+        // 2. Process nested groups (.mfe-group-block-fields, .mfe-group-row-fields)
+        var $nestedGroups = $root.hasClass('mfe-group-block-fields') || $root.hasClass('mfe-group-row-fields')
+            ? $root
+            : $root.find('.mfe-group-block-fields, .mfe-group-row-fields');
+        $nestedGroups.each(function () {
+            mfeProcessTabsInContainer($(this));
+        });
 
-                if (tabs.length > 0) {
-                    if (globalFields.length > 0) {
-                        globalFields[globalFields.length - 1].after($tabNav);
-                    } else {
-                        $group.prepend($tabNav);
-                    }
+        // 3. Process repeater rows and flexible content layouts
+        var $repeaterRows = $root.hasClass('mfe-repeater-row-fields') || $root.hasClass('mfe-flexible-layout-fields')
+            ? $root
+            : $root.find('.mfe-repeater-row-fields, .mfe-flexible-layout-fields');
+        $repeaterRows.each(function () {
+            mfeProcessTabsInContainer($(this));
+        });
 
-                    var $panelsContainer = $('<div class="mfe-tab-panels-wrap" style="width:100%; max-width:100%; box-sizing:border-box;"></div>');
-                    $tabNav.after($panelsContainer);
+        // 4. Accordion processing
+        var $allAccordions = $root.find('.mfe-accordion-field-divider');
+        $allAccordions.each(function () {
+            var $accDivider = $(this);
+            if ($accDivider.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
 
-                    tabs.forEach(function (tabObj, tabIdx) {
-                        // Create tab navigation button
-                        var $tabBtn = $('<li style="margin:0; box-sizing:border-box;"><button type="button" class="mfe-tab-nav-btn" data-tab-index="' + tabIdx + '" style="background:#f8fafc; border:1px solid #cbd5e1; border-bottom:none; padding:9px 18px; border-radius:6px 6px 0 0; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all .15s; outline:none; box-sizing:border-box;"><span class="dashicons dashicons-category" style="font-size:16px;width:16px;height:16px;line-height:16px;"></span>' + $('<div>').text(tabObj.label).html() + '</button></li>');
-                        $tabNav.find('.mfe-tabs-nav-list').append($tabBtn);
+            var $accWrap = $accDivider.closest('.mfe-condition-watcher');
+            if (!$accWrap.length) $accWrap = $accDivider;
 
-                        // Create tab panel
-                        var $panel = $('<div class="mfe-tab-panel" data-tab-index="' + tabIdx + '" style="display:none; width:100%; max-width:100%; box-sizing:border-box;"></div>');
-                        $panelsContainer.append($panel);
+            if ($accWrap.data('accordion-initialized')) return;
+            $accWrap.data('accordion-initialized', true);
 
-                        // Move fields belonging to this tab into the panel
-                        tabObj.fields.forEach(function ($fieldEl) {
-                            $panel.append($fieldEl);
-                        });
-                    });
+            var $accBody = $('<div class="mfe-accordion-body" style="padding:16px; border:1px solid #cbd5e1; border-top:none; border-radius:0 0 8px 8px; background:#fff; margin-bottom:16px; width:100%; box-sizing:border-box;"></div>');
 
-                    // Position footer fields below the tabs container
-                    if (footerFields.length > 0) {
-                        var $lastNode = $panelsContainer;
-                        footerFields.forEach(function ($footerEl) {
-                            $lastNode.after($footerEl);
-                            $lastNode = $footerEl;
-                        });
-                    }
-
-                    // Tab switching
-                    $tabNav.on('click', '.mfe-tab-nav-btn', function (e) {
-                        e.preventDefault();
-                        var idx = $(this).data('tab-index');
-                        
-                        $tabNav.find('.mfe-tab-nav-btn').css({
-                            'background': '#f8fafc',
-                            'color': '#64748b',
-                            'border-color': '#cbd5e1',
-                            'border-bottom': '1px solid #cbd5e1',
-                            'margin-bottom': '0'
-                        });
-                        
-                        $(this).css({
-                            'background': '#fff',
-                            'color': '#2563eb',
-                            'border-color': '#cbd5e1 #cbd5e1 #fff #cbd5e1',
-                            'border-top': '2px solid #2563eb',
-                            'border-bottom': '1px solid #fff',
-                            'margin-bottom': '-2px'
-                        });
-
-                        $panelsContainer.children('.mfe-tab-panel').hide();
-                        $panelsContainer.children('.mfe-tab-panel[data-tab-index="' + idx + '"]').show();
-                    });
-
-                    // Activate first tab
-                    $tabNav.find('.mfe-tab-nav-btn').first().trigger('click');
-                }
+            var $next = $accWrap.next();
+            var $elementsToMove = $();
+            while ($next.length && !isDirectAccordionDivider($next) && !isDirectTabDivider($next)) {
+                var $curr = $next;
+                $next = $next.next();
+                $elementsToMove = $elementsToMove.add($curr);
             }
 
-            // Accordion processing
-            var $allAccordions = $group.find('.mfe-accordion-field-divider');
-            $allAccordions.each(function () {
-                var $accDivider = $(this);
-                var $accWrap = $accDivider.closest('.mfe-condition-watcher');
-                if (!$accWrap.length) $accWrap = $accDivider;
+            if ($elementsToMove.length) {
+                $accWrap.after($accBody);
+                $accBody.append($elementsToMove);
+            }
 
-                if ($accWrap.data('accordion-initialized')) return;
-                $accWrap.data('accordion-initialized', true);
-
-                var $accBody = $('<div class="mfe-accordion-body" style="padding:16px; border:1px solid #cbd5e1; border-top:none; border-radius:0 0 8px 8px; background:#fff; margin-bottom:16px; width:100%; box-sizing:border-box;"></div>');
-                
-                var $next = $accWrap.next();
-                var $elementsToMove = $();
-                while ($next.length && !$next.find('.mfe-accordion-field-divider').length && !$next.hasClass('mfe-accordion-field-divider') && !$next.find('.mfe-tab-field-divider').length && !$next.hasClass('mfe-tab-field-divider')) {
-                    var $curr = $next;
-                    $next = $next.next();
-                    $elementsToMove = $elementsToMove.add($curr);
-                }
-
-                if ($elementsToMove.length) {
-                    $accWrap.after($accBody);
-                    $accBody.append($elementsToMove);
-                }
-
-                $accDivider.on('click', function (e) {
-                    e.preventDefault();
-                    var $arrow = $accDivider.find('.dashicons-arrow-down-alt2, .dashicons-arrow-right-alt2');
-                    $accBody.slideToggle(200, function () {
-                        if ($accBody.is(':visible')) {
-                            $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
-                            $accDivider.css('border-radius', '6px 6px 0 0');
-                        } else {
-                            $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
-                            $accDivider.css('border-radius', '6px');
-                        }
-                    });
+            $accDivider.off('click.mfeAcc').on('click.mfeAcc', function (e) {
+                e.preventDefault();
+                var $arrow = $accDivider.find('.dashicons-arrow-down-alt2, .dashicons-arrow-right-alt2');
+                $accBody.slideToggle(200, function () {
+                    if ($accBody.is(':visible')) {
+                        $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+                        $accDivider.css('border-radius', '6px 6px 0 0');
+                    } else {
+                        $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+                        $accDivider.css('border-radius', '6px');
+                    }
                 });
             });
         });
     }
 
     mfeInitTabsAndAccordions();
+
+    // Re-initialize tabs/accordions when repeater rows are added
+    $(document).on('mfe:row-added', function (e, newRow) {
+        if (newRow && $(newRow).length) {
+            setTimeout(function () {
+                mfeInitTabsAndAccordions(newRow);
+            }, 60);
+        }
+    });
 
 });
 
