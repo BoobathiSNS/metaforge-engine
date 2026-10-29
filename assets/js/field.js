@@ -594,7 +594,17 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    $(document).on('click', '.mfe-add-row', function () {
+    $(document).on('click', '.mfe-add-row', function (e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        var $btn = $(this);
+        var scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+        var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var btnOffsetTop = $btn.offset().top;
+        var btnViewportDiff = btnOffsetTop - scrollY;
         var repeater = $(this).closest('.mfe-repeater');
         var repeaterName = repeater.data('repeater-name');
         var rowsContainer = repeater.children('.mfe-repeater-rows');
@@ -641,7 +651,24 @@ jQuery(document).ready(function ($) {
         reindexRows(repeater);
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [newRow]);
-        setTimeout(function () { if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions(); }, 60);
+
+        // Anchor scroll position to prevent jumping to top
+        var newBtnTop = $btn.offset().top;
+        var targetScrollY = Math.max(0, newBtnTop - btnViewportDiff);
+        window.scrollTo(scrollX, targetScrollY);
+        if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(function () {
+                window.scrollTo(scrollX, targetScrollY);
+            });
+        }
+
+        setTimeout(function () {
+            if (typeof window.metaforge_evaluate_conditions === 'function') {
+                window.metaforge_evaluate_conditions(false);
+            }
+        }, 60);
+
+        return false;
     });
 
     $(document).on('click', '.mfe-remove-row', function () {
@@ -943,29 +970,106 @@ jQuery(document).ready(function ($) {
         return $(wrapper).find('select,textarea,input[type="text"],input[type="number"],input[type="email"],input[type="url"],input[type="password"]').first().val() || '';
     }
 
+    function mfeNormalizeConditionToken(str) {
+        return String(str === null || str === undefined ? '' : str)
+            .trim()
+            .toLowerCase()
+            .replace(/[\s_-]+/g, '');
+    }
+
+    function mfeMatchConditionValues(val, expected, operator, tw) {
+        var strVal = String(val === null || val === undefined ? '' : val);
+        var strExp = String(expected === null || expected === undefined ? '' : expected);
+        var normVal = mfeNormalizeConditionToken(strVal);
+        var normExp = mfeNormalizeConditionToken(strExp);
+
+        // Also check selected option label text if target is a select/select2
+        var selText = '';
+        var normSelText = '';
+        if (tw && tw.length) {
+            var $selOpt = tw.find('select option:selected');
+            if ($selOpt.length) {
+                selText = $selOpt.text().trim();
+                normSelText = mfeNormalizeConditionToken(selText);
+            }
+        }
+
+        var isMatch = false;
+        switch (operator) {
+            case '==':
+                if (Array.isArray(val)) {
+                    isMatch = (val.indexOf(expected) !== -1) || (val.indexOf(strExp) !== -1);
+                    if (!isMatch) {
+                        isMatch = val.some(function (item) {
+                            return mfeNormalizeConditionToken(item) === normExp;
+                        });
+                    }
+                } else {
+                    isMatch = (strVal === strExp)
+                           || (strVal.toLowerCase() === strExp.toLowerCase())
+                           || (normVal === normExp)
+                           || (normSelText && (normSelText === normExp));
+                }
+                break;
+            case '!=':
+                if (Array.isArray(val)) {
+                    isMatch = (val.indexOf(expected) === -1) && (val.indexOf(strExp) === -1);
+                } else {
+                    isMatch = (strVal !== strExp)
+                           && (strVal.toLowerCase() !== strExp.toLowerCase())
+                           && (normVal !== normExp)
+                           && (!normSelText || (normSelText !== normExp));
+                }
+                break;
+            case '>':
+                isMatch = parseFloat(val) > parseFloat(expected);
+                break;
+            case '<':
+                isMatch = parseFloat(val) < parseFloat(expected);
+                break;
+            case 'has_any_value':
+                isMatch = (val !== '' && val !== null && val !== undefined && (!Array.isArray(val) || val.length > 0));
+                break;
+            case 'is_empty':
+                isMatch = (val === '' || val === null || val === undefined || (Array.isArray(val) && val.length === 0));
+                break;
+        }
+        return isMatch;
+    }
+
     window.metaforge_evaluate_conditions = function (animate) {
         animate = (animate === undefined) ? true : animate;
         $('.mfe-condition-watcher[data-conditions]').each(function () {
-            var watcher = $(this), condStr = watcher.attr('data-conditions');
+            var watcher = $(this);
+            // Skip template rows used for cloning
+            if (watcher.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) {
+                return;
+            }
+
+            var condStr = watcher.attr('data-conditions');
             if (!condStr) return;
+
             var conditions;
-            try { conditions = JSON.parse(condStr); } catch (e) { return; }
+            try {
+                conditions = typeof condStr === 'string' ? JSON.parse(condStr) : condStr;
+            } catch (e) {
+                return;
+            }
+            if (!conditions) return;
+            if (!Array.isArray(conditions)) {
+                conditions = Object.values(conditions);
+            }
+            if (!conditions.length) return;
+
             var show = true;
             conditions.forEach(function (rule) {
+                if (!rule || !rule.field) return;
                 var tw = $();
 
                 // --- Scope resolution: walk up to the nearest bounding context ---
-                // For repeater sub-fields: .mfe-repeater-row
-                // For group sub-fields:    .mfe-group-wrap  (the inner group div)
-                // For top-level fields:    .mfe-post-edit-group
-                // NOTE: We use .mfe-group-wrap (not just .mfe-group) as the tight
-                // boundary so that only siblings within THE SAME group are considered.
                 var scope = watcher.closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group');
 
                 while (scope.length) {
-                    // Find all matching watchers within this scope, then keep only
-                    // the one whose OWN nearest bounding scope IS this same scope
-                    // (prevents bleeding into nested groups or repeaters).
                     var candidates = scope.find('.mfe-condition-watcher[data-field-name="' + rule.field + '"]');
                     candidates.each(function () {
                         if ($(this).closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group').is(scope)) {
@@ -979,28 +1083,46 @@ jQuery(document).ready(function ($) {
 
                 // Final fallback: page-wide search
                 if (!tw.length) {
-                    tw = $('.mfe-condition-watcher[data-field-name="' + rule.field + '"]').first();
+                    tw = $('.mfe-condition-watcher[data-field-name="' + rule.field + '"]').filter(function () {
+                        return !$(this).closest('.mfe-repeater-template, .mfe-flexible-template, template').length;
+                    }).first();
                 }
 
-                if (!tw.length) { show = false; return; }
-                var val = getMfeFieldValue(tw), expected = rule.value, match = false;
-                switch (rule.operator) {
-                    case '==': match = Array.isArray(val) ? (val.indexOf(expected) !== -1) : (String(val) === String(expected)); break;
-                    case '!=': match = Array.isArray(val) ? (val.indexOf(expected) === -1) : (String(val) !== String(expected)); break;
-                    case '>': match = parseFloat(val) > parseFloat(expected); break;
-                    case '<': match = parseFloat(val) < parseFloat(expected); break;
-                    case 'has_any_value': match = (val !== '' && val !== null && val !== undefined && (!Array.isArray(val) || val.length > 0)); break;
-                    case 'is_empty': match = (val === '' || val === null || val === undefined || (Array.isArray(val) && val.length === 0)); break;
+                if (!tw.length) {
+                    show = false;
+                    return;
                 }
+
+                var val = getMfeFieldValue(tw);
+                var expected = rule.value;
+                var match = mfeMatchConditionValues(val, expected, rule.operator, tw);
                 if (!match) show = false;
             });
-            animate ? (show ? watcher.slideDown(200) : watcher.slideUp(200)) : (show ? watcher.show() : watcher.hide());
+
+            if (show) {
+                watcher.removeClass('mfe-condition-hidden');
+                if (animate) {
+                    watcher.stop(true, true).slideDown(200);
+                } else {
+                    watcher.show();
+                }
+            } else {
+                if (animate) {
+                    watcher.stop(true, true).slideUp(200, function () {
+                        $(this).addClass('mfe-condition-hidden');
+                    });
+                } else {
+                    watcher.hide().addClass('mfe-condition-hidden');
+                }
+            }
         });
     };
 
     if ($('.mfe-condition-watcher').length) {
         window.metaforge_evaluate_conditions(false);
-        $(document).on('change keyup', '.mfe-condition-watcher input,.mfe-condition-watcher select,.mfe-condition-watcher textarea', function () { window.metaforge_evaluate_conditions(true); });
+        $(document).on('change select2:select select2:unselect select2:clear keyup input', '.mfe-condition-watcher input, .mfe-condition-watcher select, .mfe-condition-watcher textarea, select.mfe-select2', function () {
+            window.metaforge_evaluate_conditions(true);
+        });
     }
 
     // --- DYNAMIC TAXONOMY ENGINE -------------------------------------------
@@ -1727,7 +1849,12 @@ jQuery(document).ready(function ($) {
     // --- FLEXIBLE CONTENT FIELD HANDLERS ------------------------------------
     $(document).on('click', '.mfe-fc-add-layout-btn', function (e) {
         e.preventDefault();
+        e.stopPropagation();
         var $btn = $(this);
+        var scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+        var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var btnOffsetTop = $btn.offset().top;
+        var btnViewportDiff = btnOffsetTop - scrollY;
         var layoutSlug = $btn.data('layout');
         var $fieldWrap = $btn.closest('.mfe-flexible-content-field');
         var $rowsContainer = $fieldWrap.find('.mfe-fc-rows').first();
@@ -1765,6 +1892,16 @@ jQuery(document).ready(function ($) {
         $rowsContainer.append($newRow);
         $newRow.slideDown(200);
         $(document).trigger('mfe:row-added', [$newRow]);
+
+        var newBtnTop = $btn.offset().top;
+        var targetScrollY = Math.max(0, newBtnTop - btnViewportDiff);
+        window.scrollTo(scrollX, targetScrollY);
+        if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(function () {
+                window.scrollTo(scrollX, targetScrollY);
+            });
+        }
+        return false;
     });
 
     $(document).on('click', '.mfe-fc-remove-row', function (e) {
@@ -2053,8 +2190,11 @@ jQuery(document).ready(function ($) {
     // Re-initialize tabs/accordions when repeater rows are added
     $(document).on('mfe:row-added', function (e, newRow) {
         if (newRow && $(newRow).length) {
+            var scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+            var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
             setTimeout(function () {
                 mfeInitTabsAndAccordions(newRow);
+                window.scrollTo(scrollX, scrollY);
             }, 60);
         }
     });
