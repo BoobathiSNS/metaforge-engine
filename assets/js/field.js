@@ -1908,9 +1908,24 @@ jQuery(document).ready(function ($) {
             // Tab switching
             $tabNav.on('click', '.mfe-tab-nav-btn', function (e) {
                 e.preventDefault();
-                var idx = $(this).data('tab-index');
+                e.stopPropagation();
 
-                $tabNav.find('.mfe-tab-nav-btn').css({
+                var $btn = $(this);
+                var idx = $btn.data('tab-index');
+
+                // Preserve vertical scroll anchor so clicking a tab never jumps to page top
+                var scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+                var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+                var btnOffsetTop = $btn.offset().top;
+                var btnViewportDiff = btnOffsetTop - scrollY;
+
+                // Temporarily lock container min-height to prevent document height collapse
+                var currHeight = $panelsContainer.outerHeight();
+                if (currHeight > 0) {
+                    $panelsContainer.css('min-height', currHeight + 'px');
+                }
+
+                $tabNav.find('.mfe-tab-nav-btn').removeClass('active').css({
                     'background': '#f8fafc',
                     'color': '#64748b',
                     'border-color': '#cbd5e1',
@@ -1918,7 +1933,7 @@ jQuery(document).ready(function ($) {
                     'margin-bottom': '0'
                 });
 
-                $(this).css({
+                $btn.addClass('active').css({
                     'background': '#fff',
                     'color': '#2563eb',
                     'border-color': '#cbd5e1 #cbd5e1 #fff #cbd5e1',
@@ -1931,10 +1946,31 @@ jQuery(document).ready(function ($) {
                 var $activePanel = $panelsContainer.children('.mfe-tab-panel[data-tab-index="' + idx + '"]');
                 $activePanel.show();
 
-                $(window).trigger('resize');
+                // Unlock min-height
+                $panelsContainer.css('min-height', '');
+
+                // Restore exact scroll position anchored to tab button
+                var newBtnTop = $btn.offset().top;
+                var targetScrollY = Math.max(0, newBtnTop - btnViewportDiff);
+                window.scrollTo(scrollX, targetScrollY);
+                if (window.requestAnimationFrame) {
+                    window.requestAnimationFrame(function () {
+                        window.scrollTo(scrollX, targetScrollY);
+                    });
+                }
+
+                // Safely refresh embedded CodeMirror instances inside the newly visible panel
+                $activePanel.find('.CodeMirror').each(function () {
+                    if (this.CodeMirror && typeof this.CodeMirror.refresh === 'function') {
+                        this.CodeMirror.refresh();
+                    }
+                });
+
                 if (typeof window.metaforge_evaluate_conditions === 'function') {
                     window.metaforge_evaluate_conditions();
                 }
+
+                return false;
             });
 
             // Activate first tab
@@ -1996,6 +2032,7 @@ jQuery(document).ready(function ($) {
 
             $accDivider.off('click.mfeAcc').on('click.mfeAcc', function (e) {
                 e.preventDefault();
+                e.stopPropagation();
                 var $arrow = $accDivider.find('.dashicons-arrow-down-alt2, .dashicons-arrow-right-alt2');
                 $accBody.slideToggle(200, function () {
                     if ($accBody.is(':visible')) {
@@ -2006,6 +2043,7 @@ jQuery(document).ready(function ($) {
                         $accDivider.css('border-radius', '6px');
                     }
                 });
+                return false;
             });
         });
     }
