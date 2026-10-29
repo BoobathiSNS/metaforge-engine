@@ -90,7 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</div>
 
-	<div class="mfe-field-body<?php echo $is_template ? '' : ' mfe-hidden'; ?>">
+	<div class="mfe-field-body">
 
 		<ul class="mfe-field-tabs">
 			<li class="active" data-tab="general">General</li>

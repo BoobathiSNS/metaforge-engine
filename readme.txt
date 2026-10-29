@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -330,6 +330,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Upgrade Notice ==
 
+= 1.0.3 =
+Version 1.0.3 introduces group field post-edit screen visual hierarchy with semantic heading tags (H3/H4) and card containers, a modernized compact Color Picker field UI with quick presets, safe deduplicated variable extractions in the PHP template code generator for nested groups, and field builder UI accordion improvements.
+
 = 1.0.2 =
 Version 1.0.2 adds dynamic image return formats (array/url/id), auto-dismissing toast notifications with manual close buttons, persistent Gutenberg block settings tabs, robust image URL resolution fallbacks, and complete WordPress Plugin Check compliance.
 
@@ -340,6 +343,21 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 1.0.3 — 2026-10-29 =
+
+**UI & Field Enhancements**
+* New: Differentiated Group and nested Sub-Group fields on post/page edit screens using semantic heading tags (<h3> for root groups, <h4> for nested sub-groups), icon badges, and clean card containers (.mfe-group-card).
+* New: Redesigned Color Picker field UI with a compact inline layout, custom rounded swatch preview box, uppercase monospace hex input with `#` prefix, 8 quick preset color dots, and one-click default reset button.
+* Improved: Real-time synchronization across color picker swatch, native color dialog, text hex input, presets, and reset buttons in `assets/js/field.js`.
+* Fixed: Field body accordion expand/collapse toggle behavior in field builder views.
+
+**PHP Code Generator & Template Logic**
+* Fixed: Resolved variable collision and duplicate variable naming in the PHP template code generator when nested groups or multiple sub-groups share identical field slugs (e.g., `title`), automatically scoping sub-group variables (e.g., `$banner_layout_title` vs `$about_layout_title`).
+* New: Added semantic sub-group comments (`<!-- Sub-Group: {label} -->`) and container wrapper elements in generated frontend HTML markup for nested groups.
+
+**Core & Stability**
+* Fixed: Syntax error fix in `FieldManager.php` and verified binary equality across release distribution trees.
 
 = 1.0.2 — 2026-10-28 =
 

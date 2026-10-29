@@ -174,7 +174,16 @@ function metaforge_format_value( $value, array $field ) {
 			return $value;
 
 		case 'oembed':
-			return $value ? ( wp_oembed_get( $value ) ?: $value ) : '';
+			if ( empty( $value ) ) {
+				return '';
+			}
+			if ( is_string( $value ) && strpos( $value, '<iframe' ) !== false ) {
+				return $value;
+			}
+			if ( is_string( $value ) && ( strpos( $value, 'google.com/maps' ) !== false || strpos( $value, 'maps.google.com' ) !== false ) ) {
+				return '<iframe src="' . esc_url( $value ) . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+			}
+			return wp_oembed_get( $value ) ?: $value;
 
 		case 'relationship':
 			if ( empty( $value ) ) {
@@ -553,7 +562,11 @@ if ( ! function_exists( 'metaforge_the_field' ) ) {
 		if ( is_array( $value ) || is_object( $value ) ) {
 			echo esc_html( (string) wp_json_encode( $value ) );
 		} else {
-			echo wp_kses_post( (string) $value );
+			if ( strpos( (string) $value, '<iframe' ) !== false && function_exists( 'metaforge_render_oembed' ) ) {
+				echo metaforge_render_oembed( $value );
+			} else {
+				echo wp_kses_post( (string) $value );
+			}
 		}
 	}
 }
@@ -618,6 +631,61 @@ if ( ! function_exists( 'metaforge_resolve_image' ) ) {
 		return metaforge_format_image( $attachment_id, $format );
 	}
 }
+
+if ( ! function_exists( 'metaforge_render_oembed' ) ) {
+	/**
+	 * Public API: Safely render an oEmbed URL or iframe embed code.
+	 *
+	 * Supports YouTube, Vimeo, Google Maps iframes/URLs, and all standard WP oEmbed providers.
+	 *
+	 * @param  mixed $value  URL or raw iframe embed HTML.
+	 * @return string        Sanitized embed HTML ready for echo.
+	 */
+	function metaforge_render_oembed( $value ) {
+		if ( empty( $value ) ) {
+			return '';
+		}
+
+		$allowed_embed = array_merge(
+			wp_kses_allowed_html( 'post' ),
+			array(
+				'iframe' => array(
+					'src'             => true,
+					'height'          => true,
+					'width'           => true,
+					'frameborder'     => true,
+					'allowfullscreen' => true,
+					'style'           => true,
+					'loading'         => true,
+					'referrerpolicy'  => true,
+					'title'           => true,
+					'allow'           => true,
+				),
+			)
+		);
+
+		if ( is_string( $value ) && strpos( $value, '<iframe' ) !== false ) {
+			return wp_kses( $value, $allowed_embed );
+		}
+
+		if ( is_string( $value ) && ( strpos( $value, 'google.com/maps' ) !== false || strpos( $value, 'maps.google.com' ) !== false ) ) {
+			$escaped_src = esc_url( $value );
+			return '<iframe src="' . $escaped_src . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+		}
+
+		$embed = function_exists( 'wp_oembed_get' ) ? wp_oembed_get( $value ) : false;
+		if ( $embed ) {
+			return wp_kses( $embed, $allowed_embed );
+		}
+
+		if ( is_string( $value ) && filter_var( $value, FILTER_VALIDATE_URL ) ) {
+			return '<a href="' . esc_url( $value ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $value ) . '</a>';
+		}
+
+		return wp_kses( (string) $value, $allowed_embed );
+	}
+}
+
 
 if ( ! function_exists( 'metaforge_get_option' ) ) {
 	/**

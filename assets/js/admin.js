@@ -2863,10 +2863,10 @@ jQuery(document).ready(function ($) {
             if (fd) allFields.push(fd);
         });
 
-        var context = {
+        var context = mfeInitVarContext(allFields, {
             isLayoutContext: isLayoutContext,
             optionsPageSlug: optionsPageSlug
-        };
+        });
 
         if (isRootLayoutGroup) {
             code += mfeBuildLayoutGroupExtraction(fieldData, '$layout', 0, allFields, context);
@@ -2911,10 +2911,10 @@ jQuery(document).ready(function ($) {
         });
 
         var isLayoutContext = false;
-        var context = {
+        var context = mfeInitVarContext(allFields, {
             isLayoutContext: isLayoutContext,
             optionsPageSlug: optionsPageSlug
-        };
+        });
 
         var groupName = $('input[name="group_name"]').val() || 'Field Group';
 
@@ -3182,6 +3182,70 @@ jQuery(document).ready(function ($) {
         return working;
     }
 
+    function mfeInitVarContext(allFields, context) {
+        context = context || {};
+        var nameCounts = {};
+        function countNames(fields) {
+            if (!fields || !Array.isArray(fields)) return;
+            fields.forEach(function (f) {
+                if (f.type === 'tab' || f.type === 'accordion') return;
+                var fn = f.name;
+                if (fn) {
+                    nameCounts[fn] = (nameCounts[fn] || 0) + 1;
+                }
+                if (f.sub_fields && Array.isArray(f.sub_fields)) {
+                    countNames(f.sub_fields);
+                }
+                if (f.layouts && Array.isArray(f.layouts)) {
+                    f.layouts.forEach(function (ly) {
+                        if (ly.sub_fields) countNames(ly.sub_fields);
+                    });
+                }
+            });
+        }
+        countNames(allFields);
+
+        context.nameCounts = nameCounts;
+        context.varMap = new Map();
+        context.allocatedVars = {};
+        return context;
+    }
+
+    function mfeGetFieldVarName(field, parentVar, context) {
+        if (!context) return field.name || 'field_name';
+        if (!context.varMap) context.varMap = new Map();
+        if (!context.allocatedVars) context.allocatedVars = {};
+        if (!context.nameCounts) context.nameCounts = {};
+
+        if (context.varMap.has(field)) {
+            return context.varMap.get(field);
+        }
+
+        var baseName = field.name || 'field_name';
+        var candidate = baseName;
+        var parentClean = parentVar ? parentVar.replace(/^\$/, '').replace(/_item$/, '').replace(/_row$/, '') : '';
+
+        var isDuplicate = (context.nameCounts[baseName] > 1);
+        var isAllocated = !!context.allocatedVars[candidate];
+
+        if ((isDuplicate && parentClean) || isAllocated) {
+            if (parentClean && !candidate.startsWith(parentClean + '_')) {
+                candidate = parentClean + '_' + baseName;
+            }
+            if (context.allocatedVars[candidate]) {
+                var counter = 2;
+                while (context.allocatedVars[candidate + '_' + counter]) {
+                    counter++;
+                }
+                candidate = candidate + '_' + counter;
+            }
+        }
+
+        context.allocatedVars[candidate] = true;
+        context.varMap.set(field, candidate);
+
+        return candidate;
+    }
     function mfeBuildLayoutGroupExtraction(groupField, parentVar, indent, allFields, context) {
         var pad = '    '.repeat(indent);
         var name = groupField.name || 'layout';
@@ -3368,6 +3432,7 @@ jQuery(document).ready(function ($) {
 
         var pad = '    '.repeat(indent);
         var name = field.name || 'field_name';
+        var varName = mfeGetFieldVarName(field, parentVar, context);
         var type = field.type || 'text';
         var out = "";
 
@@ -3376,7 +3441,7 @@ jQuery(document).ready(function ($) {
             var foundDO = field.sub_fields.find(function (sf) {
                 return sf.name === 'display_option' || sf.name === 'display_options';
             });
-            if (foundDO) localDisplayOption = "$" + (field.name || 'row') + "['" + foundDO.name + "']";
+            if (foundDO) localDisplayOption = "$" + varName + "['" + foundDO.name + "']";
         }
 
         function getRootExtractionCode(fallbackVal) {
@@ -3394,33 +3459,43 @@ jQuery(document).ready(function ($) {
         } else if (type === 'group') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = function_exists('metaforge_format_field') ? metaforge_format_field('" + name + "', " + parentVar + "['" + name + "'] ?? []) : (" + parentVar + "['" + name + "'] ?? []);\n";
+                    var groupAccess = (parentVar === '$layout')
+                        ? parentVar + "['" + name + "'] ?? (" + parentVar + " ?? (metaforge_get_field('" + name + "') ?? []))"
+                        : parentVar + "['" + name + "'] ?? []";
+                    out += pad + "$" + varName + " = function_exists('metaforge_format_field') ? metaforge_format_field('" + name + "', " + groupAccess + ") : (" + groupAccess + ");\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
                 if (field.sub_fields) {
                     field.sub_fields.forEach(function (sf) {
-                        out += mfeBuildPHPVarExtraction(sf, "$" + name, indent, localDisplayOption, false, recurseRepeaters, 'vars', allFields, context);
+                        out += mfeBuildPHPVarExtraction(sf, "$" + varName, indent, localDisplayOption, false, recurseRepeaters, 'vars', allFields, context);
                     });
                 }
             } else if (mode === 'html') {
+                if (parentVar) {
+                    out += "\n" + pad + "<!-- Sub-Group: " + (field.label || field.name) + " -->\n";
+                    out += pad + "<div class=\"group-" + name + "\">\n";
+                }
                 if (field.sub_fields) {
                     field.sub_fields.forEach(function (sf) {
-                        out += mfeBuildPHPVarExtraction(sf, "$" + name, indent, localDisplayOption, false, recurseRepeaters, 'html', allFields, context);
+                        out += mfeBuildPHPVarExtraction(sf, "$" + varName, parentVar ? indent + 1 : indent, localDisplayOption, false, recurseRepeaters, 'html', allFields, context);
                     });
+                }
+                if (parentVar) {
+                    out += pad + "</div>\n";
                 }
             }
 
         } else if (type === 'repeater') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
             } else if (mode === 'html' && recurseRepeaters) {
-                var rowVar = "$" + name.replace(/s$/, '') + "_item";
-                if (rowVar === "$" + name) rowVar += "_item";
+                var rowVar = "$" + varName.replace(/s$/, '') + "_item";
+                if (rowVar === "$" + varName) rowVar += "_item";
 
                 var innerDisplayOption = null;
                 if (field.sub_fields) {
@@ -3430,7 +3505,7 @@ jQuery(document).ready(function ($) {
                     if (foundInner) innerDisplayOption = rowVar + "['" + foundInner.name + "']";
                 }
 
-                out += pad + "<?php foreach ($" + name + " as " + rowVar + ") { \n";
+                out += pad + "<?php foreach ($" + varName + " as " + rowVar + ") { \n";
 
                 if (field.sub_fields) {
                     field.sub_fields.forEach(function (sf) {
@@ -3452,16 +3527,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'range') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? 0;\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? 0;\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? 0;\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? 0;\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
                 var unit = field.unit || 'px';
-                var htmlOut = innerPad + "<?php if (isset($" + name + ") && $" + name + " !== '') { ?>\n" +
-                    innerPad + "    <span class=\"mfe-range-value\"><?php echo esc_html($" + name + "); ?>" + unit + "</span>\n" +
+                var htmlOut = innerPad + "<?php if (isset($" + varName + ") && $" + varName + " !== '') { ?>\n" +
+                    innerPad + "    <span class=\"mfe-range-value\"><?php echo esc_html($" + varName + "); ?>" + unit + "</span>\n" +
                     innerPad + "<?php } ?>\n";
 
                 if (ifBlock) {
@@ -3476,20 +3551,20 @@ jQuery(document).ready(function ($) {
         } else if (type === 'button') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
-                out += pad + "$" + name + "_url    = $" + name + "['url']    ?? '';\n";
-                out += pad + "$" + name + "_text   = $" + name + "['text']   ?? ($" + name + "['title'] ?? '');\n";
-                out += pad + "$" + name + "_target = $" + name + "['target'] ?? '_self';\n";
-                out += pad + "$" + name + "_style  = $" + name + "['style']  ?? 'primary';\n";
+                out += pad + "$" + varName + "_url    = $" + varName + "['url']    ?? '';\n";
+                out += pad + "$" + varName + "_text   = $" + varName + "['text']   ?? ($" + varName + "['title'] ?? '');\n";
+                out += pad + "$" + varName + "_target = $" + varName + "['target'] ?? '_self';\n";
+                out += pad + "$" + varName + "_style  = $" + varName + "['style']  ?? 'primary';\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n" +
-                    innerPad + "    <a href=\"<?php echo esc_url($" + name + "_url); ?>\" class=\"mfe-btn mfe-btn-<?php echo esc_attr($" + name + "_style); ?>\" target=\"<?php echo esc_attr($" + name + "_target); ?>\">\n" +
-                    innerPad + "        <?php echo esc_html($" + name + "_text ?: $" + name + "_url); ?>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + "_url)) { ?>\n" +
+                    innerPad + "    <a href=\"<?php echo esc_url($" + varName + "_url); ?>\" class=\"mfe-btn mfe-btn-<?php echo esc_attr($" + varName + "_style); ?>\" target=\"<?php echo esc_attr($" + varName + "_target); ?>\">\n" +
+                    innerPad + "        <?php echo esc_html($" + varName + "_text ?: $" + varName + "_url); ?>\n" +
                     innerPad + "    </a>\n" +
                     innerPad + "<?php } ?>\n";
 
@@ -3505,16 +3580,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'icon_picker') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
-                out += pad + "$" + name + "_icon = is_array($" + name + ") ? ($" + name + "['icon'] ?? '') : (string)$" + name + ";\n";
+                out += pad + "$" + varName + "_icon = is_array($" + varName + ") ? ($" + varName + "['icon'] ?? '') : (string)$" + varName + ";\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + "_icon)) { ?>\n" +
-                    innerPad + "    <span class=\"dashicons <?php echo esc_attr($" + name + "_icon); ?>\"></span>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + "_icon)) { ?>\n" +
+                    innerPad + "    <span class=\"dashicons <?php echo esc_attr($" + varName + "_icon); ?>\"></span>\n" +
                     innerPad + "<?php } ?>\n";
 
                 if (ifBlock) {
@@ -3529,15 +3604,15 @@ jQuery(document).ready(function ($) {
         } else if (type === 'code_editor') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
-                    innerPad + "    <pre class=\"mfe-code-block\"><code><?php echo esc_html($" + name + "); ?></code></pre>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
+                    innerPad + "    <pre class=\"mfe-code-block\"><code><?php echo esc_html($" + varName + "); ?></code></pre>\n" +
                     innerPad + "<?php } ?>\n";
 
                 if (ifBlock) {
@@ -3552,15 +3627,15 @@ jQuery(document).ready(function ($) {
         } else if (type === 'color_picker') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '#ffffff';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '#ffffff';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '#ffffff';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '#ffffff';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
-                    innerPad + "    <span class=\"mfe-color-badge\" style=\"display:inline-block;width:24px;height:24px;border-radius:4px;background-color:<?php echo esc_attr($" + name + "); ?>;\"></span>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
+                    innerPad + "    <span class=\"mfe-color-badge\" style=\"display:inline-block;width:24px;height:24px;border-radius:4px;background-color:<?php echo esc_attr($" + varName + "); ?>;\"></span>\n" +
                     innerPad + "<?php } ?>\n";
 
                 if (ifBlock) {
@@ -3575,16 +3650,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'textarea') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
                     innerPad + "    <div class=\"mfe-textarea-content\">\n" +
-                    innerPad + "        <?php echo nl2br(esc_html($" + name + ")); ?>\n" +
+                    innerPad + "        <?php echo nl2br(esc_html($" + varName + ")); ?>\n" +
                     innerPad + "    </div>\n" +
                     innerPad + "<?php } ?>\n";
 
@@ -3600,16 +3675,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'wysiwyg') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
                     innerPad + "    <div class=\"mfe-wysiwyg-content\">\n" +
-                    innerPad + "        <?php echo wp_kses_post($" + name + "); ?>\n" +
+                    innerPad + "        <?php echo wp_kses_post($" + varName + "); ?>\n" +
                     innerPad + "    </div>\n" +
                     innerPad + "<?php } ?>\n";
 
@@ -3628,46 +3703,46 @@ jQuery(document).ready(function ($) {
             if (mode === 'vars') {
                 if (imgReturnFmt === 'url') {
                     if (parentVar) {
-                        out += pad + "$" + name + "_url = " + parentVar + "['" + name + "'] ?? '';\n";
-                        out += pad + "if (is_array($" + name + "_url)) { $" + name + "_url = $" + name + "_url['url'] ?? ''; }\n";
-                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: (wp_get_attachment_url((int)$" + name + "_url) ?: ''); }\n";
+                        out += pad + "$" + varName + "_url = " + parentVar + "['" + name + "'] ?? '';\n";
+                        out += pad + "if (is_array($" + varName + "_url)) { $" + varName + "_url = $" + varName + "_url['url'] ?? ''; }\n";
+                        out += pad + "elseif (is_numeric($" + varName + "_url) && !empty($" + varName + "_url)) { $" + varName + "_url = wp_get_attachment_image_url((int)$" + varName + "_url, 'full') ?: (wp_get_attachment_url((int)$" + varName + "_url) ?: ''); }\n";
                     } else {
-                        out += pad + "$" + name + "_url = " + getRootExtractionCode() + " ?? '';\n";
-                        out += pad + "if (is_array($" + name + "_url)) { $" + name + "_url = $" + name + "_url['url'] ?? ''; }\n";
-                        out += pad + "elseif (is_numeric($" + name + "_url) && !empty($" + name + "_url)) { $" + name + "_url = wp_get_attachment_image_url((int)$" + name + "_url, 'full') ?: (wp_get_attachment_url((int)$" + name + "_url) ?: ''); }\n";
+                        out += pad + "$" + varName + "_url = " + getRootExtractionCode() + " ?? '';\n";
+                        out += pad + "if (is_array($" + varName + "_url)) { $" + varName + "_url = $" + varName + "_url['url'] ?? ''; }\n";
+                        out += pad + "elseif (is_numeric($" + varName + "_url) && !empty($" + varName + "_url)) { $" + varName + "_url = wp_get_attachment_image_url((int)$" + varName + "_url, 'full') ?: (wp_get_attachment_url((int)$" + varName + "_url) ?: ''); }\n";
                     }
                 } else if (imgReturnFmt === 'id') {
                     if (parentVar) {
-                        out += pad + "$" + name + "_id = " + parentVar + "['" + name + "'] ?? 0;\n";
-                        out += pad + "if (is_array($" + name + "_id)) { $" + name + "_id = (int)($" + name + "_id['ID'] ?? ($" + name + "_id['id'] ?? 0)); }\n";
-                        out += pad + "else { $" + name + "_id = (int)$" + name + "_id; }\n";
+                        out += pad + "$" + varName + "_id = " + parentVar + "['" + name + "'] ?? 0;\n";
+                        out += pad + "if (is_array($" + varName + "_id)) { $" + varName + "_id = (int)($" + varName + "_id['ID'] ?? ($" + varName + "_id['id'] ?? 0)); }\n";
+                        out += pad + "else { $" + varName + "_id = (int)$" + varName + "_id; }\n";
                     } else {
-                        out += pad + "$" + name + "_id = " + getRootExtractionCode() + " ?? 0;\n";
-                        out += pad + "if (is_array($" + name + "_id)) { $" + name + "_id = (int)($" + name + "_id['ID'] ?? ($" + name + "_id['id'] ?? 0)); }\n";
-                        out += pad + "else { $" + name + "_id = (int)$" + name + "_id; }\n";
+                        out += pad + "$" + varName + "_id = " + getRootExtractionCode() + " ?? 0;\n";
+                        out += pad + "if (is_array($" + varName + "_id)) { $" + varName + "_id = (int)($" + varName + "_id['ID'] ?? ($" + varName + "_id['id'] ?? 0)); }\n";
+                        out += pad + "else { $" + varName + "_id = (int)$" + varName + "_id; }\n";
                     }
                 } else {
                     // Default: 'array'
                     if (parentVar) {
-                        out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
-                        out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
-                        out += pad + "    $" + name + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + name + ", 'array') : [\n";
-                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: (wp_get_attachment_url((int)$" + name + ") ?: ''),\n";
-                        out += pad + "        'alt' => (string)get_post_meta((int)$" + name + ", '_wp_attachment_image_alt', true),\n";
-                        out += pad + "        'id'  => (int)$" + name + ",\n";
+                        out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                        out += pad + "if (!is_array($" + varName + ") && !empty($" + varName + ")) {\n";
+                        out += pad + "    $" + varName + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + varName + ", 'array') : [\n";
+                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + varName + ", 'full') ?: (wp_get_attachment_url((int)$" + varName + ") ?: ''),\n";
+                        out += pad + "        'alt' => (string)get_post_meta((int)$" + varName + ", '_wp_attachment_image_alt', true),\n";
+                        out += pad + "        'id'  => (int)$" + varName + ",\n";
                         out += pad + "    ];\n";
                         out += pad + "}\n";
                     } else {
-                        out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
-                        out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
-                        out += pad + "    $" + name + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + name + ", 'array') : [\n";
-                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + name + ", 'full') ?: (wp_get_attachment_url((int)$" + name + ") ?: ''),\n";
-                        out += pad + "        'alt' => (string)get_post_meta((int)$" + name + ", '_wp_attachment_image_alt', true),\n";
-                        out += pad + "        'id'  => (int)$" + name + ",\n";
+                        out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
+                        out += pad + "if (!is_array($" + varName + ") && !empty($" + varName + ")) {\n";
+                        out += pad + "    $" + varName + " = function_exists('metaforge_resolve_image') ? metaforge_resolve_image($" + varName + ", 'array') : [\n";
+                        out += pad + "        'url' => wp_get_attachment_image_url((int)$" + varName + ", 'full') ?: (wp_get_attachment_url((int)$" + varName + ") ?: ''),\n";
+                        out += pad + "        'alt' => (string)get_post_meta((int)$" + varName + ", '_wp_attachment_image_alt', true),\n";
+                        out += pad + "        'id'  => (int)$" + varName + ",\n";
                         out += pad + "    ];\n";
                         out += pad + "}\n";
                     }
-                    out += pad + "$" + name + "_url = is_array($" + name + ") ? ($" + name + "['url'] ?? '') : (is_string($" + name + ") ? $" + name + " : '');\n";
+                    out += pad + "$" + varName + "_url = is_array($" + varName + ") ? ($" + varName + "['url'] ?? '') : (is_string($" + varName + ") ? $" + varName + " : '');\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
@@ -3675,17 +3750,17 @@ jQuery(document).ready(function ($) {
                 var htmlOut = "";
 
                 if (imgReturnFmt === 'url') {
-                    htmlOut += innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
-                    htmlOut += innerPad + "    <img src=\"<?php echo esc_url($" + name + "_url); ?>\" alt=\"\" />\n";
+                    htmlOut += innerPad + "<?php if (!empty($" + varName + "_url)) { ?>\n";
+                    htmlOut += innerPad + "    <img src=\"" + "<?php echo esc_url($" + varName + "_url); ?>" + "\" alt=\"\" />\n";
                     htmlOut += innerPad + "<?php } ?>\n";
                 } else if (imgReturnFmt === 'id') {
-                    htmlOut += innerPad + "<?php if (!empty($" + name + "_id)) { ?>\n";
-                    htmlOut += innerPad + "    <?php echo wp_get_attachment_image($" + name + "_id, 'full'); ?>\n";
+                    htmlOut += innerPad + "<?php if (!empty($" + varName + "_id)) { ?>\n";
+                    htmlOut += innerPad + "    <?php echo wp_get_attachment_image($" + varName + "_id, 'full'); ?>\n";
                     htmlOut += innerPad + "<?php } ?>\n";
                 } else {
                     // Default: 'array'
-                    htmlOut += innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
-                    htmlOut += innerPad + "    <img src=\"<?php echo esc_url($" + name + "_url); ?>\" alt=\"<?php echo esc_attr(is_array($" + name + ") ? ($" + name + "['alt'] ?? '') : ''); ?>\" />\n";
+                    htmlOut += innerPad + "<?php if (!empty($" + varName + "_url)) { ?>\n";
+                    htmlOut += innerPad + "    <img src=\"" + "<?php echo esc_url($" + varName + "_url); ?>" + "\" alt=\"" + "<?php echo esc_attr(is_array($" + varName + ") ? ($" + varName + "['alt'] ?? '') : ''); ?>" + "\" />\n";
                     htmlOut += innerPad + "<?php } ?>\n";
                 }
 
@@ -3702,25 +3777,25 @@ jQuery(document).ready(function ($) {
         } else if (type === 'file') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
-                    out += pad + "if (!is_array($" + name + ") && !empty($" + name + ")) {\n";
-                    out += pad + "    $" + name + " = function_exists('metaforge_format_file') ? metaforge_format_file($" + name + ") : [\n";
-                    out += pad + "        'url'      => wp_get_attachment_url((int)$" + name + ") ?: '',\n";
-                    out += pad + "        'title'    => get_the_title((int)$" + name + ") ?: 'Download File',\n";
-                    out += pad + "        'filename' => basename((string)get_attached_file((int)$" + name + ") ?: ''),\n";
-                    out += pad + "        'id'       => (int)$" + name + ",\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "if (!is_array($" + varName + ") && !empty($" + varName + ")) {\n";
+                    out += pad + "    $" + varName + " = function_exists('metaforge_format_file') ? metaforge_format_file($" + varName + ") : [\n";
+                    out += pad + "        'url'      => wp_get_attachment_url((int)$" + varName + ") ?: '',\n";
+                    out += pad + "        'title'    => get_the_title((int)$" + varName + ") ?: 'Download File',\n";
+                    out += pad + "        'filename' => basename((string)get_attached_file((int)$" + varName + ") ?: ''),\n";
+                    out += pad + "        'id'       => (int)$" + varName + ",\n";
                     out += pad + "    ];\n";
                     out += pad + "}\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
-                out += pad + "$" + name + "_url   = is_array($" + name + ") ? ($" + name + "['url'] ?? '') : (is_string($" + name + ") ? $" + name + " : '');\n";
-                out += pad + "$" + name + "_title = is_array($" + name + ") ? ($" + name + "['title'] ?? ($" + name + "['filename'] ?? 'Download File')) : 'Download File';\n";
+                out += pad + "$" + varName + "_url   = is_array($" + varName + ") ? ($" + varName + "['url'] ?? '') : (is_string($" + varName + ") ? $" + varName + " : '');\n";
+                out += pad + "$" + varName + "_title = is_array($" + varName + ") ? ($" + varName + "['title'] ?? ($" + varName + "['filename'] ?? 'Download File')) : 'Download File';\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
-                htmlOut += innerPad + "    <a href=\"<?php echo esc_url($" + name + "_url); ?>\" target=\"_blank\" download><?php echo esc_html($" + name + "_title); ?></a>\n";
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + "_url)) { ?>\n";
+                htmlOut += innerPad + "    <a href=\"<?php echo esc_url($" + varName + "_url); ?>\" target=\"_blank\" download><?php echo esc_html($" + varName + "_title); ?></a>\n";
                 htmlOut += innerPad + "<?php } ?>\n";
 
                 if (ifBlock) {
@@ -3735,18 +3810,18 @@ jQuery(document).ready(function ($) {
         } else if (type === 'link') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
-                out += pad + "$" + name + "_url    = $" + name + "['url']    ?? '';\n";
-                out += pad + "$" + name + "_title  = $" + name + "['title']  ?? ($" + name + "['text'] ?? '');\n";
-                out += pad + "$" + name + "_target = $" + name + "['target'] ?? '_self';\n";
+                out += pad + "$" + varName + "_url    = $" + varName + "['url']    ?? '';\n";
+                out += pad + "$" + varName + "_title  = $" + varName + "['title']  ?? ($" + varName + "['text'] ?? '');\n";
+                out += pad + "$" + varName + "_target = $" + varName + "['target'] ?? '_self';\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + "_url)) { ?>\n";
-                htmlOut += innerPad + "    <a href=\"<?php echo esc_url($" + name + "_url); ?>\" target=\"<?php echo esc_attr($" + name + "_target); ?>\"><?php echo esc_html($" + name + "_title ?: $" + name + "_url); ?></a>\n";
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + "_url)) { ?>\n";
+                htmlOut += innerPad + "    <a href=\"<?php echo esc_url($" + varName + "_url); ?>\" target=\"<?php echo esc_attr($" + varName + "_target); ?>\"><?php echo esc_html($" + varName + "_title ?: $" + varName + "_url); ?></a>\n";
                 htmlOut += innerPad + "<?php } ?>\n";
 
                 if (ifBlock) {
@@ -3762,14 +3837,14 @@ jQuery(document).ready(function ($) {
         } else if (type === 'true_false') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = !empty(" + parentVar + "['" + name + "']);\n";
+                    out += pad + "$" + varName + " = !empty(" + parentVar + "['" + name + "']);\n";
                 } else {
-                    out += pad + "$" + name + " = !empty(" + getRootExtractionCode() + ");\n";
+                    out += pad + "$" + varName + " = !empty(" + getRootExtractionCode() + ");\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if ($" + name + ") { ?>\n" +
+                var htmlOut = innerPad + "<?php if ($" + varName + ") { ?>\n" +
                     innerPad + "    <span>Yes</span>\n" +
                     innerPad + "<?php } else { ?>\n" +
                     innerPad + "    <span>No</span>\n" +
@@ -3785,9 +3860,9 @@ jQuery(document).ready(function ($) {
         } else if (type === 'post_type_selector') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
@@ -3800,7 +3875,7 @@ jQuery(document).ready(function ($) {
                 var limitVar = limitField ? (parentVar ? parentVar + "['" + limitField.name + "']" : "$" + limitField.name) : null;
                 var orderVar = orderField ? (parentVar ? parentVar + "['" + orderField.name + "']" : "$" + orderField.name) : null;
 
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n";
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n";
                 htmlOut += innerPad + "    <?php\n";
                 if (limitVar) {
                     htmlOut += innerPad + "    $limit = (isset(" + limitVar + ") && " + limitVar + " !== '') ? (int)" + limitVar + " : -1;\n";
@@ -3813,7 +3888,7 @@ jQuery(document).ready(function ($) {
                     htmlOut += innerPad + "    $order = 'DESC';\n";
                 }
                 htmlOut += innerPad + "    $args = array(\n";
-                htmlOut += innerPad + "        'post_type'      => $" + name + ",\n";
+                htmlOut += innerPad + "        'post_type'      => $" + varName + ",\n";
                 htmlOut += innerPad + "        'posts_per_page' => $limit,\n";
                 htmlOut += innerPad + "        'post_status'    => 'publish',\n";
                 htmlOut += innerPad + "        'order'          => $order,\n";
@@ -3867,17 +3942,17 @@ jQuery(document).ready(function ($) {
         } else if (type === 'taxonomy') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
 
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n";
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n";
                 htmlOut += innerPad + "    <?php\n";
-                htmlOut += innerPad + "    $term = get_term($" + name + ");\n";
+                htmlOut += innerPad + "    $term = get_term($" + varName + ");\n";
                 htmlOut += innerPad + "    if ($term && !is_wp_error($term)) : ?>\n";
                 htmlOut += innerPad + "        <div class=\"" + name + "-wrap\">\n";
                 htmlOut += innerPad + "            <span class=\"term-item\"><?php echo esc_html($term->name); ?></span>\n";
@@ -3898,16 +3973,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'oembed') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
                     innerPad + "    <div class=\"mfe-oembed-container\">\n" +
-                    innerPad + "        <?php echo wp_kses_post( $" + name + " ); ?>\n" +
+                    innerPad + "        <?php echo function_exists('metaforge_render_oembed') ? metaforge_render_oembed($" + varName + ") : (strpos($" + varName + ", '<iframe') !== false ? wp_kses($" + varName + ", ['iframe' => ['src'=>true,'width'=>true,'height'=>true,'frameborder'=>true,'allowfullscreen'=>true,'style'=>true,'loading'=>true,'referrerpolicy'=>true,'title'=>true,'allow'=>true]]) : (wp_oembed_get($" + varName + ") ?: esc_html($" + varName + "))); ?>\n" +
                     innerPad + "    </div>\n" +
                     innerPad + "<?php } ?>\n";
 
@@ -3923,16 +3998,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'relationship') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ") && is_array($" + name + ")) { ?>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ") && is_array($" + varName + ")) { ?>\n" +
                     innerPad + "    <ul class=\"mfe-relationship-list\">\n" +
-                    innerPad + "        <?php foreach ($" + name + " as $post_item) { ?>\n" +
+                    innerPad + "        <?php foreach ($" + varName + " as $post_item) { ?>\n" +
                     innerPad + "            <li>\n" +
                     innerPad + "                <a href=\"<?php echo esc_url(get_permalink($post_item->ID)); ?>\">\n" +
                     innerPad + "                    <?php echo esc_html(get_the_title($post_item->ID)); ?>\n" +
@@ -3954,16 +4029,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'date_time') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? '';\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? '';\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? '';\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? '';\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
                     innerPad + "    <span class=\"mfe-datetime-value\">\n" +
-                    innerPad + "        <?php echo esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($" + name + "))); ?>\n" +
+                    innerPad + "        <?php echo esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($" + varName + "))); ?>\n" +
                     innerPad + "    </span>\n" +
                     innerPad + "<?php } ?>\n";
 
@@ -3979,17 +4054,17 @@ jQuery(document).ready(function ($) {
         } else if (type === 'gallery') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if (!empty($" + name + ") && is_array($" + name + ")) { ?>\n" +
+                var htmlOut = innerPad + "<?php if (!empty($" + varName + ") && is_array($" + varName + ")) { ?>\n" +
                     innerPad + "    <div class=\"" + name + "-gallery\">\n" +
-                    innerPad + "        <?php foreach ($" + name + " as $" + name + "_img) { ?>\n" +
-                    innerPad + "            <img src=\"<?php echo esc_url($" + name + "_img['url'] ?? ''); ?>\" alt=\"<?php echo esc_attr($" + name + "_img['alt'] ?? ''); ?>\" />\n" +
+                    innerPad + "        <?php foreach ($" + varName + " as $" + varName + "_img) { ?>\n" +
+                    innerPad + "            <img src=\"<?php echo esc_url($" + varName + "_img['url'] ?? ''); ?>\" alt=\"<?php echo esc_attr($" + varName + "_img['alt'] ?? ''); ?>\" />\n" +
                     innerPad + "        <?php } ?>\n" +
                     innerPad + "    </div>\n" +
                     innerPad + "<?php } ?>\n";
@@ -4003,16 +4078,16 @@ jQuery(document).ready(function ($) {
         } else if (type === 'user') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + "_id = " + parentVar + "['" + name + "'] ?? 0;\n";
+                    out += pad + "$" + varName + "_id = " + parentVar + "['" + name + "'] ?? 0;\n";
                 } else {
-                    out += pad + "$" + name + "_id = " + getRootExtractionCode() + " ?? 0;\n";
+                    out += pad + "$" + varName + "_id = " + getRootExtractionCode() + " ?? 0;\n";
                 }
-                out += pad + "$" + name + " = $" + name + "_id ? get_userdata($" + name + "_id) : null;\n";
+                out += pad + "$" + varName + " = $" + varName + "_id ? get_userdata($" + varName + "_id) : null;\n";
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
-                var htmlOut = innerPad + "<?php if ($" + name + ") { ?>\n" +
-                    innerPad + "    <span class=\"mfe-user-name\"><?php echo esc_html($" + name + "->display_name); ?></span>\n" +
+                var htmlOut = innerPad + "<?php if ($" + varName + ") { ?>\n" +
+                    innerPad + "    <span class=\"mfe-user-name\"><?php echo esc_html($" + varName + "->display_name); ?></span>\n" +
                     innerPad + "<?php } ?>\n";
                 if (ifBlock) {
                     out += ifBlock + htmlOut + pad + "<?php } ?>\n";
@@ -4024,15 +4099,15 @@ jQuery(document).ready(function ($) {
         } else if (type === 'flexible_content') {
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? [];\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? [];\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? [];\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
                 }
             } else if (mode === 'html') {
                 var layouts = field.layouts || [];
-                var htmlOut = pad + "<?php if (!empty($" + name + ") && is_array($" + name + ")) { ?>\n" +
-                    pad + "    <?php foreach ($" + name + " as $" + name + "_row) { ?>\n" +
-                    pad + "        <?php $layout_type = $" + name + "_row['metaforge_layout'] ?? $" + name + "_row['acf_fc_layout'] ?? ''; ?>\n\n";
+                var htmlOut = pad + "<?php if (!empty($" + varName + ") && is_array($" + varName + ")) { ?>\n" +
+                    pad + "    <?php foreach ($" + varName + " as $" + varName + "_row) { ?>\n" +
+                    pad + "        <?php $layout_type = $" + varName + "_row['metaforge_layout'] ?? $" + varName + "_row['acf_fc_layout'] ?? ''; ?>\n\n";
 
                 if (layouts.length > 0) {
                     layouts.forEach(function (layout, lIdx) {
@@ -4045,13 +4120,13 @@ jQuery(document).ready(function ($) {
                         if (layout.sub_fields && layout.sub_fields.length > 0) {
                             htmlOut += pad + "            <?php\n";
                             layout.sub_fields.forEach(function (sf) {
-                                htmlOut += mfeBuildPHPVarExtraction(sf, "$" + name + "_row", indent + 3, null, false, recurseRepeaters, 'vars', allFields, context);
+                                htmlOut += mfeBuildPHPVarExtraction(sf, "$" + varName + "_row", indent + 3, null, false, recurseRepeaters, 'vars', allFields, context);
                             });
                             htmlOut += pad + "            ?>\n";
 
                             htmlOut += pad + "            <div class=\"layout-" + lSlug + "\">\n";
                             layout.sub_fields.forEach(function (sf) {
-                                htmlOut += mfeBuildPHPVarExtraction(sf, "$" + name + "_row", indent + 4, null, false, recurseRepeaters, 'html', allFields, context);
+                                htmlOut += mfeBuildPHPVarExtraction(sf, "$" + varName + "_row", indent + 4, null, false, recurseRepeaters, 'html', allFields, context);
                             });
                             htmlOut += pad + "            </div>\n";
                         } else {
@@ -4080,9 +4155,9 @@ jQuery(document).ready(function ($) {
 
             if (mode === 'vars') {
                 if (parentVar) {
-                    out += pad + "$" + name + " = " + parentVar + "['" + name + "'] ?? " + def + ";\n";
+                    out += pad + "$" + varName + " = " + parentVar + "['" + name + "'] ?? " + def + ";\n";
                 } else {
-                    out += pad + "$" + name + " = " + getRootExtractionCode() + " ?? " + def + ";\n";
+                    out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? " + def + ";\n";
                 }
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
@@ -4090,23 +4165,23 @@ jQuery(document).ready(function ($) {
                 var htmlOut = "";
 
                 if (isMulti) {
-                    htmlOut = innerPad + "<?php if (!empty($" + name + ") && is_array($" + name + ")) { ?>\n" +
+                    htmlOut = innerPad + "<?php if (!empty($" + varName + ") && is_array($" + varName + ")) { ?>\n" +
                         innerPad + "    <ul class=\"mfe-list\">\n" +
-                        innerPad + "        <?php foreach ($" + name + " as $" + name + "_item) { ?>\n" +
-                        innerPad + "            <li><?php echo esc_html($" + name + "_item); ?></li>\n" +
+                        innerPad + "        <?php foreach ($" + varName + " as $" + varName + "_item) { ?>\n" +
+                        innerPad + "            <li><?php echo esc_html($" + varName + "_item); ?></li>\n" +
                         innerPad + "        <?php } ?>\n" +
                         innerPad + "    </ul>\n" +
                         innerPad + "<?php } ?>\n";
                 } else {
-                    htmlOut = innerPad + "<?php if (!empty($" + name + ")) { ?>\n" +
-                        innerPad + "    <span class=\"mfe-value\"><?php echo esc_html($" + name + "); ?></span>\n" +
+                    htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
+                        innerPad + "    <span class=\"mfe-value\"><?php echo esc_html($" + varName + "); ?></span>\n" +
                         innerPad + "<?php } ?>\n";
                 }
 
                 if (ifBlock) {
                     out += ifBlock + htmlOut + pad + "<?php } ?>\n";
                 } else if (localDisplayOption) {
-                    out += pad + "<?php if (is_array(" + localDisplayOption + ") && in_array('" + name + "', " + localDisplayOption + ") && !empty($" + name + ")) { ?>\n" + htmlOut + pad + "<?php } ?>\n";
+                    out += pad + "<?php if (is_array(" + localDisplayOption + ") && in_array('" + name + "', " + localDisplayOption + ") && !empty($" + varName + ")) { ?>\n" + htmlOut + pad + "<?php } ?>\n";
                 } else {
                     out += htmlOut;
                 }
@@ -4115,6 +4190,7 @@ jQuery(document).ready(function ($) {
 
         return out;
     }
+
 
     $(document).on('click', '#mfe-close-modal, #metaforge-php-code-modal', function (e) {
         if (e.target === this || $(this).hasClass('metaforge-template-modal-close') || $(this).attr('id') === 'mfe-close-modal') {

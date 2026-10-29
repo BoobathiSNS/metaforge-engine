@@ -13,20 +13,30 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 	}
 
 	public function render( $field, $value = array(), $name = null ) {
-		$is_subfield = ( $name !== null && substr_count( $name, '[' ) > 1 );
-		$name        = $name ?: "metaforge[{$field['name']}]";
-		$sub_fields  = $field['sub_fields'] ?? array();
-		$sub_layout  = $field['sub_layout'] ?? 'block';
+		$is_subfield   = ( $name !== null && substr_count( $name, '[' ) > 1 );
+		$name          = $name ?: "metaforge[{$field['name']}]";
+		$sub_fields    = $field['sub_fields'] ?? array();
+		$sub_layout    = $field['sub_layout'] ?? 'block';
+		$depth         = $name !== null ? substr_count( $name, '[' ) : 1;
+		$label         = ! empty( $field['label'] ) ? $field['label'] : ucwords( str_replace( '_', ' ', $field['name'] ?? 'Group' ) );
+		$instructions  = ! empty( $field['instructions'] ) ? $field['instructions'] : '';
 
-		if ( ! $is_subfield ) {
-			echo '<div class="mfe-field mfe-field-group">';
-			if ( ! empty( $field['label'] ) ) {
-				echo '<label class="mfe-field-label">' . esc_html( $field['label'] ) . '</label>';
-			}
-			echo '<div class="mfe-input">';
+		echo '<div class="mfe-field mfe-field-group ' . ( $is_subfield ? 'mfe-subgroup-field' : 'mfe-root-group-field' ) . '">';
+		echo '<div class="mfe-group-card">';
+
+		// Differentiate the Group via heading tags
+		echo '<div class="mfe-group-header">';
+		if ( $depth <= 1 ) {
+			echo '<h3 class="mfe-group-heading"><span class="dashicons dashicons-category"></span> ' . esc_html( $label ) . '</h3>';
+		} else {
+			echo '<h4 class="mfe-group-heading mfe-subgroup-heading"><span class="dashicons dashicons-category"></span> ' . esc_html( $label ) . '</h4>';
 		}
+		if ( ! empty( $instructions ) ) {
+			echo '<p class="mfe-group-instructions">' . esc_html( $instructions ) . '</p>';
+		}
+		echo '</div>';
 
-		echo '<div class="mfe-group mfe-group-wrap mfe-layout-' . esc_attr( $sub_layout ) . '" data-field="' . esc_attr( $field['name'] ) . '">';
+		echo '<div class="mfe-group-body mfe-group mfe-group-wrap mfe-layout-' . esc_attr( $sub_layout ) . '" data-field="' . esc_attr( $field['name'] ) . '">';
 
 		if ( $sub_layout === 'table' ) {
 			if ( ! empty( $sub_fields ) ) {
@@ -70,12 +80,9 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 			echo '</div>';
 		}
 
-		echo '</div>';
-
-		if ( ! $is_subfield ) {
-			echo '</div>';
-			echo '</div>';
-		}
+		echo '</div>'; // .mfe-group-body
+		echo '</div>'; // .mfe-group-card
+		echo '</div>'; // .mfe-field-group
 	}
 
 	public function format_value( $value, $post_id, $field ) {

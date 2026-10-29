@@ -362,19 +362,46 @@ jQuery(document).ready(function ($) {
     };
 
     // --- COLOR PICKER --------------------------------------------------------
-    $(document).on('input change', '.mfe-color-input', function () {
-        var hex = $(this).val();
-        var wrap = $(this).closest('.mfe-color-wrap');
-        wrap.find('.mfe-color-text').val(hex);
-        wrap.find('.mfe-color-swatch').css('background', hex);
-    });
-    $(document).on('input', '.mfe-color-text', function () {
-        var hex = $(this).val().trim();
-        var wrap = $(this).closest('.mfe-color-wrap');
+    function mfeSyncColor($ui, hex) {
+        if (!hex) return;
+        if (hex.charAt(0) !== '#') hex = '#' + hex;
         if (/^#([0-9a-fA-F]{3}){1,2}$/.test(hex)) {
-            wrap.find('.mfe-color-input').val(hex);
-            wrap.find('.mfe-color-swatch').css('background', hex);
+            $ui.find('.mfe-color-swatch-preview, .mfe-color-swatch').css('background-color', hex);
+            $ui.find('.mfe-color-native-input, .mfe-color-input').val(hex);
+            var cleanHex = hex.replace(/^#/, '');
+            $ui.find('.mfe-color-hex-input').val(cleanHex);
+            $ui.find('.mfe-color-text:not(.mfe-color-hex-input)').val(hex);
         }
+    }
+
+    $(document).on('input change', '.mfe-color-native-input, .mfe-color-input', function () {
+        var hex = $(this).val();
+        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
+        mfeSyncColor($ui, hex);
+    });
+
+    $(document).on('input change', '.mfe-color-hex-input, .mfe-color-text', function () {
+        var raw = $(this).val().trim();
+        var hex = raw.startsWith('#') ? raw : '#' + raw;
+        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
+        if (/^#([0-9a-fA-F]{3}){1,2}$/.test(hex)) {
+            $ui.find('.mfe-color-swatch-preview, .mfe-color-swatch').css('background-color', hex);
+            $ui.find('.mfe-color-native-input, .mfe-color-input').val(hex);
+        }
+    });
+
+    $(document).on('click', '.mfe-color-preset-dot', function (e) {
+        e.preventDefault();
+        var color = $(this).data('color');
+        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
+        mfeSyncColor($ui, color);
+    });
+
+    $(document).on('click', '.mfe-color-reset-btn', function (e) {
+        e.preventDefault();
+        var def = $(this).data('default') || '#ffffff';
+        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
+        mfeSyncColor($ui, def);
     });
 
     // --- IMAGE UPLOAD -------------------------------------------------------
@@ -431,8 +458,11 @@ jQuery(document).ready(function ($) {
             $wrapper.find('.mfe-file-id').val(att.id);
 
             var $preview = $wrapper.find('.mfe-file-preview');
-            $preview.html('<a href="' + att.url + '" target="_blank" class="mfe-filename">' + att.filename + '</a>').removeClass('mfe-hidden').show();
+            var displayName = att.filename || att.title || 'File';
+            $preview.html('<span class="dashicons dashicons-media-default mfe-file-icon"></span><a href="' + (att.url || '') + '" target="_blank" class="mfe-filename" rel="noopener noreferrer">' + displayName + '</a>')
+                .removeClass('mfe-hidden').show();
 
+            $wrapper.removeClass('is-empty').addClass('has-file');
             $button.addClass('mfe-hidden').hide();
             $wrapper.find('.mfe-remove-media').removeClass('mfe-hidden').show();
         });
@@ -448,6 +478,7 @@ jQuery(document).ready(function ($) {
         $wrapper.find('.mfe-file-id').val('');
         $wrapper.find('.mfe-file-preview').addClass('mfe-hidden').hide().empty();
 
+        $wrapper.removeClass('has-file').addClass('is-empty');
         $button.addClass('mfe-hidden').hide();
         $wrapper.find('.mfe-select-media').removeClass('mfe-hidden').show();
     });

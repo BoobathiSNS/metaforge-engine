@@ -19,16 +19,59 @@ class MetaForge_FieldManager {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_send_json_error();
 		}
-		$url = esc_url_raw( wp_unslash( $_POST['url'] ?? '' ) );
-		if ( empty( $url ) ) {
+		$raw_input = trim( wp_unslash( $_POST['url'] ?? '' ) );
+		if ( empty( $raw_input ) ) {
 			wp_send_json_error();
 		}
-		$html = wp_oembed_get( $url );
-		if ( $html ) {
-			wp_send_json_success( $html );
-		} else {
-			wp_send_json_error();
+
+		$allowed_embed = array_merge(
+			wp_kses_allowed_html( 'post' ),
+			array(
+				'iframe' => array(
+					'src'             => true,
+					'height'          => true,
+					'width'           => true,
+					'frameborder'     => true,
+					'allowfullscreen' => true,
+					'style'           => true,
+					'loading'         => true,
+					'referrerpolicy'  => true,
+					'title'           => true,
+					'allow'           => true,
+				),
+			)
+		);
+
+		// 1. Raw iframe embed snippet (e.g. Google Maps or custom iframe embed)
+		if ( strpos( $raw_input, '<iframe' ) !== false ) {
+			$sanitized = wp_kses( $raw_input, $allowed_embed );
+			if ( ! empty( $sanitized ) && strpos( $sanitized, '<iframe' ) !== false ) {
+				wp_send_json_success( $sanitized );
+			}
+			if ( preg_match( "~src=['\"](https?://[^'\"]+)~i", $raw_input, $matches ) ) {
+				$src      = esc_url( $matches[1] );
+				$map_html = '<iframe src="' . $src . '" width="100%" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+				wp_send_json_success( $map_html );
+			}
 		}
+
+		// 2. Google Maps URL direct embed
+		if ( strpos( $raw_input, 'google.com/maps' ) !== false || strpos( $raw_input, 'maps.google.com' ) !== false ) {
+			$escaped_src = esc_url( $raw_input );
+			$map_html    = '<iframe src="' . $escaped_src . '" width="100%" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+			wp_send_json_success( $map_html );
+		}
+
+		// 3. Standard oEmbed provider (YouTube, Vimeo, Spotify, etc.)
+		$url = esc_url_raw( $raw_input );
+		if ( ! empty( $url ) ) {
+			$html = wp_oembed_get( $url );
+			if ( $html ) {
+				wp_send_json_success( wp_kses( $html, $allowed_embed ) );
+			}
+		}
+
+		wp_send_json_error();
 	}
 
 	/**

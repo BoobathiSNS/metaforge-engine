@@ -640,12 +640,16 @@ button.mfe-btn-secondary:hover {
 
 /* --- Field body --- */
 .mfe-field-body {
-    display: block;
+    display: none;
     /* never inherit flex from parent */
     width: 100%;
     /* always full width of the row */
     border-top: 1px solid #f3f4f6;
     background: #fafafa;
+}
+
+.mfe-field-wrap.is-open > .mfe-field-body {
+    display: block;
 }
 
 /* Tabs */
@@ -5565,7 +5569,7 @@ body[class*="page_mfe_"] #screen-meta {
 }
 
 .mfe-hidden {
-    display: none;
+    display: none !important;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -5902,6 +5906,7 @@ body[class*="page_mfe_"] #screen-meta {
     gap: 12px;
     min-height: 120px;
     box-sizing: border-box;
+    width: 100%;
 }
 
 .mfe-choices-textarea {
@@ -5915,11 +5920,12 @@ body[class*="page_mfe_"] #screen-meta {
     padding: 8px 8px !important;
     font-family: monospace !important;
     white-space: pre !important;
-    overflow: hidden !important;
+    overflow-y: hidden !important;
+    overflow-x: auto !important;
     resize: none !important;
     background: transparent !important;
     margin: 0 !important;
-    height: auto !important;
+    min-height: 120px;
 }
 
 .mfe-choices-copy-col {
