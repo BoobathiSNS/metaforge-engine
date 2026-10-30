@@ -1422,16 +1422,50 @@ jQuery(document).ready(function ($) {
     };
 
     window.metaforge_refresh_condition_values = function (ruleRow) {
-        var fieldSelect = $(ruleRow).find('.mfe-rule-field'),
-            valueInput = $(ruleRow).find('.mfe-rule-value'),
+        var $ruleRow = $(ruleRow);
+        var fieldSelect = $ruleRow.find('.mfe-rule-field'),
+            valueInput = $ruleRow.find('.mfe-rule-value'),
             targetName = fieldSelect.val();
 
         if (!targetName) return;
 
-        // Find the target field's body
-        var $targetBody = $('.mfe-name-input').filter(function () { return this.value === targetName; }).first().closest('.mfe-field-body');
-        if (!$targetBody.length) return;
+        var $currentRow = $ruleRow.closest('.mfe-field-row, .mfe-sub-field-row');
+        var $targetRow = null;
 
+        // 1. Look in siblings
+        $currentRow.siblings('.mfe-field-row, .mfe-sub-field-row').each(function () {
+            if ($(this).find('.mfe-name-input').first().val() === targetName) {
+                $targetRow = $(this);
+                return false;
+            }
+        });
+
+        // 2. Look in parent container scopes
+        if (!$targetRow) {
+            var $parentScope = $currentRow.parent().closest('.mfe-field-row, .mfe-sub-field-row');
+            while ($parentScope.length && !$targetRow) {
+                if ($parentScope.find('.mfe-name-input').first().val() === targetName) {
+                    $targetRow = $parentScope;
+                    break;
+                }
+                $parentScope.siblings('.mfe-field-row, .mfe-sub-field-row').each(function () {
+                    if ($(this).find('.mfe-name-input').first().val() === targetName) {
+                        $targetRow = $(this);
+                        return false;
+                    }
+                });
+                $parentScope = $parentScope.parent().closest('.mfe-field-row, .mfe-sub-field-row');
+            }
+        }
+
+        // 3. Fallback to global search across builder
+        if (!$targetRow) {
+            $targetRow = $('.mfe-name-input').filter(function () { return this.value === targetName; }).first().closest('.mfe-field-row, .mfe-sub-field-row');
+        }
+
+        if (!$targetRow || !$targetRow.length) return;
+
+        var $targetBody = $targetRow.children('.mfe-field-body');
         var $tabGeneral = $targetBody.children('.mfe-tab-general');
         var type = $tabGeneral.find('.mfe-type-input').first().val();
         var currentVal = valueInput.val() || valueInput.attr('data-selected') || '';
@@ -1449,16 +1483,42 @@ jQuery(document).ready(function ($) {
                 var t = line.indexOf(':') !== -1 ? line.split(':')[1].trim() : line;
                 html += '<option value="' + v + '"' + (v === currentVal ? ' selected' : '') + '>' + t + '</option>';
             });
-            valueInput.replaceWith($('<select name="' + name + '" class="mfe-rule-value" data-selected="' + currentVal + '">' + html + '</select>'));
+
+            if (valueInput.is('select') && !valueInput.find('option[value="1"]').length) {
+                valueInput.html(html);
+                valueInput.val(currentVal);
+                valueInput.attr('data-selected', currentVal);
+            } else {
+                valueInput.replaceWith($('<select name="' + name + '" class="mfe-rule-value" data-selected="' + currentVal + '">' + html + '</select>'));
+            }
         } else if (type === 'true_false') {
-            valueInput.replaceWith($('<select name="' + name + '" class="mfe-rule-value"><option value="1"' + (currentVal == '1' ? ' selected' : '') + '>Checked</option><option value="0"' + (currentVal == '0' ? ' selected' : '') + '>Unchecked</option></select>'));
+            var tfHtml = '<option value="1"' + (currentVal == '1' ? ' selected' : '') + '>Checked</option><option value="0"' + (currentVal == '0' ? ' selected' : '') + '>Unchecked</option>';
+            if (valueInput.is('select') && valueInput.find('option[value="1"]').length) {
+                valueInput.html(tfHtml);
+                valueInput.val(currentVal);
+            } else {
+                valueInput.replaceWith($('<select name="' + name + '" class="mfe-rule-value">' + tfHtml + '</select>'));
+            }
         } else {
-            if (!valueInput.is('input')) valueInput.replaceWith($('<input type="text" name="' + name + '" class="mfe-rule-value" value="' + currentVal + '" placeholder="Value">'));
+            if (!valueInput.is('input')) {
+                valueInput.replaceWith($('<input type="text" name="' + name + '" class="mfe-rule-value" value="' + currentVal + '" placeholder="Value">'));
+            }
         }
+    };
+
+    window.mfeRefreshRuleValuesForField = function (fieldName) {
+        if (!fieldName) return;
+        $('.mfe-rule-row').each(function () {
+            var targetField = $(this).find('.mfe-rule-field').val();
+            if (targetField === fieldName) {
+                window.metaforge_refresh_condition_values(this);
+            }
+        });
     };
 
     $(document).on('change', '.mfe-rule-field', function () { metaforge_refresh_condition_values($(this).closest('.mfe-rule-row')); });
     $(document).on('mousedown', '.mfe-rule-field', function () { metaforge_refresh_condition_fields(); });
+    $(document).on('focus mousedown', '.mfe-rule-value', function () { metaforge_refresh_condition_values($(this).closest('.mfe-rule-row')); });
     $(document).on('click', '.mfe-add-rule', function () {
         var row = $(this).closest('.mfe-field-row, .mfe-sub-field-row');
         var typeInput = row.find('.mfe-type-input').first();
@@ -1911,8 +1971,13 @@ jQuery(document).ready(function ($) {
     }
     window.mfeSyncChoicesBadgesAndHeight = mfeSyncChoicesBadgesAndHeight;
 
-    $(document).on('input', '.mfe-choices-textarea', function () {
+    $(document).on('input change', '.mfe-choices-textarea', function () {
         mfeSyncChoicesBadgesAndHeight(this);
+        var $body = $(this).closest('.mfe-field-body');
+        var fieldName = $body.find('.mfe-name-input').first().val();
+        if (fieldName && typeof window.mfeRefreshRuleValuesForField === 'function') {
+            window.mfeRefreshRuleValuesForField(fieldName);
+        }
     });
 
     $(document).on('wheel', '.mfe-choices-textarea', function (e) {
