@@ -134,7 +134,8 @@
 .mfe-radio-group,
 .mfe-checkbox-group {
     display: flex;
-    flex-direction: column; /* default: vertical */
+    flex-direction: column;
+    /* default: vertical */
     gap: 4px;
 }
 
@@ -5312,7 +5313,7 @@ button.mfe-add-row:hover {
 }
 
 .mfe-field.mfe-root-group-field,
-.mfe-post-edit-group > .mfe-condition-watcher > .mfe-field.mfe-field-group {
+.mfe-post-edit-group>.mfe-condition-watcher>.mfe-field.mfe-field-group {
     margin: 0 0 16px 0 !important;
     padding: 0 !important;
     border-bottom: none !important;
@@ -5394,13 +5395,13 @@ h4.mfe-group-heading .dashicons {
     margin: 10px 0 !important;
 }
 
-.mfe-subgroup-field > .mfe-group-card {
+.mfe-subgroup-field>.mfe-group-card {
     border: 1px solid #e5e7eb !important;
     border-radius: 6px !important;
     background: #fafafa !important;
 }
 
-.mfe-subgroup-field > .mfe-group-card > .mfe-group-header {
+.mfe-subgroup-field>.mfe-group-card>.mfe-group-header {
     background: #f1f5f9 !important;
     border-bottom: none !important;
     padding: 10px 14px !important;
@@ -5429,8 +5430,7 @@ h4.mfe-group-heading .dashicons {
 
 .mfe-color-picker-wrap .wp-color-result.button {
     height: 32px;
-    padding: 0 10px 0 34px;
-    border-radius: 6px;
+    border-radius: 0px;
     border: 1px solid #cbd5e1;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     font-size: 13px;
@@ -5454,7 +5454,7 @@ h4.mfe-group-heading .dashicons {
     font-size: 12px;
     line-height: 30px;
     padding: 0 10px;
-    border-radius: 0 5px 5px 0;
+    border-radius: 0;
 }
 
 .mfe-color-picker-wrap .wp-picker-input-wrap {
