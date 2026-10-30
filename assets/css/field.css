@@ -58,27 +58,20 @@
     overflow-x: hidden;
 }
 
-/* ── 1. Meta box group wrapper ── */
+/* ── 1. Meta box group wrapper (Clean frameless container) ── */
 .mfe-post-edit-group {
-    background: var(--mfe-bg-white);
-    border: 1px solid var(--mfe-border-soft);
-    padding: 16px 20px;
-    /* Compact density */
-    margin-bottom: 20px;
-    border-radius: var(--mfe-radius);
-    box-shadow: var(--mfe-shadow-sm);
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 0 16px 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
     box-sizing: border-box !important;
     max-width: 100% !important;
 }
 
 .mfe-post-edit-group h3 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--mfe-border-soft);
-    font-size: 16px;
-    color: var(--mfe-text-dark);
-    font-weight: 700;
+    display: none !important;
 }
 
 /* ── 2. Field base styles ── */
@@ -3408,11 +3401,9 @@ button.mfe-add-row:hover {
     height: 15px !important;
 }
 
-/* ── 12. Metabox section header: make it collapsible-ready ── */
+/* ── 12. Metabox section header: hidden ── */
 .mfe-post-edit-group h3 {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
+    display: none !important;
 }
 
 /* ── 13. Image field: ensure actions show always inside repeater cells ── */
@@ -5316,8 +5307,15 @@ button.mfe-add-row:hover {
 .mfe-field.mfe-field-group {
     width: 100% !important;
     display: block !important;
-    margin: 12px 0 16px 0 !important;
+    margin: 0 0 16px 0 !important;
     box-sizing: border-box !important;
+}
+
+.mfe-field.mfe-root-group-field,
+.mfe-post-edit-group > .mfe-condition-watcher > .mfe-field.mfe-field-group {
+    margin: 0 0 16px 0 !important;
+    padding: 0 !important;
+    border-bottom: none !important;
 }
 
 .mfe-group-card {
@@ -5335,7 +5333,7 @@ button.mfe-add-row:hover {
 
 .mfe-group-header {
     background: #f8fafc !important;
-    border-bottom: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
     padding: 12px 18px !important;
     display: flex !important;
     flex-direction: column !important;
@@ -5404,6 +5402,7 @@ h4.mfe-group-heading .dashicons {
 
 .mfe-subgroup-field > .mfe-group-card > .mfe-group-header {
     background: #f1f5f9 !important;
+    border-bottom: none !important;
     padding: 10px 14px !important;
 }
 

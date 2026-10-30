@@ -1453,7 +1453,6 @@ class MetaForge_Loader
         }
         foreach ($groups as $group) {
             echo '<div class="mfe-post-edit-group">';
-            echo '<h3>' . esc_html($group['group_name']) . '</h3>';
             foreach ($group['fields'] as $field) {
                 if (!is_array($field) || empty($field['name'])) {
                     continue;
