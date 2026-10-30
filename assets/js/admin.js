@@ -2789,7 +2789,7 @@ jQuery(document).ready(function ($) {
             layout: $tabPresentation.find('select[name$="[layout]"]').val() || 'vertical',
             width: $tabPresentation.find('select[name$="[width]"]').val() || '100',
             rows: $tabPresentation.find('input[name$="[rows]"]').val() || '4',
-            new_lines: $tabPresentation.find('select[name$="[new_lines]"]').val() || 'br',
+            new_lines: $tabPresentation.find('select[name$="[new_lines]"]').length ? $tabPresentation.find('select[name$="[new_lines]"]').val() : 'br',
             allow_empty: $body.find('.mfe-allow-empty-toggle').is(':checked') ? 1 : 0,
             endpoint: $tabGeneral.find('.mfe-tab-endpoint-checkbox').is(':checked') ? 1 : 0,
             unit: $tabGeneral.find('input[name$="[unit]"]').val() || 'px',
@@ -3737,9 +3737,18 @@ jQuery(document).ready(function ($) {
             } else if (mode === 'html') {
                 var ifBlock = mfeGetConditionalLogicIfBlock(field, allFields, pad);
                 var innerPad = ifBlock ? pad + "    " : pad;
+                var nlMode = field.new_lines !== undefined ? field.new_lines : 'br';
+                var echoCode;
+                if (!nlMode || nlMode === 'none') {
+                    echoCode = "<?php echo esc_html($" + varName + "); ?>";
+                } else if (nlMode === 'wpautop') {
+                    echoCode = "<?php echo (strpos($" + varName + ", '<p') !== false) ? wp_kses_post($" + varName + ") : wpautop(esc_html($" + varName + ")); ?>";
+                } else {
+                    echoCode = "<?php echo (strpos($" + varName + ", '<br') !== false) ? wp_kses_post($" + varName + ") : nl2br(esc_html($" + varName + ")); ?>";
+                }
                 var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
                     innerPad + "    <div class=\"mfe-textarea-content\">\n" +
-                    innerPad + "        <?php echo nl2br(esc_html($" + varName + ")); ?>\n" +
+                    innerPad + "        " + echoCode + "\n" +
                     innerPad + "    </div>\n" +
                     innerPad + "<?php } ?>\n";
 

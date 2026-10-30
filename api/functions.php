@@ -115,13 +115,13 @@ function metaforge_format_value( $value, array $field ) {
 	switch ( $type ) {
 
 		case 'textarea':
-			$new_lines = $field['new_lines'] ?? 'br';
+			$new_lines = isset( $field['new_lines'] ) ? $field['new_lines'] : 'br';
 			if ( is_string( $value ) ) {
 				if ( $new_lines === 'wpautop' ) {
-					return wpautop( $value );
+					return ( strpos( $value, '<p>' ) !== false || strpos( $value, '<p ' ) !== false ) ? $value : wpautop( $value );
 				}
 				if ( $new_lines === 'br' ) {
-					return nl2br( $value );
+					return ( strpos( $value, '<br' ) !== false ) ? $value : nl2br( $value );
 				}
 			}
 			return $value;

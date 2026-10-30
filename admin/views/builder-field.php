@@ -481,11 +481,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="mfe-setting-row mfe-textarea-newlines-row<?php echo ( $type === 'textarea' ) ? '' : ' mfe-hidden'; ?>">
 				<div class="mfe-setting-label">New Lines <small>Controls how new lines are formatted on output</small></div>
 				<div class="mfe-setting-input">
-					<?php $nl = $field['new_lines'] ?? 'br'; ?>
+					<?php $nl = isset( $field['new_lines'] ) ? $field['new_lines'] : 'br'; ?>
 					<select name="<?php echo esc_attr( $name_prefix . '[new_lines]' ); ?>">
 						<option value="br" <?php selected( $nl, 'br' ); ?>>Automatically add &lt;br&gt;</option>
 						<option value="wpautop" <?php selected( $nl, 'wpautop' ); ?>>Automatically add paragraphs</option>
-						<option value="" <?php selected( $nl, '' ); ?>>No Formatting</option>
+						<option value="" <?php selected( empty( $nl ) || $nl === 'none', true ); ?>>No Formatting</option>
 					</select>
 				</div>
 			</div>

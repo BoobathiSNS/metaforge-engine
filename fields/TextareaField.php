@@ -28,11 +28,11 @@ class MetaForge_TextareaField extends MetaForge_Field_Type {
 		if ( empty( $value ) || ! is_string( $value ) ) {
 			return $value;
 		}
-		$new_lines = $field['new_lines'] ?? 'br';
+		$new_lines = isset( $field['new_lines'] ) ? $field['new_lines'] : 'br';
 		if ( $new_lines === 'wpautop' ) {
-			return wpautop( $value );
+			return ( strpos( $value, '<p>' ) !== false || strpos( $value, '<p ' ) !== false ) ? $value : wpautop( $value );
 		} elseif ( $new_lines === 'br' ) {
-			return nl2br( $value );
+			return ( strpos( $value, '<br' ) !== false ) ? $value : nl2br( $value );
 		}
 		return $value;
 	}
