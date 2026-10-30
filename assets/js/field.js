@@ -383,6 +383,15 @@ jQuery(document).ready(function ($) {
                     $input.val('').trigger('input').trigger('change');
                 }
             });
+
+            // Focus on input opens the picker popup just like ACF
+            $input.on('focus', function () {
+                var $container = $input.closest('.wp-picker-container');
+                var $button = $container.find('.wp-color-result');
+                if ($button.attr('aria-expanded') !== 'true') {
+                    $button.trigger('click');
+                }
+            });
         });
     }
 
