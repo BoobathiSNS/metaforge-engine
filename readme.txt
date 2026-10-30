@@ -352,6 +352,7 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 **Field Builder & Conditional Logic**
 * Fixed: Resolved Conditional Logic rule rows visibility issue caused by .mfe-hidden CSS !important conflict on .mfe-condition-rules-wrap.
 * Improved: Updated metaforge_refresh_condition_fields to discover condition sources across all siblings (before and after), ancestor scopes, and top-level fields.
+* New: Native WordPress Iris Color Picker (wp-color-picker) integration with interactive popup color wheel, hex input, default palette, and Clear button.
 * Fixed: Added dual template prefix matching (/(?:MetaForge|MFE)_FIELD_PREFIX/g) in dynamic field and sub-field insertion.
 
 **Select & Choices UI**
