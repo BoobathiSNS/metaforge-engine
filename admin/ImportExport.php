@@ -1118,6 +1118,14 @@ class MetaForge_ImportExport {
 			$raw_data = array( $raw_data );
 		}
 
+		// Pre-scan all ACF fields across all groups to map ACF field keys (field_xyz) to field names (slugs)
+		$key_to_name_map = array();
+		foreach ( $raw_data as $acf_group ) {
+			if ( is_array( $acf_group ) && ! empty( $acf_group['fields'] ) && is_array( $acf_group['fields'] ) ) {
+				self::collect_acf_field_keys( $acf_group['fields'], $key_to_name_map );
+			}
+		}
+
 		$metaforge_groups = array();
 		foreach ( $raw_data as $acf_group ) {
 			if ( ! is_array( $acf_group ) || empty( $acf_group['title'] ) ) {
@@ -1129,7 +1137,7 @@ class MetaForge_ImportExport {
 
 			$fields = array();
 			if ( ! empty( $acf_group['fields'] ) && is_array( $acf_group['fields'] ) ) {
-				$fields = self::convert_acf_fields_to_mfe( $acf_group['fields'] );
+				$fields = self::convert_acf_fields_to_mfe( $acf_group['fields'], $key_to_name_map );
 			}
 
 			$location_rules = array();
@@ -1174,31 +1182,68 @@ class MetaForge_ImportExport {
 		return array( 'metaforge_field_groups' => $metaforge_groups );
 	}
 
-	private static function convert_acf_fields_to_mfe( array $acf_fields ) {
+	/**
+	 * Recursively collect ACF field key => field name mappings for conditional logic resolution.
+	 */
+	private static function collect_acf_field_keys( array $fields, array &$map ) {
+		foreach ( $fields as $f ) {
+			if ( ! is_array( $f ) ) {
+				continue;
+			}
+			$key  = $f['key'] ?? '';
+			$name = $f['name'] ?? ( ! empty( $f['label'] ) ? sanitize_title( $f['label'] ) : '' );
+			if ( ! empty( $key ) && ! empty( $name ) ) {
+				$map[ $key ] = $name;
+			}
+			if ( ! empty( $f['sub_fields'] ) && is_array( $f['sub_fields'] ) ) {
+				self::collect_acf_field_keys( $f['sub_fields'], $map );
+			}
+			if ( ! empty( $f['layouts'] ) && is_array( $f['layouts'] ) ) {
+				foreach ( $f['layouts'] as $layout ) {
+					if ( ! empty( $layout['sub_fields'] ) && is_array( $layout['sub_fields'] ) ) {
+						self::collect_acf_field_keys( $layout['sub_fields'], $map );
+					}
+				}
+			}
+		}
+	}
+
+	private static function convert_acf_fields_to_mfe( array $acf_fields, array $key_to_name_map = array() ) {
 		$type_map = array(
 			'text'             => 'text',
 			'textarea'         => 'textarea',
 			'number'           => 'number',
+			'range'            => 'range',
+			'email'            => 'email',
+			'url'              => 'url',
+			'password'         => 'password',
 			'image'            => 'image',
 			'file'             => 'file',
 			'wysiwyg'          => 'wysiwyg',
+			'oembed'           => 'oembed',
 			'select'           => 'select',
 			'checkbox'         => 'checkbox',
 			'radio'            => 'radio',
+			'button_group'     => 'radio',
 			'true_false'       => 'true_false',
 			'link'             => 'link',
-			'color_picker'     => 'color_picker',
-			'date_time_picker' => 'date_time',
-			'date_picker'      => 'date_time',
-			'oembed'           => 'oembed',
+			'post_object'      => 'post_type_selector',
+			'page_link'        => 'link',
 			'relationship'     => 'relationship',
-			'gallery'          => 'gallery',
+			'taxonomy'         => 'taxonomy',
 			'user'             => 'user',
-			'repeater'         => 'repeater',
-			'group'            => 'group',
-			'flexible_content' => 'flexible_content',
-			'tab'              => 'tab',
+			'google_map'       => 'text',
+			'date_picker'      => 'date_time',
+			'date_time_picker' => 'date_time',
+			'time_picker'      => 'date_time',
+			'color_picker'     => 'color_picker',
+			'message'          => 'text',
 			'accordion'        => 'accordion',
+			'tab'              => 'tab',
+			'group'            => 'group',
+			'repeater'         => 'repeater',
+			'flexible_content' => 'flexible_content',
+			'gallery'          => 'gallery',
 		);
 
 		$metaforge_fields = array();
@@ -1210,17 +1255,117 @@ class MetaForge_ImportExport {
 			$acf_type       = $f['type'] ?? 'text';
 			$metaforge_type = $type_map[ $acf_type ] ?? 'text';
 
+			// Process Conditional Logic
+			$conditional_logic = 0;
+			$conditions        = array();
+
+			if ( ! empty( $f['conditional_logic'] ) && is_array( $f['conditional_logic'] ) ) {
+				foreach ( $f['conditional_logic'] as $rule_group ) {
+					if ( ! is_array( $rule_group ) ) {
+						continue;
+					}
+					foreach ( $rule_group as $rule ) {
+						if ( ! is_array( $rule ) || empty( $rule['field'] ) ) {
+							continue;
+						}
+						$target_field = $rule['field'];
+						if ( isset( $key_to_name_map[ $target_field ] ) ) {
+							$target_field = $key_to_name_map[ $target_field ];
+						}
+						$raw_op = $rule['operator'] ?? '==';
+						$op_map = array(
+							'=='      => '==',
+							'!='      => '!=',
+							'>'       => '>',
+							'<'       => '<',
+							'==empty' => 'is_empty',
+							'!=empty' => 'has_any_value',
+						);
+						$operator = $op_map[ $raw_op ] ?? '==';
+						$val      = $rule['value'] ?? '';
+
+						$conditions[] = array(
+							'field'    => sanitize_key( $target_field ),
+							'operator' => $operator,
+							'value'    => (string) $val,
+						);
+					}
+				}
+				if ( ! empty( $conditions ) ) {
+					$conditional_logic = 1;
+				}
+			}
+
 			$field = array(
-				'label'        => $f['label'] ?? ( $f['name'] ?? 'Field' ),
-				'name'         => $f['name'] ?? sanitize_title( $f['label'] ?? 'field' ),
-				'type'         => $metaforge_type,
-				'required'     => ! empty( $f['required'] ) ? 1 : 0,
-				'placeholder'  => $f['placeholder'] ?? '',
-				'instructions' => $f['instructions'] ?? '',
+				'label'             => $f['label'] ?? ( $f['name'] ?? 'Field' ),
+				'name'              => $f['name'] ?? sanitize_title( $f['label'] ?? 'field' ),
+				'type'              => $metaforge_type,
+				'required'          => ! empty( $f['required'] ) ? 1 : 0,
+				'placeholder'       => $f['placeholder'] ?? '',
+				'instructions'      => $f['instructions'] ?? '',
+				'conditional_logic' => $conditional_logic,
+				'conditions'        => $conditions,
 			);
 
+			// Width wrapper
+			if ( ! empty( $f['wrapper']['width'] ) ) {
+				$w = preg_replace( '/[^0-9]/', '', (string) $f['wrapper']['width'] );
+				if ( ! empty( $w ) ) {
+					$field['width'] = $w;
+				}
+			}
+
+			// Sub layout for repeaters and groups
+			if ( ! empty( $f['layout'] ) && in_array( $f['layout'], array( 'table', 'block', 'row' ), true ) ) {
+				$field['sub_layout'] = $f['layout'];
+			}
+
+			// Textarea settings
+			if ( isset( $f['rows'] ) && $f['rows'] !== '' ) {
+				$field['rows'] = (string) $f['rows'];
+			}
+			if ( isset( $f['new_lines'] ) ) {
+				$field['new_lines'] = ( $f['new_lines'] === '' ) ? 'none' : $f['new_lines'];
+			}
+
+			// Min, max, step
+			if ( isset( $f['min'] ) && $f['min'] !== '' ) {
+				$field['min'] = (string) $f['min'];
+			}
+			if ( isset( $f['max'] ) && $f['max'] !== '' ) {
+				$field['max'] = (string) $f['max'];
+			}
+			if ( isset( $f['step'] ) && $f['step'] !== '' ) {
+				$field['step'] = (string) $f['step'];
+			}
+
+			// Return format for image / file
+			if ( ! empty( $f['return_format'] ) ) {
+				$field['image_return_format'] = $f['return_format'];
+			}
+
+			// Default value
+			if ( isset( $f['default_value'] ) && is_scalar( $f['default_value'] ) ) {
+				$field['default_value'] = (string) $f['default_value'];
+			}
+
 			if ( ! empty( $f['sub_fields'] ) && is_array( $f['sub_fields'] ) ) {
-				$field['sub_fields'] = self::convert_acf_fields_to_mfe( $f['sub_fields'] );
+				$field['sub_fields'] = self::convert_acf_fields_to_mfe( $f['sub_fields'], $key_to_name_map );
+			}
+
+			if ( ! empty( $f['layouts'] ) && is_array( $f['layouts'] ) ) {
+				$field['layouts'] = array();
+				foreach ( $f['layouts'] as $layout ) {
+					$layout_sub = array();
+					if ( ! empty( $layout['sub_fields'] ) && is_array( $layout['sub_fields'] ) ) {
+						$layout_sub = self::convert_acf_fields_to_mfe( $layout['sub_fields'], $key_to_name_map );
+					}
+					$field['layouts'][] = array(
+						'name'       => $layout['name'] ?? '',
+						'label'      => $layout['label'] ?? '',
+						'sub_fields' => $layout_sub,
+					);
+				}
 			}
 
 			if ( ! empty( $f['choices'] ) && is_array( $f['choices'] ) ) {
