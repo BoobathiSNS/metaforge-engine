@@ -3745,10 +3745,8 @@ jQuery(document).ready(function ($) {
                 var echoCode;
                 if (!nlMode || nlMode === 'none') {
                     echoCode = "<?php echo esc_html($" + varName + "); ?>";
-                } else if (nlMode === 'wpautop') {
-                    echoCode = "<?php echo (strpos($" + varName + ", '<p') !== false) ? wp_kses_post($" + varName + ") : wpautop(esc_html($" + varName + ")); ?>";
                 } else {
-                    echoCode = "<?php echo (strpos($" + varName + ", '<br') !== false) ? wp_kses_post($" + varName + ") : nl2br(esc_html($" + varName + ")); ?>";
+                    echoCode = "<?php echo wp_kses_post($" + varName + "); ?>";
                 }
                 var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
                     innerPad + "    <div class=\"mfe-textarea-content\">\n" +
