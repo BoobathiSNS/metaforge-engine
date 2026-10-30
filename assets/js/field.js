@@ -430,6 +430,17 @@ jQuery(document).ready(function ($) {
         }
     });
 
+    // --- DATE / TIME PICKER (Auto-open browser calendar on click) -----------
+    $(document).on('click', 'input.mfe-datetime-input', function () {
+        if (typeof this.showPicker === 'function') {
+            try {
+                this.showPicker();
+            } catch (err) {
+                // Browser security restriction or not supported
+            }
+        }
+    });
+
     // --- IMAGE UPLOAD -------------------------------------------------------
     var frame;
     $(document).on('click', '.mfe-image-field .mfe-upload-btn', function (e) {

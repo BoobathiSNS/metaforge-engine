@@ -5169,6 +5169,17 @@ button.mfe-add-row:hover {
     border: 1px solid #d1d5db;
     padding: 0 8px;
     font-size: 13px;
+    cursor: pointer !important;
+}
+
+.mfe-datetime-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.15s ease;
+}
+
+.mfe-datetime-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
 }
 
 /* Number Field */
