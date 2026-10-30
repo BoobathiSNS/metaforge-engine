@@ -377,10 +377,29 @@ jQuery(document).ready(function ($) {
                 defaultColor: defaultColor,
                 palettes: ['#ffffff', '#000000', '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'],
                 change: function (event, ui) {
-                    $input.val(ui.color.toString()).trigger('input').trigger('change');
+                    var hex = ui.color.toString();
+                    $input.val(hex).trigger('input').trigger('change');
+                    $input.closest('.wp-picker-container').find('.wp-color-result').css('background-color', hex);
                 },
                 clear: function () {
                     $input.val('').trigger('input').trigger('change');
+                    $input.closest('.wp-picker-container').find('.wp-color-result').css('background-color', '');
+                }
+            });
+
+            // Ensure initial background color is rendered on the swatch button
+            var initColor = $input.val() || defaultColor;
+            if (initColor) {
+                $input.closest('.wp-picker-container').find('.wp-color-result').css('background-color', initColor);
+            }
+
+            // Sync swatch button when user edits input text directly
+            $input.on('input change', function () {
+                var val = $(this).val();
+                if (val && /^#[0-9a-fA-F]{3,6}$/.test(val)) {
+                    $input.closest('.wp-picker-container').find('.wp-color-result').css('background-color', val);
+                } else if (!val) {
+                    $input.closest('.wp-picker-container').find('.wp-color-result').css('background-color', '');
                 }
             });
 
@@ -388,7 +407,7 @@ jQuery(document).ready(function ($) {
             $input.on('focus', function () {
                 var $container = $input.closest('.wp-picker-container');
                 var $button = $container.find('.wp-color-result');
-                if ($button.attr('aria-expanded') !== 'true') {
+                if (!$container.hasClass('wp-picker-active')) {
                     $button.trigger('click');
                 }
             });
@@ -401,6 +420,22 @@ jQuery(document).ready(function ($) {
     // Re-initialize on repeater row added
     $(document).on('mfe:row-added', function (e, $row) {
         mfeInitColorPickers($row || $(document));
+    });
+
+    // Close color picker popup when clicking outside (ACF behavior)
+    $(document).on('mousedown touchstart', function (e) {
+        if (!$(e.target).closest('.wp-picker-container').length) {
+            $('.wp-picker-container.wp-picker-active').each(function () {
+                var $container = $(this);
+                var $input = $container.find('input.mfe-color-picker');
+                if ($input.length && typeof $input.wpColorPicker === 'function') {
+                    $input.wpColorPicker('close');
+                } else {
+                    $container.removeClass('wp-picker-active');
+                    $container.find('.wp-picker-holder').hide();
+                }
+            });
+        }
     });
 
     // --- IMAGE UPLOAD -------------------------------------------------------

@@ -5450,7 +5450,8 @@ h4.mfe-group-heading .dashicons {
     overflow: hidden !important;
     vertical-align: middle !important;
     transition: border-color .15s ease, box-shadow .15s ease !important;
-    background: #f6f7f7 !important;
+    background-size: 10px 10px;
+    background-position: 0 0, 5px 5px;
 }
 
 .mfe-color-picker-wrap .wp-color-result.button:hover,
@@ -5459,19 +5460,13 @@ h4.mfe-group-heading .dashicons {
     box-shadow: 0 0 0 1px #2271b1 !important;
 }
 
-/* Hide the native text "Select Color" like ACF */
+/* Hide the native text "Select Color" and pseudo element like ACF */
 .mfe-color-picker-wrap .wp-color-result-text {
     display: none !important;
 }
 
-/* Color swatch fill */
 .mfe-color-picker-wrap .wp-color-result.button:after {
-    content: "" !important;
-    display: block !important;
-    position: absolute !important;
-    inset: 0 !important;
-    border-radius: 3px !important;
-    background: inherit !important;
+    display: none !important;
 }
 
 /* Input wrap always visible next to swatch */
