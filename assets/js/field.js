@@ -402,15 +402,6 @@ jQuery(document).ready(function ($) {
                     $input.closest('.wp-picker-container').find('.wp-color-result').css('background-color', '');
                 }
             });
-
-            // Focus on input opens the picker popup just like ACF
-            $input.on('focus', function () {
-                var $container = $input.closest('.wp-picker-container');
-                var $button = $container.find('.wp-color-result');
-                if (!$container.hasClass('wp-picker-active')) {
-                    $button.trigger('click');
-                }
-            });
         });
     }
 
@@ -432,6 +423,7 @@ jQuery(document).ready(function ($) {
                     $input.wpColorPicker('close');
                 } else {
                     $container.removeClass('wp-picker-active');
+                    $container.find('.wp-picker-input-wrap').addClass('hidden');
                     $container.find('.wp-picker-holder').hide();
                 }
             });

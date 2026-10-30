@@ -5419,39 +5419,40 @@ h4.mfe-group-heading .dashicons {
     width: auto !important;
 }
 
-/* ── Color Picker (ACF Style with WordPress Iris Engine) ── */
+/* ── Color Picker (Exact ACF Style with WordPress Iris Engine) ── */
 .mfe-color-picker-wrap {
     display: inline-block !important;
     position: relative !important;
     width: auto !important;
+    vertical-align: middle !important;
 }
 
 .mfe-color-picker-wrap .wp-picker-container {
     position: relative !important;
     display: inline-flex !important;
     align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
     vertical-align: middle !important;
 }
 
-/* ACF Style Swatch Button */
+/* ACF Style Swatch Button with "Select Color" */
 .mfe-color-picker-wrap .wp-color-result.button {
-    width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    padding: 0 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 0 0 30px !important;
     margin: 0 !important;
     border: 1px solid #c3c4c7 !important;
-    border-radius: 4px !important;
+    border-radius: 3px !important;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
     cursor: pointer !important;
     position: relative !important;
-    overflow: hidden !important;
     vertical-align: middle !important;
     transition: border-color .15s ease, box-shadow .15s ease !important;
     background-size: 10px 10px;
     background-position: 0 0, 5px 5px;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: stretch !important;
+    width: auto !important;
 }
 
 .mfe-color-picker-wrap .wp-color-result.button:hover,
@@ -5460,41 +5461,61 @@ h4.mfe-group-heading .dashicons {
     box-shadow: 0 0 0 1px #2271b1 !important;
 }
 
-/* Hide the native text "Select Color" and pseudo element like ACF */
+/* Show the native text "Select Color" like ACF */
 .mfe-color-picker-wrap .wp-color-result-text {
-    display: none !important;
+    display: block !important;
+    background: #f6f7f7 !important;
+    border-left: 1px solid #c3c4c7 !important;
+    color: #2c3338 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 28px !important;
+    height: 28px !important;
+    padding: 0 10px !important;
+    border-radius: 0 2px 2px 0 !important;
+    text-align: center !important;
+    user-select: none !important;
+}
+
+.mfe-color-picker-wrap .wp-color-result.button:hover .wp-color-result-text {
+    background: #f0f0f1 !important;
+    color: #1d2327 !important;
 }
 
 .mfe-color-picker-wrap .wp-color-result.button:after {
     display: none !important;
 }
 
-/* Input wrap always visible next to swatch */
-.mfe-color-picker-wrap .wp-picker-input-wrap,
+/* Input wrap: hidden by default when closed (Image 2), shown when open (Image 3) */
 .mfe-color-picker-wrap .wp-picker-input-wrap.hidden {
+    display: none !important;
+}
+
+.mfe-color-picker-wrap .wp-picker-input-wrap {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 8px !important;
-    margin: 0 !important;
+    gap: 6px !important;
+    margin: 0 0 0 6px !important;
     vertical-align: middle !important;
 }
 
-/* ACF Style Monospace Hex Input */
+/* ACF Style Hex Input */
 .mfe-color-picker-wrap input[type="text"].wp-color-picker {
-    height: 34px !important;
-    line-height: 32px !important;
-    padding: 0 10px !important;
+    height: 30px !important;
+    line-height: 28px !important;
+    padding: 0 8px !important;
     border: 1px solid #c3c4c7 !important;
-    border-radius: 4px !important;
+    border-radius: 3px !important;
     font-family: Consolas, Monaco, monospace !important;
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 600 !important;
     color: #1d2327 !important;
     background: #ffffff !important;
-    width: 95px !important;
+    width: 85px !important;
     margin: 0 !important;
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
     text-transform: uppercase !important;
+    text-align: center !important;
     transition: border-color .15s ease, box-shadow .15s ease !important;
 }
 
@@ -5504,16 +5525,16 @@ h4.mfe-group-heading .dashicons {
     outline: none !important;
 }
 
-/* Default / Clear Button */
+/* ACF Style Clear / Default Button with blue border */
 .mfe-color-picker-wrap .button.wp-picker-default,
 .mfe-color-picker-wrap .button.wp-picker-clear {
-    height: 34px !important;
-    line-height: 32px !important;
-    padding: 0 12px !important;
-    border-radius: 4px !important;
-    border: 1px solid #c3c4c7 !important;
-    background: #f6f7f7 !important;
-    color: #2c3338 !important;
+    height: 30px !important;
+    line-height: 28px !important;
+    padding: 0 10px !important;
+    border-radius: 3px !important;
+    border: 1px solid #2271b1 !important;
+    background: #ffffff !important;
+    color: #2271b1 !important;
     font-size: 12px !important;
     font-weight: 500 !important;
     margin: 0 !important;
@@ -5523,9 +5544,9 @@ h4.mfe-group-heading .dashicons {
 
 .mfe-color-picker-wrap .button.wp-picker-default:hover,
 .mfe-color-picker-wrap .button.wp-picker-clear:hover {
-    background: #f0f0f1 !important;
-    border-color: #8c8f94 !important;
-    color: #1d2327 !important;
+    background: #f0f6fc !important;
+    border-color: #135e96 !important;
+    color: #135e96 !important;
 }
 
 /* Popup Panel directly anchored below container */
@@ -5540,8 +5561,8 @@ h4.mfe-group-heading .dashicons {
 .mfe-color-picker-wrap .iris-picker {
     background: #ffffff !important;
     border: 1px solid #c3c4c7 !important;
-    border-radius: 6px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06) !important;
-    padding: 12px !important;
+    border-radius: 4px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+    padding: 10px !important;
     margin: 0 !important;
 }
