@@ -1322,6 +1322,9 @@ class MetaForge_Loader
 
         $is_sub = $depth > 0;
         $row_class = $is_sub ? 'mfe-sub-field-row mfe-field-wrap' : 'mfe-field-row mfe-field-wrap';
+        if ($is_template) {
+            $row_class .= ' is-open';
+        }
         $header_class = $is_sub ? 'mfe-sf-row-header mfe-field-header mfe-toggle' : 'mfe-field-header mfe-toggle';
         /* FIX: index is always shown as ($index+1) — for template we use placeholder */
         $print_idx = $is_template ? 'MetaForge_INDEX' : ($index + 1);

@@ -1004,6 +1004,10 @@ jQuery(document).ready(function ($) {
         var subIndex = list.children('.mfe-field-row, .mfe-sub-field-row').length;
         var template = $('#mfe-field-template').html().replace(/(?:MetaForge|MFE)_FIELD_PREFIX/g, prefix + '[' + subIndex + ']').replace(/(?:MetaForge|MFE)_INDEX/g, subIndex + 1);
         var $newSubRow = $(template);
+        $newSubRow.removeClass('mfe-field-row').addClass('mfe-sub-field-row is-open');
+        $newSubRow.children('.mfe-field-body').show();
+        $newSubRow.find('.mfe-field-header').first().addClass('mfe-sf-row-header');
+        $newSubRow.find('.mfe-delete').removeClass('mfe-delete').addClass('mfe-delete-sub');
         $newSubRow.find('.mfe-code-btn, .mfe-duplicate-field')
             .prop('disabled', true)
             .attr('disabled', 'disabled')
@@ -1012,6 +1016,8 @@ jQuery(document).ready(function ($) {
         mfeInitSubfieldSortables();
         $(document).trigger('mfe:subfield-added');
         mfeRenumberFields(list);
+        $newSubRow.find('.mfe-label-input').first().focus();
+        $(document).trigger('mfe:field-toggled', [$newSubRow]);
     };
 
     window.addFieldRow = function () {
@@ -1020,6 +1026,8 @@ jQuery(document).ready(function ($) {
         var index = container.children('.mfe-field-row, .mfe-sub-field-row').length;
         var template = $('#mfe-field-template').html().replace(/(?:MetaForge|MFE)_FIELD_PREFIX/g, 'fields[' + index + ']').replace(/(?:MetaForge|MFE)_INDEX/g, index + 1);
         var $newRow = $(template);
+        $newRow.addClass('is-open');
+        $newRow.children('.mfe-field-body').show();
         $newRow.find('.mfe-code-btn, .mfe-duplicate-field')
             .prop('disabled', true)
             .attr('disabled', 'disabled')
@@ -1027,6 +1035,8 @@ jQuery(document).ready(function ($) {
         container.append($newRow);
         if (typeof window.mfeRefreshMainSortable === 'function') window.mfeRefreshMainSortable();
         mfeRenumberFields(container);
+        $newRow.find('.mfe-label-input').first().focus();
+        $(document).trigger('mfe:field-toggled', [$newRow]);
     };
 
     // --- AUTO-SLUG & VALIDATION ---------------------------------------------
