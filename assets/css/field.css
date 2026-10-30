@@ -3307,8 +3307,13 @@ button.mfe-add-row:hover {
     box-sizing: border-box !important;
     background: #ffffff !important;
     margin-right: 0px !important;
-    margin-bottom: 0px !important;
-    padding: 2px;
+    margin-bottom: 16px !important;
+    padding: 0 4px !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields>.mfe-condition-watcher:last-child,
+.mfe-group.mfe-layout-block .mfe-group-block-fields>.mfe-condition-watcher:last-child {
+    margin-bottom: 0 !important;
 }
 
 /* Fallback for cells without explicit width setting to default to 100% width */
@@ -5392,7 +5397,7 @@ h4.mfe-group-heading .dashicons {
 
 /* Sub-group nested differentiation */
 .mfe-subgroup-field {
-    margin: 10px 0 !important;
+    margin: 16px 0 !important;
 }
 
 .mfe-subgroup-field>.mfe-group-card {

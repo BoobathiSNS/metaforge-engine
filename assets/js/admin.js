@@ -1784,6 +1784,10 @@ jQuery(document).ready(function ($) {
                     placeholder: $tabGeneral.find('input[name$="[placeholder]"]').val() || '',
                     default_value: $tabGeneral.find('input[name$="[default_value]"]').val() || '',
                     layout: $tabPresentation.find('select[name$="[layout]"]').val(),
+                    width: $tabPresentation.find('select[name$="[width]"]').val() || '100',
+                    rows: $tabPresentation.find('input[name$="[rows]"]').val() || '4',
+                    new_lines: $tabPresentation.find('select[name$="[new_lines]"]').length ? $tabPresentation.find('select[name$="[new_lines]"]').val() : 'br',
+                    required: $body.find('input[name$="[required]"]').is(':checked') ? 1 : 0,
                     sub_layout: $tabLayout.find('input[name$="[sub_layout]"]:checked').val(),
                     conditional_logic: $tabConditional.find('.mfe-condition-toggle').is(':checked') ? 1 : 0,
                     conditions: []

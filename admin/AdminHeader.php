@@ -128,7 +128,7 @@ class MetaForge_AdminHeader {
 						<a href="<?php echo esc_url( $pro_upgrade_url ); ?>" target="_blank" class="mfe-btn-pro-cta" title="Upgrade to MetaForge PRO">
 							<span class="mfe-pro-sparkle">✦</span>
 							<span>Upgrade to MetaForge PRO</span>
-							<span class="mfe-pro-badge-tag">⚡ 50+ Pro Fields</span>
+							<span class="mfe-pro-badge-tag">for More Fields</span>
 						</a>
 					<?php endif; ?>
 
