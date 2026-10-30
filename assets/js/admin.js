@@ -4833,21 +4833,36 @@ jQuery(document).ready(function ($) {
                     $form.find('input[name="singular_label"]').val(singularVal);
                     updateSlug($form.find('input[name="slug"]'), singularVal);
                 }
-                // --- OPTIONS PAGE SLUG CHECKER ---
-                $(document).on('input', '#metaforge_opts_title', function () {
-                    var $title = $(this);
-                    var $slug = $('#metaforge_opts_slug');
-                    var $form = $title.closest('form');
-                    var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
-                    if (!isEdit || $slug.val() === '') {
-                        var val = $title.val().toLowerCase()
-                            .replace(/[^a-z0-9\s_-]/g, '')
-                            .replace(/[\s_-]+/g, '_')
-                            .replace(/^_+|_+$/g, '');
-                        $slug.val(val);
-                    }
-                });
+            });
 
+            // --- OPTIONS PAGE AUTO-SLUG ---
+            if ($('#metaforge_opts_slug').length && $('#metaforge_opts_slug').val() === '') {
+                $('#metaforge_opts_slug').data('mfe-autofilled', '1');
+            }
+
+            $(document).on('input', '#metaforge_opts_title', function () {
+                var $title = $(this);
+                var $slug = $('#metaforge_opts_slug');
+                if (!$slug.length) return;
+                var $form = $title.closest('form');
+                var isEdit = $form.find('input[name="metaforge_edit_index"]').length > 0;
+                var isAutoFilled = $slug.data('mfe-autofilled') === '1' || $slug.data('mfe-autofilled') === 1;
+
+                if ((!isEdit && ($slug.val() === '' || isAutoFilled)) || (isEdit && $slug.val() === '')) {
+                    var val = $title.val().toLowerCase()
+                        .replace(/[^a-z0-9\s_-]/g, '')
+                        .replace(/[\s_-]+/g, '_')
+                        .replace(/^_+|_+$/g, '');
+                    $slug.val(val).data('mfe-autofilled', '1');
+                }
+            });
+
+            $(document).on('input', '#metaforge_opts_slug', function () {
+                if ($(this).val() === '') {
+                    $(this).data('mfe-autofilled', '1');
+                } else if ($(this).data('mfe-autofilled') !== '1') {
+                    $(this).data('mfe-autofilled', '0');
+                }
             });
 
             $(document).on('input', 'form[action*="metaforge_taxonomies"] input[name="singular_label"]', function () {
