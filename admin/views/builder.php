@@ -602,5 +602,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 </div>
 
 <script type="text/html" id="mfe-field-template">
-	<?php $this->render_builder_field( array(), 'MetaForge_FIELD_PREFIX', 'MetaForge_INDEX', 0, true ); ?>
+	<?php $this->render_builder_field( array(), 'MFE_FIELD_PREFIX', 'MFE_INDEX', 0, true ); ?>
 </script>

@@ -545,7 +545,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<span>Enable Conditional Logic</span>
 					</label>
 
-					<div class="mfe-condition-rules-wrap<?php echo empty( $conditional_logic ) ? ' mfe-hidden' : ''; ?>">
+					<div class="mfe-condition-rules-wrap" style="<?php echo empty( $conditional_logic ) ? 'display:none;' : ''; ?>">
 						<div class="mfe-condition-rules">
 							<?php
 							if ( ! empty( $conditions ) && is_array( $conditions ) ) {
