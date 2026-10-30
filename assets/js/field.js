@@ -361,47 +361,37 @@ jQuery(document).ready(function ($) {
         }
     };
 
-    // --- COLOR PICKER --------------------------------------------------------
-    function mfeSyncColor($ui, hex) {
-        if (!hex) return;
-        if (hex.charAt(0) !== '#') hex = '#' + hex;
-        if (/^#([0-9a-fA-F]{3}){1,2}$/.test(hex)) {
-            $ui.find('.mfe-color-swatch-preview, .mfe-color-swatch').css('background-color', hex);
-            $ui.find('.mfe-color-native-input, .mfe-color-input').val(hex);
-            var cleanHex = hex.replace(/^#/, '');
-            $ui.find('.mfe-color-hex-input').val(cleanHex);
-            $ui.find('.mfe-color-text:not(.mfe-color-hex-input)').val(hex);
-        }
+    // --- COLOR PICKER (WordPress Iris Engine) -------------------------------
+    function mfeInitColorPickers($scope) {
+        $scope = $scope || $(document);
+        if (typeof $.fn.wpColorPicker !== 'function') return;
+
+        $scope.find('input.mfe-color-picker').each(function () {
+            var $input = $(this);
+            if ($input.closest('.wp-picker-container').length) return;
+            if ($input.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
+
+            var defaultColor = $input.data('default-color') || $input.val() || '#ffffff';
+
+            $input.wpColorPicker({
+                defaultColor: defaultColor,
+                palettes: ['#ffffff', '#000000', '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'],
+                change: function (event, ui) {
+                    $input.val(ui.color.toString()).trigger('input').trigger('change');
+                },
+                clear: function () {
+                    $input.val('').trigger('input').trigger('change');
+                }
+            });
+        });
     }
 
-    $(document).on('input change', '.mfe-color-native-input, .mfe-color-input', function () {
-        var hex = $(this).val();
-        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
-        mfeSyncColor($ui, hex);
-    });
+    // Initialize on load
+    mfeInitColorPickers();
 
-    $(document).on('input change', '.mfe-color-hex-input, .mfe-color-text', function () {
-        var raw = $(this).val().trim();
-        var hex = raw.startsWith('#') ? raw : '#' + raw;
-        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
-        if (/^#([0-9a-fA-F]{3}){1,2}$/.test(hex)) {
-            $ui.find('.mfe-color-swatch-preview, .mfe-color-swatch').css('background-color', hex);
-            $ui.find('.mfe-color-native-input, .mfe-color-input').val(hex);
-        }
-    });
-
-    $(document).on('click', '.mfe-color-preset-dot', function (e) {
-        e.preventDefault();
-        var color = $(this).data('color');
-        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
-        mfeSyncColor($ui, color);
-    });
-
-    $(document).on('click', '.mfe-color-reset-btn', function (e) {
-        e.preventDefault();
-        var def = $(this).data('default') || '#ffffff';
-        var $ui = $(this).closest('.mfe-color-picker-ui, .mfe-color-wrap');
-        mfeSyncColor($ui, def);
+    // Re-initialize on repeater row added
+    $(document).on('mfe:row-added', function (e, $row) {
+        mfeInitColorPickers($row || $(document));
     });
 
     // --- IMAGE UPLOAD -------------------------------------------------------
