@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -330,6 +330,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Upgrade Notice ==
 
+= 1.0.4 =
+Version 1.0.4 fixes Conditional Logic rule row visibility, adds live Select choices copy badge generation and real-time scroll synchronization, resolves full subfield extraction for Group fields in the PHP Code Generator, and fixes Gutenberg Block settings toggle visibility and tab persistence.
+
 = 1.0.3 =
 Version 1.0.3 introduces group field post-edit screen visual hierarchy with semantic heading tags (H3/H4) and card containers, a modernized compact Color Picker field UI with quick presets, safe deduplicated variable extractions in the PHP template code generator for nested groups, and field builder UI accordion improvements.
 
@@ -343,6 +346,21 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 1.0.4 — 2026-10-30 =
+
+**Field Builder & Conditional Logic**
+* Fixed: Resolved Conditional Logic rule rows visibility issue caused by .mfe-hidden CSS !important conflict on .mfe-condition-rules-wrap.
+* Improved: Updated metaforge_refresh_condition_fields to discover condition sources across all siblings (before and after), ancestor scopes, and top-level fields.
+* Fixed: Added dual template prefix matching (/(?:MetaForge|MFE)_FIELD_PREFIX/g) in dynamic field and sub-field insertion.
+
+**Select & Choices UI**
+* Fixed: Real-time copy badge generation in .mfe-choices-copy-col while typing or clicking 'Re-sync Choices', eliminating the need to save the field group first.
+* Improved: Implemented dynamic line-height alignment (28px) and instantaneous vertical scrolling in .mfe-choices-wrap with mouse wheel forwarding.
+
+**Code Generator & Block Settings**
+* Fixed: Full recursive subfield extraction for Group fields (e.g. Layouts) in the PHP Template Code modal.
+* Fixed: Removed forced redirection to Block Settings on field group save, and resolved .mfe-hidden conflict when toggling 'Enable Gutenberg Block'.
 
 = 1.0.3 — 2026-10-29 =
 
