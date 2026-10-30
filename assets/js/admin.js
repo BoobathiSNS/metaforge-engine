@@ -1455,17 +1455,12 @@ jQuery(document).ready(function ($) {
         $('.mfe-stab-content').removeClass('is-active').hide();
         $('.mfe-stab-' + tab).addClass('is-active').show();
         $('#mfe-active-settings-tab').val(tab);
-        try {
-            var idx = new URLSearchParams(window.location.search).get('index') || 'new';
-            localStorage.setItem('mfe_active_stab_' + idx, tab);
-        } catch (e) {}
     });
 
-    // Restore or sync active settings tab on page load
+    // Restore or sync active settings tab from URL if present
     try {
-        var idx = new URLSearchParams(window.location.search).get('index') || 'new';
         var urlParams = new URLSearchParams(window.location.search);
-        var activeStab = urlParams.get('stab') || $('#mfe-active-settings-tab').val() || localStorage.getItem('mfe_active_stab_' + idx);
+        var activeStab = urlParams.get('stab');
         if (activeStab && $('.mfe-settings-tabs li[data-stab="' + activeStab + '"]').length) {
             $('.mfe-settings-tabs li[data-stab="' + activeStab + '"]').trigger('click');
         }
@@ -1667,7 +1662,7 @@ jQuery(document).ready(function ($) {
         var groupNameVal = $.trim($('input[name="group_name"]').val()) || '';
         var blockTitleVal = $.trim($('#mfe-block-title').val()) || (isBlock ? groupNameVal : '');
         var blockSlugVal = $.trim($('#mfe-block-slug').val()) || (isBlock ? mfeSlugify(blockTitleVal || groupNameVal) : '');
-        var currentStab = $('#mfe-active-settings-tab').val() || (isBlock ? 'block-settings' : 'location');
+        var currentStab = $('#mfe-active-settings-tab').val() || 'location';
 
         var data = {
             group_name: groupNameVal,
@@ -2817,19 +2812,7 @@ jQuery(document).ready(function ($) {
         // --- DETERMINE THE ACCESS PATH ---
         var pathItems = hierarchy.slice(); // clone
         var isLayoutContext = false;
-        if (pathItems.length > 0 && pathItems[0].name === 'layouts' && (pathItems[0].type === 'repeater' || pathItems[0].type === 'group')) {
-            pathItems.shift(); // remove the root 'layouts' repeater/group
-            isLayoutContext = true;
-        }
-
-        var isRootLayoutGroup = (
-            isLayoutContext &&
-            hierarchy.length >= 2 &&
-            hierarchy[0].name === 'layouts' &&
-            (hierarchy[0].type === 'repeater' || hierarchy[0].type === 'group') &&
-            hierarchy[1] === fieldData &&
-            fieldData.type === 'group'
-        );
+        var isRootLayoutGroup = false;
 
         // --- BUILD BREADCRUMB PATH COMMENT ---
         var breadcrumb = pathItems.map(function (f) { return f.name || '?'; }).join(' \u2192 ');
@@ -2859,8 +2842,8 @@ jQuery(document).ready(function ($) {
 
         var allFields = [];
         $('.mfe-fields > .mfe-field-row').each(function () {
-            var fd = $(this).data('mfe-field');
-            if (fd) allFields.push(fd);
+            var fd = mfeBuildLiveFieldData($(this));
+            if (fd && fd.name) allFields.push(fd);
         });
 
         var context = mfeInitVarContext(allFields, {
@@ -3290,7 +3273,7 @@ jQuery(document).ready(function ($) {
             var iPad = '    '.repeat(currentIndent);
 
             if (isLast) {
-                var shouldRecurse = (item.type === 'repeater');
+                var shouldRecurse = (item.type === 'repeater' || item.type === 'group');
 
                 // Auto-fetch dependencies for leaf conditional logic
                 if (item.conditional_logic == '1' && item.conditions) {
@@ -4581,7 +4564,11 @@ jQuery(document).ready(function ($) {
 
         $(document).on('change', '#mfe-register-as-block', function () {
             var wrap = $('.mfe-block-settings-fields');
-            if (wrap.length) wrap.toggle(this.checked);
+            if (this.checked) {
+                wrap.removeClass('mfe-hidden').slideDown(200);
+            } else {
+                wrap.slideUp(200);
+            }
             if (this.checked) {
                 var groupName = $.trim($('input[name="group_name"]').val());
                 var titleInput = $('#mfe-block-title');

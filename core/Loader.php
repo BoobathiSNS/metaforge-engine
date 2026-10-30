@@ -1084,7 +1084,7 @@ class MetaForge_Loader
                 'style' => sanitize_text_field(wp_unslash($_POST['style'] ?? 'default')),
                 'position' => sanitize_text_field(wp_unslash($_POST['position'] ?? 'normal')),
                 'active' => !empty($_POST['active']) ? 1 : 0,
-                'active_settings_tab' => !empty($_POST['active_settings_tab']) ? sanitize_key(wp_unslash($_POST['active_settings_tab'])) : (!empty($_POST['register_as_block']) ? 'block-settings' : 'location'),
+                'active_settings_tab' => !empty($_POST['active_settings_tab']) ? sanitize_key(wp_unslash($_POST['active_settings_tab'])) : 'location',
                 'schema_version' => 1,
                 // Block Bridge settings
                 'register_as_block' => !empty($_POST['register_as_block']) ? 1 : 0,
@@ -1134,12 +1134,7 @@ class MetaForge_Loader
                 )
             );
 
-            $active_stab = !empty($new_group['active_settings_tab']) ? $new_group['active_settings_tab'] : (!empty($new_group['register_as_block']) ? 'block-settings' : 'location');
-            $redirect_url = admin_url('admin.php?page=metaforge&action=edit&index=' . $post_id . '&saved=1');
-            if (!empty($active_stab)) {
-                $redirect_url = add_query_arg('stab', $active_stab, $redirect_url);
-            }
-            wp_safe_redirect($redirect_url);
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&action=edit&index=' . $post_id . '&saved=1'));
             exit;
         }
     }

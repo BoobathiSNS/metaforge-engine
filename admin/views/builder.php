@@ -119,10 +119,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 					// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only URL query parameter for active settings tab display.
 					if ( ! empty( $_GET['stab'] ) ) {
 						$active_stab = sanitize_key( wp_unslash( $_GET['stab'] ) );
-					} elseif ( ! empty( $group['active_settings_tab'] ) ) {
-						$active_stab = sanitize_key( $group['active_settings_tab'] );
-					} elseif ( ! empty( $group['register_as_block'] ) ) {
-						$active_stab = 'block-settings';
 					}
 					// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -465,7 +461,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								</label>
 							</div>
 						</div>
-						<div class="mfe-block-settings-fields<?php echo $register_as_block ? '' : ' mfe-hidden'; ?>">
+						<div class="mfe-block-settings-fields" style="<?php echo $register_as_block ? '' : 'display:none;'; ?>">
 							<div class="mfe-presentation-row">
 								<div class="mfe-presentation-label">Block Title</div>
 								<div class="mfe-presentation-input">
