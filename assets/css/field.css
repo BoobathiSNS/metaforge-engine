@@ -5340,7 +5340,7 @@ button.mfe-add-row:hover {
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-    overflow: hidden !important;
+    overflow: visible !important;
     transition: border-color .2s ease, box-shadow .2s ease !important;
 }
 
@@ -5472,6 +5472,22 @@ h4.mfe-group-heading .dashicons {
     box-shadow: 0 0 0 1px #2271b1 !important;
 }
 
+/* Color swatch square on left (native WordPress/ACF :after) */
+.mfe-color-picker-wrap .wp-color-result.button:after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: -1px !important;
+    left: -1px !important;
+    bottom: -1px !important;
+    width: 30px !important;
+    border-radius: 3px 0 0 3px !important;
+    border-right: 1px solid #c3c4c7 !important;
+    background-color: inherit !important;
+    background-image: inherit !important;
+    box-sizing: border-box !important;
+}
+
 /* Show the native text "Select Color" like ACF */
 .mfe-color-picker-wrap .wp-color-result-text {
     display: block !important;
@@ -5493,21 +5509,24 @@ h4.mfe-group-heading .dashicons {
     color: #1d2327 !important;
 }
 
-.mfe-color-picker-wrap .wp-color-result.button:after {
-    display: none !important;
-}
-
-/* Input wrap: hidden by default when closed (Image 2), shown when open (Image 3) */
+/* ── Closed state: HIDE input wrap and HIDE picker holder completely! ── */
+.mfe-color-picker-wrap .wp-picker-container:not(.wp-picker-active) .wp-picker-input-wrap,
+.mfe-color-picker-wrap .wp-picker-container:not(.wp-picker-active) .wp-picker-holder,
 .mfe-color-picker-wrap .wp-picker-input-wrap.hidden {
     display: none !important;
 }
 
-.mfe-color-picker-wrap .wp-picker-input-wrap {
+/* ── Open state: show input wrap and popup panel ── */
+.mfe-color-picker-wrap .wp-picker-container.wp-picker-active .wp-picker-input-wrap {
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
     margin: 0 0 0 6px !important;
     vertical-align: middle !important;
+}
+
+.mfe-color-picker-wrap .wp-picker-container.wp-picker-active .wp-picker-holder {
+    display: block !important;
 }
 
 /* ACF Style Hex Input */

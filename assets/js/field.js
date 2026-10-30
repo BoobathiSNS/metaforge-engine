@@ -387,10 +387,17 @@ jQuery(document).ready(function ($) {
                 }
             });
 
+            var $container = $input.closest('.wp-picker-container');
+
+            // Ensure picker is closed on initial load
+            $container.removeClass('wp-picker-active');
+            $container.find('.wp-picker-input-wrap').addClass('hidden');
+            $container.find('.wp-picker-holder').hide();
+
             // Ensure initial background color is rendered on the swatch button
             var initColor = $input.val() || defaultColor;
             if (initColor) {
-                $input.closest('.wp-picker-container').find('.wp-color-result').css('background-color', initColor);
+                $container.find('.wp-color-result').css('background-color', initColor);
             }
 
             // Sync swatch button when user edits input text directly
@@ -421,11 +428,10 @@ jQuery(document).ready(function ($) {
                 var $input = $container.find('input.mfe-color-picker');
                 if ($input.length && typeof $input.wpColorPicker === 'function') {
                     $input.wpColorPicker('close');
-                } else {
-                    $container.removeClass('wp-picker-active');
-                    $container.find('.wp-picker-input-wrap').addClass('hidden');
-                    $container.find('.wp-picker-holder').hide();
                 }
+                $container.removeClass('wp-picker-active');
+                $container.find('.wp-picker-input-wrap').addClass('hidden');
+                $container.find('.wp-picker-holder').hide();
             });
         }
     });
