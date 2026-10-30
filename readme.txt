@@ -331,7 +331,7 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 == Upgrade Notice ==
 
 = 1.0.4 =
-Version 1.0.4 fixes Conditional Logic rule row visibility, adds live Select choices copy badge generation and real-time scroll synchronization, resolves full subfield extraction for Group fields in the PHP Code Generator, and fixes Gutenberg Block settings toggle visibility and tab persistence.
+Version 1.0.4 integrates the native WordPress Iris Color Picker (wp-color-picker), streamlines the post-edit screen with clean frameless layout containers and border-free group headers, fixes Conditional Logic rule row visibility, adds live Select choices copy badge generation and real-time scroll synchronization, resolves full recursive subfield extraction for Group fields in the PHP Code Generator, and fixes Gutenberg Block settings toggle visibility and tab persistence.
 
 = 1.0.3 =
 Version 1.0.3 introduces group field post-edit screen visual hierarchy with semantic heading tags (H3/H4) and card containers, a modernized compact Color Picker field UI with quick presets, safe deduplicated variable extractions in the PHP template code generator for nested groups, and field builder UI accordion improvements.
@@ -348,6 +348,11 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 == Changelog ==
 
 = 1.0.4 — 2026-10-30 =
+
+**Post-Edit Screen & Layout Enhancements**
+* Improved: Modernized post/page edit metabox styling with clean frameless containers, eliminating redundant outer borders and padding.
+* Fixed: Removed redundant field group title rendering inside post-edit metaboxes.
+* Improved: Removed horizontal dividing border below Group and Sub-Group card headers for a seamless card body flow.
 
 **Field Builder & Conditional Logic**
 * Fixed: Resolved Conditional Logic rule rows visibility issue caused by .mfe-hidden CSS !important conflict on .mfe-condition-rules-wrap.
