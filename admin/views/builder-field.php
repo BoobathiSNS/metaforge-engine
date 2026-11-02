@@ -238,7 +238,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="mfe-setting-row mfe-options-row<?php echo in_array( $type, array( 'select', 'radio', 'checkbox' ) ) ? '' : ' mfe-hidden'; ?>">
 				<div class="mfe-setting-label">
 					Choices <small>Enter each choice on a new line.<br>Slugs are auto-generated.</small>
-					<button type="button" class="button button-small mfe-sync-layouts-btn" title="Auto-fill choices from sibling layout blocks in this repeater">
+					<button type="button" class="button button-small mfe-sync-layouts-btn" title="Auto-fill choices from sibling fields and automatically configure conditional logic">
 						<span class="dashicons dashicons-update"></span> Re-sync Choices
 					</button>
 				</div>
@@ -506,13 +506,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="mfe-setting-row mfe-no-border-bottom">
 				<div class="mfe-setting-label">Wrapper Width <small>Explicit width on edit screen</small></div>
 				<div class="mfe-setting-input">
+					<?php
+					$raw_w       = (string) ( $field['width'] ?? '100' );
+					$field_width = preg_replace( '/[^0-9]/', '', $raw_w );
+					if ( empty( $field_width ) ) {
+						$field_width = '100';
+					}
+					?>
 					<select name="<?php echo esc_attr( $name_prefix . '[width]' ); ?>">
-						<option value="100" <?php selected( ( $field['width'] ?? '100' ), '100' ); ?>>100%</option>
-						<option value="75" <?php selected( ( $field['width'] ?? '100' ), '75' ); ?>>75%</option>
-						<option value="66" <?php selected( ( $field['width'] ?? '100' ), '66' ); ?>>66%</option>
-						<option value="50" <?php selected( ( $field['width'] ?? '100' ), '50' ); ?>>50%</option>
-						<option value="33" <?php selected( ( $field['width'] ?? '100' ), '33' ); ?>>33%</option>
-						<option value="25" <?php selected( ( $field['width'] ?? '100' ), '25' ); ?>>25%</option>
+						<option value="100" <?php selected( $field_width, '100' ); ?>>100%</option>
+						<option value="75" <?php selected( $field_width, '75' ); ?>>75%</option>
+						<option value="66" <?php selected( $field_width, '66' ); ?>>66%</option>
+						<option value="50" <?php selected( $field_width, '50' ); ?>>50%</option>
+						<option value="33" <?php selected( $field_width, '33' ); ?>>33%</option>
+						<option value="25" <?php selected( $field_width, '25' ); ?>>25%</option>
 					</select>
 				</div>
 			</div>

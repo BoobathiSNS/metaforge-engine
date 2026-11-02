@@ -53,19 +53,12 @@ jQuery(document).ready(function ($) {
                 }
 
                 var $icon = $('<span class="dashicons ' + iconClass + ' mfe-notice-icon" style="margin-right:10px; font-size:20px; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex-shrink:0;"></span>');
+                $notice.prepend($icon);
                 var $p = $notice.find('p');
                 if ($p.length > 0) {
-                    $p.prepend($icon);
                     $p.css({
-                        'display': 'flex',
-                        'align-items': 'center',
-                        'margin': '0'
-                    });
-                } else {
-                    $notice.prepend($icon);
-                    $notice.css({
-                        'display': 'flex',
-                        'align-items': 'center'
+                        'margin': '0',
+                        'line-height': '1.5'
                     });
                 }
             }
@@ -2002,24 +1995,147 @@ jQuery(document).ready(function ($) {
         var $list = $row.parent();
         var $textarea = $row.find('.mfe-choices-textarea').first();
 
+        var controllerName = ($row.find('.mfe-name-input').first().val() || '').trim();
+        var controllerLabel = ($row.find('.mfe-label-input').first().val() || '').trim();
+
+        if (!controllerName && controllerLabel) {
+            controllerName = controllerLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '');
+            $row.find('.mfe-name-input').first().val(controllerName).trigger('change');
+        }
+
+        if (!controllerName) {
+            if (typeof mfeAlert === 'function') {
+                mfeAlert('Please specify a Field Name for this controller field first.', 'Re-sync Choices', 'warning');
+            } else {
+                alert('Please specify a Field Name for this controller field first.');
+            }
+            return;
+        }
+
         var choices = [];
+        var syncedSiblings = [];
+
         $list.children('.mfe-field-row, .mfe-sub-field-row').each(function () {
             var $sibling = $(this);
             if ($sibling.is($row)) return;
-            var sName = $sibling.find('.mfe-name-input').first().val();
-            var sLabel = $sibling.find('.mfe-label-input').first().val() || sName;
+            var sName = ($sibling.find('.mfe-name-input').first().val() || '').trim();
+            var sLabel = ($sibling.find('.mfe-label-input').first().val() || '').trim() || sName;
             if (sName) {
                 choices.push(sName + ' : ' + sLabel);
+                syncedSiblings.push({
+                    $el: $sibling,
+                    name: sName,
+                    label: sLabel
+                });
             }
         });
 
         if (choices.length > 0) {
+            // 1. Populate choices textarea and badges
             $textarea.val(choices.join('\n')).trigger('input');
+
+            // 2. Auto-wire Conditional Logic on every synced sibling field
+            var wiredCount = 0;
+            syncedSiblings.forEach(function (sib) {
+                var $sib = sib.$el;
+                var sName = sib.name;
+                var $tabCond = $sib.find('.mfe-tab-conditional-logic').first();
+                if (!$tabCond.length) return;
+
+                var $toggle = $tabCond.find('.mfe-condition-toggle');
+                var $rulesWrap = $tabCond.find('.mfe-condition-rules-wrap');
+                var $rulesCont = $tabCond.find('.mfe-condition-rules');
+
+                // Turn on conditional logic switch
+                $toggle.prop('checked', true).trigger('change');
+                $rulesWrap.removeClass('mfe-hidden').show();
+
+                // If rules container is empty, add a rule row
+                if ($rulesCont.children('.mfe-rule-row').length === 0) {
+                    var typeInput = $sib.find('.mfe-type-input').first();
+                    var prefix = (typeInput.length && typeInput.attr('name'))
+                        ? typeInput.attr('name').replace('[type]', '')
+                        : ($rulesWrap.find('.mfe-add-rule').attr('data-prefix') || 'fields[0]');
+
+                    $rulesCont.append(
+                        '<div class="mfe-rule-row">' +
+                        '<select name="' + prefix + '[conditions][0][field]" class="mfe-rule-field" data-selected="' + controllerName + '"></select>' +
+                        '<select name="' + prefix + '[conditions][0][operator]" class="mfe-rule-operator">' +
+                        '<option value="==" selected>is equal to</option>' +
+                        '<option value="!=">is not equal to</option>' +
+                        '<option value=">">greater than</option>' +
+                        '<option value="<">less than</option>' +
+                        '<option value="has_any_value">has value</option>' +
+                        '<option value="is_empty">is empty</option>' +
+                        '</select>' +
+                        '<input type="text" name="' + prefix + '[conditions][0][value]" class="mfe-rule-value" data-selected="' + sName + '" value="' + sName + '" placeholder="Value">' +
+                        '<button type="button" class="button mfe-remove-rule">\u2212</button>' +
+                        '</div>'
+                    );
+                }
+
+                // Locate the target rule row for this controller field (or first available/empty rule)
+                var $targetRule = null;
+                $rulesCont.find('.mfe-rule-row').each(function () {
+                    var $r = $(this);
+                    var fVal = $r.find('.mfe-rule-field').val() || $r.find('.mfe-rule-field').attr('data-selected');
+                    if (fVal === controllerName || !fVal) {
+                        $targetRule = $r;
+                        return false;
+                    }
+                });
+
+                if (!$targetRule || !$targetRule.length) {
+                    $targetRule = $rulesCont.find('.mfe-rule-row').first();
+                }
+
+                if ($targetRule && $targetRule.length) {
+                    var $fieldSelect = $targetRule.find('.mfe-rule-field');
+                    $fieldSelect.attr('data-selected', controllerName).val(controllerName);
+                    $targetRule.find('.mfe-rule-operator').val('==');
+
+                    var $valEl = $targetRule.find('.mfe-rule-value');
+                    $valEl.attr('data-selected', sName).val(sName);
+
+                    wiredCount++;
+                }
+            });
+
+            // 3. Refresh field select dropdowns across all condition rows so they show the controller field option
+            if (typeof window.metaforge_refresh_condition_fields === 'function') {
+                window.metaforge_refresh_condition_fields();
+            }
+
+            // 4. Refresh rule values to convert to choice dropdowns and bind the sibling slug
+            syncedSiblings.forEach(function (sib) {
+                var $sib = sib.$el;
+                var sName = sib.name;
+                var $tabCond = $sib.find('.mfe-tab-conditional-logic').first();
+                $tabCond.find('.mfe-rule-row').each(function () {
+                    var $r = $(this);
+                    var fVal = $r.find('.mfe-rule-field').val() || $r.find('.mfe-rule-field').attr('data-selected');
+                    if (fVal === controllerName) {
+                        $r.find('.mfe-rule-field').val(controllerName).attr('data-selected', controllerName);
+                        $r.find('.mfe-rule-operator').val('==');
+                        $r.find('.mfe-rule-value').attr('data-selected', sName).val(sName);
+                        if (typeof window.metaforge_refresh_condition_values === 'function') {
+                            window.metaforge_refresh_condition_values(this);
+                        }
+                        $r.find('.mfe-rule-value').val(sName).attr('data-selected', sName);
+                    }
+                });
+            });
+
+            // 5. Visual button feedback
             var origText = $btn.html();
-            $btn.html('<span class="dashicons dashicons-yes" style="font-size:13px;width:13px;height:13px;margin-top:2px;color:#10b981;"></span> Synced (' + choices.length + ')');
-            setTimeout(function () { $btn.html(origText); }, 2000);
+            $btn.html('<span class="dashicons dashicons-yes" style="font-size:13px;width:13px;height:13px;margin-top:2px;color:#10b981;"></span> Synced & Wired (' + choices.length + ')');
+            setTimeout(function () { $btn.html(origText); }, 2500);
         } else {
-            mfeAlert('No sibling layout fields found to sync from.', 'Layout Sync', 'info');
+            if (typeof mfeAlert === 'function') {
+                mfeAlert('No sibling layout fields found to sync from.', 'Layout Sync', 'info');
+            } else {
+                alert('No sibling layout fields found to sync from.');
+            }
         }
     });
 

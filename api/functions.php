@@ -177,11 +177,25 @@ function metaforge_format_value( $value, array $field ) {
 			if ( empty( $value ) ) {
 				return '';
 			}
-			if ( is_string( $value ) && strpos( $value, '<iframe' ) !== false ) {
-				return $value;
-			}
-			if ( is_string( $value ) && ( strpos( $value, 'google.com/maps' ) !== false || strpos( $value, 'maps.google.com' ) !== false ) ) {
-				return '<iframe src="' . esc_url( $value ) . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+			if ( is_string( $value ) ) {
+				if ( stripos( $value, '&lt;iframe' ) !== false ) {
+					$value = wp_specialchars_decode( $value );
+				}
+				// Auto-heal previously corrupted YouTube watch URL wrapping Google Maps
+				if ( preg_match( '#https?://(?:www\.)?google\.com/maps/embed\?pb=[^"\'\s<>]+#i', $value, $m ) ) {
+					if ( stripos( $value, 'youtube.com/watch' ) !== false || stripos( $value, 'width=100' ) !== false ) {
+						$src   = $m[0];
+						$src   = preg_replace( '#(?:%20|\s+)?(?:width=|height=|style=|allowfullscreen|loading=|referrerpolicy=|/iframe).*$#i', '', $src );
+						$src   = rtrim( $src, '"\'/\\' );
+						return '<iframe src="' . esc_url( $src ) . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+					}
+				}
+				if ( stripos( $value, '<iframe' ) !== false ) {
+					return $value;
+				}
+				if ( strpos( $value, 'google.com/maps' ) !== false || strpos( $value, 'maps.google.com' ) !== false ) {
+					return '<iframe src="' . esc_url( $value ) . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+				}
 			}
 			return wp_oembed_get( $value ) ?: $value;
 
@@ -646,6 +660,21 @@ if ( ! function_exists( 'metaforge_render_oembed' ) ) {
 			return '';
 		}
 
+		if ( is_string( $value ) ) {
+			if ( stripos( $value, '&lt;iframe' ) !== false ) {
+				$value = wp_specialchars_decode( $value );
+			}
+			// Auto-heal previously corrupted YouTube watch URL wrapping Google Maps
+			if ( preg_match( '#https?://(?:www\.)?google\.com/maps/embed\?pb=[^"\'\s<>]+#i', $value, $m ) ) {
+				if ( stripos( $value, 'youtube.com/watch' ) !== false || stripos( $value, 'width=100' ) !== false ) {
+					$src   = $m[0];
+					$src   = preg_replace( '#(?:%20|\s+)?(?:width=|height=|style=|allowfullscreen|loading=|referrerpolicy=|/iframe).*$#i', '', $src );
+					$src   = rtrim( $src, '"\'/\\' );
+					$value = '<iframe src="' . esc_url( $src ) . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+				}
+			}
+		}
+
 		$allowed_embed = array_merge(
 			wp_kses_allowed_html( 'post' ),
 			array(
@@ -660,11 +689,15 @@ if ( ! function_exists( 'metaforge_render_oembed' ) ) {
 					'referrerpolicy'  => true,
 					'title'           => true,
 					'allow'           => true,
+					'name'            => true,
+					'class'           => true,
+					'id'              => true,
+					'sandbox'         => true,
 				),
 			)
 		);
 
-		if ( is_string( $value ) && strpos( $value, '<iframe' ) !== false ) {
+		if ( is_string( $value ) && stripos( $value, '<iframe' ) !== false ) {
 			return wp_kses( $value, $allowed_embed );
 		}
 

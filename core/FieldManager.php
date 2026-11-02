@@ -24,6 +24,20 @@ class MetaForge_FieldManager {
 			wp_send_json_error();
 		}
 
+		if ( stripos( $raw_input, '&lt;iframe' ) !== false ) {
+			$raw_input = wp_specialchars_decode( $raw_input );
+		}
+
+		// Auto-heal previously corrupted YouTube watch URL wrapping Google Maps or iframe
+		if ( preg_match( '#https?://(?:www\.)?google\.com/maps/embed\?pb=[^"\'\s<>]+#i', $raw_input, $m ) ) {
+			if ( stripos( $raw_input, 'youtube.com/watch' ) !== false || stripos( $raw_input, 'width=100' ) !== false ) {
+				$src       = $m[0];
+				$src       = preg_replace( '#(?:%20|\s+)?(?:width=|height=|style=|allowfullscreen|loading=|referrerpolicy=|/iframe).*$#i', '', $src );
+				$src       = rtrim( $src, '"\'/\\' );
+				$raw_input = '<iframe src="' . esc_url( $src ) . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+			}
+		}
+
 		$allowed_embed = array_merge(
 			wp_kses_allowed_html( 'post' ),
 			array(
@@ -38,19 +52,25 @@ class MetaForge_FieldManager {
 					'referrerpolicy'  => true,
 					'title'           => true,
 					'allow'           => true,
+					'name'            => true,
+					'class'           => true,
+					'id'              => true,
+					'sandbox'         => true,
 				),
 			)
 		);
 
 		// 1. Raw iframe embed snippet (e.g. Google Maps or custom iframe embed)
-		if ( strpos( $raw_input, '<iframe' ) !== false ) {
+		if ( stripos( $raw_input, '<iframe' ) !== false ) {
 			$sanitized = wp_kses( $raw_input, $allowed_embed );
-			if ( ! empty( $sanitized ) && strpos( $sanitized, '<iframe' ) !== false ) {
+			if ( ! empty( $sanitized ) && stripos( $sanitized, '<iframe' ) !== false ) {
 				wp_send_json_success( $sanitized );
 			}
 			if ( preg_match( "~src=['\"](https?://[^'\"]+)~i", $raw_input, $matches ) ) {
 				$src      = esc_url( $matches[1] );
-				$map_html = '<iframe src="' . $src . '" width="100%" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+				$w        = preg_match( "~width=['\"]([^'\"]+)~i", $raw_input, $wm ) ? esc_attr( $wm[1] ) : '100%';
+				$h        = preg_match( "~height=['\"]([^'\"]+)~i", $raw_input, $hm ) ? esc_attr( $hm[1] ) : '450';
+				$map_html = '<iframe src="' . $src . '" width="' . $w . '" height="' . $h . '" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 				wp_send_json_success( $map_html );
 			}
 		}
@@ -58,7 +78,7 @@ class MetaForge_FieldManager {
 		// 2. Google Maps URL direct embed
 		if ( strpos( $raw_input, 'google.com/maps' ) !== false || strpos( $raw_input, 'maps.google.com' ) !== false ) {
 			$escaped_src = esc_url( $raw_input );
-			$map_html    = '<iframe src="' . $escaped_src . '" width="100%" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+			$map_html    = '<iframe src="' . $escaped_src . '" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
 			wp_send_json_success( $map_html );
 		}
 

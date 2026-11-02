@@ -52,19 +52,12 @@ jQuery(document).ready(function ($) {
                 }
 
                 var $icon = $('<span class="dashicons ' + iconClass + ' mfe-notice-icon" style="margin-right:10px; font-size:20px; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; flex-shrink:0;"></span>');
+                $notice.prepend($icon);
                 var $p = $notice.find('p');
                 if ($p.length > 0) {
-                    $p.prepend($icon);
                     $p.css({
-                        'display': 'flex',
-                        'align-items': 'center',
-                        'margin': '0'
-                    });
-                } else {
-                    $notice.prepend($icon);
-                    $notice.css({
-                        'display': 'flex',
-                        'align-items': 'center'
+                        'margin': '0',
+                        'line-height': '1.5'
                     });
                 }
             }
@@ -509,6 +502,15 @@ jQuery(document).ready(function ($) {
         wrapper.find('.mfe-image-id').val('');
         wrapper.removeClass('has-value').addClass('is-empty');
         wrapper.find('.mfe-image-preview img').remove();
+    });
+
+    // Clicking image preview thumbnail directly triggers upload/edit modal (ACF standard behavior)
+    $(document).on('click', '.mfe-image-field .mfe-image-preview', function (e) {
+        if ($(e.target).closest('.mfe-icon-btn').length) {
+            return;
+        }
+        e.preventDefault();
+        $(this).closest('.mfe-image-wrap').find('.mfe-upload-btn').first().trigger('click');
     });
 
     // --- FILE UPLOAD --------------------------------------------------------
@@ -1547,15 +1549,21 @@ jQuery(document).ready(function ($) {
         var $input = $(this);
         var url = $input.val().trim();
         var $preview = $input.closest('.mfe-oembed-field').find('.mfe-oembed-preview');
+        if (!$preview.length) {
+            $preview = $input.siblings('.mfe-oembed-preview');
+        }
+        if (!$preview.length) {
+            $preview = $input.closest('.mfe-field, .mfe-oembed-wrap, .mfe-input').find('.mfe-oembed-preview');
+        }
 
         clearTimeout(oembedTimeout);
         if (!url) {
-            $preview.hide().html('');
+            $preview.addClass('mfe-hidden').hide().html('');
             return;
         }
 
         oembedTimeout = setTimeout(function () {
-            $preview.show().html('<span class="spinner is-active" style="float:none; margin:10px auto; display:block;"></span>');
+            $preview.removeClass('mfe-hidden').show().html('<span class="spinner is-active" style="float:none; margin:10px auto; display:block;"></span>');
             
             $.post(ajaxurl, {
                 action: 'metaforge_get_oembed_preview',
@@ -1563,9 +1571,9 @@ jQuery(document).ready(function ($) {
                 nonce: (typeof mfeFieldConfig !== 'undefined') ? mfeFieldConfig.oembedNonce : ''
             }, function (response) {
                 if (response.success && response.data) {
-                    $preview.html(response.data);
+                    $preview.removeClass('mfe-hidden').show().html(response.data);
                 } else {
-                    $preview.html('<div style="color:#ef4444; font-size:12px;">Preview not available for this URL.</div>');
+                    $preview.removeClass('mfe-hidden').show().html('<div style="color:#ef4444; font-size:12px;">Preview not available for this URL or embed code.</div>');
                 }
             });
         }, 600);

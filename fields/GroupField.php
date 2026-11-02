@@ -42,16 +42,26 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 			if ( ! empty( $sub_fields ) ) {
 				echo '<div class="mfe-group-table-header mfe-table-header">';
 				foreach ( $sub_fields as $sub_field ) {
-					echo '<div class="mfe-table-col">' . esc_html( $sub_field['label'] ?? $sub_field['name'] ) . '</div>';
+					$width     = ! empty( $sub_field['width'] ) ? intval( $sub_field['width'] ) : 0;
+					$col_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;' : '';
+					$is_nested = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
+					$col_class = 'mfe-table-col' . ( $is_nested ? ' mfe-table-col-nested' : '' );
+					echo '<div class="' . esc_attr( $col_class ) . '"' . ( $col_style ? ' style="' . esc_attr( $col_style ) . '"' : '' ) . '>'
+						. esc_html( $sub_field['label'] ?? $sub_field['name'] )
+						. '</div>';
 				}
 				echo '</div>';
 			}
 			echo '<div class="mfe-group-table-row mfe-repeater-table-row">';
 			echo '<div class="mfe-repeater-row-fields">';
 			foreach ( $sub_fields as $sub_field ) {
-				$sub_name  = $sub_field['name'];
-				$sub_value = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
-				echo '<div class="mfe-table-cell-field">';
+				$sub_name   = $sub_field['name'];
+				$sub_value  = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
+				$width      = ! empty( $sub_field['width'] ) ? intval( $sub_field['width'] ) : 0;
+				$cell_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;' : '';
+				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
+				$cell_class = 'mfe-table-cell-field' . ( $is_nested ? ' mfe-table-cell-nested' : '' );
+				echo '<div class="' . esc_attr( $cell_class ) . '"' . ( $cell_style ? ' style="' . esc_attr( $cell_style ) . '"' : '' ) . '>';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
 				echo '</div>';
 			}
@@ -63,15 +73,17 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 			foreach ( $sub_fields as $sub_field ) {
 				$sub_name  = $sub_field['name'];
 				$sub_value = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
-				echo '<div class="mfe-row-cell-field">';
+				$is_nested = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
+				$row_class = 'mfe-row-cell-field' . ( $is_nested ? ' mfe-row-cell-nested' : '' );
+				echo '<div class="' . esc_attr( $row_class ) . '">';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
 				echo '</div>';
 			}
 			echo '</div>';
 
 		} else {
-			// Block layout
-			echo '<div class="mfe-group-block-fields mfe-repeater-row-fields">';
+			// Block layout (ACF standard vertical stacking)
+			echo '<div class="mfe-group-block-fields">';
 			foreach ( $sub_fields as $sub_field ) {
 				$sub_name  = $sub_field['name'];
 				$sub_value = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';

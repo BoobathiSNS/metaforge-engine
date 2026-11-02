@@ -1966,47 +1966,92 @@ button.mfe-btn-secondary:hover {
 
 .mfe-notice-success {
     position: fixed;
-    bottom: 30px;
-    right: 30px;
+    bottom: 24px;
+    right: 24px;
     z-index: 999999;
     display: flex !important;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
     background: linear-gradient(135deg, #059669, #047857);
     color: #fff;
-    padding: 16px 48px 16px 20px;
+    padding: 16px 44px 16px 18px;
     border-radius: 12px;
-    font-size: 15px;
-    font-weight: 700;
-    box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35), 0 2px 8px rgba(0, 0, 0, 0.12);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
     border: none;
     margin: 0;
-    min-width: 200px;
+    min-width: 280px;
+    max-width: min(560px, calc(100vw - 48px));
+    box-sizing: border-box;
     animation: mfe-toast-appear 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mfe-notice-success .mfe-notice-content,
+.mfe-notice-success .mfe-notice-body {
+    flex: 1;
+    min-width: 0;
 }
 
 .mfe-notice-success p {
     margin: 0;
     padding: 0;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 500;
     color: #fff !important;
-    line-height: 22px;
+    line-height: 1.5;
     letter-spacing: 0.1px;
 }
 
+.mfe-notice-success strong {
+    font-weight: 700;
+    color: #fff;
+}
+
 .mfe-notice-success .mfe-notice-icon {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
     background: rgba(255, 255, 255, 0.2);
     border-radius: 50%;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
     color: #fff !important;
-    margin-right: 10px;
-    font-size: 14px !important;
+    font-size: 15px !important;
     flex-shrink: 0;
+    margin-top: 1px;
+    margin-right: 0;
+}
+
+.mfe-notice-success .mfe-notice-note {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.95);
+    background: rgba(0, 0, 0, 0.15);
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.mfe-notice-success .mfe-notice-note .dashicons {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    color: #a7f3d0;
+}
+
+.mfe-notice-success .mfe-notice-close {
+    top: 14px;
+    right: 14px;
+    transform: none;
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .mfe-notice-error {

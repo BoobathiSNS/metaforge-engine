@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -329,6 +329,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 4. Field type configuration panel with presentation options and location rules.
 
 == Upgrade Notice ==
+= 1.0.5 =
+Version 1.0.5 delivers ACF-standard layout enhancements for Block, Row, and Table display modes. Restores the clean vertical Block baseline, introduces a 20/80 side-by-side Row view with 100% full-width nested card handling, adds 1:1 synchronized column widths and borders for Table view, enables zero-lock fallback conversion from Repeater to Group fields during migration, and automates conditional logic detection when re-syncing choices.
+
 
 = 1.0.4 =
 Version 1.0.4 integrates the native WordPress Iris Color Picker (wp-color-picker), streamlines the post-edit screen with clean frameless layout containers and border-free group headers, fixes Conditional Logic rule row visibility, adds live Select choices copy badge generation and real-time scroll synchronization, resolves full recursive subfield extraction for Group fields in the PHP Code Generator, and fixes Gutenberg Block settings toggle visibility and tab persistence.
@@ -346,6 +349,20 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+= 1.0.5 — 2026-11-02 =
+
+**Display Layout Modes (Block, Row, Table)**
+* Improved: Restored standard vertical Block layout baseline with full-width fields, stacked labels, and clean container spacing.
+* New: Row layout (20/80 side-by-side split) featuring 20% left label column with slate background and right divider, and 80% full-width input controls.
+* Improved: Nested group, repeater, and flexible content fields inside Row layout now expand to 100% full-width cards, eliminating horizontal squishing.
+* Improved: Table layout precision with 1:1 mathematical column width synchronization between headers and cells, uniform cell padding (10px 14px), and neat borders.
+* Fixed: Nested group and repeater fields inside Table cells preserve internal labels and retain proper column containment.
+
+**Tools & Migration**
+* New: Added zero-lock fallback auto-conversion of ACF Repeater fields to Group fields during migration when MetaForge Pro is deactivated, preserving 100% of subfields and database values.
+* New: Automatic re-sync of conditional logic rules and condition sources when clicking 'Re-sync Choices' on Checkbox, Radio, and Select fields.
+* Fixed: Corrected success and notice message alignment in admin panels.
+
 
 = 1.0.4 — 2026-10-30 =
 

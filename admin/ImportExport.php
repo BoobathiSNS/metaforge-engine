@@ -491,23 +491,31 @@ class MetaForge_ImportExport {
 			)
 		);
 
-		$migrated_count = 0;
-		foreach ( $acf_posts as $post ) {
-			$raw_fields      = array();
-			$sub_field_posts = get_posts(
-				array(
-					'post_type'      => 'acf-field',
-					'post_parent'    => $post->ID,
-					'posts_per_page' => -1,
-					'orderby'        => 'menu_order',
-					'order'          => 'ASC',
-				)
-			);
+		$migrated_count      = 0;
+		$converted_repeaters = 0;
+		$is_pro              = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : ( defined( 'METAFORGE_PRO_VERSION' ) || apply_filters( 'metaforge_is_pro_active', false ) );
 
-			foreach ( $sub_field_posts as $sfp ) {
-				$field_data = maybe_unserialize( $sfp->post_content );
-				if ( is_array( $field_data ) ) {
-					$raw_fields[] = $field_data;
+		foreach ( $acf_posts as $post ) {
+			// 1. Fetch all fields for this field group, including subfields of groups & repeaters
+			$raw_fields = array();
+			if ( function_exists( 'acf_get_fields' ) ) {
+				$raw_fields = acf_get_fields( $post->ID );
+			}
+			if ( empty( $raw_fields ) ) {
+				$raw_fields = self::get_acf_fields_from_db( $post->ID );
+			}
+
+			// 2. Fetch location rules from post_content, meta 'location', or meta 'rule'
+			$location_rules = array();
+			$group_content  = maybe_unserialize( $post->post_content );
+			if ( is_array( $group_content ) && ! empty( $group_content['location'] ) && is_array( $group_content['location'] ) ) {
+				$location_rules = $group_content['location'];
+			} else {
+				$meta_location = get_post_meta( $post->ID, 'location', true );
+				if ( ! empty( $meta_location ) ) {
+					$location_rules = maybe_unserialize( $meta_location );
+				} elseif ( get_post_meta( $post->ID, 'rule', true ) ) {
+					$location_rules = maybe_unserialize( get_post_meta( $post->ID, 'rule', true ) );
 				}
 			}
 
@@ -515,23 +523,52 @@ class MetaForge_ImportExport {
 				'title'    => $post->post_title,
 				'key'      => $post->post_name ?: ( 'group_' . substr( md5( $post->post_title ), 0, 12 ) ),
 				'fields'   => $raw_fields,
-				'location' => maybe_unserialize( get_post_meta( $post->ID, 'rule', true ) ?: array() ),
+				'location' => $location_rules,
 			);
 
+			// 3. Convert ACF schema to MetaForge schema
 			$converted = self::convert_acf_json_to_mfe( array( $acf_group_data ) );
 			if ( ! empty( $converted['metaforge_field_groups'] ) ) {
 				foreach ( $converted['metaforge_field_groups'] as $cfg ) {
+					// 4. If MetaForge Pro is not active, automatically convert Repeater fields to Group fields
+					if ( ! $is_pro && ! empty( $cfg['fields'] ) && is_array( $cfg['fields'] ) ) {
+						$converted_repeaters += self::convert_repeaters_to_groups( $cfg['fields'] );
+					}
+
 					$sanitized = MetaForge_Loader::sanitize_group_config( $cfg );
 					if ( $sanitized ) {
-						$new_id = wp_insert_post(
+						// 5. Update existing group if already migrated, or insert new
+						$existing_posts = get_posts(
 							array(
-								'post_title'  => $sanitized['group_name'],
-								'post_type'   => 'metaforge_group',
-								'post_status' => 'publish',
+								'post_type'      => 'metaforge_group',
+								'post_status'    => 'any',
+								'posts_per_page' => 1,
+								'title'          => $sanitized['group_name'],
 							)
 						);
-						if ( $new_id && ! is_wp_error( $new_id ) ) {
-							update_post_meta( $new_id, '_metaforge_group_config', $sanitized );
+
+						$target_id = 0;
+						if ( ! empty( $existing_posts ) ) {
+							$target_id = $existing_posts[0]->ID;
+							wp_update_post(
+								array(
+									'ID'          => $target_id,
+									'post_title'  => $sanitized['group_name'],
+									'post_status' => 'publish',
+								)
+							);
+						} else {
+							$target_id = wp_insert_post(
+								array(
+									'post_title'  => $sanitized['group_name'],
+									'post_type'   => 'metaforge_group',
+									'post_status' => 'publish',
+								)
+							);
+						}
+
+						if ( $target_id && ! is_wp_error( $target_id ) ) {
+							update_post_meta( $target_id, '_metaforge_group_config', $sanitized );
 							++$migrated_count;
 						}
 					}
@@ -540,9 +577,19 @@ class MetaForge_ImportExport {
 		}
 
 		MetaForge_Loader::clear_cache();
-		MetaForge_Logger::log( 'acf_migration_completed', array( 'migrated_count' => $migrated_count ) );
+		MetaForge_Logger::log(
+			'acf_migration_completed',
+			array(
+				'migrated_count'      => $migrated_count,
+				'converted_repeaters' => $converted_repeaters,
+			)
+		);
 
-		wp_safe_redirect( admin_url( 'admin.php?page=metaforge_tools&tab=migrate&metaforge_migrated=' . $migrated_count ) );
+		$redirect_url = admin_url( 'admin.php?page=metaforge_tools&tab=migrate&metaforge_migrated=' . $migrated_count );
+		if ( $converted_repeaters > 0 ) {
+			$redirect_url = add_query_arg( 'converted_repeaters', $converted_repeaters, $redirect_url );
+		}
+		wp_safe_redirect( $redirect_url );
 		exit;
 	}
 
@@ -1016,8 +1063,19 @@ class MetaForge_ImportExport {
 		?>
 		<div class="mfe-tools-content-wrap">
 			<?php if ( $migrated_status !== null ) : ?>
+				<?php $conv_repeaters = isset( $_GET['converted_repeaters'] ) ? absint( $_GET['converted_repeaters'] ) : 0; ?>
 				<div class="mfe-notice-success">
-					<p><strong>Migration Complete:</strong> Successfully migrated <?php echo esc_html( $migrated_status ); ?> field group(s) into native MetaForge Engine field groups! Your existing MetaForge field groups and data are 100% preserved.</p>
+					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
+					<div class="mfe-notice-content">
+						<p><strong>Migration Complete:</strong> Successfully migrated <?php echo esc_html( $migrated_status ); ?> field group(s) into native MetaForge Engine field groups! Your existing MetaForge field groups and data are 100% preserved.</p>
+						<?php if ( $conv_repeaters > 0 ) : ?>
+							<div class="mfe-notice-note">
+								<span class="dashicons dashicons-info"></span>
+								<span><strong>Note:</strong> <?php echo esc_html( $conv_repeaters ); ?> Repeater <?php echo $conv_repeaters === 1 ? 'field was' : 'fields were'; ?> automatically converted to Group fields because MetaForge Pro is deactivated.</span>
+							</div>
+						<?php endif; ?>
+					</div>
+					<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
 				</div>
 			<?php endif; ?>
 
@@ -1072,6 +1130,75 @@ class MetaForge_ImportExport {
 	/**
 	 * Recursively convert repeater fields to group fields when MetaForge Pro is not active.
 	 */
+	/**
+	 * Recursively retrieve ACF fields from WordPress database (including sub-fields of groups and repeaters).
+	 *
+	 * @param int $parent_id The parent post ID (field group ID or parent field ID).
+	 * @return array Array of raw ACF field definitions.
+	 */
+	public static function get_acf_fields_from_db( $parent_id ) {
+		$field_posts = get_posts(
+			array(
+				'post_type'      => 'acf-field',
+				'post_parent'    => $parent_id,
+				'posts_per_page' => -1,
+				'orderby'        => 'menu_order',
+				'order'          => 'ASC',
+				'post_status'    => 'any',
+			)
+		);
+
+		if ( empty( $field_posts ) ) {
+			return array();
+		}
+
+		$fields = array();
+		foreach ( $field_posts as $fp ) {
+			$field_data = maybe_unserialize( $fp->post_content );
+			if ( ! is_array( $field_data ) ) {
+				$field_data = array();
+			}
+
+			// Ensure label, name, and key are populated from post properties if missing in post_content
+			if ( empty( $field_data['label'] ) && ! empty( $fp->post_title ) ) {
+				$field_data['label'] = $fp->post_title;
+			}
+			if ( empty( $field_data['name'] ) && ! empty( $fp->post_excerpt ) ) {
+				$field_data['name'] = $fp->post_excerpt;
+			}
+			if ( empty( $field_data['key'] ) && ! empty( $fp->post_name ) ) {
+				$field_data['key'] = $fp->post_name;
+			}
+
+			// Recursively fetch any child sub-fields (for Groups, Repeaters, etc.)
+			$children = self::get_acf_fields_from_db( $fp->ID );
+			if ( ! empty( $children ) ) {
+				// If field type is flexible_content, check if children belong to layouts
+				if ( ( $field_data['type'] ?? '' ) === 'flexible_content' && ! empty( $field_data['layouts'] ) ) {
+					foreach ( $field_data['layouts'] as &$layout ) {
+						$layout_key  = $layout['key'] ?? ( $layout['name'] ?? '' );
+						$layout_subs = array();
+						foreach ( $children as $child ) {
+							if ( isset( $child['parent_layout'] ) && $child['parent_layout'] === $layout_key ) {
+								$layout_subs[] = $child;
+							}
+						}
+						if ( ! empty( $layout_subs ) ) {
+							$layout['sub_fields'] = $layout_subs;
+						}
+					}
+					unset( $layout );
+				} else {
+					$field_data['sub_fields'] = $children;
+				}
+			}
+
+			$fields[] = $field_data;
+		}
+
+		return $fields;
+	}
+
 	public static function convert_repeaters_to_groups( &$fields ) {
 		if ( ! is_array( $fields ) ) {
 			return 0;
@@ -1296,9 +1423,12 @@ class MetaForge_ImportExport {
 				}
 			}
 
+			$raw_label = ! empty( $f['label'] ) ? (string) $f['label'] : ( ! empty( $f['name'] ) ? ucwords( str_replace( '_', ' ', (string) $f['name'] ) ) : 'Field' );
+			$raw_name  = ! empty( $f['name'] ) ? (string) $f['name'] : sanitize_title( $raw_label ?: 'field' );
+
 			$field = array(
-				'label'             => $f['label'] ?? ( $f['name'] ?? 'Field' ),
-				'name'              => $f['name'] ?? sanitize_title( $f['label'] ?? 'field' ),
+				'label'             => $raw_label,
+				'name'              => $raw_name,
 				'type'              => $metaforge_type,
 				'required'          => ! empty( $f['required'] ) ? 1 : 0,
 				'placeholder'       => $f['placeholder'] ?? '',
@@ -1368,12 +1498,27 @@ class MetaForge_ImportExport {
 				}
 			}
 
-			if ( ! empty( $f['choices'] ) && is_array( $f['choices'] ) ) {
+			if ( ! empty( $f['choices'] ) ) {
 				$options_array = array();
-				foreach ( $f['choices'] as $k => $v ) {
-					$key                   = is_scalar( $k ) ? (string) $k : '';
-					$val                   = is_scalar( $v ) ? (string) $v : ( is_array( $v ) ? ( $v['label'] ?? $v['value'] ?? $key ) : $key );
-					$options_array[ $key ] = $val;
+				if ( is_array( $f['choices'] ) ) {
+					foreach ( $f['choices'] as $k => $v ) {
+						$key                   = is_scalar( $k ) ? (string) $k : '';
+						$val                   = is_scalar( $v ) ? (string) $v : ( is_array( $v ) ? ( $v['label'] ?? $v['value'] ?? $key ) : $key );
+						$options_array[ $key ] = $val;
+					}
+				} elseif ( is_string( $f['choices'] ) ) {
+					$lines = explode( "\n", str_replace( "\r", '', $f['choices'] ) );
+					foreach ( $lines as $line ) {
+						$line = trim( $line );
+						if ( empty( $line ) ) continue;
+						$parts = explode( ':', $line, 2 );
+						if ( count( $parts ) === 2 ) {
+							$options_array[ trim( $parts[0] ) ] = trim( $parts[1] );
+						} else {
+							$slug = sanitize_key( $line );
+							$options_array[ $slug ] = $line;
+						}
+					}
 				}
 				$field['options'] = $options_array;
 			}

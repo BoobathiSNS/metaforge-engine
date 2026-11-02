@@ -648,25 +648,7 @@
     flex-shrink: 0;
 }
 
-/* Row Layout (20/80 Split) */
-.mfe-repeater-row-layout .mfe-row-cell-field {
-    display: flex;
-    padding: 12px 16px;
-    border-bottom: 1px solid #f1f5f9;
-    gap: 20px;
-    align-items: center;
-}
-
-.mfe-repeater-row-layout .mfe-row-cell-field .mfe-field-label {
-    width: 200px;
-    flex-shrink: 0;
-    margin: 0;
-    font-weight: 600;
-}
-
-.mfe-repeater-row-layout .mfe-row-cell-field .mfe-field-input {
-    flex: 1;
-}
+/* Row Layout handled in Section 12 */
 
 /* Image Cleanup - handled in Zen UX section */
 
@@ -746,235 +728,694 @@
     padding-right: 32px !important;
 }
 
-/* ── 11. TABLE layout ── */
-.mfe-layout-table .mfe-table-header {
-    display: flex;
-    background: none;
-    border: 1px solid none;
-    border-bottom: none;
-    font-weight: 600;
-    font-size: 13px;
-    color: #1d2327;
+/* ── 10.5. BLOCK LAYOUT (ACF Standard Vertical Stacking for Groups & Repeaters) ── */
+.mfe-layout-block.mfe-group-wrap,
+.mfe-group-body.mfe-layout-block {
+    display: block !important;
+    width: 100% !important;
+    padding: 16px 20px !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-group-card > .mfe-group-body.mfe-layout-block {
+    border: none !important;
+    border-radius: 0 0 8px 8px !important;
+    box-shadow: none !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields > .mfe-condition-watcher {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 0 16px 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields > .mfe-condition-watcher:last-child {
+    margin-bottom: 0 !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields .mfe-field {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields .mfe-field > label,
+.mfe-layout-block .mfe-group-block-fields .mfe-field > .mfe-field-label {
+    display: block !important;
+    width: 100% !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    margin: 0 0 6px 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    line-height: 1.4 !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields .mfe-field-instructions {
+    display: block !important;
+    font-size: 11px !important;
+    color: #64748b !important;
+    margin: 0 0 8px 0 !important;
+    line-height: 1.4 !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields .mfe-field > .mfe-input {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+}
+
+.mfe-layout-block .mfe-group-block-fields input[type="text"],
+.mfe-layout-block .mfe-group-block-fields input[type="number"],
+.mfe-layout-block .mfe-group-block-fields input[type="email"],
+.mfe-layout-block .mfe-group-block-fields input[type="url"],
+.mfe-layout-block .mfe-group-block-fields input[type="password"],
+.mfe-layout-block .mfe-group-block-fields select,
+.mfe-layout-block .mfe-group-block-fields textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Block Layout inside Repeater */
+.mfe-repeater.mfe-layout-block .mfe-repeater-row {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    margin-bottom: 12px !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-handle {
+    background: #f8fafc !important;
+    padding: 10px 14px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields-wrapper {
+    padding: 16px 20px !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields > .mfe-condition-watcher {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 0 16px 0 !important;
+    padding: 0 !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields > .mfe-condition-watcher:last-child {
+    margin-bottom: 0 !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields .mfe-field {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: none !important;
+}
+
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields .mfe-field > label,
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields .mfe-field > .mfe-field-label {
+    display: block !important;
+    width: 100% !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    margin: 0 0 6px 0 !important;
+    line-height: 1.4 !important;
+}
+
+/* ── 11. TABLE LAYOUT (ACF Standard 1:1 Aligned Table Grid for Groups & Repeaters) ── */
+.mfe-repeater.mfe-layout-table,
+.mfe-group-body.mfe-layout-table,
+.mfe-layout-table.mfe-group-wrap {
+    padding: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 8px 0 16px 0 !important;
+}
+
+.mfe-group-card > .mfe-group-body.mfe-layout-table {
+    border: none !important;
+    border-top: 1px solid #e2e8f0 !important;
+    border-radius: 0 0 8px 8px !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+.mfe-layout-table .mfe-table-header,
+.mfe-layout-table.mfe-group-wrap .mfe-table-header,
+.mfe-group-body.mfe-layout-table .mfe-table-header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    background: #f8fafc !important;
+    border: none !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 40px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.6px !important;
+    color: #475569 !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-layout-table .mfe-table-col-drag,
 .mfe-layout-table .mfe-table-cell-drag {
-    width: 28px;
-    /* Narrower for density */
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-right: 1px solid #ccd0d4;
-}
-
-.mfe-layout-table .mfe-table-col {
-    flex: 1;
-    padding: 0px;
-    border-right: none;
-}
-
-.mfe-layout-table .mfe-table-col-remove,
-.mfe-layout-table .mfe-table-cell-remove {
-    width: 54px;
-    /* Compact action column */
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* ── 11. TABLE layout (mfe-layout-table) ── */
-.mfe-layout-table .mfe-repeater-rows {
-    padding: 0;
-    gap: 0;
-}
-
-.mfe-layout-table .mfe-repeater-row {
-    display: flex;
-    border: none;
-    border-bottom: 1px solid var(--mfe-border-soft);
-    border-radius: 0;
-    background: var(--mfe-bg-white);
-    align-items: stretch;
-    /* Back to stretch for border continuity */
-    box-shadow: none;
-    margin-bottom: 0;
-}
-
-.mfe-layout-table .mfe-repeater-row:last-of-type {
-    border-bottom: none;
-}
-
-.mfe-layout-table .mfe-repeater-row:hover {
-    background: #fdfdfd;
-    transform: none;
-    box-shadow: none;
-}
-
-.mfe-layout-table .mfe-repeater-row-handle {
-    width: 32px;
-    min-height: 48px;
-    /* Ensure a minimum height for the cell */
-    background: var(--mfe-bg-light);
-    border-right: 1px solid var(--mfe-border-soft);
-    border-bottom: none;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0;
-}
-
-.mfe-layout-table .mfe-row-drag-handle {
-    margin-right: 0;
-}
-
-.mfe-layout-table .mfe-repeater-row-fields {
-    flex: 1;
-    display: flex;
-    padding: 0;
-}
-
-.mfe-layout-table .mfe-table-cell-field {
-    flex: 1;
-    border-right: 1px solid var(--mfe-border-soft);
-    padding: 8px 16px;
-    /* Slimmer vertical padding */
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    /* Center content vertically */
-}
-
-.mfe-layout-table .mfe-table-cell-field:last-child {
-    border-right: none;
-}
-
-/* Hide labels in tables since column headers should be shown */
-.mfe-layout-table .mfe-table-cell-field .mfe-field>label,
-.mfe-layout-table .mfe-table-cell-field .mfe-field-label {
-    display: none !important;
-}
-
-.mfe-layout-table .mfe-input input[type="text"],
-.mfe-layout-table .mfe-input select:not(.select2-hidden-accessible) {
-    padding: 6px 10px;
-    font-size: 13px;
-}
-
-/* ── 12. ROW layout ── */
-.mfe-layout-row .mfe-repeater-rows {
-    padding: 16px;
-    gap: 12px;
-}
-
-.mfe-layout-row .mfe-repeater-row {
-    margin-bottom: 0;
-}
-
-.mfe-layout-row .mfe-repeater-row-handle {
-    height: 100%;
-    min-height: 48px;
-}
-
-.mfe-layout-row .mfe-repeater-row-fields {
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-    padding: 12px 16px;
-    gap: 16px;
-    align-items: flex-end;
-}
-
-.mfe-layout-row .mfe-row-cell-field {
-    flex: 1;
-    min-width: 180px;
-}
-
-.mfe-layout-row .mfe-row-cell-field .mfe-field {
-    padding: 0;
-    border-bottom: none;
-}
-
-.mfe-layout-row .mfe-row-cell-field .mfe-field>label,
-.mfe-layout-row .mfe-row-cell-field .mfe-field-label {
-    margin-bottom: 6px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--mfe-text-muted);
-}
-
-/* ── ZEN UI PREMIUM OVERRIDES (Final Polish) ── */
-
-/* Table Layout (Titan Standard) */
-.mfe-repeater-table-row {
-    display: flex !important;
-    align-items: stretch !important;
-    padding: 0 !important;
-    background: #fff !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-}
-
-.mfe-table-cell-field {
-    flex: 1 !important;
-    padding: 12px 15px !important;
-    border-right: 1px solid #f1f5f9 !important;
-    min-height: 48px !important;
-}
-
-.mfe-table-cell-field:last-child {
-    border-right: none !important;
-}
-
-.mfe-table-cell-drag {
-    width: 38px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    flex: 0 0 44px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: #f8fafc !important;
     border-right: 1px solid #e2e8f0 !important;
-    cursor: move !important;
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
 }
 
-.mfe-table-cell-remove {
-    width: 42px !important;
+.mfe-layout-table .mfe-table-col {
+    flex: 1 1 0px !important;
+    min-width: 0 !important;
+    padding: 10px 14px !important;
+    border-right: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    text-align: left !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.6px !important;
+}
+
+.mfe-layout-table .mfe-table-col.mfe-table-col-nested,
+.mfe-layout-table .mfe-table-col:has(.mfe-field-group),
+.mfe-layout-table .mfe-table-col:has(.mfe-field-repeater) {
+    min-width: 260px !important;
+    flex: 2 1 0px !important;
+}
+
+.mfe-layout-table .mfe-table-col:last-child {
+    border-right: none !important;
+}
+
+.mfe-layout-table .mfe-table-col-remove,
+.mfe-layout-table .mfe-table-cell-remove,
+.mfe-layout-table .mfe-table-col-actions {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    flex: 0 0 72px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     border-left: 1px solid #e2e8f0 !important;
-    background: #fdfdfd !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
 }
 
-/* Row Layout (20/80 Pro Split) */
-.mfe-repeater-row-layout .mfe-repeater-row-fields {
-    display: block !important;
-}
-
-.mfe-repeater-row-layout .mfe-field {
+.mfe-layout-table .mfe-group-table-row,
+.mfe-layout-table .mfe-repeater-table-row {
     display: flex !important;
-    padding: 12px 16px !important;
-    border-bottom: 1px solid #f1f5f9 !important;
-    gap: 30px !important;
-    background: #fff !important;
-    align-items: flex-start !important;
-}
-
-.mfe-repeater-row-layout .mfe-field>label,
-.mfe-repeater-row-layout .mfe-field-label {
-    width: 180px !important;
-    flex-shrink: 0 !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
     margin: 0 !important;
-    padding-top: 8px !important;
-    font-weight: 600 !important;
-    color: #475569 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 52px !important;
+    box-sizing: border-box !important;
 }
 
-.mfe-repeater-row-layout .mfe-input {
-    flex: 1 !important;
+.mfe-layout-table .mfe-group-table-row:last-child,
+.mfe-layout-table .mfe-repeater-table-row:last-child {
+    border-bottom: none !important;
 }
+
+.mfe-layout-table .mfe-group-table-row .mfe-repeater-row-fields,
+.mfe-layout-table .mfe-repeater-table-row .mfe-repeater-row-fields,
+.mfe-layout-table .mfe-repeater-row-fields-wrapper {
+    display: flex !important;
+    flex-direction: row !important;
+    flex: 1 1 0px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    align-items: stretch !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.mfe-layout-table .mfe-table-cell-field {
+    flex: 1 1 0px !important;
+    min-width: 0 !important;
+    padding: 10px 14px !important;
+    border-right: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    position: relative !important;
+    background: #ffffff !important;
+}
+
+.mfe-layout-table .mfe-table-cell-field.mfe-table-cell-nested,
+.mfe-layout-table .mfe-table-cell-field:has(.mfe-field-group),
+.mfe-layout-table .mfe-table-cell-field:has(.mfe-field-repeater) {
+    min-width: 260px !important;
+    flex: 2 1 0px !important;
+    justify-content: flex-start !important;
+    padding: 8px 10px !important;
+}
+
+.mfe-layout-table .mfe-table-cell-field:last-child {
+    border-right: none !important;
+}
+
+/* Synchronize inline percentage widths */
+.mfe-layout-table .mfe-table-col[style*="width"],
+.mfe-layout-table .mfe-table-col[style*="flex"],
+.mfe-layout-table .mfe-table-cell-field[style*="width"],
+.mfe-layout-table .mfe-table-cell-field[style*="flex"] {
+    flex-grow: 0 !important;
+    flex-shrink: 0 !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* Direct field labels inside standard table cells are hidden */
+.mfe-layout-table .mfe-table-cell-field:not(.mfe-table-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)) > .mfe-condition-watcher > .mfe-field > label,
+.mfe-layout-table .mfe-table-cell-field:not(.mfe-table-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)) > .mfe-condition-watcher > .mfe-field > .mfe-field-label,
+.mfe-layout-table .mfe-table-cell-field:not(.mfe-table-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)) .mfe-field-instructions {
+    display: none !important;
+}
+
+/* Form input elements inside table cells */
+.mfe-layout-table .mfe-table-cell-field input[type="text"],
+.mfe-layout-table .mfe-table-cell-field input[type="number"],
+.mfe-layout-table .mfe-table-cell-field input[type="email"],
+.mfe-layout-table .mfe-table-cell-field input[type="url"],
+.mfe-layout-table .mfe-table-cell-field input[type="password"],
+.mfe-layout-table .mfe-table-cell-field select {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    box-sizing: border-box !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.mfe-layout-table .mfe-table-cell-field textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 70px !important;
+    box-sizing: border-box !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    line-height: 1.4 !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.mfe-layout-table .mfe-table-cell-field .mfe-image-placeholder,
+.mfe-layout-table .mfe-table-cell-field .mfe-image-preview {
+    width: 68px !important;
+    height: 68px !important;
+    min-width: 68px !important;
+    min-height: 68px !important;
+    max-width: 68px !important;
+    max-height: 68px !important;
+    border-radius: 6px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+}
+
+/* ── 12. ROW LAYOUT (ACF Standard 20/80 Side-by-Side Label & Input Table) ── */
+.mfe-group-body.mfe-layout-row,
+.mfe-layout-row.mfe-group-wrap {
+    padding: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #ccd0d4 !important;
+    border-radius: 4px !important;
+    overflow: hidden !important;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04) !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-group-card > .mfe-group-body.mfe-layout-row {
+    border: none !important;
+    border-top: 1px solid #e2e8f0 !important;
+    border-radius: 0 0 8px 8px !important;
+    box-shadow: none !important;
+}
+
+.mfe-layout-row .mfe-group-row-fields,
+.mfe-layout-row .mfe-repeater-row-fields,
+.mfe-repeater-row-layout .mfe-repeater-row-fields {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* Regular fields inside Row layout get the 20/80 side-by-side flex split */
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)),
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    min-height: 48px !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested):last-child,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested):last-child {
+    border-bottom: none !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-condition-watcher,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-condition-watcher {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex: 1 1 100% !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    flex: 1 1 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Left Column: Label (20% width) */
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > label,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field-label,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > label,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field-label {
+    width: 20% !important;
+    min-width: 160px !important;
+    max-width: 260px !important;
+    flex: 0 0 20% !important;
+    background: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    border-left: none !important;
+    border-top: none !important;
+    padding: 14px 18px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    line-height: 1.4 !important;
+}
+
+/* Instructions below label in left column */
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field-instructions {
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    color: #64748b !important;
+    margin-top: 4px !important;
+    line-height: 1.3 !important;
+}
+
+/* Right Column: Input Controls (80% width) */
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-image-wrap,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-file-wrap,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-wysiwyg-wrap,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-truefalse-wrap,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-color-wrap,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-date-wrap,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-image-wrap {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    padding: 12px 18px !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    margin: 0 !important;
+}
+
+/* Inputs, textareas, selects inside right column */
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="text"],
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="number"],
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="email"],
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="url"],
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="password"],
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="text"],
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="number"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 6px 10px !important;
+    font-size: 14px !important;
+    height: 36px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) textarea,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 85px !important;
+    box-sizing: border-box !important;
+    padding: 8px 10px !important;
+    font-size: 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    line-height: 1.5 !important;
+    resize: vertical !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) select,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) select {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+/* Image Field in Row Layout */
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-field,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-field {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-wrap,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-preview,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-placeholder,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-preview,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-placeholder {
+    width: 80px !important;
+    height: 80px !important;
+    min-width: 80px !important;
+    min-height: 80px !important;
+    max-width: 80px !important;
+    max-height: 80px !important;
+    border-radius: 6px !important;
+    margin: 0 !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-preview img,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-image-preview img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+
+/* ── Nested Groups, Repeaters & Flexible Content inside Row Layout (100% Full Width Card) ── */
+.mfe-layout-row .mfe-row-cell-nested,
+.mfe-layout-row .mfe-row-cell-field.mfe-row-cell-nested,
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-field-group),
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-field-repeater),
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-field-flexible_content),
+.mfe-repeater-row-layout .mfe-row-cell-nested,
+.mfe-repeater-row-layout .mfe-row-cell-field.mfe-row-cell-nested,
+.mfe-repeater-row-layout .mfe-row-cell-field:has(.mfe-field-group),
+.mfe-repeater-row-layout .mfe-row-cell-field:has(.mfe-field-repeater),
+.mfe-repeater-row-layout .mfe-row-cell-field:has(.mfe-field-flexible_content) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    padding: 14px 18px !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    box-sizing: border-box !important;
+    flex: none !important;
+}
+
+.mfe-layout-row .mfe-row-cell-nested:last-child,
+.mfe-repeater-row-layout .mfe-row-cell-nested:last-child {
+    border-bottom: none !important;
+}
+
+.mfe-layout-row .mfe-row-cell-nested .mfe-condition-watcher,
+.mfe-layout-row .mfe-row-cell-nested .mfe-field,
+.mfe-layout-row .mfe-row-cell-nested .mfe-field.mfe-field-group,
+.mfe-layout-row .mfe-row-cell-nested .mfe-field.mfe-field-repeater,
+.mfe-repeater-row-layout .mfe-row-cell-nested .mfe-condition-watcher,
+.mfe-repeater-row-layout .mfe-row-cell-nested .mfe-field,
+.mfe-repeater-row-layout .mfe-row-cell-nested .mfe-field.mfe-field-group,
+.mfe-repeater-row-layout .mfe-row-cell-nested .mfe-field.mfe-field-repeater {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-row .mfe-row-cell-nested .mfe-group-card,
+.mfe-layout-row .mfe-row-cell-nested .mfe-repeater,
+.mfe-repeater-row-layout .mfe-row-cell-nested .mfe-group-card,
+.mfe-repeater-row-layout .mfe-row-cell-nested .mfe-repeater {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    flex: none !important;
+}
+
+/* Mobile responsive collapse for Row layout */
+@media screen and (max-width: 782px) {
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested),
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-condition-watcher,
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field {
+        flex-direction: column !important;
+    }
+
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > label,
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field-label {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        border-right: none !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 10px 14px !important;
+    }
+
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input,
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-image-wrap {
+        width: 100% !important;
+        padding: 12px 14px !important;
+    }
+}
+
 
 /* Golden Alignment: Add Row button backbone */
 .mfe-add-row-wrap {
@@ -1153,52 +1594,208 @@
     height: 15px !important;
 }
 
-/* ── Table Layout / Compact Cells Adjustments ── */
+/* ── Table Layout / Compact Cells Adjustments (ACF Standard: 80x80 full image view) ── */
+.mfe-layout-table .mfe-table-cell-field .mfe-image-field,
+.mfe-repeater-table-row .mfe-table-cell-field .mfe-image-field {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 4px 0 !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-table .mfe-image-wrap,
+.mfe-table-cell-field .mfe-image-wrap,
+.mfe-repeater-row .mfe-image-field .mfe-image-wrap {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 0 auto !important;
+}
+
 .mfe-layout-table .mfe-image-placeholder,
 .mfe-table-cell-field .mfe-image-placeholder {
-    width: 48px !important;
-    height: 48px !important;
-    border-radius: 4px !important;
-    gap: 2px !important;
-    padding: 4px !important;
+    width: 80px !important;
+    height: 80px !important;
+    min-width: 80px !important;
+    min-height: 80px !important;
+    max-width: 80px !important;
+    max-height: 80px !important;
+    border: 2px dashed #cbd5e1 !important;
+    border-radius: 6px !important;
+    background: #f8fafc !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    gap: 4px !important;
+    padding: 6px !important;
+    box-sizing: border-box !important;
+    transition: all 0.2s ease !important;
+    margin: 0 auto !important;
+}
+
+.mfe-layout-table .mfe-image-placeholder:hover,
+.mfe-table-cell-field .mfe-image-placeholder:hover {
+    border-color: #3b82f6 !important;
+    background: #eff6ff !important;
 }
 
 .mfe-layout-table .mfe-image-placeholder .dashicons,
 .mfe-table-cell-field .mfe-image-placeholder .dashicons {
-    font-size: 16px !important;
-    width: 16px !important;
-    height: 16px !important;
+    font-size: 22px !important;
+    width: 22px !important;
+    height: 22px !important;
+    color: #94a3b8 !important;
+}
+
+.mfe-layout-table .mfe-image-placeholder:hover .dashicons,
+.mfe-table-cell-field .mfe-image-placeholder:hover .dashicons {
+    color: #3b82f6 !important;
 }
 
 .mfe-layout-table .mfe-image-placeholder-text,
 .mfe-table-cell-field .mfe-image-placeholder-text {
-    font-size: 8px !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+    text-align: center !important;
+    line-height: 1.1 !important;
+}
+
+.mfe-layout-table .mfe-image-placeholder:hover .mfe-image-placeholder-text,
+.mfe-table-cell-field .mfe-image-placeholder:hover .mfe-image-placeholder-text {
+    color: #3b82f6 !important;
 }
 
 .mfe-layout-table .mfe-image-preview,
 .mfe-table-cell-field .mfe-image-preview {
-    width: 48px !important;
-    height: 48px !important;
-    border-radius: 4px !important;
+    width: 80px !important;
+    height: 80px !important;
+    min-width: 80px !important;
+    min-height: 80px !important;
+    max-width: 80px !important;
+    max-height: 80px !important;
+    border-radius: 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    overflow: hidden !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
 }
 
+.mfe-layout-table .mfe-image-preview:hover,
+.mfe-table-cell-field .mfe-image-preview:hover {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.15) !important;
+}
+
+/* Image scaling — ensure the entire image fits 100% inside the 80x80 box, matching ACF */
+.mfe-layout-table .mfe-image-preview img,
+.mfe-table-cell-field .mfe-image-preview img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Actions Overlay in Table View — clean on hover, no obscuring image by default */
 .mfe-layout-table .mfe-image-actions,
-.mfe-table-cell-field .mfe-image-actions {
-    gap: 4px !important;
+.mfe-table-cell-field .mfe-image-actions,
+.mfe-repeater .mfe-image-actions,
+.mfe-repeater-row .mfe-image-actions {
+    position: absolute !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: rgba(15, 23, 42, 0.65) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.2s ease !important;
+    z-index: 5 !important;
+    border-radius: 5px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-table .mfe-image-preview:hover .mfe-image-actions,
+.mfe-table-cell-field .mfe-image-preview:hover .mfe-image-actions,
+.mfe-repeater .mfe-image-preview:hover .mfe-image-actions,
+.mfe-repeater-row .mfe-image-preview:hover .mfe-image-actions {
+    opacity: 1 !important;
+    pointer-events: auto !important;
 }
 
 .mfe-layout-table .mfe-image-actions .mfe-icon-btn,
-.mfe-table-cell-field .mfe-image-actions .mfe-icon-btn {
-    width: 20px !important;
-    height: 20px !important;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1) !important;
+.mfe-table-cell-field .mfe-image-actions .mfe-icon-btn,
+.mfe-repeater .mfe-image-actions .mfe-icon-btn,
+.mfe-repeater-row .mfe-image-actions .mfe-icon-btn {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+    transition: all 0.15s ease !important;
+    text-decoration: none !important;
+    padding: 0 !important;
+}
+
+.mfe-layout-table .mfe-image-actions .mfe-upload-btn:hover,
+.mfe-table-cell-field .mfe-image-actions .mfe-upload-btn:hover,
+.mfe-repeater .mfe-image-actions .mfe-upload-btn:hover,
+.mfe-repeater-row .mfe-image-actions .mfe-upload-btn:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    transform: scale(1.1) !important;
+}
+
+.mfe-layout-table .mfe-image-actions .mfe-remove-btn:hover,
+.mfe-table-cell-field .mfe-image-actions .mfe-remove-btn:hover,
+.mfe-repeater .mfe-image-actions .mfe-remove-btn:hover,
+.mfe-repeater-row .mfe-image-actions .mfe-remove-btn:hover {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    transform: scale(1.1) !important;
 }
 
 .mfe-layout-table .mfe-image-actions .mfe-icon-btn .dashicons,
-.mfe-table-cell-field .mfe-image-actions .mfe-icon-btn .dashicons {
-    font-size: 11px !important;
-    width: 11px !important;
-    height: 11px !important;
+.mfe-table-cell-field .mfe-image-actions .mfe-icon-btn .dashicons,
+.mfe-repeater .mfe-image-actions .mfe-icon-btn .dashicons,
+.mfe-repeater-row .mfe-image-actions .mfe-icon-btn .dashicons {
+    font-size: 14px !important;
+    width: 14px !important;
+    height: 14px !important;
+    line-height: 14px !important;
 }
 
 /* Ensure proper wrapping inside cell layouts */
@@ -1223,16 +1820,7 @@
     margin-bottom: 0 !important;
 }
 
-.mfe-row-cell-field .mfe-image-field {
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
-    flex-wrap: wrap !important;
-}
-
-.mfe-row-cell-field .mfe-image-field .mfe-field-label {
-    display: none !important;
-}
+/* Row cell image field alignment handled in Row Layout section */
 
 /* Backbone rules moved to section 7 (nested repeater hierarchy) */
 /* .mfe-field .mfe-repeater-rows backbone — handled below */
@@ -1665,27 +2253,7 @@
     flex-shrink: 0 !important;
 }
 
-/* Image in table cell — compact square */
-.mfe-layout-table .mfe-image-preview,
-.mfe-table-cell-field .mfe-image-preview {
-    width: 52px !important;
-    height: 52px !important;
-    border-radius: 6px !important;
-    border-width: 1.5px !important;
-    cursor: pointer !important;
-}
-
-/* Always show actions overlay in table/repeater (thumbnails too small to hover reliably) */
-.mfe-layout-table .mfe-image-actions,
-.mfe-table-cell-field .mfe-image-actions,
-.mfe-repeater-row .mfe-image-actions {
-    opacity: 1 !important;
-    top: 5px;
-    right: 1px !important;
-    gap: 1px !important;
-    justify-content: right !important;
-    padding: 0 !important;
-}
+/* Image in table cell handled by unified table layout styles above */
 
 /* ═══════════════════════════════════════════
    4. IMAGE FIELD — universal polish
@@ -1731,36 +2299,7 @@ button.mfe-add-row:hover {
     color: #475569 !important;
 }
 
-/* ═══════════════════════════════════════════
-   6. ROW LAYOUT — label + input side-by-side
-   ═══════════════════════════════════════════ */
-.mfe-layout-row .mfe-repeater-rows {
-    padding: 10px !important;
-    gap: 8px !important;
-}
-
-.mfe-layout-row .mfe-repeater-row {
-    border-radius: 8px !important;
-}
-
-.mfe-layout-row .mfe-repeater-row-handle {
-    border-radius: 8px 8px 0 0 !important;
-    min-height: 42px !important;
-}
-
-.mfe-layout-row .mfe-repeater-row-fields {
-    padding: 0 !important;
-}
-
-.mfe-layout-row .mfe-row-cell-field {
-    padding: 10px 16px !important;
-    border-bottom: 1px solid #f8fafc !important;
-    gap: 20px !important;
-}
-
-.mfe-layout-row .mfe-row-cell-field:last-child {
-    border-bottom: none !important;
-}
+/* Row Layout unified in Section 12 */
 
 /* ═══════════════════════════════════════════
    7. NESTED REPEATER — full visual hierarchy
@@ -2889,38 +3428,40 @@ select.mfe-select2.select2-hidden-accessible {
 
 /* ── Tab Navigation Bar & Panels ── */
 .mfe-tabs-nav-wrap {
-    width: 100%;
-    max-width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
     box-sizing: border-box !important;
-    border-bottom: 2px solid #e2e8f0;
-    margin: 0;
-    padding: 0 20px;
-    background: transparent;
-    position: relative;
-    z-index: 1;
+    margin: 12px 0 0 0 !important;
+    padding: 8px 16px 0 16px !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    border-radius: 6px 6px 0 0 !important;
+    position: relative !important;
+    z-index: 2 !important;
 }
 
 .mfe-tabs-nav-wrap.mfe-tabs-top {
-    margin-top: 0;
-    margin-bottom: 0;
+    margin-top: 6px !important;
+    margin-bottom: 0 !important;
 }
 
 .mfe-tabs-nav-wrap.mfe-tabs-has-preceding-fields {
-    margin-top: 16px;
-    margin-bottom: 0;
+    margin-top: 16px !important;
+    margin-bottom: 0 !important;
 }
 
 .mfe-tabs-nav-list {
-    display: flex;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
+    display: flex !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
     list-style: none !important;
-    flex-wrap: wrap;
-    box-sizing: border-box;
-    position: relative;
-    margin-bottom: -2px; /* Pulls active button over the 2px border-bottom of .mfe-tabs-nav-wrap */
-    z-index: 2;
+    flex-wrap: wrap !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    margin-bottom: -1px !important;
+    z-index: 2 !important;
 }
 
 .mfe-tabs-nav-list > li {
@@ -2932,13 +3473,13 @@ select.mfe-select2.select2-hidden-accessible {
 }
 
 .mfe-tab-nav-btn {
-    background: #f8fafc !important;
+    background: #f1f5f9 !important;
     border: 1px solid #cbd5e1 !important;
-    border-bottom: 2px solid #e2e8f0 !important;
-    padding: 9px 18px !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding: 8px 18px !important;
     border-radius: 6px 6px 0 0 !important;
     font-size: 13px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     color: #64748b !important;
     cursor: pointer !important;
     display: inline-flex !important;
@@ -2955,20 +3496,21 @@ select.mfe-select2.select2-hidden-accessible {
 }
 
 .mfe-tab-nav-btn:hover {
-    background: #f1f5f9 !important;
+    background: #e2e8f0 !important;
     color: #1e293b !important;
-    border-color: #94a3b8 #94a3b8 #e2e8f0 #94a3b8 !important;
+    border-color: #94a3b8 !important;
 }
 
 .mfe-tab-nav-btn.active {
     background: #ffffff !important;
-    color: #2563eb !important;
+    color: #1d4ed8 !important;
     border-color: #cbd5e1 #cbd5e1 #ffffff #cbd5e1 !important;
-    border-top: 2px solid #2563eb !important;
-    border-bottom: 2px solid #ffffff !important;
+    border-top: 3px solid #2563eb !important;
+    border-bottom: 1px solid #ffffff !important;
     position: relative !important;
     z-index: 3 !important;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.03) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.04) !important;
 }
 
 .mfe-tab-nav-btn .dashicons {
@@ -2983,13 +3525,32 @@ select.mfe-select2.select2-hidden-accessible {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    position: relative;
-    z-index: 1;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: none !important;
+    border-radius: 0 0 6px 6px !important;
+    margin-bottom: 18px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    position: relative !important;
+    z-index: 1 !important;
+    overflow: hidden !important;
 }
 
-/* Individual field cells */
-.mfe-post-edit-group>.mfe-condition-watcher,
+/* Individual field cells inside tab panel */
 .mfe-tab-panel>.mfe-condition-watcher {
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+}
+
+.mfe-tab-panel>.mfe-condition-watcher:last-child {
+    border-bottom: none !important;
+}
+
+.mfe-post-edit-group>.mfe-condition-watcher {
     box-sizing: border-box !important;
     background: #ffffff !important;
     margin-right: -1px !important;
@@ -2999,8 +3560,7 @@ select.mfe-select2.select2-hidden-accessible {
 }
 
 /* Make top-level fields block (full-width stacked) inside the watcher cells */
-.mfe-post-edit-group>.mfe-condition-watcher>.mfe-field,
-.mfe-tab-panel>.mfe-condition-watcher>.mfe-field {
+.mfe-post-edit-group>.mfe-condition-watcher>.mfe-field {
     display: block !important;
     padding: 18px 20px !important;
     border-bottom: none !important;
@@ -3010,13 +3570,26 @@ select.mfe-select2.select2-hidden-accessible {
     max-width: 100% !important;
 }
 
+.mfe-tab-panel>.mfe-condition-watcher>.mfe-field {
+    display: block !important;
+    padding: 16px 22px !important;
+    border-bottom: none !important;
+    background: transparent !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+}
+
 .mfe-tab-panel {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow-x: hidden;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
 }
 
 /* Width utility classes for flex layouts */
@@ -3514,13 +4087,7 @@ button.mfe-add-row:hover {
     display: none !important;
 }
 
-/* ── 13. Image field: ensure actions show always inside repeater cells ── */
-.mfe-repeater .mfe-image-actions {
-    opacity: 1 !important;
-    justify-content: flex-end !important;
-    align-items: flex-start !important;
-    padding: 4px !important;
-}
+/* ── 13. Image field actions in repeater — clean hover handled in table section ── */
 
 /* ── 14. True/False toggle styling ── */
 .mfe-truefalse-wrap {
@@ -3895,132 +4462,15 @@ button.mfe-add-row:hover {
 }
 
 /* ── 22. Group wrapper layout-row and layout-table fixes ── */
-.mfe-group-wrap {
+.mfe-group-wrap:not(.mfe-layout-table) {
     border: 0px solid #ccd0d4 !important;
     border-radius: 4px !important;
     overflow: visible !important;
 }
 
-/* ── 23. Row layout fixes for cells inside repeaters and groups ── */
-.mfe-layout-row .mfe-row-cell-field,
-.mfe-layout-row .mfe-table-cell-field {
-    flex: 1 !important;
-    min-width: 180px !important;
-    box-sizing: border-box !important;
-    padding: 8px 12px !important;
-    border-right: none !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-end !important;
-}
+/* Row layout cell styling handled in Section 12 */
 
-/* ── 24. Table Layout Precision Override ── */
-.mfe-layout-table .mfe-table-header {
-    display: flex !important;
-    background: #f9fafb !important;
-    border: 1px solid #ccd0d4 !important;
-    border-bottom: none !important;
-    font-weight: 600 !important;
-    font-size: 13px !important;
-    color: #1d2327 !important;
-    border-radius: 4px 4px 0 0 !important;
-    align-items: stretch !important;
-}
-
-.mfe-layout-table .mfe-table-col {
-    flex: 1 !important;
-    padding: 10px 15px !important;
-    border-right: 1px solid #ccd0d4 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-    font-weight: 600 !important;
-    color: #1d2327 !important;
-}
-
-.mfe-layout-table .mfe-table-col:last-of-type {
-    border-right: none !important;
-}
-
-.mfe-layout-table .mfe-table-col-drag {
-    width: 38px !important;
-    min-width: 38px !important;
-    flex-shrink: 0 !important;
-    border-right: 1px solid #ccd0d4 !important;
-    background: #f9fafb !important;
-}
-
-.mfe-layout-table .mfe-table-col-remove,
-.mfe-layout-table .mfe-table-col-actions {
-    width: 42px !important;
-    min-width: 42px !important;
-    flex-shrink: 0 !important;
-    border-left: 1px solid #ccd0d4 !important;
-    background: #f9fafb !important;
-}
-
-.mfe-layout-table .mfe-repeater-rows {
-    border: 1px solid #ccd0d4 !important;
-    border-radius: 0 0 4px 4px !important;
-    background: #ffffff !important;
-    overflow: hidden !important;
-    margin-top: -1px !important;
-}
-
-.mfe-repeater-table-row {
-    display: flex !important;
-    align-items: stretch !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    border-bottom: 1px solid #ccd0d4 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-}
-
-.mfe-repeater-table-row:last-child {
-    border-bottom: none !important;
-}
-
-.mfe-table-cell-drag {
-    width: 38px !important;
-    min-width: 38px !important;
-    flex-shrink: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: #f9fafb !important;
-    border-right: 1px solid #ccd0d4 !important;
-    cursor: move !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-table-cell-remove {
-    width: 42px !important;
-    min-width: 42px !important;
-    flex-shrink: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: #ffffff !important;
-    border-left: 1px solid #ccd0d4 !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-table-cell-field {
-    flex: 1 !important;
-    padding: 10px 15px !important;
-    border-right: 1px solid #ccd0d4 !important;
-    box-sizing: border-box !important;
-    min-height: 48px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-}
-
-.mfe-table-cell-field:last-child {
-    border-right: none !important;
-}
+/* ── 24. Table Layout Precision Override: Handled in Section 11 ── */
 
 /* ── 25. Universal Left Alignment Fix ── */
 .mfe-field,
@@ -4215,354 +4665,7 @@ button.mfe-add-row:hover {
     line-height: 28px !important;
 }
 
-/* ── 27. Modern Premium Repeater Field UI ── */
-.mfe-repeater {
-    width: 100% !important;
-    box-sizing: border-box !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 8px !important;
-    background: #ffffff !important;
-    overflow: visible !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-    margin-top: 6px !important;
-    margin-bottom: 6px !important;
-}
-
-/* Table Header */
-.mfe-repeater-header.mfe-table-header {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: stretch !important;
-    background: #f8fafc !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    padding: 0 !important;
-    min-height: 40px !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.6px !important;
-    color: #475569 !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-table-header .mfe-table-col-drag {
-    width: 50px !important;
-    min-width: 50px !important;
-    max-width: 50px !important;
-    flex: 0 0 50px !important;
-    border-right: 1px solid #e2e8f0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    color: #94a3b8 !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-table-header .mfe-table-col {
-    flex: 1 1 0px !important;
-    min-width: 0 !important;
-    padding: 10px 14px !important;
-    border-right: 1px solid #e2e8f0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-    text-align: left !important;
-}
-
-.mfe-table-header .mfe-table-col:last-of-type {
-    border-right: 1px solid #e2e8f0 !important;
-}
-
-.mfe-table-header .mfe-table-col-actions {
-    width: 72px !important;
-    min-width: 72px !important;
-    max-width: 72px !important;
-    flex: 0 0 72px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 4px !important;
-    box-sizing: border-box !important;
-    padding: 0 4px !important;
-}
-
-.mfe-table-header .mfe-action-btn {
-    width: 26px !important;
-    height: 26px !important;
-    border-radius: 4px !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    color: #64748b !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    padding: 0 !important;
-    transition: all 0.15s ease !important;
-}
-
-.mfe-table-header .mfe-action-btn:hover {
-    background: #f1f5f9 !important;
-    color: #1e293b !important;
-    border-color: #94a3b8 !important;
-}
-
-/* Table Rows Container */
-.mfe-repeater-rows {
-    width: 100% !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
-}
-
-.mfe-repeater-row.mfe-repeater-table-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: stretch !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    background: #ffffff !important;
-    transition: background 0.15s ease !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    min-height: 52px !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-repeater-row.mfe-repeater-table-row:last-child {
-    border-bottom: none !important;
-}
-
-.mfe-repeater-row.mfe-repeater-table-row:hover {
-    background: #f8fafc !important;
-}
-
-/* Drag & Index Cell */
-.mfe-repeater-table-row .mfe-table-cell-drag {
-    width: 50px !important;
-    min-width: 50px !important;
-    max-width: 50px !important;
-    flex: 0 0 50px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 4px !important;
-    background: #f8fafc !important;
-    border-right: 1px solid #e2e8f0 !important;
-    box-sizing: border-box !important;
-    padding: 6px 0 !important;
-    cursor: grab !important;
-}
-
-.mfe-repeater-table-row .mfe-row-drag-handle {
-    cursor: grab !important;
-    color: #94a3b8 !important;
-    display: inline-block !important;
-    width: 14px !important;
-    height: 16px !important;
-    margin: 0 !important;
-}
-
-.mfe-repeater-table-row .mfe-row-index {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-width: 18px !important;
-    height: 18px !important;
-    background: #e2e8f0 !important;
-    color: #475569 !important;
-    font-size: 10px !important;
-    font-weight: 700 !important;
-    border-radius: 9px !important;
-    padding: 0 4px !important;
-    box-sizing: border-box !important;
-    line-height: 1 !important;
-}
-
-/* Row Fields Wrapper & Grid */
-.mfe-repeater-table-row .mfe-repeater-row-fields-wrapper {
-    flex: 1 1 0px !important;
-    min-width: 0 !important;
-    width: 100% !important;
-    display: flex !important;
-}
-
-.mfe-repeater-table-row .mfe-repeater-row-fields {
-    display: flex !important;
-    flex-direction: row !important;
-    flex: 1 1 0px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field {
-    flex: 1 1 0px !important;
-    min-width: 0 !important;
-    padding: 10px 14px !important;
-    border-right: 1px solid #e2e8f0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    position: relative !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field:last-child {
-    border-right: 1px solid #e2e8f0 !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-condition-watcher {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 1 1 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-field {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    box-sizing: border-box !important;
-}
-
-/* Hide labels in table cells since column header already shows label */
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-field>label,
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-field-label,
-.mfe-layout-table .mfe-table-cell-field .mfe-field>label,
-.mfe-layout-table .mfe-table-cell-field .mfe-field-label {
-    display: none !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-input {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field input[type="text"],
-.mfe-repeater-table-row .mfe-table-cell-field input[type="url"],
-.mfe-repeater-table-row .mfe-table-cell-field input[type="email"],
-.mfe-repeater-table-row .mfe-table-cell-field input[type="number"],
-.mfe-repeater-table-row .mfe-table-cell-field select {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    line-height: 36px !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 6px !important;
-    padding: 0 12px !important;
-    font-size: 13px !important;
-    box-sizing: border-box !important;
-    background: #ffffff !important;
-    color: #1e293b !important;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field input:focus,
-.mfe-repeater-table-row .mfe-table-cell-field select:focus {
-    border-color: #3b82f6 !important;
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15) !important;
-    outline: none !important;
-}
-
-/* Icon picker inside table cell */
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-picker-control {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-preview {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 6px !important;
-    background: #f8fafc !important;
-    box-sizing: border-box !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-input {
-    flex: 1 1 0px !important;
-    min-width: 80px !important;
-}
-
-.mfe-repeater-table-row .mfe-table-cell-field .mfe-icon-quick-select {
-    flex: 1 1 0px !important;
-    min-width: 110px !important;
-    max-width: 180px !important;
-}
-
-/* Remove / Action Cell */
-.mfe-repeater-table-row .mfe-table-cell-remove {
-    width: 72px !important;
-    min-width: 72px !important;
-    max-width: 72px !important;
-    flex: 0 0 72px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: #f8fafc !important;
-    box-sizing: border-box !important;
-    padding: 0 4px !important;
-}
-
-.mfe-repeater-table-row .mfe-row-actions {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-}
-
-.mfe-repeater-table-row .mfe-action-btn {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 6px !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    color: #64748b !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    transition: all 0.15s ease !important;
-    padding: 0 !important;
-}
-
-.mfe-repeater-table-row .mfe-action-btn .dashicons {
-    font-size: 16px !important;
-    width: 16px !important;
-    height: 16px !important;
-    line-height: 16px !important;
-}
-
-.mfe-repeater-table-row .mfe-action-btn:hover {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
-}
-
-.mfe-repeater-table-row .mfe-action-btn.mfe-remove-row:hover {
-    background: #fef2f2 !important;
-    border-color: #fca5a5 !important;
-    color: #ef4444 !important;
-}
-
-.mfe-repeater-table-row .mfe-action-btn.mfe-row-toggle:hover {
-    background: #eef2ff !important;
-    border-color: #c7d2fe !important;
-    color: #6366f1 !important;
-}
+/* ── 27. Universal Precision Table UI: Handled in Section 11 ── */
 
 /* Empty message when 0 rows */
 .mfe-repeater-empty-message {
@@ -4977,8 +5080,12 @@ button.mfe-add-row:hover {
     padding: 10px;
 }
 
-.mfe-oembed-preview iframe {
+.mfe-oembed-preview iframe,
+.mfe-oembed-container iframe {
+    width: 100% !important;
     max-width: 100% !important;
+    border: 0 !important;
+    display: block;
 }
 
 /* Range Field */
@@ -5440,6 +5547,35 @@ button.mfe-add-row:hover {
     border-bottom: none !important;
 }
 
+/* Sub-group or repeater nested inside Row layout: full-width card */
+.mfe-layout-row .mfe-row-cell-nested,
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-field-group),
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-field-repeater) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 16px !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-row .mfe-row-cell-nested .mfe-field.mfe-field-group,
+.mfe-layout-row .mfe-row-cell-nested .mfe-field.mfe-field-repeater,
+.mfe-layout-row .mfe-row-cell-field .mfe-field.mfe-field-group,
+.mfe-layout-row .mfe-row-cell-field .mfe-field.mfe-field-repeater {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.mfe-group-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
 .mfe-group-card {
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
@@ -5512,20 +5648,39 @@ h4.mfe-group-heading .dashicons {
     overflow: visible !important;
 }
 
+.mfe-group-body.mfe-layout-table,
+.mfe-group-card > .mfe-group-body.mfe-layout-table {
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+.mfe-group-body.mfe-layout-table .mfe-table-cell-field .mfe-field > label,
+.mfe-group-body.mfe-layout-table .mfe-table-cell-field .mfe-field > .mfe-field-label,
+.mfe-group-body.mfe-layout-table .mfe-table-cell-field .mfe-field-label {
+    display: none !important;
+}
+
+.mfe-group-body.mfe-layout-table .mfe-table-cell-field .mfe-field {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
 /* Sub-group nested differentiation */
 .mfe-subgroup-field {
-    margin: 16px 0 !important;
+    margin: 12px 0 !important;
 }
 
-.mfe-subgroup-field>.mfe-group-card {
-    border: 1px solid #e5e7eb !important;
-    border-radius: 6px !important;
-    background: #fafafa !important;
+.mfe-subgroup-field > .mfe-group-card {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
 }
 
-.mfe-subgroup-field>.mfe-group-card>.mfe-group-header {
-    background: #f1f5f9 !important;
-    border-bottom: none !important;
+.mfe-subgroup-field > .mfe-group-card > .mfe-group-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
     padding: 10px 14px !important;
 }
 
