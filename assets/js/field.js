@@ -2181,8 +2181,18 @@ jQuery(document).ready(function ($) {
         if ($el.hasClass('mfe-tab-field-divider') || $el.is('[data-type="tab"]')) {
             return true;
         }
-        // ONLY direct child check — never deep .find()!
-        return $el.children('.mfe-tab-field-divider, [data-type="tab"]').length > 0;
+        if ($el.children('.mfe-tab-field-divider, [data-type="tab"]').length > 0) {
+            return true;
+        }
+        var $found = $el.find('.mfe-tab-field-divider, [data-type="tab"]').first();
+        if ($found.length) {
+            var $inner = $found.closest('.mfe-field-group, .mfe-field-repeater, .mfe-field-flexible_content');
+            if ($inner.length && $.contains($el[0], $inner[0])) {
+                return false;
+            }
+            return true;
+        }
+        return false;
     }
 
     function isDirectAccordionDivider($el) {
@@ -2190,7 +2200,18 @@ jQuery(document).ready(function ($) {
         if ($el.hasClass('mfe-accordion-field-divider') || $el.is('[data-type="accordion"]')) {
             return true;
         }
-        return $el.children('.mfe-accordion-field-divider, [data-type="accordion"]').length > 0;
+        if ($el.children('.mfe-accordion-field-divider, [data-type="accordion"]').length > 0) {
+            return true;
+        }
+        var $found = $el.find('.mfe-accordion-field-divider, [data-type="accordion"]').first();
+        if ($found.length) {
+            var $inner = $found.closest('.mfe-field-group, .mfe-field-repeater, .mfe-field-flexible_content');
+            if ($inner.length && $.contains($el[0], $inner[0])) {
+                return false;
+            }
+            return true;
+        }
+        return false;
     }
 
     function mfeProcessTabsInContainer($container) {
@@ -2233,8 +2254,16 @@ jQuery(document).ready(function ($) {
 
                 var isEndpoint = ($tabDivider.data('endpoint') == 1 || $tabDivider.hasClass('mfe-tab-endpoint'));
 
-                // Hide divider wrapper completely so it doesn't appear inside panels
+                // Hide divider wrapper completely so it doesn't appear inside panels or container
                 $el.hide().addClass('mfe-tab-hidden-divider');
+                if ($el[0]) {
+                    $el[0].style.setProperty('display', 'none', 'important');
+                    $el[0].style.setProperty('border', 'none', 'important');
+                    $el[0].style.setProperty('height', '0', 'important');
+                    $el[0].style.setProperty('min-height', '0', 'important');
+                    $el[0].style.setProperty('padding', '0', 'important');
+                    $el[0].style.setProperty('margin', '0', 'important');
+                }
 
                 if (isEndpoint) {
                     // Close active tab group so all following fields appear below the tabs!
@@ -2322,6 +2351,9 @@ jQuery(document).ready(function ($) {
                 $panelsContainer.children('.mfe-tab-panel').hide();
                 var $activePanel = $panelsContainer.children('.mfe-tab-panel[data-tab-index="' + idx + '"]');
                 $activePanel.show();
+                if ($container.hasClass('mfe-group-row-fields') || $container.closest('.mfe-layout-row, .mfe-repeater-row-layout').length) {
+                    $activePanel.css('display', 'flex');
+                }
 
                 // Unlock min-height
                 $panelsContainer.css('min-height', '');

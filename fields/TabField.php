@@ -17,11 +17,11 @@ class MetaForge_TabField extends MetaForge_Field_Type {
 		$slug        = sanitize_title( $field['name'] ?? $label );
 
 		if ( $is_endpoint ) {
-			echo '<div class="mfe-field mfe-tab-field-divider mfe-tab-endpoint" data-type="tab" data-endpoint="1"></div>';
+			echo '<div class="mfe-field mfe-tab-field-divider mfe-tab-endpoint mfe-tab-hidden-divider" data-type="tab" data-endpoint="1" style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;"></div>';
 			return;
 		}
 
-		echo '<div class="mfe-field mfe-tab-field-divider" data-type="tab" data-endpoint="0" data-tab-slug="' . esc_attr( $slug ) . '">';
+		echo '<div class="mfe-field mfe-tab-field-divider" data-type="tab" data-endpoint="0" data-tab-slug="' . esc_attr( $slug ) . '" style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;">';
 		echo '<h4 class="mfe-tab-title">';
 		echo '<span class="dashicons dashicons-category"></span> ';
 		echo esc_html( $label );

@@ -740,7 +740,28 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-nested:has(.mfe-condition-hidden),
 .mfe-layout-table .mfe-table-col.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-field.mfe-condition-hidden,
-.mfe-layout-table .mfe-table-cell-nested.mfe-condition-hidden {
+.mfe-layout-table .mfe-table-cell-nested.mfe-condition-hidden,
+.mfe-tab-hidden-divider,
+.mfe-tab-field-divider,
+.mfe-tab-endpoint,
+.mfe-condition-watcher.mfe-tab-hidden-divider,
+.mfe-condition-watcher:has(> .mfe-tab-field-divider),
+.mfe-condition-watcher:has(> .mfe-tab-endpoint),
+.mfe-row-cell-field.mfe-tab-hidden-divider,
+.mfe-row-cell-field:has(.mfe-tab-field-divider),
+.mfe-row-cell-field:has(.mfe-tab-endpoint),
+.mfe-table-col.mfe-tab-hidden-divider,
+.mfe-table-col:has(.mfe-tab-field-divider),
+.mfe-table-col:has(.mfe-tab-endpoint),
+.mfe-table-cell-field.mfe-tab-hidden-divider,
+.mfe-table-cell-field:has(.mfe-tab-field-divider),
+.mfe-table-cell-field:has(.mfe-tab-endpoint),
+.mfe-layout-row .mfe-row-cell-field.mfe-tab-hidden-divider,
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-field-divider),
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-endpoint),
+.mfe-post-edit-group > .mfe-condition-watcher.mfe-tab-hidden-divider,
+.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-field-divider),
+.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-endpoint) {
     display: none !important;
     border: none !important;
     border-top: none !important;
@@ -1210,8 +1231,8 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 }
 
 /* Regular fields inside Row layout get the 20/80 side-by-side flex split */
-.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)),
-.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)) {
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)):not(.mfe-tab-hidden-divider):not(:has(.mfe-tab-field-divider)):not(:has(.mfe-tab-endpoint)),
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)):not(.mfe-tab-hidden-divider):not(:has(.mfe-tab-field-divider)):not(:has(.mfe-tab-endpoint)) {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 100% !important;
@@ -3603,6 +3624,102 @@ select.mfe-select2.select2-hidden-accessible {
     display: inline-block !important;
 }
 
+
+/* Row Layout Tab Panels Integration */
+.mfe-layout-row .mfe-tabs-nav-wrap,
+.mfe-repeater-row-layout .mfe-tabs-nav-wrap {
+    width: 100% !important;
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 8px 16px 0 16px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-row .mfe-tab-panels-wrap,
+.mfe-repeater-row-layout .mfe-tab-panels-wrap {
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-row .mfe-tab-panel,
+.mfe-repeater-row-layout .mfe-tab-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+}
+
+.mfe-layout-row .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested),
+.mfe-repeater-row-layout .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    min-height: 48px !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-layout-row .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested):last-child,
+.mfe-repeater-row-layout .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested):last-child {
+    border-bottom: none !important;
+}
+
+.mfe-layout-row .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field,
+.mfe-repeater-row-layout .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+.mfe-layout-row .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > label,
+.mfe-layout-row .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field-label,
+.mfe-repeater-row-layout .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > label,
+.mfe-repeater-row-layout .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field-label {
+    flex: 0 0 20% !important;
+    width: 20% !important;
+    max-width: 20% !important;
+    min-width: 120px !important;
+    background: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    padding: 14px 18px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+}
+
+.mfe-layout-row .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input,
+.mfe-repeater-row-layout .mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input {
+    flex: 1 1 0% !important;
+    padding: 12px 18px !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+}
+
 .mfe-tab-panels-wrap {
     width: 100% !important;
     max-width: 100% !important;
@@ -4865,7 +4982,28 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-nested:has(.mfe-condition-hidden),
 .mfe-layout-table .mfe-table-col.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-field.mfe-condition-hidden,
-.mfe-layout-table .mfe-table-cell-nested.mfe-condition-hidden {
+.mfe-layout-table .mfe-table-cell-nested.mfe-condition-hidden,
+.mfe-tab-hidden-divider,
+.mfe-tab-field-divider,
+.mfe-tab-endpoint,
+.mfe-condition-watcher.mfe-tab-hidden-divider,
+.mfe-condition-watcher:has(> .mfe-tab-field-divider),
+.mfe-condition-watcher:has(> .mfe-tab-endpoint),
+.mfe-row-cell-field.mfe-tab-hidden-divider,
+.mfe-row-cell-field:has(.mfe-tab-field-divider),
+.mfe-row-cell-field:has(.mfe-tab-endpoint),
+.mfe-table-col.mfe-tab-hidden-divider,
+.mfe-table-col:has(.mfe-tab-field-divider),
+.mfe-table-col:has(.mfe-tab-endpoint),
+.mfe-table-cell-field.mfe-tab-hidden-divider,
+.mfe-table-cell-field:has(.mfe-tab-field-divider),
+.mfe-table-cell-field:has(.mfe-tab-endpoint),
+.mfe-layout-row .mfe-row-cell-field.mfe-tab-hidden-divider,
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-field-divider),
+.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-endpoint),
+.mfe-post-edit-group > .mfe-condition-watcher.mfe-tab-hidden-divider,
+.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-field-divider),
+.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-endpoint) {
     display: none !important;
     border: none !important;
     border-top: none !important;

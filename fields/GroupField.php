@@ -45,11 +45,12 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				foreach ( $sub_fields as $sub_field ) {
 					$width      = ( ! empty( $sub_field['width'] ) && intval( $sub_field['width'] ) < 100 ) ? intval( $sub_field['width'] ) : 0;
 					$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
-					$col_style  = $width > 0 ? "width:{$width}%;flex:0 0 {$width}%;" : ( $is_nested ? 'flex:2 1 0%;' : 'flex:1 1 0%;' );
-					$col_class  = 'mfe-table-col' . ( $is_nested ? ' mfe-table-col-nested' : '' );
+					$is_tab     = ( ( $sub_field['type'] ?? '' ) === 'tab' );
+					$col_style  = $is_tab ? 'display:none!important;width:0!important;min-width:0!important;flex:0 0 0px!important;padding:0!important;border:none!important;margin:0!important;' : ( $width > 0 ? "width:{$width}%;flex:0 0 {$width}%;" : ( $is_nested ? 'flex:2 1 0%;' : 'flex:1 1 0%;' ) );
+					$col_class  = 'mfe-table-col' . ( $is_nested ? ' mfe-table-col-nested' : '' ) . ( $is_tab ? ' mfe-tab-hidden-divider' : '' );
 					$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 					$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
-					$cond_style = $has_cond ? 'display:none!important;' : '';
+					$cond_style = ( $has_cond && ! $is_tab ) ? 'display:none!important;' : '';
 					$full_style = trim( $col_style . ' ' . $cond_style );
 					echo '<div class="' . esc_attr( $col_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_field['name'] ) . '"' . ( $full_style ? ' style="' . esc_attr( $full_style ) . '"' : '' ) . '>'
 						. esc_html( $sub_field['label'] ?? $sub_field['name'] )
@@ -64,11 +65,12 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$sub_value  = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
 				$width      = ( ! empty( $sub_field['width'] ) && intval( $sub_field['width'] ) < 100 ) ? intval( $sub_field['width'] ) : 0;
 				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
-				$cell_style = $width > 0 ? "width:{$width}%;flex:0 0 {$width}%;" : ( $is_nested ? 'flex:2 1 0%;' : 'flex:1 1 0%;' );
-				$cell_class = 'mfe-table-cell-field' . ( $is_nested ? ' mfe-table-cell-nested' : '' );
+				$is_tab     = ( ( $sub_field['type'] ?? '' ) === 'tab' );
+				$cell_style = $is_tab ? 'display:none!important;width:0!important;min-width:0!important;flex:0 0 0px!important;padding:0!important;border:none!important;margin:0!important;' : ( $width > 0 ? "width:{$width}%;flex:0 0 {$width}%;" : ( $is_nested ? 'flex:2 1 0%;' : 'flex:1 1 0%;' ) );
+				$cell_class = 'mfe-table-cell-field' . ( $is_nested ? ' mfe-table-cell-nested' : '' ) . ( $is_tab ? ' mfe-tab-hidden-divider' : '' );
 				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
-				$cond_style = $has_cond ? 'display:none!important;' : '';
+				$cond_style = ( $has_cond && ! $is_tab ) ? 'display:none!important;' : '';
 				$full_style = trim( $cell_style . ' ' . $cond_style );
 				echo '<div class="' . esc_attr( $cell_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '"' . ( $full_style ? ' style="' . esc_attr( $full_style ) . '"' : '' ) . '>';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
@@ -84,10 +86,11 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$sub_name   = $sub_field['name'];
 				$sub_value  = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
 				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
-				$row_class  = 'mfe-row-cell-field' . ( $is_nested ? ' mfe-row-cell-nested' : '' );
+				$is_tab     = ( ( $sub_field['type'] ?? '' ) === 'tab' );
+				$row_class  = 'mfe-row-cell-field' . ( $is_nested ? ' mfe-row-cell-nested' : '' ) . ( $is_tab ? ' mfe-tab-hidden-divider' : '' );
 				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
-				$cond_style = $has_cond ? ' style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;"' : '';
+				$cond_style = ( $has_cond || $is_tab ) ? ' style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;"' : '';
 				echo '<div class="' . esc_attr( $row_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '"' . $cond_style . '>';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
 				echo '</div>';
