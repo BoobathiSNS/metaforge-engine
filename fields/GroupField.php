@@ -43,7 +43,7 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				echo '<div class="mfe-group-table-header mfe-table-header">';
 				foreach ( $sub_fields as $sub_field ) {
 					$width     = ! empty( $sub_field['width'] ) ? intval( $sub_field['width'] ) : 0;
-					$col_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;' : '';
+					$col_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;min-width:' . max( 100, $width * 4 ) . 'px;' : '';
 					$is_nested = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
 					$col_class = 'mfe-table-col' . ( $is_nested ? ' mfe-table-col-nested' : '' );
 					echo '<div class="' . esc_attr( $col_class ) . '"' . ( $col_style ? ' style="' . esc_attr( $col_style ) . '"' : '' ) . '>'
@@ -58,7 +58,7 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$sub_name   = $sub_field['name'];
 				$sub_value  = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
 				$width      = ! empty( $sub_field['width'] ) ? intval( $sub_field['width'] ) : 0;
-				$cell_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;' : '';
+				$cell_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;min-width:' . max( 100, $width * 4 ) . 'px;' : '';
 				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
 				$cell_class = 'mfe-table-cell-field' . ( $is_nested ? ' mfe-table-cell-nested' : '' );
 				echo '<div class="' . esc_attr( $cell_class ) . '"' . ( $cell_style ? ' style="' . esc_attr( $cell_style ) . '"' : '' ) . '>';

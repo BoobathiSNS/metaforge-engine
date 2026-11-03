@@ -1091,7 +1091,7 @@ jQuery(document).ready(function ($) {
         var normVal = mfeNormalizeConditionToken(strVal);
         var normExp = mfeNormalizeConditionToken(strExp);
 
-        // Also check selected option label text if target is a select/select2
+        // Also check selected option label text if target is a select/select2 or radio
         var selText = '';
         var normSelText = '';
         if (tw && tw.length) {
@@ -1099,6 +1099,14 @@ jQuery(document).ready(function ($) {
             if ($selOpt.length) {
                 selText = $selOpt.text().trim();
                 normSelText = mfeNormalizeConditionToken(selText);
+            }
+            var $checkedRadio = tw.find('input[type="radio"]:checked');
+            if ($checkedRadio.length) {
+                var radioLabel = $checkedRadio.closest('label').find('span').text().trim() || $checkedRadio.closest('label').text().trim();
+                if (radioLabel) {
+                    selText = radioLabel;
+                    normSelText = mfeNormalizeConditionToken(radioLabel);
+                }
             }
         }
 
@@ -1178,20 +1186,23 @@ jQuery(document).ready(function ($) {
                 var scope = watcher.closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group');
 
                 while (scope.length) {
-                    var candidates = scope.find('.mfe-condition-watcher[data-field-name="' + rule.field + '"]');
+                    var candidates = scope.find('.mfe-condition-watcher[data-field-name="' + rule.field + '"], .mfe-condition-watcher[data-field-name="' + rule.field.replace(/-/g, '_') + '"], .mfe-condition-watcher[data-field-name="' + rule.field.replace(/_/g, '-') + '"]');
                     candidates.each(function () {
                         if ($(this).closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group').is(scope)) {
                             tw = $(this);
                             return false; // break .each()
                         }
                     });
+                    if (!tw.length && candidates.length) {
+                        tw = candidates.first();
+                    }
                     if (tw.length) break;
                     scope = scope.parent().closest('.mfe-repeater-row, .mfe-group-wrap, .mfe-post-edit-group');
                 }
 
                 // Final fallback: page-wide search
                 if (!tw.length) {
-                    tw = $('.mfe-condition-watcher[data-field-name="' + rule.field + '"]').filter(function () {
+                    tw = $('.mfe-condition-watcher[data-field-name="' + rule.field + '"], .mfe-condition-watcher[data-field-name="' + rule.field.replace(/-/g, '_') + '"], .mfe-condition-watcher[data-field-name="' + rule.field.replace(/_/g, '-') + '"]').filter(function () {
                         return !$(this).closest('.mfe-repeater-template, .mfe-flexible-template, template').length;
                     }).first();
                 }
@@ -1220,7 +1231,7 @@ jQuery(document).ready(function ($) {
                         $(this).addClass('mfe-condition-hidden');
                     });
                 } else {
-                    watcher.hide().addClass('mfe-condition-hidden');
+                    watcher.addClass('mfe-condition-hidden').hide();
                 }
             }
         });
@@ -1228,7 +1239,7 @@ jQuery(document).ready(function ($) {
 
     if ($('.mfe-condition-watcher').length) {
         window.metaforge_evaluate_conditions(false);
-        $(document).on('change select2:select select2:unselect select2:clear keyup input', '.mfe-condition-watcher input, .mfe-condition-watcher select, .mfe-condition-watcher textarea, select.mfe-select2', function () {
+        $(document).on('change click select2:select select2:unselect select2:clear keyup input', '.mfe-condition-watcher input, .mfe-condition-watcher select, .mfe-condition-watcher textarea, select.mfe-select2', function () {
             window.metaforge_evaluate_conditions(true);
         });
     }
