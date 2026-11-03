@@ -354,8 +354,10 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 * Improved: Restored standard vertical Block layout baseline with full-width fields, stacked labels, and clean container spacing.
 * New: Row layout (20/80 side-by-side split) featuring 20% left label column with slate background and right divider, and 80% full-width input controls.
 * Improved: Nested group, repeater, and flexible content fields inside Row layout now expand to 100% full-width cards, eliminating horizontal squishing.
-* Improved: Table layout precision with 1:1 mathematical column width synchronization between headers and cells, uniform cell padding (10px 14px), and neat borders.
-* Fixed: Resolved Table column collapsing and squishing with minimum column width safeguards and a smooth horizontal scroll wrapper (.mfe-table-wrap) to prevent column overlaps when many subfields are present.
+* Fixed: Resolved Tab view alignment inside Row layout groups, maintaining 20/80 side-by-side label and input distribution across active tab panels.
+* Fixed: Strictly eliminated duplicate and leftover tab divider headings at the bottom of metabox and group card containers.
+* Improved: Balanced Table column distribution preventing column squishing and text overlapping, with proportional column budgeting across all fields.
+* Fixed: Eliminated redundant horizontal scroll on table views when all columns fit within viewport bounds.
 * Fixed: Corrected Tab navigation alignment, removed extraneous left padding offset, and ensured proper baseline border integration for seamless tab switching.
 * Fixed: Nested group and repeater fields inside Table cells preserve internal labels and retain proper column containment.
 
