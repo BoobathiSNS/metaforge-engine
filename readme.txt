@@ -330,8 +330,7 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Upgrade Notice ==
 = 1.0.5 =
-Version 1.0.5 delivers ACF-standard layout enhancements for Block, Row, and Table display modes. Restores the clean vertical Block baseline, introduces a 20/80 side-by-side Row view with 100% full-width nested card handling, adds 1:1 synchronized column widths and borders for Table view, enables zero-lock fallback conversion from Repeater to Group fields during migration, and automates conditional logic detection when re-syncing choices.
-
+Version 1.0.5 delivers ACF-standard layout enhancements for Block, Row, and Table display modes. Restores clean vertical Block baseline, introduces 20/80 side-by-side Row view with 100% full-width nested card handling, adds horizontal scroll and min-width protections for Table layout columns, resolves Tab view alignment and padding offsets, fixes conditional logic display toggles for radio buttons and checkboxes, enables zero-lock fallback conversion from Repeater to Group fields during migration, and automates conditional logic detection when re-syncing choices.
 
 = 1.0.4 =
 Version 1.0.4 integrates the native WordPress Iris Color Picker (wp-color-picker), streamlines the post-edit screen with clean frameless layout containers and border-free group headers, fixes Conditional Logic rule row visibility, adds live Select choices copy badge generation and real-time scroll synchronization, resolves full recursive subfield extraction for Group fields in the PHP Code Generator, and fixes Gutenberg Block settings toggle visibility and tab persistence.
@@ -349,14 +348,20 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
-= 1.0.5 — 2026-11-02 =
+= 1.0.5 — 2026-11-03 =
 
-**Display Layout Modes (Block, Row, Table)**
+**Display Layout Modes (Block, Row, Table, Tabs)**
 * Improved: Restored standard vertical Block layout baseline with full-width fields, stacked labels, and clean container spacing.
 * New: Row layout (20/80 side-by-side split) featuring 20% left label column with slate background and right divider, and 80% full-width input controls.
 * Improved: Nested group, repeater, and flexible content fields inside Row layout now expand to 100% full-width cards, eliminating horizontal squishing.
 * Improved: Table layout precision with 1:1 mathematical column width synchronization between headers and cells, uniform cell padding (10px 14px), and neat borders.
+* Fixed: Resolved Table column collapsing and squishing with minimum column width safeguards and a smooth horizontal scroll wrapper (.mfe-table-wrap) to prevent column overlaps when many subfields are present.
+* Fixed: Corrected Tab navigation alignment, removed extraneous left padding offset, and ensured proper baseline border integration for seamless tab switching.
 * Fixed: Nested group and repeater fields inside Table cells preserve internal labels and retain proper column containment.
+
+**Conditional Logic**
+* Fixed: Resolved display override conflicts where layout rules overrode .mfe-condition-hidden, ensuring fields conditionally controlled by radio buttons and checkboxes reliably toggle visibility.
+* Improved: Enhanced conditional logic watcher matching to support both value attributes and label text for radio buttons, with multi-level scope discovery across nested containers.
 
 **Tools & Migration**
 * New: Added zero-lock fallback auto-conversion of ACF Repeater fields to Group fields during migration when MetaForge Pro is deactivated, preserving 100% of subfields and database values.
