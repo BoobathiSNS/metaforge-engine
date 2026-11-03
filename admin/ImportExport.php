@@ -1450,6 +1450,11 @@ class MetaForge_ImportExport {
 				$field['sub_layout'] = $f['layout'];
 			}
 
+			// Choice layout for checkbox, radio, button_group
+			if ( ! empty( $f['layout'] ) && in_array( $f['layout'], array( 'horizontal', 'vertical' ), true ) ) {
+				$field['layout'] = $f['layout'];
+			}
+
 			// Textarea settings
 			if ( isset( $f['rows'] ) && $f['rows'] !== '' ) {
 				$field['rows'] = (string) $f['rows'];
@@ -1521,6 +1526,13 @@ class MetaForge_ImportExport {
 					}
 				}
 				$field['options'] = $options_array;
+
+				// Populate options_raw for builder textarea and sync
+				$raw_lines = array();
+				foreach ( $options_array as $k => $v ) {
+					$raw_lines[] = ( (string) $k === (string) $v ) ? $v : "{$k} : {$v}";
+				}
+				$field['options_raw'] = implode( "\n", $raw_lines );
 			}
 
 			$metaforge_fields[] = $field;

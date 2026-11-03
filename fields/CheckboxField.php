@@ -32,9 +32,9 @@ class MetaForge_CheckboxField extends MetaForge_Field_Type {
 				$is_checked    = in_array( (string) $key, $selected_values, true ) ? 'checked' : '';
 
 				// name is an array because Checkboxes accept multiple selections
-				echo '<label>';
-				echo '<input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $key ) . '" ' . checked( ! empty( $is_checked ), true, false ) . '> ';
-				echo esc_html( $display_label );
+				echo '<label class="mfe-checkbox-label">';
+				echo '<input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $key ) . '" ' . checked( ! empty( $is_checked ), true, false ) . '>';
+				echo '<span>' . esc_html( $display_label ) . '</span>';
 				echo '</label>';
 			}
 		} else {

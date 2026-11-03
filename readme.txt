@@ -358,6 +358,7 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 * Fixed: Strictly eliminated duplicate and leftover tab divider headings at the bottom of metabox and group card containers.
 * Improved: Balanced Table column distribution preventing column squishing and text overlapping, with proportional column budgeting across all fields.
 * Fixed: Eliminated redundant horizontal scroll on table views when all columns fit within viewport bounds.
+* Fixed: Resolved checkbox and radio choice group layout overrides, ensuring generous 18px horizontal spacing and 8px box-to-label separation across both manually created and ACF-imported field groups.
 * Fixed: Corrected Tab navigation alignment, removed extraneous left padding offset, and ensured proper baseline border integration for seamless tab switching.
 * Fixed: Nested group and repeater fields inside Table cells preserve internal labels and retain proper column containment.
 
@@ -368,6 +369,7 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 **Tools & Migration**
 * New: Added zero-lock fallback auto-conversion of ACF Repeater fields to Group fields during migration when MetaForge Pro is deactivated, preserving 100% of subfields and database values.
 * New: Automatic re-sync of conditional logic rules and condition sources when clicking 'Re-sync Choices' on Checkbox, Radio, and Select fields.
+* Fixed: Preserved choice field layout ('horizontal' vs 'vertical') and auto-populated raw choices string when importing ACF field groups via JSON.
 * Fixed: Corrected success and notice message alignment in admin panels.
 
 

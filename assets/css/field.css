@@ -133,51 +133,72 @@
 /* ── 3. Radio / Checkbox groups ── */
 .mfe-radio-group,
 .mfe-checkbox-group {
-    display: flex;
-    flex-direction: column;
-    /* default: vertical */
-    gap: 4px;
+    display: flex !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
 }
 
-/* Horizontal layout: items flow in a row, wrap if needed */
+/* Default / Vertical layout: items stack vertically with clean spacing */
+.mfe-radio-group.mfe-choice-layout-vertical,
+.mfe-checkbox-group.mfe-choice-layout-vertical,
+.mfe-radio-group:not(.mfe-choice-layout-horizontal),
+.mfe-checkbox-group:not(.mfe-choice-layout-horizontal) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+}
+
+/* Horizontal layout: items flow in a row with generous horizontal and vertical gap */
 .mfe-radio-group.mfe-choice-layout-horizontal,
 .mfe-checkbox-group.mfe-choice-layout-horizontal {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 4px 8px;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px 18px !important;
 }
 
 .mfe-radio-group label,
 .mfe-checkbox-group label {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 7px !important;
-    padding: 4px 0;
+    gap: 8px !important;
+    padding: 4px 6px !important;
+    margin: 0 !important;
     cursor: pointer;
     font-weight: 400 !important;
     font-size: 13px;
-    line-height: 1.2 !important;
+    line-height: 1.3 !important;
     color: #374151;
     white-space: nowrap;
     user-select: none;
+    border-radius: 4px;
+    transition: color 0.15s;
 }
 
-/* Horizontal labels: clean inline layout with padding 7px 7px */
+/* Horizontal labels: generous margin & padding so even without flex gap there is ample space */
 .mfe-radio-group.mfe-choice-layout-horizontal label,
 .mfe-checkbox-group.mfe-choice-layout-horizontal label {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 6px !important;
-    padding: 7px 7px !important;
+    gap: 8px !important;
+    padding: 4px 6px !important;
+    margin: 0 10px 4px 0 !important;
     background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
-    line-height: 1.2 !important;
+    line-height: 1.3 !important;
     transition: color 0.15s;
 }
 
-.mfe-radio-group.mfe-choice-layout-horizontal label:hover,
-.mfe-checkbox-group.mfe-choice-layout-horizontal label:hover {
+.mfe-radio-group.mfe-choice-layout-horizontal label:last-child,
+.mfe-checkbox-group.mfe-choice-layout-horizontal label:last-child {
+    margin-right: 0 !important;
+}
+
+.mfe-radio-group label:hover,
+.mfe-checkbox-group label:hover {
     background: transparent !important;
     border: none !important;
     color: var(--mfe-primary, #2271b1);
@@ -202,8 +223,20 @@
 .mfe-radio-group label span,
 .mfe-checkbox-group label span {
     display: inline-block !important;
-    line-height: 1.2 !important;
+    line-height: 1.3 !important;
     vertical-align: middle !important;
+}
+
+/* Ensure checkbox and radio choice groups always preserve flex layout regardless of container rules */
+.mfe-field > .mfe-input.mfe-checkbox-group,
+.mfe-field > .mfe-input.mfe-radio-group,
+.mfe-post-edit-group > .mfe-condition-watcher > .mfe-field > .mfe-input.mfe-checkbox-group,
+.mfe-post-edit-group > .mfe-condition-watcher > .mfe-field > .mfe-input.mfe-radio-group,
+.mfe-layout-block .mfe-group-block-fields .mfe-field > .mfe-input.mfe-checkbox-group,
+.mfe-layout-block .mfe-group-block-fields .mfe-field > .mfe-input.mfe-radio-group,
+.mfe-tab-panel > .mfe-condition-watcher > .mfe-field > .mfe-input.mfe-checkbox-group,
+.mfe-tab-panel > .mfe-condition-watcher > .mfe-field > .mfe-input.mfe-radio-group {
+    display: flex !important;
 }
 
 /* ── 4. Group field ── */
