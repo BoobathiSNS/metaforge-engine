@@ -990,7 +990,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 
 .mfe-layout-table .mfe-table-col {
     flex: 1 1 0% !important;
-    min-width: 0 !important;
+    min-width: 80px !important;
     padding: 10px 14px !important;
     border-right: 1px solid #e2e8f0 !important;
     box-sizing: border-box !important;
@@ -1007,7 +1007,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-col.mfe-table-col-nested,
 .mfe-layout-table .mfe-table-col:has(.mfe-field-group),
 .mfe-layout-table .mfe-table-col:has(.mfe-field-repeater) {
-    min-width: 0 !important;
+    min-width: 120px !important;
     flex: 2 1 0% !important;
 }
 
@@ -1067,7 +1067,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 
 .mfe-layout-table .mfe-table-cell-field {
     flex: 1 1 0% !important;
-    min-width: 0 !important;
+    min-width: 80px !important;
     padding: 10px 14px !important;
     border-right: 1px solid #e2e8f0 !important;
     box-sizing: border-box !important;
@@ -1081,7 +1081,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-field.mfe-table-cell-nested,
 .mfe-layout-table .mfe-table-cell-field:has(.mfe-field-group),
 .mfe-layout-table .mfe-table-cell-field:has(.mfe-field-repeater) {
-    min-width: 0 !important;
+    min-width: 120px !important;
     flex: 2 1 0% !important;
     justify-content: flex-start !important;
     padding: 8px 10px !important;
@@ -1092,10 +1092,9 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 }
 
 /* Synchronize inline percentage widths */
-.mfe-layout-table .mfe-table-col[style*="width:"],
-.mfe-layout-table .mfe-table-cell-field[style*="width:"] {
-    flex-grow: 0 !important;
-    flex-shrink: 0 !important;
+/* Proportional auto-fill for table layout cells */
+.mfe-layout-table .mfe-table-col,
+.mfe-layout-table .mfe-table-cell-field {
     box-sizing: border-box !important;
 }
 
@@ -2305,7 +2304,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
-    min-width: 0 !important;
+    min-width: 80px !important;
 }
 
 .mfe-layout-table .mfe-table-cell-field:last-child {
