@@ -39,14 +39,18 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 		echo '<div class="mfe-group-body mfe-group mfe-group-wrap mfe-layout-' . esc_attr( $sub_layout ) . '" data-field="' . esc_attr( $field['name'] ) . '">';
 
 		if ( $sub_layout === 'table' ) {
+			echo '<div class="mfe-table-wrap">';
 			if ( ! empty( $sub_fields ) ) {
 				echo '<div class="mfe-group-table-header mfe-table-header">';
 				foreach ( $sub_fields as $sub_field ) {
-					$width     = ! empty( $sub_field['width'] ) ? intval( $sub_field['width'] ) : 0;
-					$col_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;min-width:' . max( 100, $width * 4 ) . 'px;' : '';
-					$is_nested = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
-					$col_class = 'mfe-table-col' . ( $is_nested ? ' mfe-table-col-nested' : '' );
-					echo '<div class="' . esc_attr( $col_class ) . '"' . ( $col_style ? ' style="' . esc_attr( $col_style ) . '"' : '' ) . '>'
+					$width      = ! empty( $sub_field['width'] ) ? intval( $sub_field['width'] ) : 0;
+					$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
+					$min_w      = $is_nested ? max( 280, $width * 4 ) : max( 140, $width * 4 );
+					$col_style  = $width > 0 ? "width:{$width}%;flex:0 0 {$width}%;min-width:{$min_w}px;" : "min-width:{$min_w}px;flex:1 1 0%;";
+					$col_class  = 'mfe-table-col' . ( $is_nested ? ' mfe-table-col-nested' : '' );
+					$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
+					$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
+					echo '<div class="' . esc_attr( $col_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_field['name'] ) . '"' . ( $col_style ? ' style="' . esc_attr( $col_style ) . '"' : '' ) . '>'
 						. esc_html( $sub_field['label'] ?? $sub_field['name'] )
 						. '</div>';
 				}
@@ -58,24 +62,30 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$sub_name   = $sub_field['name'];
 				$sub_value  = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
 				$width      = ! empty( $sub_field['width'] ) ? intval( $sub_field['width'] ) : 0;
-				$cell_style = $width > 0 ? 'width:' . $width . '%;flex:0 0 ' . $width . '%;min-width:' . max( 100, $width * 4 ) . 'px;' : '';
 				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
+				$min_w      = $is_nested ? max( 280, $width * 4 ) : max( 140, $width * 4 );
+				$cell_style = $width > 0 ? "width:{$width}%;flex:0 0 {$width}%;min-width:{$min_w}px;" : "min-width:{$min_w}px;flex:1 1 0%;";
 				$cell_class = 'mfe-table-cell-field' . ( $is_nested ? ' mfe-table-cell-nested' : '' );
-				echo '<div class="' . esc_attr( $cell_class ) . '"' . ( $cell_style ? ' style="' . esc_attr( $cell_style ) . '"' : '' ) . '>';
+				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
+				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
+				echo '<div class="' . esc_attr( $cell_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '"' . ( $cell_style ? ' style="' . esc_attr( $cell_style ) . '"' : '' ) . '>';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
 				echo '</div>';
 			}
 			echo '</div>';
 			echo '</div>';
+			echo '</div>'; // .mfe-table-wrap
 
 		} elseif ( $sub_layout === 'row' ) {
 			echo '<div class="mfe-group-row-fields mfe-repeater-row-fields">';
 			foreach ( $sub_fields as $sub_field ) {
-				$sub_name  = $sub_field['name'];
-				$sub_value = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
-				$is_nested = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
-				$row_class = 'mfe-row-cell-field' . ( $is_nested ? ' mfe-row-cell-nested' : '' );
-				echo '<div class="' . esc_attr( $row_class ) . '">';
+				$sub_name   = $sub_field['name'];
+				$sub_value  = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
+				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
+				$row_class  = 'mfe-row-cell-field' . ( $is_nested ? ' mfe-row-cell-nested' : '' );
+				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
+				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
+				echo '<div class="' . esc_attr( $row_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '">';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
 				echo '</div>';
 			}

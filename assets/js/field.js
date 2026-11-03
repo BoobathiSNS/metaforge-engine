@@ -1113,6 +1113,8 @@ jQuery(document).ready(function ($) {
         var isMatch = false;
         switch (operator) {
             case '==':
+            case 'contains':
+            case 'in':
                 if (Array.isArray(val)) {
                     isMatch = (val.indexOf(expected) !== -1) || (val.indexOf(strExp) !== -1);
                     if (!isMatch) {
@@ -1128,6 +1130,8 @@ jQuery(document).ready(function ($) {
                 }
                 break;
             case '!=':
+            case 'not_contains':
+            case 'not_in':
                 if (Array.isArray(val)) {
                     isMatch = (val.indexOf(expected) === -1) && (val.indexOf(strExp) === -1);
                 } else {
@@ -1218,20 +1222,55 @@ jQuery(document).ready(function ($) {
                 if (!match) show = false;
             });
 
+            var fieldName = watcher.attr('data-field-name') || '';
+            var rowCell = watcher.closest('.mfe-row-cell-field');
+            if (!rowCell.length && fieldName) {
+                rowCell = watcher.parents('.mfe-layout-row, .mfe-group-wrap, .mfe-group-body').find('.mfe-row-cell-field[data-field-name="' + fieldName + '"]');
+            }
+            var tableCell = watcher.closest('.mfe-table-cell-field');
+            var tableWrap = watcher.closest('.mfe-layout-table, .mfe-group-wrap, .mfe-group-body');
+            var tableCol = $();
+            if (tableWrap.length && fieldName) {
+                tableCol = tableWrap.find('.mfe-table-header .mfe-table-col[data-field-name="' + fieldName + '"], .mfe-table-header .mfe-table-col[data-field-name="' + fieldName.replace(/-/g, '_') + '"], .mfe-table-header .mfe-table-col[data-field-name="' + fieldName.replace(/_/g, '-') + '"]');
+            }
+
             if (show) {
                 watcher.removeClass('mfe-condition-hidden');
-                if (animate) {
+                if (rowCell.length) {
+                    rowCell.removeClass('mfe-condition-hidden');
+                    if (animate) {
+                        rowCell.stop(true, true).slideDown(200);
+                    } else {
+                        rowCell.show();
+                    }
+                }
+                if (tableCell.length) {
+                    tableCell.removeClass('mfe-condition-hidden').show();
+                }
+                if (tableCol.length) {
+                    tableCol.removeClass('mfe-condition-hidden').show();
+                }
+                if (animate && !tableCell.length && !rowCell.length) {
                     watcher.stop(true, true).slideDown(200);
                 } else {
                     watcher.show();
                 }
             } else {
-                if (animate) {
-                    watcher.stop(true, true).slideUp(200, function () {
-                        $(this).addClass('mfe-condition-hidden');
-                    });
-                } else {
-                    watcher.addClass('mfe-condition-hidden').hide();
+                watcher.addClass('mfe-condition-hidden').hide();
+                if (rowCell.length) {
+                    if (animate) {
+                        rowCell.stop(true, true).slideUp(200, function () {
+                            $(this).addClass('mfe-condition-hidden').hide();
+                        });
+                    } else {
+                        rowCell.addClass('mfe-condition-hidden').hide();
+                    }
+                }
+                if (tableCell.length) {
+                    tableCell.addClass('mfe-condition-hidden').hide();
+                }
+                if (tableCol.length) {
+                    tableCol.addClass('mfe-condition-hidden').hide();
                 }
             }
         });

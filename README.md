@@ -352,4 +352,4 @@ MetaForge Engine registers custom endpoints under the `metaforge/v1` namespace:
 
 MetaForge Engine is open-source software licensed under the [GNU General Public License v2 or later (GPLv2+)](https://www.gnu.org/licenses/gpl-2.0.html).
 
-Developed by **SearchNScore Solutions Pvt Ltd**.
+Developed by **SearchnScore Solutions Pvt Ltd**.

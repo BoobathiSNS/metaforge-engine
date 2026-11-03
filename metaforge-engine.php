@@ -5,7 +5,7 @@
  * Version: 1.0.5
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Author: SearchNScore Solutions Pvt Ltd
+ * Author: SearchnScore Solutions Pvt Ltd
  * Author URI: https://searchnscore.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
