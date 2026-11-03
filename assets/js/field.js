@@ -1223,21 +1223,60 @@ jQuery(document).ready(function ($) {
             });
 
             var fieldName = watcher.attr('data-field-name') || '';
-            var rowCell = watcher.closest('.mfe-row-cell-field');
+            var fnUnderscore = fieldName ? fieldName.replace(/-/g, '_') : '';
+            var fnDash = fieldName ? fieldName.replace(/_/g, '-') : '';
+
+            var rowCell = watcher.closest('.mfe-row-cell-field, .mfe-row-cell-nested');
             if (!rowCell.length && fieldName) {
-                rowCell = watcher.parents('.mfe-layout-row, .mfe-group-wrap, .mfe-group-body').find('.mfe-row-cell-field[data-field-name="' + fieldName + '"]');
+                rowCell = watcher.parents('.mfe-layout-row, .mfe-group-wrap, .mfe-group-body').find(
+                    '.mfe-row-cell-field[data-field-name="' + fieldName + '"], ' +
+                    '.mfe-row-cell-field[data-field-name="' + fnUnderscore + '"], ' +
+                    '.mfe-row-cell-field[data-field-name="' + fnDash + '"], ' +
+                    '.mfe-row-cell-nested[data-field-name="' + fieldName + '"], ' +
+                    '.mfe-row-cell-nested[data-field-name="' + fnUnderscore + '"], ' +
+                    '.mfe-row-cell-nested[data-field-name="' + fnDash + '"]'
+                );
             }
-            var tableCell = watcher.closest('.mfe-table-cell-field');
+            var tableCell = watcher.closest('.mfe-table-cell-field, .mfe-table-cell-nested');
+            if (!tableCell.length && fieldName) {
+                tableCell = watcher.parents('.mfe-layout-table, .mfe-group-wrap, .mfe-group-body').find(
+                    '.mfe-table-cell-field[data-field-name="' + fieldName + '"], ' +
+                    '.mfe-table-cell-field[data-field-name="' + fnUnderscore + '"], ' +
+                    '.mfe-table-cell-field[data-field-name="' + fnDash + '"], ' +
+                    '.mfe-table-cell-nested[data-field-name="' + fieldName + '"], ' +
+                    '.mfe-table-cell-nested[data-field-name="' + fnUnderscore + '"], ' +
+                    '.mfe-table-cell-nested[data-field-name="' + fnDash + '"]'
+                );
+            }
             var tableWrap = watcher.closest('.mfe-layout-table, .mfe-group-wrap, .mfe-group-body');
+            if (!tableWrap.length && tableCell.length) {
+                tableWrap = tableCell.closest('.mfe-layout-table, .mfe-group-wrap, .mfe-group-body');
+            }
             var tableCol = $();
             if (tableWrap.length && fieldName) {
-                tableCol = tableWrap.find('.mfe-table-header .mfe-table-col[data-field-name="' + fieldName + '"], .mfe-table-header .mfe-table-col[data-field-name="' + fieldName.replace(/-/g, '_') + '"], .mfe-table-header .mfe-table-col[data-field-name="' + fieldName.replace(/_/g, '-') + '"]');
+                tableCol = tableWrap.find(
+                    '.mfe-table-header .mfe-table-col[data-field-name="' + fieldName + '"], ' +
+                    '.mfe-table-header .mfe-table-col[data-field-name="' + fnUnderscore + '"], ' +
+                    '.mfe-table-header .mfe-table-col[data-field-name="' + fnDash + '"]'
+                );
             }
 
             if (show) {
                 watcher.removeClass('mfe-condition-hidden');
+                watcher.each(function () {
+                    this.style.removeProperty('display');
+                });
+
                 if (rowCell.length) {
                     rowCell.removeClass('mfe-condition-hidden');
+                    rowCell.each(function () {
+                        this.style.removeProperty('display');
+                        this.style.removeProperty('border');
+                        this.style.removeProperty('min-height');
+                        this.style.removeProperty('height');
+                        this.style.removeProperty('padding');
+                        this.style.removeProperty('margin');
+                    });
                     if (animate) {
                         rowCell.stop(true, true).slideDown(200);
                     } else {
@@ -1245,10 +1284,28 @@ jQuery(document).ready(function ($) {
                     }
                 }
                 if (tableCell.length) {
-                    tableCell.removeClass('mfe-condition-hidden').show();
+                    tableCell.removeClass('mfe-condition-hidden');
+                    tableCell.each(function () {
+                        this.style.removeProperty('display');
+                        this.style.removeProperty('border');
+                        this.style.removeProperty('min-width');
+                        this.style.removeProperty('width');
+                        this.style.removeProperty('padding');
+                        this.style.removeProperty('margin');
+                    });
+                    tableCell.show();
                 }
                 if (tableCol.length) {
-                    tableCol.removeClass('mfe-condition-hidden').show();
+                    tableCol.removeClass('mfe-condition-hidden');
+                    tableCol.each(function () {
+                        this.style.removeProperty('display');
+                        this.style.removeProperty('border');
+                        this.style.removeProperty('min-width');
+                        this.style.removeProperty('width');
+                        this.style.removeProperty('padding');
+                        this.style.removeProperty('margin');
+                    });
+                    tableCol.show();
                 }
                 if (animate && !tableCell.length && !rowCell.length) {
                     watcher.stop(true, true).slideDown(200);
@@ -1256,21 +1313,52 @@ jQuery(document).ready(function ($) {
                     watcher.show();
                 }
             } else {
-                watcher.addClass('mfe-condition-hidden').hide();
+                watcher.addClass('mfe-condition-hidden');
+                watcher.each(function () {
+                    this.style.setProperty('display', 'none', 'important');
+                });
+
                 if (rowCell.length) {
+                    var hideRowCell = function (el) {
+                        el.classList.add('mfe-condition-hidden');
+                        el.style.setProperty('display', 'none', 'important');
+                        el.style.setProperty('border', 'none', 'important');
+                        el.style.setProperty('min-height', '0', 'important');
+                        el.style.setProperty('height', '0', 'important');
+                        el.style.setProperty('padding', '0', 'important');
+                        el.style.setProperty('margin', '0', 'important');
+                    };
                     if (animate) {
                         rowCell.stop(true, true).slideUp(200, function () {
-                            $(this).addClass('mfe-condition-hidden').hide();
+                            hideRowCell(this);
                         });
                     } else {
-                        rowCell.addClass('mfe-condition-hidden').hide();
+                        rowCell.each(function () {
+                            hideRowCell(this);
+                        });
                     }
                 }
                 if (tableCell.length) {
-                    tableCell.addClass('mfe-condition-hidden').hide();
+                    tableCell.addClass('mfe-condition-hidden');
+                    tableCell.each(function () {
+                        this.style.setProperty('display', 'none', 'important');
+                        this.style.setProperty('border', 'none', 'important');
+                        this.style.setProperty('min-width', '0', 'important');
+                        this.style.setProperty('width', '0', 'important');
+                        this.style.setProperty('padding', '0', 'important');
+                        this.style.setProperty('margin', '0', 'important');
+                    });
                 }
                 if (tableCol.length) {
-                    tableCol.addClass('mfe-condition-hidden').hide();
+                    tableCol.addClass('mfe-condition-hidden');
+                    tableCol.each(function () {
+                        this.style.setProperty('display', 'none', 'important');
+                        this.style.setProperty('border', 'none', 'important');
+                        this.style.setProperty('min-width', '0', 'important');
+                        this.style.setProperty('width', '0', 'important');
+                        this.style.setProperty('padding', '0', 'important');
+                        this.style.setProperty('margin', '0', 'important');
+                    });
                 }
             }
         });
