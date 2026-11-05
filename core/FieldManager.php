@@ -372,7 +372,13 @@ class MetaForge_FieldManager {
 		}
 		$width_class = " mfe-width-{$width}";
 
-		echo '<div class="' . esc_attr( 'mfe-condition-watcher' . $width_class . $cond_class ) . '" data-field-name="' . esc_attr( $field['name'] ) . '"';
+		$is_tab     = ( ( $field['type'] ?? '' ) === 'tab' );
+		$is_tab_end = ( $is_tab && ! empty( $field['endpoint'] ) );
+		$tab_class  = $is_tab ? ( ' mfe-tab-hidden-divider' . ( $is_tab_end ? ' mfe-tab-endpoint' : '' ) ) : '';
+		$tab_style  = $is_tab ? ' style="display:none!important;border:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;"' : '';
+		$tab_attr   = $is_tab ? ( ' data-type="tab" data-endpoint="' . ( $is_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $field['label'] ?? '' ) . '"' ) : '';
+
+		echo '<div class="' . esc_attr( 'mfe-condition-watcher' . $width_class . $cond_class . $tab_class ) . '" data-field-name="' . esc_attr( $field['name'] ) . '"' . $tab_attr . $tab_style;
 		if ( ! empty( $conditions ) ) {
 			echo ' data-conditions="' . esc_attr( wp_json_encode( $conditions ) ) . '"';
 		}

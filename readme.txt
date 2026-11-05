@@ -364,6 +364,7 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 * Fixed: Resolved checkbox and radio choice group layout overrides, ensuring generous 18px horizontal spacing and 8px box-to-label separation across both manually created and ACF-imported field groups.
 * Fixed: Strictly aligned checkbox and radio choice groups flush left in Table layout columns, eliminating staggered zig-zag indentations.
 * Fixed: Corrected Tab navigation alignment, removed extraneous left padding offset, and ensured proper baseline border integration for seamless tab switching.
+* Fixed: Resolved issue where single tab sections displayed duplicate tabs ("Tab 1", "Tab 2") by ensuring nested tab endpoint dividers within Row and Table containers are properly identified, retaining configured tab labels and cleanly placing subsequent fields below the tab structure.
 * Fixed: Nested group and repeater fields inside Table cells preserve internal labels and retain proper column containment.
 
 **Conditional Logic**

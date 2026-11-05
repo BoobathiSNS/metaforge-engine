@@ -21,7 +21,7 @@ class MetaForge_TabField extends MetaForge_Field_Type {
 			return;
 		}
 
-		echo '<div class="mfe-field mfe-tab-field-divider" data-type="tab" data-endpoint="0" data-tab-slug="' . esc_attr( $slug ) . '" style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;">';
+		echo '<div class="mfe-field mfe-tab-field-divider" data-type="tab" data-endpoint="0" data-tab-slug="' . esc_attr( $slug ) . '" data-tab-label="' . esc_attr( $label ) . '" style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;">';
 		echo '<h4 class="mfe-tab-title">';
 		echo '<span class="dashicons dashicons-category"></span> ';
 		echo esc_html( $label );

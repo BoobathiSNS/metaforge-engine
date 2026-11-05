@@ -2250,9 +2250,17 @@ jQuery(document).ready(function ($) {
             if (isDirectTabDivider($el)) {
                 var $tabDivider = ($el.hasClass('mfe-tab-field-divider') || $el.is('[data-type="tab"]'))
                     ? $el
-                    : $el.children('.mfe-tab-field-divider, [data-type="tab"]').first();
+                    : $el.find('.mfe-tab-field-divider, [data-type="tab"]').first();
 
-                var isEndpoint = ($tabDivider.data('endpoint') == 1 || $tabDivider.hasClass('mfe-tab-endpoint'));
+                var isEndpoint = (
+                    $tabDivider.data('endpoint') == 1 ||
+                    $tabDivider.attr('data-endpoint') == '1' ||
+                    $tabDivider.hasClass('mfe-tab-endpoint') ||
+                    $el.data('endpoint') == 1 ||
+                    $el.attr('data-endpoint') == '1' ||
+                    $el.hasClass('mfe-tab-endpoint') ||
+                    $el.find('.mfe-tab-endpoint, [data-endpoint="1"]').length > 0
+                );
 
                 // Hide divider wrapper completely so it doesn't appear inside panels or container
                 $el.hide().addClass('mfe-tab-hidden-divider');
@@ -2271,7 +2279,15 @@ jQuery(document).ready(function ($) {
                     inFooter = true;
                 } else {
                     inFooter = false;
-                    var tabLabel = $tabDivider.find('.mfe-tab-title').text().trim() || $tabDivider.find('h4').text().trim() || ('Tab ' + (tabs.length + 1));
+                    var tabLabel = $tabDivider.attr('data-tab-label') ||
+                                   $tabDivider.data('tab-label') ||
+                                   $el.attr('data-tab-label') ||
+                                   $el.data('tab-label') ||
+                                   $tabDivider.find('.mfe-tab-title').text().trim() ||
+                                   $el.find('.mfe-tab-title').text().trim() ||
+                                   $tabDivider.find('h4').text().trim() ||
+                                   $el.find('h4').text().trim() ||
+                                   ('Tab ' + (tabs.length + 1));
                     currentTab = {
                         label: tabLabel,
                         fields: []
