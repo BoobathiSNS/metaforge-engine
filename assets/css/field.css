@@ -769,8 +769,10 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-table-cell-nested:has(> .mfe-condition-watcher.mfe-condition-hidden),
 .mfe-layout-row .mfe-row-cell-field.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-nested.mfe-condition-hidden,
-.mfe-layout-row .mfe-row-cell-field:has(.mfe-condition-hidden),
-.mfe-layout-row .mfe-row-cell-nested:has(.mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-field:has(> .mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-field:has(> .mfe-condition-watcher.mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-nested:has(> .mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-nested:has(> .mfe-condition-watcher.mfe-condition-hidden),
 .mfe-layout-table .mfe-table-col.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-field.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-nested.mfe-condition-hidden,
@@ -781,20 +783,23 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-condition-watcher:has(> .mfe-tab-field-divider),
 .mfe-condition-watcher:has(> .mfe-tab-endpoint),
 .mfe-row-cell-field.mfe-tab-hidden-divider,
-.mfe-row-cell-field:has(.mfe-tab-field-divider),
-.mfe-row-cell-field:has(.mfe-tab-endpoint),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-field-divider),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-endpoint),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint),
 .mfe-table-col.mfe-tab-hidden-divider,
-.mfe-table-col:has(.mfe-tab-field-divider),
-.mfe-table-col:has(.mfe-tab-endpoint),
+.mfe-table-col:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-table-col:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint),
 .mfe-table-cell-field.mfe-tab-hidden-divider,
-.mfe-table-cell-field:has(.mfe-tab-field-divider),
-.mfe-table-cell-field:has(.mfe-tab-endpoint),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-field-divider),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-endpoint),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint),
 .mfe-layout-row .mfe-row-cell-field.mfe-tab-hidden-divider,
-.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-field-divider),
-.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-endpoint),
-.mfe-post-edit-group > .mfe-condition-watcher.mfe-tab-hidden-divider,
-.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-field-divider),
-.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-endpoint) {
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-field-divider),
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-endpoint),
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint) {
     display: none !important;
     border: none !important;
     border-top: none !important;
@@ -847,7 +852,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     box-sizing: border-box !important;
 }
 
-.mfe-layout-block .mfe-group-block-fields > .mfe-condition-watcher:not(.mfe-condition-hidden) {
+.mfe-layout-block .mfe-group-block-fields > .mfe-condition-watcher:not(.mfe-condition-hidden):not(.mfe-tab-hidden-divider):not(:has(> .mfe-tab-field-divider)):not(:has(> .mfe-tab-endpoint)) {
     display: block !important;
     width: 100% !important;
     margin: 0 0 16px 0 !important;
@@ -1264,8 +1269,8 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 }
 
 /* Regular fields inside Row layout get the 20/80 side-by-side flex split */
-.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)):not(.mfe-tab-hidden-divider):not(:has(.mfe-tab-field-divider)):not(:has(.mfe-tab-endpoint)),
-.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)):not(.mfe-tab-hidden-divider):not(:has(.mfe-tab-field-divider)):not(:has(.mfe-tab-endpoint)) {
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)):not(.mfe-tab-hidden-divider):not(:has(> .mfe-tab-field-divider)):not(:has(> .mfe-tab-endpoint)):not(:has(> .mfe-condition-watcher > .mfe-tab-field-divider)):not(:has(> .mfe-condition-watcher > .mfe-tab-endpoint)),
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):not(.mfe-condition-hidden):not(:has(> .mfe-condition-hidden)):not(:has(> .mfe-condition-watcher.mfe-condition-hidden)):not(.mfe-tab-hidden-divider):not(:has(> .mfe-tab-field-divider)):not(:has(> .mfe-tab-endpoint)):not(:has(> .mfe-condition-watcher > .mfe-tab-field-divider)):not(:has(> .mfe-condition-watcher > .mfe-tab-endpoint)) {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 100% !important;
@@ -4210,7 +4215,7 @@ button.mfe-add-row:hover {
 
 /* Individual field cells inside block repeater/group rows */
 .mfe-repeater.mfe-layout-block .mfe-repeater-row-fields>.mfe-condition-watcher:not(.mfe-condition-hidden),
-.mfe-group.mfe-layout-block .mfe-group-block-fields>.mfe-condition-watcher:not(.mfe-condition-hidden) {
+.mfe-group.mfe-layout-block .mfe-group-block-fields>.mfe-condition-watcher:not(.mfe-condition-hidden):not(.mfe-tab-hidden-divider):not(:has(> .mfe-tab-field-divider)):not(:has(> .mfe-tab-endpoint)) {
     box-sizing: border-box !important;
     background: #ffffff !important;
     margin-right: 0px !important;
@@ -5011,8 +5016,10 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-table-cell-nested:has(> .mfe-condition-watcher.mfe-condition-hidden),
 .mfe-layout-row .mfe-row-cell-field.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-nested.mfe-condition-hidden,
-.mfe-layout-row .mfe-row-cell-field:has(.mfe-condition-hidden),
-.mfe-layout-row .mfe-row-cell-nested:has(.mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-field:has(> .mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-field:has(> .mfe-condition-watcher.mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-nested:has(> .mfe-condition-hidden),
+.mfe-layout-row .mfe-row-cell-nested:has(> .mfe-condition-watcher.mfe-condition-hidden),
 .mfe-layout-table .mfe-table-col.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-field.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-nested.mfe-condition-hidden,
@@ -5023,20 +5030,23 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-condition-watcher:has(> .mfe-tab-field-divider),
 .mfe-condition-watcher:has(> .mfe-tab-endpoint),
 .mfe-row-cell-field.mfe-tab-hidden-divider,
-.mfe-row-cell-field:has(.mfe-tab-field-divider),
-.mfe-row-cell-field:has(.mfe-tab-endpoint),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-field-divider),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-endpoint),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint),
 .mfe-table-col.mfe-tab-hidden-divider,
-.mfe-table-col:has(.mfe-tab-field-divider),
-.mfe-table-col:has(.mfe-tab-endpoint),
+.mfe-table-col:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-table-col:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint),
 .mfe-table-cell-field.mfe-tab-hidden-divider,
-.mfe-table-cell-field:has(.mfe-tab-field-divider),
-.mfe-table-cell-field:has(.mfe-tab-endpoint),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-field-divider),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-endpoint),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-table-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint),
 .mfe-layout-row .mfe-row-cell-field.mfe-tab-hidden-divider,
-.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-field-divider),
-.mfe-layout-row .mfe-row-cell-field:has(.mfe-tab-endpoint),
-.mfe-post-edit-group > .mfe-condition-watcher.mfe-tab-hidden-divider,
-.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-field-divider),
-.mfe-post-edit-group > .mfe-condition-watcher:has(.mfe-tab-endpoint) {
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-field-divider),
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-condition-watcher > .mfe-tab-endpoint),
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-field-divider),
+.mfe-layout-row .mfe-row-cell-field:not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)):has(> .mfe-tab-endpoint) {
     display: none !important;
     border: none !important;
     border-top: none !important;
