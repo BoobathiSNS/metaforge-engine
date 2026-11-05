@@ -1378,6 +1378,60 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     margin: 0 !important;
 }
 
+/* Row Layout & Tab Panel: Choice Groups (Checkbox & Radio) alignment */
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-choice-layout-horizontal,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-choice-layout-horizontal,
+.mfe-tab-panel .mfe-field > .mfe-input.mfe-choice-layout-horizontal,
+.mfe-tab-panel > .mfe-condition-watcher .mfe-field > .mfe-input.mfe-choice-layout-horizontal {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px 18px !important;
+    width: auto !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-choice-layout-vertical,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-checkbox-group:not(.mfe-choice-layout-horizontal),
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-radio-group:not(.mfe-choice-layout-horizontal),
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-choice-layout-vertical,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-checkbox-group:not(.mfe-choice-layout-horizontal),
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input.mfe-radio-group:not(.mfe-choice-layout-horizontal),
+.mfe-tab-panel .mfe-field > .mfe-input.mfe-choice-layout-vertical,
+.mfe-tab-panel .mfe-field > .mfe-input.mfe-checkbox-group:not(.mfe-choice-layout-horizontal),
+.mfe-tab-panel .mfe-field > .mfe-input.mfe-radio-group:not(.mfe-choice-layout-horizontal),
+.mfe-tab-panel > .mfe-condition-watcher .mfe-field > .mfe-input.mfe-choice-layout-vertical,
+.mfe-tab-panel > .mfe-condition-watcher .mfe-field > .mfe-input.mfe-checkbox-group:not(.mfe-choice-layout-horizontal),
+.mfe-tab-panel > .mfe-condition-watcher .mfe-field > .mfe-input.mfe-radio-group:not(.mfe-choice-layout-horizontal) {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: auto !important;
+}
+
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-checkbox-group label,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-radio-group label,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-checkbox-group label,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-radio-group label,
+.mfe-tab-panel .mfe-checkbox-group label,
+.mfe-tab-panel .mfe-radio-group label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    cursor: pointer !important;
+    width: auto !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    border: none !important;
+    background: transparent !important;
+}
+
 /* Inputs, textareas, selects inside right column */
 .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="text"],
 .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) input[type="number"],
