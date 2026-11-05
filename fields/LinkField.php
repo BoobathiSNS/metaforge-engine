@@ -29,7 +29,7 @@ class MetaForge_LinkField extends MetaForge_Field_Type {
 		echo '<input type="hidden" name="' . esc_attr( $name ) . '[target]" class="mfe-link-target" value="' . esc_attr( $target ) . '">';
 
 		// Visual display + trigger button
-		echo '<div class="mfe-link-display">';
+		echo '<div class="mfe-input mfe-link-display">';
 
 		if ( $has_link ) {
 			echo '<div class="mfe-link-preview">';

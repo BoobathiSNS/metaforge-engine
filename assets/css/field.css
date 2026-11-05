@@ -1359,6 +1359,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 
 /* Right Column: Input Controls (80% width) */
 .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-input,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-link-display,
 .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-image-wrap,
 .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-file-wrap,
 .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field > .mfe-wysiwyg-wrap,
@@ -3814,8 +3815,8 @@ select.mfe-select2.select2-hidden-accessible {
 }
 
 /* 80% Input Column */
-.mfe-tab-panel > .mfe-condition-watcher:not(.mfe-condition-hidden):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) > .mfe-field > .mfe-input,
-.mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) .mfe-field > .mfe-input {
+.mfe-tab-panel > .mfe-condition-watcher:not(.mfe-condition-hidden):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) > .mfe-field > .mfe-input:not(.mfe-link-display),
+.mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) .mfe-field > .mfe-input:not(.mfe-link-display) {
     flex: 1 1 0% !important;
     padding: 12px 18px !important;
     background: #ffffff !important;
@@ -3824,6 +3825,96 @@ select.mfe-select2.select2-hidden-accessible {
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
+}
+
+/* Link & Button Field Input Column in Tab View: horizontal flex aligned to left */
+.mfe-tab-panel > .mfe-condition-watcher:not(.mfe-condition-hidden):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) > .mfe-field > .mfe-link-display,
+.mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) .mfe-field > .mfe-link-display,
+.mfe-tab-panel > .mfe-condition-watcher:not(.mfe-condition-hidden):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) > .mfe-field > .mfe-input.mfe-link-display,
+.mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) .mfe-field > .mfe-input.mfe-link-display {
+    flex: 1 1 0% !important;
+    padding: 12px 18px !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    min-height: 48px !important;
+}
+
+/* Tab View & Row Layout Link / Button Field alignment */
+.mfe-tab-panel .mfe-field.mfe-link-field > .mfe-link-display,
+.mfe-tab-panel > .mfe-condition-watcher .mfe-field.mfe-link-field > .mfe-link-display,
+.mfe-layout-row .mfe-field.mfe-link-field > .mfe-link-display,
+.mfe-repeater-row-layout .mfe-field.mfe-link-field > .mfe-link-display {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    min-height: 48px !important;
+}
+
+.mfe-tab-panel .mfe-link-display .mfe-link-preview,
+.mfe-layout-row .mfe-link-display .mfe-link-preview {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    padding: 6px 14px !important;
+    max-width: 480px !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-tab-panel .mfe-link-display .mfe-link-preview .mfe-link-label,
+.mfe-layout-row .mfe-link-display .mfe-link-preview .mfe-link-label {
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    font-size: 13px !important;
+}
+
+.mfe-tab-panel .mfe-link-display .mfe-link-preview .mfe-link-url-text,
+.mfe-layout-row .mfe-link-display .mfe-link-preview .mfe-link-url-text {
+    color: #2563eb !important;
+    text-decoration: underline !important;
+    font-size: 12px !important;
+    max-width: 260px !important;
+}
+
+.mfe-tab-panel .mfe-link-display .button,
+.mfe-tab-panel .mfe-link-display .mfe-link-select-btn.button,
+.mfe-layout-row .mfe-link-display .button,
+.mfe-layout-row .mfe-link-display .mfe-link-select-btn.button {
+    font-size: 13px !important;
+    height: 34px !important;
+    line-height: 32px !important;
+    padding: 0 16px !important;
+    border-radius: 4px !important;
+    color: #2563eb !important;
+    border: 1px solid #2563eb !important;
+    background: #ffffff !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all .15s ease !important;
+}
+
+.mfe-tab-panel .mfe-link-display .button:hover,
+.mfe-tab-panel .mfe-link-display .mfe-link-select-btn.button:hover,
+.mfe-layout-row .mfe-link-display .button:hover,
+.mfe-layout-row .mfe-link-display .mfe-link-select-btn.button:hover {
+    background: #eff6ff !important;
+    border-color: #1d4ed8 !important;
+    color: #1d4ed8 !important;
 }
 
 /* Nested Group / Repeater / Flexible Content inside tab panel get full 100% width card */
