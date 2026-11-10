@@ -2140,10 +2140,10 @@ button.mfe-btn-secondary:hover {
 }
 
 
-/* Hide default WordPress admin notices on MetaForge pages */
-body[class*="metaforge"] div.updated:not([class*="mfe-"]),
-body[class*="metaforge"] div.error:not([class*="mfe-"]),
-body[class*="metaforge"] div.notice:not([class*="mfe-"]),
+/* Hide default WordPress admin notices on MetaForge pages, but keep explicit settings-error notices visible */
+body[class*="metaforge"] div.updated:not([class*="mfe-"]):not(.settings-error),
+body[class*="metaforge"] div.error:not([class*="mfe-"]):not(.settings-error),
+body[class*="metaforge"] div.notice:not([class*="mfe-"]):not(.settings-error),
 body[class*="metaforge"] .update-nag {
     display: none !important;
 }
