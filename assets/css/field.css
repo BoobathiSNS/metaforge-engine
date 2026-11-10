@@ -1017,8 +1017,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     flex-direction: row !important;
     align-items: stretch !important;
     width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
+    min-width: max-content !important;
     background: #f8fafc !important;
     border: none !important;
     border-bottom: 1px solid #cbd5e1 !important;
@@ -1040,11 +1039,14 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     max-width: 44px !important;
     flex: 0 0 44px !important;
     display: flex !important;
+    flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     border-right: 1px solid #e2e8f0 !important;
     background: #f8fafc !important;
     box-sizing: border-box !important;
+    padding: 8px 0 !important;
+    gap: 2px !important;
 }
 
 .mfe-layout-table .mfe-table-col {
@@ -1099,8 +1101,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
+    min-width: max-content !important;
     min-height: 52px !important;
     box-sizing: border-box !important;
 }
@@ -1116,8 +1117,8 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     display: flex !important;
     flex-direction: row !important;
     flex: 1 1 auto !important;
-    width: 100% !important;
-    min-width: 100% !important;
+    width: auto !important;
+    min-width: 0 !important;
     box-sizing: border-box !important;
     align-items: stretch !important;
     padding: 0 !important;
@@ -2663,72 +2664,71 @@ button.mfe-add-row:hover {
     color: #6366f1 !important;
 }
 
-/* TABLE LAYOUT: action cell — show both buttons stacked or side by side */
+/* TABLE LAYOUT: action cell — clean borderless action buttons matching Block layout */
 .mfe-layout-table .mfe-table-cell-remove {
-    width: 60px !important;
-    min-width: 60px !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    flex: 0 0 72px !important;
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 4px !important;
     border-left: 1px solid #e2e8f0 !important;
-    background: #fdfdfd !important;
+    background: #ffffff !important;
     flex-shrink: 0 !important;
     padding: 6px 4px !important;
+    box-sizing: border-box !important;
 }
 
-/* TABLE LAYOUT: mfe-row-toggle in table action column */
+/* TABLE LAYOUT: action buttons in table action column */
 .mfe-layout-table .mfe-table-cell-remove .mfe-row-toggle,
-.mfe-table-cell-remove .mfe-row-toggle {
-    width: 26px !important;
-    height: 26px !important;
-    padding: 2px !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 4px !important;
+.mfe-layout-table .mfe-table-cell-remove .mfe-remove-row,
+.mfe-table-cell-remove .mfe-row-toggle,
+.mfe-table-cell-remove .mfe-remove-row {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 6px !important;
     color: #94a3b8 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
     background: transparent !important;
-    transition: var(--mfe-transition) !important;
+    transition: all 0.15s ease !important;
+}
+
+.mfe-layout-table .mfe-table-cell-remove .mfe-row-toggle .dashicons,
+.mfe-layout-table .mfe-table-cell-remove .mfe-remove-row .dashicons,
+.mfe-table-cell-remove .mfe-row-toggle .dashicons,
+.mfe-table-cell-remove .mfe-remove-row .dashicons {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 16px !important;
 }
 
 .mfe-layout-table .mfe-table-cell-remove .mfe-row-toggle:hover,
 .mfe-table-cell-remove .mfe-row-toggle:hover {
     background: #eef2ff !important;
-    border-color: #c7d2fe !important;
     color: #6366f1 !important;
-}
-
-/* TABLE LAYOUT: remove-row button in action column */
-.mfe-layout-table .mfe-table-cell-remove .mfe-remove-row,
-.mfe-table-cell-remove .mfe-remove-row {
-    width: 26px !important;
-    height: 26px !important;
-    padding: 2px !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 4px !important;
-    color: #94a3b8 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    background: transparent !important;
-    transition: var(--mfe-transition) !important;
 }
 
 .mfe-layout-table .mfe-table-cell-remove .mfe-remove-row:hover,
 .mfe-table-cell-remove .mfe-remove-row:hover {
-    background: #fef2f2 !important;
-    border-color: #fca5a5 !important;
+    background: #fee2e2 !important;
     color: #ef4444 !important;
 }
 
 /* TABLE LAYOUT: row-actions wrapper in remove cell */
 .mfe-table-cell-remove .mfe-row-actions {
-    flex-direction: column !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
     gap: 4px !important;
     margin-left: 0 !important;
 }
@@ -2740,9 +2740,12 @@ button.mfe-add-row:hover {
 }
 
 /* TABLE HEADER: the expand/collapse actions in header right-align */
-.mfe-layout-table .mfe-repeater-header .mfe-repeater-actions {
-    width: 60px !important;
-    min-width: 60px !important;
+.mfe-layout-table .mfe-repeater-header .mfe-repeater-actions,
+.mfe-layout-table .mfe-table-col-actions {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    flex: 0 0 72px !important;
     flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
@@ -2751,6 +2754,7 @@ button.mfe-add-row:hover {
     margin-left: 0 !important;
     border-left: 1px solid #e2e8f0 !important;
     padding: 0 4px !important;
+    box-sizing: border-box !important;
 }
 
 /* TABLE LAYOUT: drag cell in header match width */
@@ -2892,12 +2896,12 @@ button.mfe-add-row:hover {
 
 /* When expanded, icon should point UP (row is open) */
 .mfe-layout-table .mfe-repeater-row:not(.mfe-row-collapsed) .mfe-row-toggle-icon {
-    transform: rotate(0deg) !important;
+    transform: rotate(180deg) !important;
 }
 
 /* When collapsed, icon should point DOWN (click to expand) */
 .mfe-layout-table .mfe-row-collapsed .mfe-row-toggle-icon {
-    transform: rotate(180deg) !important;
+    transform: rotate(0deg) !important;
 }
 
 /* ── Stacked actions: buttons stacked vertically ── */
@@ -4388,8 +4392,10 @@ button.mfe-add-row:hover {
 
 /* ── 10. Table layout header drag column match ── */
 .mfe-layout-table .mfe-repeater-header .mfe-table-col-drag {
-    width: 38px !important;
-    min-width: 38px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    flex: 0 0 44px !important;
     flex-shrink: 0 !important;
 }
 
@@ -6467,22 +6473,23 @@ h4.mfe-group-heading .dashicons {
 .mfe-repeater.mfe-layout-row .mfe-table-cell-drag,
 .mfe-repeater-row-layout .mfe-table-cell-drag,
 .mfe-repeater-row-layout-row .mfe-table-cell-drag {
-    width: 42px !important;
-    min-width: 42px !important;
-    max-width: 42px !important;
-    flex: 0 0 42px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    flex: 0 0 44px !important;
     flex-shrink: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    padding: 14px 0 !important;
+    justify-content: center !important;
+    padding: 12px 0 !important;
     background: #f8fafc !important;
     border-right: 1px solid #e2e8f0 !important;
     border-bottom: none !important;
     border-radius: 0 !important;
     box-sizing: border-box !important;
     cursor: grab !important;
+    gap: 4px !important;
 }
 
 .mfe-repeater.mfe-layout-row .mfe-table-cell-drag:active,
@@ -6491,11 +6498,12 @@ h4.mfe-group-heading .dashicons {
     cursor: grabbing !important;
 }
 
-.mfe-repeater-row-layout-row .mfe-table-cell-drag .mfe-row-drag-handle {
+.mfe-repeater-row-layout-row .mfe-table-cell-drag .mfe-row-drag-handle,
+.mfe-repeater-table-row .mfe-table-cell-drag .mfe-row-drag-handle {
     display: inline-block !important;
     width: 14px !important;
     height: 18px !important;
-    margin: 0 0 6px 0 !important;
+    margin: 0 !important;
     background-image: radial-gradient(circle, #94a3b8 1.5px, transparent 1.5px) !important;
     background-size: 5px 5px !important;
     background-repeat: repeat !important;
@@ -6503,16 +6511,26 @@ h4.mfe-group-heading .dashicons {
     cursor: grab !important;
 }
 
-.mfe-repeater-row-layout-row:hover .mfe-table-cell-drag .mfe-row-drag-handle {
+.mfe-repeater-row-layout-row:hover .mfe-table-cell-drag .mfe-row-drag-handle,
+.mfe-repeater-table-row:hover .mfe-table-cell-drag .mfe-row-drag-handle {
     opacity: 1 !important;
 }
 
-.mfe-repeater-row-layout-row .mfe-table-cell-drag .mfe-row-index {
-    font-size: 12px !important;
+.mfe-repeater-row-layout-row .mfe-table-cell-drag .mfe-row-index,
+.mfe-repeater-table-row .mfe-table-cell-drag .mfe-row-index {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    padding: 0 4px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 11px !important;
     font-weight: 700 !important;
-    color: #64748b !important;
     line-height: 1 !important;
-    display: block !important;
+    margin: 0 !important;
 }
 
 /* Middle Column: Fields Wrapper */
@@ -6528,30 +6546,32 @@ h4.mfe-group-heading .dashicons {
     display: block !important;
 }
 
-/* Right Column: Actions (Remove & Collapse buttons pinned to top right) */
+/* Right Column: Actions (Remove & Collapse buttons matching Block layout) */
 .mfe-repeater.mfe-layout-row .mfe-table-cell-remove,
 .mfe-repeater-row-layout .mfe-table-cell-remove,
 .mfe-repeater-row-layout-row .mfe-table-cell-remove {
-    width: 48px !important;
-    min-width: 48px !important;
-    max-width: 48px !important;
-    flex: 0 0 48px !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    flex: 0 0 72px !important;
     flex-shrink: 0 !important;
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    padding: 10px 4px !important;
+    justify-content: center !important;
+    padding: 8px 4px !important;
     border-left: 1px solid #e2e8f0 !important;
-    background: #fdfdfd !important;
+    background: #ffffff !important;
     box-sizing: border-box !important;
+    gap: 4px !important;
 }
 
-.mfe-repeater-row-layout-row .mfe-stacked-actions {
+.mfe-repeater-row-layout-row .mfe-table-cell-remove .mfe-row-actions {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
-    gap: 6px !important;
+    justify-content: center !important;
+    gap: 4px !important;
     margin: 0 !important;
 }
 
@@ -6559,13 +6579,13 @@ h4.mfe-group-heading .dashicons {
     width: 28px !important;
     height: 28px !important;
     padding: 0 !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 4px !important;
+    border: none !important;
+    border-radius: 6px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #64748b !important;
-    background: #ffffff !important;
+    color: #94a3b8 !important;
+    background: transparent !important;
     cursor: pointer !important;
     transition: all 0.15s ease !important;
 }
@@ -6578,14 +6598,12 @@ h4.mfe-group-heading .dashicons {
 }
 
 .mfe-repeater-row-layout-row .mfe-table-cell-remove .mfe-remove-row:hover {
-    background: #fef2f2 !important;
-    border-color: #fca5a5 !important;
+    background: #fee2e2 !important;
     color: #ef4444 !important;
 }
 
 .mfe-repeater-row-layout-row .mfe-table-cell-remove .mfe-row-toggle:hover {
     background: #eef2ff !important;
-    border-color: #c7d2fe !important;
     color: #6366f1 !important;
 }
 

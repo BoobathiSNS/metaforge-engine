@@ -186,6 +186,8 @@ jQuery(document).ready(function ($) {
         var defaults = {
             animation: 150,
             handle: '.mfe-row-drag-handle',
+            filter: 'input, textarea, select, button, a, .mfe-range-slider, .mfe-range-input, .mfe-action-btn',
+            preventOnFilter: false,
             ghostClass: 'mfe-sortable-ghost',
             dragClass: 'mfe-sortable-drag',
             fallbackOnBody: true,
@@ -472,6 +474,64 @@ jQuery(document).ready(function ($) {
         }
     });
 
+    // --- RANGE / SLIDER FIELD HANDLERS ---------------------------------------
+    window.mfeInitRangeSliders = function ($scope) {
+        $scope = $scope || $(document);
+        $scope.find('.mfe-range-slider').each(function () {
+            var $slider = $(this);
+            var min = parseFloat($slider.attr('min'));
+            if (isNaN(min)) min = 0;
+            var max = parseFloat($slider.attr('max'));
+            if (isNaN(max)) max = 100;
+            var val = $slider.attr('value');
+            if (val === undefined || val === null || val === '') {
+                val = $slider.val();
+            }
+            if (val === undefined || val === null || val === '' || isNaN(parseFloat(val))) {
+                val = min;
+            }
+            this.value = val;
+            $slider.val(val);
+            var $wrap = $slider.closest('.mfe-range-input, .mfe-range-wrap');
+            $wrap.find('.mfe-range-num').text(val);
+            $wrap.find('.mfe-range-num-input').val(val);
+        });
+    };
+
+    // Initialize on load
+    mfeInitRangeSliders();
+
+    // Re-initialize on repeater/flexible row added
+    $(document).on('mfe:row-added', function (e, $row) {
+        mfeInitRangeSliders($row || $(document));
+    });
+
+    // Delegated real-time drag/slide sync
+    $(document).on('input change', '.mfe-range-slider', function () {
+        var val = $(this).val();
+        var $wrap = $(this).closest('.mfe-range-input, .mfe-range-wrap');
+        $wrap.find('.mfe-range-num').text(val);
+        $wrap.find('.mfe-range-num-input').val(val);
+        if (typeof window.metaforge_evaluate_conditions === 'function') {
+            window.metaforge_evaluate_conditions(false);
+        }
+    });
+
+    // Direct numeric input sync
+    $(document).on('input change', '.mfe-range-num-input', function () {
+        var val = $(this).val();
+        var $wrap = $(this).closest('.mfe-range-input, .mfe-range-wrap');
+        var $slider = $wrap.find('.mfe-range-slider');
+        $slider.val(val);
+        if ($slider.length && $slider[0]) {
+            $slider[0].value = val;
+        }
+        $wrap.find('.mfe-range-num').text(val);
+        if (typeof window.metaforge_evaluate_conditions === 'function') {
+            window.metaforge_evaluate_conditions(false);
+        }
+    });
+
     // --- IMAGE UPLOAD -------------------------------------------------------
     var frame;
     $(document).on('click', '.mfe-image-field .mfe-upload-btn', function (e) {
@@ -755,6 +815,7 @@ jQuery(document).ready(function ($) {
         setMfeCollapsedState(newRow, false);
 
         rowsContainer.append(newRow);
+        mfeInitRangeSliders(newRow);
         repeater.find('.mfe-repeater-empty-message').addClass('mfe-hidden').hide();
         reindexRows(repeater);
         mfeInitRepeaterSortables();

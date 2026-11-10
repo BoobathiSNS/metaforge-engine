@@ -23,7 +23,7 @@ class MetaForge_RangeField extends MetaForge_Field_Type {
 		echo '<div class="mfe-field mfe-range-wrap" data-name="' . esc_attr( $name ) . '">';
 		echo '<label>' . esc_html( $field['label'] ) . '</label>';
 		echo '<div class="mfe-input mfe-range-input">';
-		echo '<input type="range" name="' . esc_attr( $name ) . '" min="' . esc_attr( $min ) . '" max="' . esc_attr( $max ) . '" step="' . esc_attr( $step ) . '" value="' . esc_attr( $val ) . '" class="mfe-range-slider" oninput="this.nextElementSibling.querySelector(\'.mfe-range-num\').textContent=this.value;">';
+		echo '<input type="range" name="' . esc_attr( $name ) . '" min="' . esc_attr( $min ) . '" max="' . esc_attr( $max ) . '" step="' . esc_attr( $step ) . '" value="' . esc_attr( $val ) . '" class="mfe-range-slider" data-unit="' . esc_attr( $unit ) . '">';
 		echo '<span class="mfe-range-badge">';
 		echo '<span class="mfe-range-num">' . esc_html( $val ) . '</span>' . esc_html( $unit );
 		echo '</span>';
