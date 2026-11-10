@@ -809,6 +809,7 @@ jQuery(document).ready(function ($) {
             $(this).data('sortable-initialized', true);
             var stripper = $(this).closest('.mfe-repeater');
             mfeInitSortable(this, {
+                handle: '.mfe-row-drag-handle',
                 onStart: function (evt) {
                     var $repeater = $(evt.from).closest('.mfe-repeater');
                     mfeDestroyAllWysiwyg($repeater);
@@ -818,6 +819,27 @@ jQuery(document).ready(function ($) {
                     if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions();
                     var $repeater = $(evt.from).closest('.mfe-repeater');
                     mfeInitAllWysiwyg($repeater);
+                }
+            });
+        });
+
+        // Initialize Sortable on Flexible Content rows
+        $('.mfe-fc-rows').each(function () {
+            if ($(this).data('sortable-initialized')) return;
+            $(this).data('sortable-initialized', true);
+            var $container = $(this);
+            mfeInitSortable(this, {
+                handle: '.mfe-fc-row-header',
+                onEnd: function () {
+                    $container.children('.mfe-fc-row').each(function (idx) {
+                        $(this).find('input, select, textarea').each(function () {
+                            var name = $(this).attr('name');
+                            if (name) {
+                                var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']');
+                                $(this).attr('name', updatedName);
+                            }
+                        });
+                    });
                 }
             });
         });
@@ -942,7 +964,8 @@ jQuery(document).ready(function ($) {
         e.preventDefault();
         e.stopPropagation();
         var row = $(this).closest('.mfe-repeater-row');
-        var isTable = row.closest('.mfe-repeater').hasClass('mfe-layout-table');
+        var repeater = row.closest('.mfe-repeater');
+        var isTableOrRow = repeater.hasClass('mfe-layout-table') || repeater.hasClass('mfe-layout-row') || row.hasClass('mfe-repeater-row-layout-row') || row.hasClass('mfe-repeater-table-row');
         var fields = row.find('.mfe-repeater-row-fields-wrapper').first();
         var summary = row.find('.mfe-row-table-summary');
 
@@ -950,7 +973,7 @@ jQuery(document).ready(function ($) {
             /* EXPAND */
             row.removeClass('mfe-row-collapsed');
             setMfeCollapsedState(row, false);
-            if (isTable) {
+            if (isTableOrRow) {
                 summary.hide();
                 fields.show();
             } else {
@@ -958,7 +981,7 @@ jQuery(document).ready(function ($) {
             }
         } else {
             /* COLLAPSE */
-            if (isTable) {
+            if (isTableOrRow) {
                 mfeUpdateTableSummary(row);
                 row.addClass('mfe-row-collapsed');
                 setMfeCollapsedState(row, true);
@@ -978,13 +1001,13 @@ jQuery(document).ready(function ($) {
     $(document).on('click', '.mfe-expand-all', function (e) {
         e.stopPropagation();
         var repeater = $(this).closest('.mfe-repeater');
-        var isTable = repeater.hasClass('mfe-layout-table');
+        var isTableOrRow = repeater.hasClass('mfe-layout-table') || repeater.hasClass('mfe-layout-row');
         var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
 
         rows.removeClass('mfe-row-collapsed');
         rows.each(function () { setMfeCollapsedState($(this), false); });
 
-        if (isTable) {
+        if (isTableOrRow) {
             rows.children('.mfe-row-table-summary').hide();
             rows.children('.mfe-repeater-row-fields-wrapper').show();
         } else {
@@ -995,10 +1018,10 @@ jQuery(document).ready(function ($) {
     $(document).on('click', '.mfe-collapse-all', function (e) {
         e.stopPropagation();
         var repeater = $(this).closest('.mfe-repeater');
-        var isTable = repeater.hasClass('mfe-layout-table');
+        var isTableOrRow = repeater.hasClass('mfe-layout-table') || repeater.hasClass('mfe-layout-row');
         var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
 
-        if (isTable) {
+        if (isTableOrRow) {
             rows.each(function () {
                 var r = $(this);
                 mfeUpdateTableSummary(r);
@@ -2143,6 +2166,7 @@ jQuery(document).ready(function ($) {
         var $newRow = $(rowHtml).hide();
         $rowsContainer.append($newRow);
         $newRow.slideDown(200);
+        mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [$newRow]);
 
         var newBtnTop = $btn.offset().top;
@@ -2172,6 +2196,22 @@ jQuery(document).ready(function ($) {
                     }
                 });
             });
+        });
+    });
+
+    // Flexible Content row toggle (click header or chevron toggle)
+    $(document).on('click', '.mfe-fc-toggle-row, .mfe-fc-row-header', function (e) {
+        if ($(e.target).closest('.mfe-fc-remove-row, input, select, textarea, button:not(.mfe-fc-toggle-row)').length) return;
+        e.preventDefault();
+        var $row = $(this).closest('.mfe-fc-row');
+        var $body = $row.find('.mfe-fc-row-body').first();
+        var $icon = $row.find('.mfe-fc-toggle-row .dashicons');
+        $body.slideToggle(180, function() {
+            if ($body.is(':visible')) {
+                $icon.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+            } else {
+                $icon.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+            }
         });
     });
 

@@ -6408,3 +6408,218 @@ h4.mfe-group-heading .dashicons {
     gap: 14px !important;
     max-width: 440px !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   REPEATER ROW LAYOUT — Flex Row Structure, Drag Handle & Stacked Actions
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Row Layout Header */
+.mfe-repeater-header.mfe-row-layout-header {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+    padding: 8px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    box-sizing: border-box !important;
+}
+
+/* Base Flex Row Container */
+.mfe-repeater.mfe-layout-row .mfe-repeater-row,
+.mfe-repeater-row-layout .mfe-repeater-row,
+.mfe-repeater-row-layout-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: none !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    transition: background 0.15s ease !important;
+}
+
+.mfe-repeater.mfe-layout-row .mfe-repeater-row:first-child,
+.mfe-repeater-row-layout .mfe-repeater-row:first-child,
+.mfe-repeater-row-layout-row:first-child {
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+.mfe-repeater.mfe-layout-row .mfe-repeater-row:hover,
+.mfe-repeater-row-layout .mfe-repeater-row:hover,
+.mfe-repeater-row-layout-row:hover {
+    background: #fbfcfe !important;
+}
+
+/* Left Column: Drag Handle + Row Number */
+.mfe-repeater.mfe-layout-row .mfe-table-cell-drag,
+.mfe-repeater-row-layout .mfe-table-cell-drag,
+.mfe-repeater-row-layout-row .mfe-table-cell-drag {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    flex: 0 0 42px !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 14px 0 !important;
+    background: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    cursor: grab !important;
+}
+
+.mfe-repeater.mfe-layout-row .mfe-table-cell-drag:active,
+.mfe-repeater-row-layout .mfe-table-cell-drag:active,
+.mfe-repeater-row-layout-row .mfe-table-cell-drag:active {
+    cursor: grabbing !important;
+}
+
+.mfe-repeater-row-layout-row .mfe-table-cell-drag .mfe-row-drag-handle {
+    display: inline-block !important;
+    width: 14px !important;
+    height: 18px !important;
+    margin: 0 0 6px 0 !important;
+    background-image: radial-gradient(circle, #94a3b8 1.5px, transparent 1.5px) !important;
+    background-size: 5px 5px !important;
+    background-repeat: repeat !important;
+    opacity: 0.55 !important;
+    cursor: grab !important;
+}
+
+.mfe-repeater-row-layout-row:hover .mfe-table-cell-drag .mfe-row-drag-handle {
+    opacity: 1 !important;
+}
+
+.mfe-repeater-row-layout-row .mfe-table-cell-drag .mfe-row-index {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    line-height: 1 !important;
+    display: block !important;
+}
+
+/* Middle Column: Fields Wrapper */
+.mfe-repeater.mfe-layout-row .mfe-repeater-row-fields-wrapper,
+.mfe-repeater-row-layout .mfe-repeater-row-fields-wrapper,
+.mfe-repeater-row-layout-row .mfe-repeater-row-fields-wrapper {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+}
+
+/* Right Column: Actions (Remove & Collapse buttons pinned to top right) */
+.mfe-repeater.mfe-layout-row .mfe-table-cell-remove,
+.mfe-repeater-row-layout .mfe-table-cell-remove,
+.mfe-repeater-row-layout-row .mfe-table-cell-remove {
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    flex: 0 0 48px !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 10px 4px !important;
+    border-left: 1px solid #e2e8f0 !important;
+    background: #fdfdfd !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-repeater-row-layout-row .mfe-stacked-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin: 0 !important;
+}
+
+.mfe-repeater-row-layout-row .mfe-table-cell-remove .mfe-action-btn {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #64748b !important;
+    background: #ffffff !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+
+.mfe-repeater-row-layout-row .mfe-table-cell-remove .mfe-action-btn .dashicons {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 16px !important;
+}
+
+.mfe-repeater-row-layout-row .mfe-table-cell-remove .mfe-remove-row:hover {
+    background: #fef2f2 !important;
+    border-color: #fca5a5 !important;
+    color: #ef4444 !important;
+}
+
+.mfe-repeater-row-layout-row .mfe-table-cell-remove .mfe-row-toggle:hover {
+    background: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    color: #6366f1 !important;
+}
+
+/* Collapsed State & Summary Bar */
+.mfe-repeater.mfe-layout-row .mfe-row-collapsed .mfe-repeater-row-fields-wrapper,
+.mfe-repeater-row-layout .mfe-row-collapsed .mfe-repeater-row-fields-wrapper,
+.mfe-repeater-row-layout-row.mfe-row-collapsed .mfe-repeater-row-fields-wrapper {
+    display: none !important;
+}
+
+.mfe-repeater.mfe-layout-row .mfe-row-collapsed .mfe-row-table-summary,
+.mfe-repeater-row-layout .mfe-row-collapsed .mfe-row-table-summary,
+.mfe-repeater-row-layout-row.mfe-row-collapsed .mfe-row-table-summary {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    min-height: 48px !important;
+    padding: 10px 16px !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+/* Chevron Rotation for Table and Row Layouts */
+.mfe-repeater.mfe-layout-row .mfe-repeater-row:not(.mfe-row-collapsed) .mfe-row-toggle-icon,
+.mfe-repeater-row-layout .mfe-repeater-row:not(.mfe-row-collapsed) .mfe-row-toggle-icon,
+.mfe-repeater-row-layout-row:not(.mfe-row-collapsed) .mfe-row-toggle-icon {
+    transform: rotate(180deg) !important;
+    transition: transform 0.2s ease !important;
+}
+
+.mfe-repeater.mfe-layout-row .mfe-repeater-row.mfe-row-collapsed .mfe-row-toggle-icon,
+.mfe-repeater-row-layout .mfe-repeater-row.mfe-row-collapsed .mfe-row-toggle-icon,
+.mfe-repeater-row-layout-row.mfe-row-collapsed .mfe-row-toggle-icon {
+    transform: rotate(0deg) !important;
+    transition: transform 0.2s ease !important;
+}
