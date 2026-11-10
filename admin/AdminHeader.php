@@ -21,7 +21,7 @@ class MetaForge_AdminHeader {
 	 */
 	public static function render_top_bar( $active_tab = 'field_groups' ) {
 		$is_pro          = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : false;
-		$pro_upgrade_url = 'https://searchnscore.com';
+		$pro_upgrade_url = 'https://metaforgeengine.com/pricing';
 		?>
 		<div class="mfe-nav-header">
 			<div class="mfe-nav-header-inner">
@@ -283,7 +283,7 @@ class MetaForge_AdminHeader {
 				</div>
 			<?php endif; ?>
 			<div class="mfe-empty-footer">
-				New to MetaForge? Check out our <a href="https://searchnscore.com/" target="_blank">guide to getting started</a>.
+				New to MetaForge? Check out our <a href="https://metaforgeengine.com/docs" target="_blank" rel="noopener noreferrer">guide to getting started</a>.
 			</div>
 		</div>
 		<?php
@@ -310,15 +310,15 @@ class MetaForge_AdminHeader {
 				<?php if ( $has_agency ) : ?>
 					<?php echo wp_kses_post( $brand_label ); ?> is developed and maintained by <a href="<?php echo esc_url( $agency_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $agency_name ); ?></a>.
 				<?php elseif ( $is_pro ) : ?>
-					<a href="https://searchnscore.com" target="_blank">MetaForge Engine&reg;</a> and <a href="https://searchnscore.com" target="_blank">MetaForge Pro&reg;</a> are developed and maintained by <a href="https://searchnscore.com" target="_blank">SearchnScore Solutions Pvt Ltd</a>.
+					<a href="https://metaforgeengine.com" target="_blank" rel="noopener noreferrer">MetaForge Engine&reg;</a> and <a href="https://metaforgeengine.com/pricing" target="_blank" rel="noopener noreferrer">MetaForge Pro&reg;</a> are developed and maintained by <a href="https://searchnscore.com" target="_blank" rel="noopener noreferrer">SearchnScore Solutions Pvt Ltd</a>.
 				<?php else : ?>
-					<a href="https://searchnscore.com" target="_blank">MetaForge Engine&reg;</a> is developed and maintained by <a href="https://searchnscore.com" target="_blank">SearchnScore Solutions Pvt Ltd</a>.
+					<a href="https://metaforgeengine.com" target="_blank" rel="noopener noreferrer">MetaForge Engine&reg;</a> is developed and maintained by <a href="https://searchnscore.com" target="_blank" rel="noopener noreferrer">SearchnScore Solutions Pvt Ltd</a>.
 				<?php endif; ?>
 			</div>
 			<div class="mfe-footer-right">
-				<a href="<?php echo ! empty( $wl_settings['agency_url'] ) ? esc_url( $wl_settings['agency_url'] ) : 'https://searchnscore.com/'; ?>" target="_blank">Documentation</a> &middot;
-				<a href="<?php echo ! empty( $wl_settings['agency_url'] ) ? esc_url( $wl_settings['agency_url'] ) : 'https://searchnscore.com'; ?>" target="_blank">Support</a> &middot;
-				<a href="<?php echo ! empty( $wl_settings['agency_url'] ) ? esc_url( $wl_settings['agency_url'] ) : 'https://searchnscore.com'; ?>" target="_blank">Comments</a> &middot;
+				<a href="<?php echo ! empty( $wl_settings['docs_url'] ) ? esc_url( $wl_settings['docs_url'] ) : 'https://metaforgeengine.com/docs'; ?>" target="_blank" rel="noopener noreferrer">Documentation</a> &middot;
+				<a href="<?php echo ! empty( $wl_settings['support_url'] ) ? esc_url( $wl_settings['support_url'] ) : 'https://metaforgeengine.com/support'; ?>" target="_blank" rel="noopener noreferrer">Support</a> &middot;
+				<a href="https://wordpress.org/support/plugin/metaforge-engine/reviews/#new-post" target="_blank" rel="noopener noreferrer">Comments</a> &middot;
 				<span class="mfe-version"><?php echo esc_html( $version_str ); ?></span>
 			</div>
 		</div>
