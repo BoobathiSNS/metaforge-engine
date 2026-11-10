@@ -6279,3 +6279,135 @@ a:focus .plugin-icon,
 .wp-person a:focus .gravatar {
     box-shadow: none !important;
 }
+
+/* Unified License Key Input Container */
+.mfe-license-input-group {
+    display: inline-flex !important;
+    align-items: center !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    height: 38px !important;
+    box-sizing: border-box !important;
+    padding: 0 4px 0 10px !important;
+    transition: all 0.15s ease !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+}
+
+.mfe-license-input-group:hover {
+    border-color: #94a3b8 !important;
+    background: #ffffff !important;
+}
+
+.mfe-license-input-group:focus-within {
+    border-color: #6366f1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+}
+
+.mfe-license-input-icon {
+    color: #10b981 !important;
+    font-size: 17px !important;
+    width: 17px !important;
+    height: 17px !important;
+    line-height: 17px !important;
+    margin-right: 8px !important;
+    flex-shrink: 0 !important;
+}
+
+.mfe-license-key-masked-field {
+    flex: 1 !important;
+    min-width: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 100% !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    letter-spacing: 0.5px !important;
+    outline: none !important;
+}
+
+.mfe-license-key-masked-field:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.mfe-license-input-actions {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    flex-shrink: 0 !important;
+    margin-left: 6px !important;
+}
+
+.mfe-license-input-actions .mfe-action-divider {
+    display: inline-block !important;
+    width: 1px !important;
+    height: 18px !important;
+    background: #e2e8f0 !important;
+    margin: 0 2px !important;
+}
+
+.mfe-license-input-actions .mfe-icon-action-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 4px !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+
+.mfe-license-input-actions .mfe-icon-action-btn .dashicons {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 16px !important;
+    transition: color 0.15s ease !important;
+}
+
+.mfe-license-input-actions .mfe-icon-action-btn:hover {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+.mfe-license-input-actions .mfe-icon-action-btn:active {
+    background: #cbd5e1 !important;
+    transform: scale(0.95);
+}
+
+.mfe-license-input-actions .mfe-icon-action-btn.is-copied {
+    color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.12) !important;
+}
+
+.mfe-license-secured-note {
+    margin-top: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 12px !important;
+    color: #059669 !important;
+    font-weight: 500 !important;
+}
+
+.mfe-license-secured-note .dashicons {
+    font-size: 14px !important;
+    width: 14px !important;
+    height: 14px !important;
+    line-height: 14px !important;
+    color: #10b981 !important;
+}
