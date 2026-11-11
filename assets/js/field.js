@@ -1402,30 +1402,6 @@ jQuery(document).ready(function ($) {
                         rowCell.show();
                     }
                 }
-                if (tableCell.length) {
-                    tableCell.removeClass('mfe-condition-hidden');
-                    tableCell.each(function () {
-                        this.style.removeProperty('display');
-                        this.style.removeProperty('border');
-                        this.style.removeProperty('min-width');
-                        this.style.removeProperty('width');
-                        this.style.removeProperty('padding');
-                        this.style.removeProperty('margin');
-                    });
-                    tableCell.show();
-                }
-                if (tableCol.length) {
-                    tableCol.removeClass('mfe-condition-hidden');
-                    tableCol.each(function () {
-                        this.style.removeProperty('display');
-                        this.style.removeProperty('border');
-                        this.style.removeProperty('min-width');
-                        this.style.removeProperty('width');
-                        this.style.removeProperty('padding');
-                        this.style.removeProperty('margin');
-                    });
-                    tableCol.show();
-                }
                 if (animate && !tableCell.length && !rowCell.length) {
                     watcher.stop(true, true).slideDown(200);
                 } else {
@@ -1457,35 +1433,145 @@ jQuery(document).ready(function ($) {
                         });
                     }
                 }
-                if (tableCell.length) {
-                    tableCell.addClass('mfe-condition-hidden');
-                    tableCell.each(function () {
-                        this.style.setProperty('display', 'none', 'important');
-                        this.style.setProperty('border', 'none', 'important');
-                        this.style.setProperty('min-width', '0', 'important');
-                        this.style.setProperty('width', '0', 'important');
-                        this.style.setProperty('padding', '0', 'important');
-                        this.style.setProperty('margin', '0', 'important');
-                    });
-                }
-                if (tableCol.length) {
-                    tableCol.addClass('mfe-condition-hidden');
-                    tableCol.each(function () {
-                        this.style.setProperty('display', 'none', 'important');
-                        this.style.setProperty('border', 'none', 'important');
-                        this.style.setProperty('min-width', '0', 'important');
-                        this.style.setProperty('width', '0', 'important');
-                        this.style.setProperty('padding', '0', 'important');
-                        this.style.setProperty('margin', '0', 'important');
-                    });
-                }
             }
         });
+
+        // Synchronize all table layouts so only enabled columns appear in the header and cells align accurately
+        mfe_sync_table_layouts();
     };
 
-    if ($('.mfe-condition-watcher').length) {
+    function mfe_sync_table_layouts() {
+        $('.mfe-table-wrap, .mfe-layout-table').each(function () {
+            var tableWrap = $(this);
+            var header = tableWrap.find('.mfe-table-header').first();
+            if (!header.length) return;
+
+            var repeater = tableWrap.closest('.mfe-repeater');
+            var rows;
+            if (repeater.length && typeof getDirectRows === 'function') {
+                rows = getDirectRows(repeater);
+            } else {
+                rows = tableWrap.find('.mfe-group-table-row');
+            }
+
+            header.find('.mfe-table-col[data-field-name]').each(function () {
+                var col = $(this);
+                var fieldName = col.attr('data-field-name');
+                if (!fieldName) return;
+
+                var fnUnderscore = fieldName.replace(/-/g, '_');
+                var fnDash = fieldName.replace(/_/g, '-');
+
+                var getCell = function (r) {
+                    var cell = r.children('.mfe-repeater-row-fields-wrapper').children('.mfe-repeater-row-fields').children(
+                        '.mfe-table-cell-field[data-field-name="' + fieldName + '"], ' +
+                        '.mfe-table-cell-field[data-field-name="' + fnUnderscore + '"], ' +
+                        '.mfe-table-cell-field[data-field-name="' + fnDash + '"]'
+                    );
+                    if (!cell.length) {
+                        cell = r.children('.mfe-repeater-row-fields').children(
+                            '.mfe-table-cell-field[data-field-name="' + fieldName + '"], ' +
+                            '.mfe-table-cell-field[data-field-name="' + fnUnderscore + '"], ' +
+                            '.mfe-table-cell-field[data-field-name="' + fnDash + '"]'
+                        );
+                    }
+                    if (!cell.length) {
+                        cell = r.find(
+                            '> .mfe-repeater-row-fields-wrapper > .mfe-repeater-row-fields > .mfe-table-cell-field[data-field-name="' + fieldName + '"], ' +
+                            '> .mfe-repeater-row-fields > .mfe-table-cell-field[data-field-name="' + fieldName + '"], ' +
+                            '> .mfe-repeater-row-fields-wrapper > .mfe-repeater-row-fields > .mfe-table-cell-field[data-field-name="' + fnUnderscore + '"], ' +
+                            '> .mfe-repeater-row-fields > .mfe-table-cell-field[data-field-name="' + fnUnderscore + '"]'
+                        );
+                    }
+                    return cell;
+                };
+
+                var isConditional = col.attr('data-has-conditions') === '1' ||
+                    col.hasClass('mfe-condition-hidden') ||
+                    rows.find('.mfe-condition-watcher[data-field-name="' + fieldName + '"][data-conditions], ' +
+                              '.mfe-condition-watcher[data-field-name="' + fnUnderscore + '"][data-conditions], ' +
+                              '.mfe-condition-watcher[data-field-name="' + fnDash + '"][data-conditions]').length > 0;
+
+                if (!isConditional) {
+                    col.removeClass('mfe-condition-hidden');
+                    col.css('display', '');
+                    rows.each(function () {
+                        var cell = getCell($(this));
+                        if (cell.length) {
+                            cell.removeClass('mfe-condition-hidden mfe-cell-placeholder');
+                            cell.css('display', '');
+                        }
+                    });
+                    return;
+                }
+
+                var isColActiveInAnyRow = false;
+                if (rows.length > 0) {
+                    rows.each(function () {
+                        var cell = getCell($(this));
+                        if (!cell.length) return;
+                        var watcher = cell.find('> .mfe-condition-watcher');
+                        var isVisible = false;
+                        if (watcher.length) {
+                            isVisible = !watcher.hasClass('mfe-condition-hidden');
+                        } else {
+                            isVisible = !cell.hasClass('mfe-condition-hidden');
+                        }
+                        if (isVisible) {
+                            isColActiveInAnyRow = true;
+                            return false;
+                        }
+                    });
+                }
+
+                if (isColActiveInAnyRow) {
+                    col.removeClass('mfe-condition-hidden');
+                    col.css('display', '');
+
+                    rows.each(function () {
+                        var cell = getCell($(this));
+                        if (!cell.length) return;
+                        var watcher = cell.find('> .mfe-condition-watcher');
+                        var isVisible = watcher.length ? !watcher.hasClass('mfe-condition-hidden') : !cell.hasClass('mfe-condition-hidden');
+
+                        if (isVisible) {
+                            cell.removeClass('mfe-condition-hidden mfe-cell-placeholder');
+                            cell.css('display', '');
+                            if (watcher.length) {
+                                watcher.removeClass('mfe-condition-hidden').show();
+                            }
+                        } else {
+                            cell.removeClass('mfe-condition-hidden');
+                            cell.addClass('mfe-cell-placeholder');
+                            cell.css('display', '');
+                            if (watcher.length) {
+                                watcher.addClass('mfe-condition-hidden').hide();
+                            }
+                        }
+                    });
+                } else {
+                    col.addClass('mfe-condition-hidden');
+                    col.css('display', 'none');
+
+                    rows.each(function () {
+                        var cell = getCell($(this));
+                        if (cell.length) {
+                            cell.addClass('mfe-condition-hidden').removeClass('mfe-cell-placeholder');
+                            cell.css('display', 'none');
+                            var watcher = cell.find('> .mfe-condition-watcher');
+                            if (watcher.length) {
+                                watcher.addClass('mfe-condition-hidden').hide();
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    if ($('.mfe-condition-watcher, .mfe-table-wrap').length) {
         window.metaforge_evaluate_conditions(false);
-        $(document).on('change click select2:select select2:unselect select2:clear keyup input', '.mfe-condition-watcher input, .mfe-condition-watcher select, .mfe-condition-watcher textarea, select.mfe-select2', function () {
+        $(document).on('change click select2:select select2:unselect select2:clear keyup input', '.mfe-condition-watcher input, .mfe-condition-watcher select, .mfe-condition-watcher textarea, .mfe-table-wrap input, .mfe-table-wrap select, select.mfe-select2', function () {
             window.metaforge_evaluate_conditions(true);
         });
     }

@@ -763,10 +763,10 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-table-col-nested.mfe-condition-hidden,
 .mfe-table-cell-field.mfe-condition-hidden,
 .mfe-table-cell-nested.mfe-condition-hidden,
-.mfe-table-cell-field:has(> .mfe-condition-hidden),
-.mfe-table-cell-field:has(> .mfe-condition-watcher.mfe-condition-hidden),
-.mfe-table-cell-nested:has(> .mfe-condition-hidden),
-.mfe-table-cell-nested:has(> .mfe-condition-watcher.mfe-condition-hidden),
+.mfe-table-cell-field:not(.mfe-cell-placeholder):has(> .mfe-condition-hidden),
+.mfe-table-cell-field:not(.mfe-cell-placeholder):has(> .mfe-condition-watcher.mfe-condition-hidden),
+.mfe-table-cell-nested:not(.mfe-cell-placeholder):has(> .mfe-condition-hidden),
+.mfe-table-cell-nested:not(.mfe-cell-placeholder):has(> .mfe-condition-watcher.mfe-condition-hidden),
 .mfe-layout-row .mfe-row-cell-field.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-nested.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-field:has(> .mfe-condition-hidden),
@@ -1156,6 +1156,29 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-col,
 .mfe-layout-table .mfe-table-cell-field {
     box-sizing: border-box !important;
+}
+
+/* Empty cell placeholder to preserve column alignment in table layout when a field is conditionally inactive in some rows */
+.mfe-layout-table .mfe-table-cell-field.mfe-cell-placeholder,
+.mfe-layout-table .mfe-table-cell-nested.mfe-cell-placeholder {
+    display: flex !important;
+    visibility: visible !important;
+    min-width: 80px !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    background: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+}
+.mfe-layout-table .mfe-table-cell-field.mfe-cell-placeholder > *,
+.mfe-layout-table .mfe-table-cell-nested.mfe-cell-placeholder > * {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
 }
 
 /* Direct field labels inside standard table cells are hidden */
@@ -5098,10 +5121,10 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-table-col-nested.mfe-condition-hidden,
 .mfe-table-cell-field.mfe-condition-hidden,
 .mfe-table-cell-nested.mfe-condition-hidden,
-.mfe-table-cell-field:has(> .mfe-condition-hidden),
-.mfe-table-cell-field:has(> .mfe-condition-watcher.mfe-condition-hidden),
-.mfe-table-cell-nested:has(> .mfe-condition-hidden),
-.mfe-table-cell-nested:has(> .mfe-condition-watcher.mfe-condition-hidden),
+.mfe-table-cell-field:not(.mfe-cell-placeholder):has(> .mfe-condition-hidden),
+.mfe-table-cell-field:not(.mfe-cell-placeholder):has(> .mfe-condition-watcher.mfe-condition-hidden),
+.mfe-table-cell-nested:not(.mfe-cell-placeholder):has(> .mfe-condition-hidden),
+.mfe-table-cell-nested:not(.mfe-cell-placeholder):has(> .mfe-condition-watcher.mfe-condition-hidden),
 .mfe-layout-row .mfe-row-cell-field.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-nested.mfe-condition-hidden,
 .mfe-layout-row .mfe-row-cell-field:has(> .mfe-condition-hidden),
