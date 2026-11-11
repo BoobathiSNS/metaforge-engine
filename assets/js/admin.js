@@ -2539,6 +2539,69 @@ jQuery(document).ready(function ($) {
         });
     });
 
+    // ── LIVE AI MODEL SYNC HANDLER ─────────────────────────────────────────
+    $(document).on('click', '#mfe-ai-sync-models-btn', function (e) {
+        e.preventDefault();
+        var btn = $(this);
+        var origHtml = btn.html();
+        var resultDiv = $('#mfe-ai-sync-models-result');
+        var apiKey = $('#mfe-ai-api-key').val() ? $('#mfe-ai-api-key').val().trim() : '';
+        var currentModel = $('#mfe-ai-model-select').val();
+
+        btn.prop('disabled', true).html('<span class="dashicons dashicons-update" style="animation:rotation 1s linear infinite;"></span> Syncing...');
+        resultDiv.hide().html('');
+
+        $.ajax({
+            url: (typeof ajaxurl !== 'undefined') ? ajaxurl : admin_url('admin-ajax.php'),
+            type: 'POST',
+            data: {
+                action: 'metaforge_ai_sync_models',
+                nonce: (typeof mfeAiConfig !== 'undefined') ? mfeAiConfig.testConnectionNonce : '',
+                api_key: apiKey,
+                current_model: currentModel
+            },
+            success: function (res) {
+                btn.prop('disabled', false).html(origHtml);
+
+                if (res.success && res.data && res.data.models && res.data.models.length) {
+                    var provider = res.data.provider || 'gemini';
+                    var optgroupLabel = (provider === 'gemini') ? 'Google Gemini' : (provider === 'openai' ? 'OpenAI' : 'Groq');
+                    var $optgroup = $('#mfe-ai-model-select optgroup[label*="' + optgroupLabel + '"]');
+
+                    if ($optgroup.length) {
+                        $optgroup.empty();
+                        var activeStillValid = false;
+                        $.each(res.data.models, function (i, mod) {
+                            var isSel = (mod.id === currentModel);
+                            if (isSel) activeStillValid = true;
+                            var optLabel = mod.label + (mod.recommended ? ' (Recommended ⚡)' : '');
+                            $optgroup.append($('<option>', {
+                                value: mod.id,
+                                text: optLabel,
+                                selected: isSel
+                            }));
+                        });
+
+                        if (!activeStillValid && res.data.models.length) {
+                            var recModel = res.data.recommended || res.data.models[0].id;
+                            $('#mfe-ai-model-select').val(recModel).trigger('change');
+                            resultDiv.html('<span class="dashicons dashicons-yes-alt" style="color:#00a32a;"></span> Synced ' + res.data.models.length + ' active models. Retired model automatically replaced with <strong>' + recModel + '</strong>.').css({ 'color': '#00a32a', 'font-weight': '600' }).show();
+                        } else {
+                            resultDiv.html('<span class="dashicons dashicons-yes-alt" style="color:#00a32a;"></span> ' + res.data.message).css({ 'color': '#00a32a', 'font-weight': '600' }).show();
+                        }
+                    }
+                } else {
+                    var msg = (res.data && res.data.message) ? res.data.message : 'Could not fetch live models. Check your API key.';
+                    resultDiv.html('<span class="dashicons dashicons-warning" style="color:#d63638;"></span> ' + msg).css({ 'color': '#d63638', 'font-weight': '600' }).show();
+                }
+            },
+            error: function () {
+                btn.prop('disabled', false).html(origHtml);
+                resultDiv.html('<span class="dashicons dashicons-warning" style="color:#d63638;"></span> Network error fetching live models.').css({ 'color': '#d63638', 'font-weight': '600' }).show();
+            }
+        });
+    });
+
     // ── AI CHATBOT PANEL ───────────────────────────────────────────────────
     var mfeChatOpen = false;
 

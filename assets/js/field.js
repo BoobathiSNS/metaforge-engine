@@ -417,9 +417,15 @@ jQuery(document).ready(function ($) {
 
     // Smart flip and auto-position for color picker popup
     $(document).on('click', '.mfe-color-picker-wrap .wp-color-result', function () {
-        var $container = $(this).closest('.wp-picker-container');
+        var $btn = $(this);
+        var $container = $btn.closest('.wp-picker-container');
+        var $row = $btn.closest('.mfe-repeater-row, .mfe-repeater-row-layout-row, .mfe-row-cell-field, .mfe-table-cell-field');
         setTimeout(function () {
             if ($container.hasClass('wp-picker-active')) {
+                $('.mfe-row-has-active-picker').removeClass('mfe-row-has-active-picker');
+                if ($row.length) {
+                    $row.addClass('mfe-row-has-active-picker');
+                }
                 var containerEl = $container[0];
                 var rect = containerEl.getBoundingClientRect();
                 var pickerHeight = 240;
@@ -443,6 +449,9 @@ jQuery(document).ready(function ($) {
                 }
             } else {
                 $container.removeClass('mfe-picker-flip-up');
+                if ($row.length) {
+                    $row.removeClass('mfe-row-has-active-picker');
+                }
             }
         }, 30);
     });
@@ -450,6 +459,7 @@ jQuery(document).ready(function ($) {
     // Close color picker popup when clicking outside (ACF behavior)
     $(document).on('mousedown touchstart', function (e) {
         if (!$(e.target).closest('.wp-picker-container').length) {
+            $('.mfe-row-has-active-picker').removeClass('mfe-row-has-active-picker');
             $('.wp-picker-container.wp-picker-active').each(function () {
                 var $container = $(this);
                 var $input = $container.find('input.mfe-color-picker');

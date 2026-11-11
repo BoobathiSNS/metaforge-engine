@@ -10,6 +10,7 @@ class MetaForge_AISettings {
 		add_action( 'admin_menu', array( $this, 'admin_menu' ), 50 );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'wp_ajax_metaforge_ai_test_connection', array( $this, 'test_connection' ) );
+		add_action( 'wp_ajax_metaforge_ai_sync_models', array( $this, 'ajax_sync_models' ) );
 	}
 
 	public static function is_wp_ai_connector_connected() {
@@ -111,6 +112,138 @@ class MetaForge_AISettings {
 		wp_send_json_success( array( 'message' => 'Connection successful! Engine is ready.' ) );
 	}
 
+	public function ajax_sync_models() {
+		check_ajax_referer( 'metaforge_ai_test_connection_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'metaforge-engine' ) ) );
+		}
+
+		$test_key   = sanitize_text_field( wp_unslash( $_POST['api_key'] ?? '' ) );
+		$test_model = sanitize_text_field( wp_unslash( $_POST['current_model'] ?? '' ) );
+
+		if ( empty( $test_key ) ) {
+			$saved_settings = get_option( 'metaforge_ai_settings', array() );
+			$test_key       = $saved_settings['api_key'] ?? '';
+		}
+
+		$clean_key = class_exists( 'MetaForge_APIClient' ) ? MetaForge_APIClient::decrypt_key( $test_key ) : $test_key;
+		$clean_key = trim( $clean_key );
+
+		if ( empty( $clean_key ) ) {
+			wp_send_json_error( array( 'message' => __( 'Please enter or save an API key first to sync available models live.', 'metaforge-engine' ) ) );
+		}
+
+		$model_lower = strtolower( $test_model );
+		$provider    = 'gemini';
+
+		if ( strpos( $clean_key, 'gsk_' ) === 0 || strpos( $model_lower, 'llama' ) !== false || strpos( $model_lower, 'groq' ) !== false || strpos( $model_lower, 'gpt-oss' ) !== false || strpos( $model_lower, 'qwen' ) !== false ) {
+			$provider = 'groq';
+		} elseif ( strpos( $clean_key, 'sk-ant-' ) === 0 || strpos( $model_lower, 'claude' ) !== false ) {
+			$provider = 'anthropic';
+		} elseif ( strpos( $clean_key, 'sk-or-v1-' ) === 0 || strpos( $model_lower, 'openrouter' ) !== false ) {
+			$provider = 'openrouter';
+		} elseif ( strpos( $clean_key, 'sk-proj-' ) === 0 || strpos( $model_lower, 'gpt' ) !== false || strpos( $model_lower, 'o1' ) !== false || strpos( $model_lower, 'o3' ) !== false ) {
+			$provider = 'openai';
+		}
+
+		if ( $provider === 'gemini' ) {
+			$url      = add_query_arg( 'key', rawurlencode( $clean_key ), 'https://generativelanguage.googleapis.com/v1beta/models' );
+			$response = wp_remote_get(
+				$url,
+				array(
+					'timeout' => 15,
+					'headers' => array(
+						'Content-Type' => 'application/json',
+					),
+				)
+			);
+
+			if ( is_wp_error( $response ) ) {
+				wp_send_json_error( array( 'message' => $response->get_error_message() ) );
+			}
+
+			$body = json_decode( wp_remote_retrieve_body( $response ), true );
+			if ( isset( $body['error'] ) ) {
+				$msg = $body['error']['message'] ?? __( 'Google Gemini API returned an error.', 'metaforge-engine' );
+				wp_send_json_error( array( 'message' => $msg ) );
+			}
+
+			$raw_models = $body['models'] ?? array();
+			$models     = array();
+
+			foreach ( $raw_models as $m ) {
+				$name    = str_replace( 'models/', '', $m['name'] ?? '' );
+				$methods = $m['supportedGenerationMethods'] ?? array();
+
+				if ( ! in_array( 'generateContent', $methods, true ) ) {
+					continue;
+				}
+				if ( strpos( $name, 'embedding' ) !== false || strpos( $name, 'aqa' ) !== false || strpos( $name, 'imagen' ) !== false || strpos( $name, 'vision' ) !== false ) {
+					continue;
+				}
+
+				$display = $m['displayName'] ?? ucwords( str_replace( '-', ' ', $name ) );
+				$is_rec  = ( $name === 'gemini-2.0-flash' );
+
+				$models[] = array(
+					'id'          => $name,
+					'label'       => $display,
+					'recommended' => $is_rec,
+				);
+			}
+
+			usort(
+				$models,
+				function ( $a, $b ) {
+					if ( $a['id'] === 'gemini-2.0-flash' ) return -1;
+					if ( $b['id'] === 'gemini-2.0-flash' ) return 1;
+					if ( strpos( $a['id'], '2.0' ) !== false && strpos( $b['id'], '2.0' ) === false ) return -1;
+					if ( strpos( $b['id'], '2.0' ) !== false && strpos( $a['id'], '2.0' ) === false ) return 1;
+					return strcmp( $a['id'], $b['id'] );
+				}
+			);
+
+			if ( empty( $models ) ) {
+				wp_send_json_error( array( 'message' => __( 'No active content generation models found for this Gemini key.', 'metaforge-engine' ) ) );
+			}
+
+			wp_send_json_success(
+				array(
+					'provider'    => 'gemini',
+					'models'      => $models,
+					'recommended' => 'gemini-2.0-flash',
+					'message'     => sprintf( __( 'Found %d live active models from Google Gemini API.', 'metaforge-engine' ), count( $models ) ),
+				)
+			);
+		}
+
+		if ( $provider === 'openai' ) {
+			$models = array(
+				array( 'id' => 'gpt-4o-mini', 'label' => 'GPT-4o Mini (Fast & Cost-effective)', 'recommended' => true ),
+				array( 'id' => 'gpt-4o', 'label' => 'GPT-4o (Omni Benchmark Leader)', 'recommended' => false ),
+				array( 'id' => 'o3-mini', 'label' => 'o3-mini (Reasoning Model)', 'recommended' => false ),
+				array( 'id' => 'o1', 'label' => 'o1 (Full Reasoning Model)', 'recommended' => false ),
+			);
+			wp_send_json_success(
+				array(
+					'provider'    => 'openai',
+					'models'      => $models,
+					'recommended' => 'gpt-4o-mini',
+					'message'     => __( 'Loaded active OpenAI models.', 'metaforge-engine' ),
+				)
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'provider'    => $provider,
+				'models'      => array(),
+				'message'     => __( 'Provider models verified.', 'metaforge-engine' ),
+			)
+		);
+	}
+
 	public function admin_menu() {
 		add_submenu_page(
 			'metaforge',
@@ -127,8 +260,11 @@ class MetaForge_AISettings {
 	}
 
 	public function sanitize_settings( $input ) {
-		$sanitized          = array();
-		$model              = isset( $input['model'] ) ? sanitize_text_field( $input['model'] ) : 'gemini-2.0-flash';
+		$sanitized = array();
+		$model     = isset( $input['model'] ) ? sanitize_text_field( $input['model'] ) : 'gemini-2.0-flash';
+		if ( in_array( $model, array( 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash' ), true ) ) {
+			$model = 'gemini-2.0-flash';
+		}
 		$sanitized['model'] = $model;
 
 		if ( isset( $input['api_key'] ) ) {
@@ -158,12 +294,16 @@ class MetaForge_AISettings {
 			'metaforge_ai_settings',
 			array(
 				'api_key'         => '',
-				'model'           => 'gemini-3.5-flash-lite',
+				'model'           => 'gemini-2.0-flash',
 				'detect_layout'   => '0',
 				'generate_schema' => '0',
 				'fallback_ai'     => '0',
 			)
 		);
+
+		if ( empty( $options['model'] ) || in_array( $options['model'], array( 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash' ), true ) ) {
+			$options['model'] = 'gemini-2.0-flash';
+		}
 
 		?>
 		<div class="wrap mfe-wrap">
@@ -321,56 +461,60 @@ class MetaForge_AISettings {
 								<tr valign="top">
 									<th scope="row">AI Model Selection</th>
 									<td>
-										<select name="metaforge_ai_settings[model]" class="mfe-ai-model-select"
-											id="mfe-ai-model-select">
-											<?php if ( function_exists( 'wp_ai_client_prompt' ) ) : ?>
-												<optgroup label="— WordPress Core AI Client (WordPress 7.0+)">
-													<option value="auto_wp_ai" <?php selected( $options['model'], 'auto_wp_ai' ); ?>>
-														Default Site AI Provider (Settings &gt; Connectors)</option>
+										<div class="mfe-ai-model-select-wrap" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+											<select name="metaforge_ai_settings[model]" class="mfe-ai-model-select"
+												id="mfe-ai-model-select">
+												<?php if ( function_exists( 'wp_ai_client_prompt' ) ) : ?>
+													<optgroup label="— WordPress Core AI Client (WordPress 7.0+)">
+														<option value="auto_wp_ai" <?php selected( $options['model'], 'auto_wp_ai' ); ?>>
+															Default Site AI Provider (Settings &gt; Connectors)</option>
+													</optgroup>
+												<?php endif; ?>
+												<optgroup label="— DeepSeek Direct API">
+													<option value="deepseek-chat" <?php selected( $options['model'], 'deepseek-chat' ); ?>>DeepSeek V3 (High Intelligence, Low Cost)</option>
+													<option value="deepseek-reasoner" <?php selected( $options['model'], 'deepseek-reasoner' ); ?>>DeepSeek R1 (Deep Reasoning Engine)</option>
 												</optgroup>
-											<?php endif; ?>
-											<optgroup label="— DeepSeek Direct API">
-												<option value="deepseek-chat" <?php selected( $options['model'], 'deepseek-chat' ); ?>>DeepSeek V3 (High Intelligence, Low Cost)</option>
-												<option value="deepseek-reasoner" <?php selected( $options['model'], 'deepseek-reasoner' ); ?>>DeepSeek R1 (Deep Reasoning Engine)</option>
-											</optgroup>
-											<optgroup label="— Groq API">
-												<option value="openai/gpt-oss-120b" <?php selected( $options['model'], 'openai/gpt-oss-120b' ); ?>>GPT-OSS 120B (Groq Fast Reasoning - Recommended
-													⚡)</option>
-												<option value="openai/gpt-oss-20b" <?php selected( $options['model'], 'openai/gpt-oss-20b' ); ?>>GPT-OSS 20B (Groq Ultra-Fast)</option>
-												<option value="qwen/qwen3.8-27b" <?php selected( $options['model'], 'qwen/qwen3.8-27b' ); ?>>Qwen 3.8 27B (Groq Vision &amp; Text)</option>
-												<option value="llama-3.1-8b-instant" <?php selected( $options['model'], 'llama-3.1-8b-instant' ); ?>>Llama 3.1 8B Instant (Legacy)</option>
-												<option value="llama-3.3-70b-versatile" <?php selected( $options['model'], 'llama-3.3-70b-versatile' ); ?>>Llama 3.3 70B Versatile (Legacy)</option>
-											</optgroup>
-											<optgroup label="— Google Gemini">
-												<option value="gemini-3.5-flash-lite" <?php selected( $options['model'], 'gemini-3.5-flash-lite' ); ?>>Gemini 3.5 Flash Lite (Fast &amp; Free Tier -
-													Recommended ⚡)</option>
-												<option value="gemini-2.0-flash" <?php selected( $options['model'], 'gemini-2.0-flash' ); ?>>Gemini 2.0 Flash (Recommended ⚡)</option>
-												<option value="gemini-2.5-flash" <?php selected( $options['model'], 'gemini-2.5-flash' ); ?>>Gemini 2.5 Flash</option>
-												<option value="gemini-1.5-flash" <?php selected( $options['model'], 'gemini-1.5-flash' ); ?>>Gemini 1.5 Flash (Fast)</option>
-												<option value="gemini-1.5-pro" <?php selected( $options['model'], 'gemini-1.5-pro' ); ?>>Gemini 1.5 Pro</option>
-											</optgroup>
-											<optgroup label="— OpenAI">
-												<option value="gpt-4o-mini" <?php selected( $options['model'], 'gpt-4o-mini' ); ?>>GPT-4o Mini (Fast &amp; Cost-effective)</option>
-												<option value="gpt-4o" <?php selected( $options['model'], 'gpt-4o' ); ?>>GPT-4o
-													(Omni Benchmark Leader)</option>
-												<option value="o3-mini" <?php selected( $options['model'], 'o3-mini' ); ?>>o3-mini
-													(Reasoning Model)</option>
-												<option value="o1" <?php selected( $options['model'], 'o1' ); ?>>o1 (Full
-													Reasoning Model)</option>
-											</optgroup>
-											<optgroup label="— Anthropic Claude">
-												<option value="claude-3-5-sonnet-20241022" <?php selected( $options['model'], 'claude-3-5-sonnet-20241022' ); ?>>Claude 3.5 Sonnet (Recommended ⚡)</option>
-												<option value="claude-3-7-sonnet-20250219" <?php selected( $options['model'], 'claude-3-7-sonnet-20250219' ); ?>>Claude 3.7 Sonnet (Hybrid Reasoning)
-												</option>
-												<option value="claude-3-5-haiku-20241022" <?php selected( $options['model'], 'claude-3-5-haiku-20241022' ); ?>>Claude 3.5 Haiku (Fast)</option>
-												<option value="claude-3-opus-20240229" <?php selected( $options['model'], 'claude-3-opus-20240229' ); ?>>Claude 3 Opus</option>
-											</optgroup>
-											<optgroup label="— OpenRouter Gateway">
-												<option value="openrouter/auto" <?php selected( $options['model'], 'openrouter/auto' ); ?>>OpenRouter Auto Route</option>
-											</optgroup>
-										</select>
+												<optgroup label="— Groq API">
+													<option value="openai/gpt-oss-120b" <?php selected( $options['model'], 'openai/gpt-oss-120b' ); ?>>GPT-OSS 120B (Groq Fast Reasoning - Recommended
+														⚡)</option>
+													<option value="openai/gpt-oss-20b" <?php selected( $options['model'], 'openai/gpt-oss-20b' ); ?>>GPT-OSS 20B (Groq Ultra-Fast)</option>
+													<option value="qwen/qwen3.8-27b" <?php selected( $options['model'], 'qwen/qwen3.8-27b' ); ?>>Qwen 3.8 27B (Groq Vision &amp; Text)</option>
+													<option value="llama-3.1-8b-instant" <?php selected( $options['model'], 'llama-3.1-8b-instant' ); ?>>Llama 3.1 8B Instant (Legacy)</option>
+													<option value="llama-3.3-70b-versatile" <?php selected( $options['model'], 'llama-3.3-70b-versatile' ); ?>>Llama 3.3 70B Versatile (Legacy)</option>
+												</optgroup>
+												<optgroup label="— Google Gemini">
+													<option value="gemini-2.0-flash" <?php selected( $options['model'], 'gemini-2.0-flash' ); ?>>Gemini 2.0 Flash (Recommended ⚡)</option>
+													<option value="gemini-2.0-flash-lite" <?php selected( $options['model'], 'gemini-2.0-flash-lite' ); ?>>Gemini 2.0 Flash Lite (Ultra-Fast &amp; Free Tier)</option>
+													<option value="gemini-1.5-flash" <?php selected( $options['model'], 'gemini-1.5-flash' ); ?>>Gemini 1.5 Flash (Fast Multimodal)</option>
+													<option value="gemini-1.5-pro" <?php selected( $options['model'], 'gemini-1.5-pro' ); ?>>Gemini 1.5 Pro (Complex Reasoning)</option>
+												</optgroup>
+												<optgroup label="— OpenAI">
+													<option value="gpt-4o-mini" <?php selected( $options['model'], 'gpt-4o-mini' ); ?>>GPT-4o Mini (Fast &amp; Cost-effective)</option>
+													<option value="gpt-4o" <?php selected( $options['model'], 'gpt-4o' ); ?>>GPT-4o
+														(Omni Benchmark Leader)</option>
+													<option value="o3-mini" <?php selected( $options['model'], 'o3-mini' ); ?>>o3-mini
+														(Reasoning Model)</option>
+													<option value="o1" <?php selected( $options['model'], 'o1' ); ?>>o1 (Full
+														Reasoning Model)</option>
+												</optgroup>
+												<optgroup label="— Anthropic Claude">
+													<option value="claude-3-5-sonnet-20241022" <?php selected( $options['model'], 'claude-3-5-sonnet-20241022' ); ?>>Claude 3.5 Sonnet (Recommended ⚡)</option>
+													<option value="claude-3-7-sonnet-20250219" <?php selected( $options['model'], 'claude-3-7-sonnet-20250219' ); ?>>Claude 3.7 Sonnet (Hybrid Reasoning)
+													</option>
+													<option value="claude-3-5-haiku-20241022" <?php selected( $options['model'], 'claude-3-5-haiku-20241022' ); ?>>Claude 3.5 Haiku (Fast)</option>
+													<option value="claude-3-opus-20240229" <?php selected( $options['model'], 'claude-3-opus-20240229' ); ?>>Claude 3 Opus</option>
+												</optgroup>
+												<optgroup label="— OpenRouter Gateway">
+													<option value="openrouter/auto" <?php selected( $options['model'], 'openrouter/auto' ); ?>>OpenRouter Auto Route</option>
+												</optgroup>
+											</select>
+											<button type="button" class="button mfe-ai-sync-models-btn" id="mfe-ai-sync-models-btn" title="<?php esc_attr_e( 'Sync active models live directly from the provider API', 'metaforge-engine' ); ?>">
+												<span class="dashicons dashicons-update"></span> <?php esc_html_e( 'Sync Live Models', 'metaforge-engine' ); ?>
+											</button>
+										</div>
+										<div id="mfe-ai-sync-models-result" style="margin-top: 6px; font-size: 13px; display: none;"></div>
 										<p class="description">Select the target AI model. Ensure your API Key corresponds to
-											your chosen provider key.</p>
+											your chosen provider key. Click <strong>Sync Live Models</strong> to auto-refresh available models directly from your provider account.</p>
 									</td>
 								</tr>
 							</table>

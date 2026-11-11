@@ -6421,3 +6421,21 @@ a:focus .plugin-icon,
     line-height: 14px !important;
     color: #10b981 !important;
 }
+
+.mfe-ai-sync-models-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 36px !important;
+    line-height: 34px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+}
+
+.mfe-ai-sync-models-btn .dashicons {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 16px !important;
+}

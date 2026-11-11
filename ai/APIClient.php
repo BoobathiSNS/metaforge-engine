@@ -657,13 +657,13 @@ class MetaForge_APIClient {
 		$model_map  = array(
 			'gemini-3.5-flash-lite' => 'gemini-2.0-flash',
 			'gemini-3.6-flash'      => 'gemini-2.0-flash',
-			'gemini-2.5-flash'      => 'gemini-2.5-flash',
+			'gemini-2.5-flash'      => 'gemini-2.0-flash',
 			'gemini-2.0-flash'      => 'gemini-2.0-flash',
 			'gemini-2.0-flash-lite' => 'gemini-2.0-flash-lite',
 			'gemini-1.5-flash'      => 'gemini-1.5-flash',
 			'gemini-1.5-pro'        => 'gemini-1.5-pro',
 		);
-		$model_name = $model_map[ $this->model ] ?? 'gemini-2.0-flash';
+		$model_name = $model_map[ $this->model ] ?? $this->model;
 		if ( empty( $model_name ) || strpos( $model_name, 'gemini' ) === false ) {
 			$model_name = 'gemini-2.0-flash';
 		}
@@ -721,6 +721,26 @@ class MetaForge_APIClient {
 			$err     = $data['error'];
 			$message = $err['message'] ?? 'Unknown Gemini API error.';
 			$code    = $err['code'] ?? 0;
+
+			// Automatic Auto-Fallback: If the requested model is 404 or discontinued by Google,
+			// immediately fallback to the stable active model: gemini-2.0-flash
+			$is_not_found = ( $code === 404 || stripos( $message, 'not found' ) !== false || stripos( $message, 'no longer available' ) !== false );
+			if ( $is_not_found && $model_name !== 'gemini-2.0-flash' ) {
+				$fallback_url = add_query_arg( 'key', rawurlencode( $decrypted_key ), 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent' );
+				$fallback_res = wp_remote_post( $fallback_url, $args );
+				if ( ! is_wp_error( $fallback_res ) ) {
+					$fallback_data = json_decode( wp_remote_retrieve_body( $fallback_res ), true );
+					if ( ! isset( $fallback_data['error'] ) && ! empty( $fallback_data['candidates'][0]['content']['parts'][0]['text'] ) ) {
+						// Auto-update saved model to gemini-2.0-flash to eliminate future 404s
+						$ai_opts = get_option( 'metaforge_ai_settings', array() );
+						if ( is_array( $ai_opts ) ) {
+							$ai_opts['model'] = 'gemini-2.0-flash';
+							update_option( 'metaforge_ai_settings', $ai_opts );
+						}
+						return $fallback_data['candidates'][0]['content']['parts'][0]['text'];
+					}
+				}
+			}
 
 			$retry_seconds = 0;
 			if ( ! empty( $err['details'] ) && is_array( $err['details'] ) ) {

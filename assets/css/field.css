@@ -6453,8 +6453,34 @@ h4.mfe-group-heading .dashicons {
     background: #ffffff !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    overflow: hidden !important;
+    overflow: visible !important;
     transition: background 0.15s ease !important;
+}
+
+/* Ensure color pickers and floating popups never clip in row/table/block layouts */
+.mfe-repeater-row:has(.wp-picker-active),
+.mfe-repeater-row-layout-row:has(.wp-picker-active),
+.mfe-repeater-row.mfe-row-has-active-picker,
+.mfe-repeater-row-layout-row.mfe-row-has-active-picker,
+.mfe-row-cell-field:has(.wp-picker-active),
+.mfe-row-cell-field.mfe-row-has-active-picker,
+.mfe-table-cell-field:has(.wp-picker-active),
+.mfe-table-cell-field.mfe-row-has-active-picker,
+.mfe-repeater-row-fields:has(.wp-picker-active),
+.mfe-repeater-row-fields-wrapper:has(.wp-picker-active) {
+    overflow: visible !important;
+    z-index: 99999 !important;
+    position: relative !important;
+}
+
+.mfe-repeater.mfe-layout-row .mfe-repeater-row-fields-wrapper,
+.mfe-repeater-row-layout .mfe-repeater-row-fields-wrapper,
+.mfe-repeater-row-layout-row .mfe-repeater-row-fields-wrapper,
+.mfe-layout-row .mfe-repeater-row-fields,
+.mfe-repeater-row-layout .mfe-repeater-row-fields,
+.mfe-layout-row .mfe-row-cell-field,
+.mfe-repeater-row-layout .mfe-row-cell-field {
+    overflow: visible !important;
 }
 
 .mfe-repeater.mfe-layout-row .mfe-repeater-row:first-child,
