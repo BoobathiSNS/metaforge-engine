@@ -124,6 +124,26 @@ jQuery(document).ready(function ($) {
         window.mfeApplyNoticeDismiss($('.mfe-notice-success, .mfe-notice-error, .mfe-notice-warning'));
     });
 
+    // Global delegated toggle for License Key visibility
+    $(document).off('click.mfeToggleKeyVisibility', '#mfe-toggle-key-visibility')
+        .on('click.mfeToggleKeyVisibility', '#mfe-toggle-key-visibility', function (e) {
+            e.preventDefault();
+            var input = document.getElementById('metaforge_pro_license_key_display');
+            if (!input) return;
+            var $icon = $(this).find('.dashicons');
+            if (input.type === 'password') {
+                input.type = 'text';
+                $icon.removeClass('dashicons-visibility').addClass('dashicons-hidden');
+                $(this).attr('title', 'Hide License Key');
+                $(this).attr('aria-label', 'Hide License Key');
+            } else {
+                input.type = 'password';
+                $icon.removeClass('dashicons-hidden').addClass('dashicons-visibility');
+                $(this).attr('title', 'Reveal License Key');
+                $(this).attr('aria-label', 'Reveal License Key');
+            }
+        });
+
     // Clean ?saved=1 from URL so refresh doesn't keep showing the message
     try {
         if (window.history && window.history.replaceState && window.location.search.indexOf('saved=') !== -1) {

@@ -6339,6 +6339,16 @@ a:focus .plugin-icon,
     box-shadow: none !important;
 }
 
+.mfe-license-key-masked-field[type="password"] {
+    letter-spacing: 2px !important;
+    font-size: 15px !important;
+}
+
+.mfe-license-key-masked-field::-ms-reveal,
+.mfe-license-key-masked-field::-ms-clear {
+    display: none !important;
+}
+
 .mfe-license-input-actions {
     display: inline-flex !important;
     align-items: center !important;

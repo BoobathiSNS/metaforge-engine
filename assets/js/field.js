@@ -722,9 +722,34 @@ jQuery(document).ready(function ($) {
     });
 
     // --- REPEATER (Runtime) ------------------------------------------------
+    function getRowsContainer(repeater) {
+        var rowsContainer = repeater.children('.mfe-repeater-rows');
+        if (!rowsContainer.length) {
+            rowsContainer = repeater.children('.mfe-table-wrap').children('.mfe-repeater-rows');
+        }
+        if (!rowsContainer.length) {
+            rowsContainer = repeater.find('> .mfe-repeater-rows, > .mfe-table-wrap > .mfe-repeater-rows');
+        }
+        if (!rowsContainer.length) {
+            rowsContainer = repeater.find('.mfe-repeater-rows').first();
+        }
+        return rowsContainer;
+    }
+
+    function getTemplateContainer(repeater) {
+        var templateContainer = repeater.children('.mfe-repeater-template');
+        if (!templateContainer.length) {
+            templateContainer = repeater.children('.mfe-table-wrap').children('.mfe-repeater-template');
+        }
+        if (!templateContainer.length) {
+            templateContainer = repeater.find('.mfe-repeater-template').first();
+        }
+        return templateContainer;
+    }
+
     function getDirectRows(repeater) {
         var repeaterName = repeater.data('repeater-name');
-        var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
+        var rows = getRowsContainer(repeater).children('.mfe-repeater-row');
         if (repeaterName) {
             var owned = rows.filter('[data-repeater-owner="' + repeaterName + '"]');
             if (owned.length) return owned;
@@ -775,8 +800,8 @@ jQuery(document).ready(function ($) {
         var btnViewportDiff = btnOffsetTop - scrollY;
         var repeater = $(this).closest('.mfe-repeater');
         var repeaterName = repeater.data('repeater-name');
-        var rowsContainer = repeater.children('.mfe-repeater-rows');
-        var templateContainer = repeater.children('.mfe-repeater-template');
+        var rowsContainer = getRowsContainer(repeater);
+        var templateContainer = getTemplateContainer(repeater);
         var templateRow = templateContainer.children('.mfe-repeater-row[data-repeater-owner="' + repeaterName + '"]').first();
 
         if (!templateRow.length) {
@@ -1063,7 +1088,7 @@ jQuery(document).ready(function ($) {
         e.stopPropagation();
         var repeater = $(this).closest('.mfe-repeater');
         var isTableOrRow = repeater.hasClass('mfe-layout-table') || repeater.hasClass('mfe-layout-row');
-        var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
+        var rows = getDirectRows(repeater);
 
         rows.removeClass('mfe-row-collapsed');
         rows.each(function () { setMfeCollapsedState($(this), false); });
@@ -1080,7 +1105,7 @@ jQuery(document).ready(function ($) {
         e.stopPropagation();
         var repeater = $(this).closest('.mfe-repeater');
         var isTableOrRow = repeater.hasClass('mfe-layout-table') || repeater.hasClass('mfe-layout-row');
-        var rows = repeater.children('.mfe-repeater-rows').children('.mfe-repeater-row');
+        var rows = getDirectRows(repeater);
 
         if (isTableOrRow) {
             rows.each(function () {
