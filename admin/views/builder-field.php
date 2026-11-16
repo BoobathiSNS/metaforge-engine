@@ -108,14 +108,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="mfe-setting-label">Field Type</div>
 				<div class="mfe-setting-input">
 					<?php
-					$registered_types  = MetaForge_Field_Registry::get_all();
-					$is_pro_type       = in_array( $type, array( 'repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion' ), true );
-					$is_pro_installed  = defined( 'METAFORGE_PRO_VERSION' ) || class_exists( 'MetaForge_Pro_Loader' ) || ! empty( $registered_types['repeater'] );
 					$is_license_active = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : false;
-					$is_pro_active     = $is_license_active && isset( $registered_types[ $type ] );
-					$is_pro_inactive   = ! $is_pro_active;
-					$pro_suffix        = ( $is_pro_installed && ! $is_license_active ) ? ' (PRO Only)' : '';
-					$is_pro_disabled   = ( $is_pro_installed && ! $is_license_active && $is_template );
+					$is_pro_type       = in_array( $type, array( 'repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion' ), true );
+					$is_pro_inactive   = ! $is_license_active;
+					$pro_suffix        = ! $is_license_active ? ' (PRO)' : '';
+					$is_pro_disabled   = ! $is_license_active;
 					?>
 					<select name="<?php echo esc_attr( $name_prefix . '[type]' ); ?>" class="mfe-type-input" data-original-type="<?php echo esc_attr( $type ); ?>" data-pro-inactive="<?php echo ( $is_pro_type && $is_pro_inactive ) ? '1' : '0'; ?>">
 						<optgroup label="Basic">
@@ -128,20 +125,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</optgroup>
 						<optgroup label="Content & Media">
 							<option value="image" <?php selected( $type, 'image' ); ?>>Image</option>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'gallery' ) ) : ?>
-								<option value="gallery" <?php selected( $type, 'gallery' ); ?><?php disabled( $is_pro_disabled ); ?>>Gallery<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
+							<option value="gallery" <?php selected( $type, 'gallery' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'gallery' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Gallery<?php echo esc_html( $pro_suffix ); ?></option>
 							<option value="file" <?php selected( $type, 'file' ); ?>>File</option>
 							<option value="wysiwyg" <?php selected( $type, 'wysiwyg' ); ?>>Wysiwyg Editor</option>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'icon_picker' ) ) : ?>
-								<option value="icon_picker" <?php selected( $type, 'icon_picker' ); ?><?php disabled( $is_pro_disabled ); ?>>Icon Picker<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'code_editor' ) ) : ?>
-								<option value="code_editor" <?php selected( $type, 'code_editor' ); ?><?php disabled( $is_pro_disabled ); ?>>Code Editor<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'oembed' ) ) : ?>
-								<option value="oembed" <?php selected( $type, 'oembed' ); ?><?php disabled( $is_pro_disabled ); ?>>oEmbed Field<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
+							<option value="icon_picker" <?php selected( $type, 'icon_picker' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'icon_picker' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Icon Picker<?php echo esc_html( $pro_suffix ); ?></option>
+							<option value="code_editor" <?php selected( $type, 'code_editor' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'code_editor' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Code Editor<?php echo esc_html( $pro_suffix ); ?></option>
+							<option value="oembed" <?php selected( $type, 'oembed' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'oembed' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">oEmbed Field<?php echo esc_html( $pro_suffix ); ?></option>
 						</optgroup>
 						<optgroup label="Choice">
 							<option value="select" <?php selected( $type, 'select' ); ?>>Select</option>
@@ -154,23 +143,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<option value="button" <?php selected( $type, 'button' ); ?>>Button / CTA</option>
 							<option value="post_type_selector" <?php selected( $type, 'post_type_selector' ); ?>>Post Type Selector</option>
 							<option value="taxonomy" <?php selected( $type, 'taxonomy' ); ?>>Taxonomy</option>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'relationship' ) ) : ?>
-								<option value="relationship" <?php selected( $type, 'relationship' ); ?><?php disabled( $is_pro_disabled ); ?>>Relationship Field<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
+							<option value="relationship" <?php selected( $type, 'relationship' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'relationship' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Relationship Field<?php echo esc_html( $pro_suffix ); ?></option>
 							<option value="user" <?php selected( $type, 'user' ); ?>>User Selector</option>
 						</optgroup>
 						<optgroup label="Layout">
 							<option value="group" <?php selected( $type, 'group' ); ?>>Group</option>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'repeater' ) ) : ?>
-								<option value="repeater" <?php selected( $type, 'repeater' ); ?><?php disabled( $is_pro_disabled ); ?>>Repeater<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'flexible_content' ) ) : ?>
-								<option value="flexible_content" <?php selected( $type, 'flexible_content' ); ?><?php disabled( $is_pro_disabled ); ?>>Flexible Content<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
+							<option value="repeater" <?php selected( $type, 'repeater' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'repeater' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Repeater<?php echo esc_html( $pro_suffix ); ?></option>
+							<option value="flexible_content" <?php selected( $type, 'flexible_content' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'flexible_content' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Flexible Content<?php echo esc_html( $pro_suffix ); ?></option>
 							<option value="tab" <?php selected( $type, 'tab' ); ?>>Tab</option>
-							<?php if ( $is_pro_installed || ( ! $is_template && $type === 'accordion' ) ) : ?>
-								<option value="accordion" <?php selected( $type, 'accordion' ); ?><?php disabled( $is_pro_disabled ); ?>>Accordion<?php echo esc_html( $pro_suffix ); ?></option>
-							<?php endif; ?>
+							<option value="accordion" <?php selected( $type, 'accordion' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'accordion' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Accordion<?php echo esc_html( $pro_suffix ); ?></option>
 						</optgroup>
 					</select>
 					<?php if ( $is_pro_type && $is_pro_inactive && ! $is_template ) : ?>

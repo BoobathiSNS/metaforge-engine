@@ -12,12 +12,16 @@ class MetaForge_TaxonomyManager {
 		add_action( 'admin_menu', array( $this, 'admin_menu' ), 25 );
 		add_action( 'admin_init', array( $this, 'handle_submission' ) );
 		add_action( 'wp_ajax_metaforge_delete_taxonomy', array( $this, 'ajax_delete' ) );
+		add_action( 'wp_ajax_metaforge_restore_taxonomy', array( $this, 'ajax_restore' ) );
 		add_action( 'wp_ajax_metaforge_ai_generate_taxonomy', array( $this, 'ajax_generate_taxonomy' ) );
 	}
 
 	public function register_taxonomies() {
 		$taxs = get_option( 'metaforge_taxonomies', array() );
 		foreach ( $taxs as $tax ) {
+			if ( ! empty( $tax['status'] ) && $tax['status'] !== 'publish' ) {
+				continue;
+			}
 			$slug = sanitize_key( $tax['slug'] ?? '' );
 			if ( empty( $slug ) ) {
 				continue;
@@ -85,6 +89,7 @@ class MetaForge_TaxonomyManager {
 		if ( $action !== 'add' && $action !== 'edit' ) {
 			require_once METAFORGE_PATH . 'admin/TaxonomyListTable.php';
 			$this->list_table = new MetaForge_TaxonomyListTable();
+			$this->list_table->process_bulk_action();
 
 			$screen = get_current_screen();
 			if ( $screen ) {
@@ -115,7 +120,10 @@ class MetaForge_TaxonomyManager {
 		$list_table->prepare_items();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$search_val = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : '';
-		$is_empty   = empty( $list_table->items ) && empty( $search_val );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status   = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+		$all_taxs = get_option( 'metaforge_taxonomies', array() );
+		$is_empty = empty( $all_taxs ) && empty( $search_val );
 		?>
 		<div class="wrap mfe-wrap">
 			<?php MetaForge_AdminHeader::render_top_bar( 'taxonomies' ); ?>
@@ -137,6 +145,72 @@ class MetaForge_TaxonomyManager {
 			MetaForge_AdminHeader::render_sub_header( 'Taxonomies', admin_url( 'admin.php?page=metaforge_taxonomies&action=add' ), $search_html );
 			?>
 
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( isset( $_GET['trashed'] ) ) :
+				$trashed_count = intval( wp_unslash( $_GET['trashed'] ) );
+				?>
+				<div class="mfe-notice-success">
+					<span class="dashicons dashicons-trash mfe-notice-icon"></span>
+					<p>
+						<?php
+						/* translators: %d: Number of taxonomies moved to trash. */
+						echo esc_html( sprintf( _n( '%d taxonomy moved to trash.', '%d taxonomies moved to trash.', $trashed_count, 'metaforge-engine' ), $trashed_count ) );
+						?>
+					</p>
+					<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
+				</div>
+			<?php endif; ?>
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( isset( $_GET['restored'] ) ) :
+				$restored_count = intval( wp_unslash( $_GET['restored'] ) );
+				$conflict_slug  = isset( $_GET['conflict_slug'] ) ? sanitize_key( wp_unslash( $_GET['conflict_slug'] ) ) : '';
+				$conflicts_num  = isset( $_GET['conflicts'] ) ? intval( wp_unslash( $_GET['conflicts'] ) ) : 0;
+				?>
+				<div class="mfe-notice-success">
+					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
+					<p>
+						<?php
+						/* translators: %d: Number of taxonomies restored to draft. */
+						echo esc_html( sprintf( _n( '%d taxonomy restored to Draft. You can now edit and save it to activate.', '%d taxonomies restored to Draft. You can now edit and save them to activate.', $restored_count, 'metaforge-engine' ), $restored_count ) );
+						if ( $conflict_slug ) {
+							echo '<br><em>' . esc_html( sprintf( __( 'Note: Slug was adjusted to "%s" because the original slug is already in use by an active taxonomy.', 'metaforge-engine' ), $conflict_slug ) ) . '</em>';
+						} elseif ( $conflicts_num > 0 ) {
+							echo '<br><em>' . esc_html( sprintf( _n( 'Note: %d taxonomy had its slug adjusted to prevent collision.', 'Note: %d taxonomies had their slugs adjusted to prevent collision.', $conflicts_num, 'metaforge-engine' ), $conflicts_num ) ) . '</em>';
+						}
+						?>
+					</p>
+					<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
+				</div>
+			<?php endif; ?>
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( isset( $_GET['deleted_permanently'] ) ) :
+				$deleted_perm_count = intval( wp_unslash( $_GET['deleted_permanently'] ) );
+				?>
+				<div class="mfe-notice-success">
+					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
+					<p>
+						<?php
+						/* translators: %d: Number of taxonomies permanently deleted. */
+						echo esc_html( sprintf( _n( '%d taxonomy permanently deleted.', '%d taxonomies permanently deleted.', $deleted_perm_count, 'metaforge-engine' ), $deleted_perm_count ) );
+						?>
+					</p>
+					<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
+				</div>
+			<?php endif; ?>
+			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( isset( $_GET['trash_emptied'] ) ) :
+				?>
+				<div class="mfe-notice-success">
+					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
+					<p><?php esc_html_e( 'Trash emptied.', 'metaforge-engine' ); ?></p>
+					<button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'metaforge-engine' ); ?>">&times;</button>
+				</div>
+			<?php endif; ?>
+
 			<?php if ( $is_empty ) : ?>
 				<?php MetaForge_AdminHeader::render_empty_state( 'taxonomies', admin_url( 'admin.php?page=metaforge_taxonomies&action=add' ) ); ?>
 			<?php else : ?>
@@ -156,6 +230,55 @@ class MetaForge_TaxonomyManager {
 	public function handle_submission() {
 		if ( ! isset( $_GET['page'] ) || $_GET['page'] !== 'metaforge_taxonomies' ) {
 			return;
+		}
+
+		// Handle GET Actions (Trash, Restore, Delete Permanently, Empty Trash)
+		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
+		if ( 'trash' === $action && isset( $_GET['slug'] ) ) {
+			$slug = sanitize_key( wp_unslash( $_GET['slug'] ) );
+			check_admin_referer( 'metaforge_trash_tax_' . $slug );
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
+			}
+			$this->trash_taxonomy( $slug );
+			wp_safe_redirect( admin_url( 'admin.php?page=metaforge_taxonomies&trashed=1' ) );
+			exit;
+		}
+
+		if ( 'restore' === $action && isset( $_GET['slug'] ) ) {
+			$slug = sanitize_key( wp_unslash( $_GET['slug'] ) );
+			check_admin_referer( 'metaforge_restore_tax_' . $slug );
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
+			}
+			$res = $this->restore_taxonomy( $slug );
+			$redirect_url = admin_url( 'admin.php?page=metaforge_taxonomies&status=trash&restored=1' );
+			if ( ! empty( $res['slug_changed'] ) ) {
+				$redirect_url = add_query_arg( 'conflict_slug', rawurlencode( $res['new_slug'] ), $redirect_url );
+			}
+			wp_safe_redirect( $redirect_url );
+			exit;
+		}
+
+		if ( 'delete_permanently' === $action && isset( $_GET['slug'] ) ) {
+			$slug = sanitize_key( wp_unslash( $_GET['slug'] ) );
+			check_admin_referer( 'metaforge_delete_permanently_tax_' . $slug );
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
+			}
+			$this->delete_taxonomy_completely( $slug );
+			wp_safe_redirect( admin_url( 'admin.php?page=metaforge_taxonomies&status=trash&deleted_permanently=1' ) );
+			exit;
+		}
+
+		if ( 'empty_trash' === $action ) {
+			check_admin_referer( 'metaforge_empty_trash_taxs' );
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
+			}
+			$this->empty_trash();
+			wp_safe_redirect( admin_url( 'admin.php?page=metaforge_taxonomies&trash_emptied=1' ) );
+			exit;
 		}
 
 		if ( isset( $_POST['metaforge_save_tax'] ) ) {
@@ -188,9 +311,11 @@ class MetaForge_TaxonomyManager {
 				'show_in_rest'      => isset( $_POST['show_in_rest'] ) ? 1 : 0,
 				'show_admin_column' => isset( $_POST['show_admin_column'] ) ? 1 : 0,
 				'post_types'        => isset( $_POST['post_types'] ) && is_array( $_POST['post_types'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['post_types'] ) ) : array(),
+				'status'            => 'publish',
 			);
 
-			$existing_slugs = array_column( $taxs, 'slug' );
+			$active_taxs    = array_filter( $taxs, function( $t ) { return empty( $t['status'] ) || $t['status'] !== 'trash'; } );
+			$existing_slugs = array_column( $active_taxs, 'slug' );
 			if ( $index !== null && isset( $taxs[ $index ] ) ) {
 				$current_slug   = $taxs[ $index ]['slug'];
 				$existing_slugs = array_diff( $existing_slugs, array( $current_slug ) );
@@ -204,7 +329,7 @@ class MetaForge_TaxonomyManager {
 				$this->form_error = '⚠️ Singular label cannot be empty.';
 			} elseif ( empty( $new_tax['slug'] ) ) {
 				$this->form_error = '⚠️ Slug cannot be empty.';
-			} elseif ( in_array( $new_tax['slug'], $existing_slugs ) || ( $new_tax['slug'] !== $current_slug && taxonomy_exists( $new_tax['slug'] ) ) ) {
+			} elseif ( in_array( $new_tax['slug'], $existing_slugs, true ) || ( $new_tax['slug'] !== $current_slug && taxonomy_exists( $new_tax['slug'] ) ) ) {
 				$this->form_error = '⚠️ A Taxonomy with this slug already exists. Please use a unique slug to prevent conflicts.';
 			}
 
@@ -215,7 +340,7 @@ class MetaForge_TaxonomyManager {
 					$taxs[] = $new_tax;
 					$index  = array_key_last( $taxs );
 				}
-				update_option( 'metaforge_taxonomies', $taxs );
+				update_option( 'metaforge_taxonomies', array_values( $taxs ) );
 				// Flush caches so field groups using taxonomy fields pick up changes immediately
 				delete_transient( 'metaforge_all_field_groups_cache' );
 				flush_rewrite_rules();
@@ -546,6 +671,103 @@ In post_types, select relevant values from: " . implode( ', ', $pt_list );
 		return $found;
 	}
 
+	public function trash_taxonomy( $slug ) {
+		$slug = sanitize_key( $slug );
+		if ( empty( $slug ) ) {
+			return false;
+		}
+		$taxs  = get_option( 'metaforge_taxonomies', array() );
+		$found = false;
+		foreach ( $taxs as &$tax ) {
+			if ( ( $tax['slug'] ?? '' ) === $slug ) {
+				$tax['status']     = 'trash';
+				$tax['trashed_at'] = time();
+				$found             = true;
+				break;
+			}
+		}
+		if ( $found ) {
+			update_option( 'metaforge_taxonomies', array_values( $taxs ) );
+			if ( taxonomy_exists( $slug ) ) {
+				unregister_taxonomy( $slug );
+			}
+			flush_rewrite_rules();
+		}
+		return $found;
+	}
+
+	public function restore_taxonomy( $slug ) {
+		$slug = sanitize_key( $slug );
+		if ( empty( $slug ) ) {
+			return array( 'success' => false );
+		}
+		$taxs         = get_option( 'metaforge_taxonomies', array() );
+		$target_index = null;
+		foreach ( $taxs as $i => $tax ) {
+			if ( ( $tax['slug'] ?? '' ) === $slug ) {
+				$target_index = $i;
+				break;
+			}
+		}
+		if ( $target_index === null ) {
+			return array( 'success' => false );
+		}
+
+		// Duplicate slug check among active Taxonomies & WordPress registered taxonomies
+		$active_slugs = array();
+		foreach ( $taxs as $i => $t ) {
+			if ( $i !== $target_index && ( empty( $t['status'] ) || $t['status'] !== 'trash' ) ) {
+				$active_slugs[] = $t['slug'] ?? '';
+			}
+		}
+
+		$collision    = in_array( $slug, $active_slugs, true ) || taxonomy_exists( $slug );
+		$new_slug     = $slug;
+		$slug_changed = false;
+
+		if ( $collision ) {
+			$counter = 1;
+			// Max taxonomy slug length in WP is 32 chars
+			$base = substr( $slug, 0, 20 );
+			do {
+				$suffix       = ( $counter === 1 ) ? '_restored' : '_' . $counter;
+				$test_slug    = sanitize_key( $base . $suffix );
+				$has_conflict = in_array( $test_slug, $active_slugs, true ) || taxonomy_exists( $test_slug );
+				$counter++;
+			} while ( $has_conflict && $counter < 50 );
+
+			$new_slug     = $test_slug;
+			$slug_changed = true;
+		}
+
+		$taxs[ $target_index ]['slug']   = $new_slug;
+		$taxs[ $target_index ]['status'] = 'draft';
+		unset( $taxs[ $target_index ]['trashed_at'] );
+
+		if ( $slug_changed ) {
+			$taxs[ $target_index ]['plural_label']   = ( $taxs[ $target_index ]['plural_label'] ?? '' ) . ' (Restored)';
+			$taxs[ $target_index ]['singular_label'] = ( $taxs[ $target_index ]['singular_label'] ?? '' ) . ' (Restored)';
+		}
+
+		update_option( 'metaforge_taxonomies', array_values( $taxs ) );
+
+		return array(
+			'success'      => true,
+			'slug_changed' => $slug_changed,
+			'old_slug'     => $slug,
+			'new_slug'     => $new_slug,
+		);
+	}
+
+	public function empty_trash() {
+		$taxs = get_option( 'metaforge_taxonomies', array() );
+		foreach ( $taxs as $tax ) {
+			if ( ( $tax['status'] ?? '' ) === 'trash' ) {
+				$this->delete_taxonomy_completely( $tax['slug'] ?? '' );
+			}
+		}
+	}
+
 	public function ajax_delete() {
 		if ( ! check_ajax_referer( 'metaforge_delete_tax_nonce', 'nonce', false ) && ! check_ajax_referer( 'metaforge_taxonomy_generation_nonce', 'nonce', false ) ) {
 			wp_send_json_error( array( 'message' => 'Security check failed. Please refresh the page and try again.' ) );
@@ -560,11 +782,51 @@ In post_types, select relevant values from: " . implode( ', ', $pt_list );
 			wp_send_json_error( array( 'message' => 'Invalid taxonomy slug.' ) );
 		}
 
-		$success = $this->delete_taxonomy_completely( $slug );
-		if ( $success ) {
-			wp_send_json_success();
+		$taxs       = get_option( 'metaforge_taxonomies', array() );
+		$is_trashed = false;
+		foreach ( $taxs as $t ) {
+			if ( ( $t['slug'] ?? '' ) === $slug && ( $t['status'] ?? '' ) === 'trash' ) {
+				$is_trashed = true;
+				break;
+			}
+		}
+
+		$permanent = ( isset( $_POST['permanent'] ) && ( $_POST['permanent'] === '1' || $_POST['permanent'] === 'true' ) ) || $is_trashed;
+
+		if ( $permanent ) {
+			$success = $this->delete_taxonomy_completely( $slug );
+			if ( $success ) {
+				wp_send_json_success( array( 'action' => 'deleted_permanently' ) );
+			}
+		} else {
+			$success = $this->trash_taxonomy( $slug );
+			if ( $success ) {
+				wp_send_json_success( array( 'action' => 'trashed' ) );
+			}
 		}
 
 		wp_send_json_error( array( 'message' => 'Taxonomy not found or could not be deleted.' ) );
+	}
+
+	public function ajax_restore() {
+		if ( ! check_ajax_referer( 'metaforge_delete_tax_nonce', 'nonce', false ) && ! check_ajax_referer( 'metaforge_taxonomy_generation_nonce', 'nonce', false ) ) {
+			wp_send_json_error( array( 'message' => 'Security check failed. Please refresh the page and try again.' ) );
+		}
+
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
+
+		$slug = isset( $_POST['slug'] ) ? sanitize_key( $_POST['slug'] ) : '';
+		if ( empty( $slug ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid taxonomy slug.' ) );
+		}
+
+		$res = $this->restore_taxonomy( $slug );
+		if ( $res && ! empty( $res['success'] ) ) {
+			wp_send_json_success( $res );
+		}
+
+		wp_send_json_error( array( 'message' => 'Failed to restore taxonomy.' ) );
 	}
 }

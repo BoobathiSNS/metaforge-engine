@@ -5285,6 +5285,92 @@ body[class*="page_mfe_"] #screen-meta {
     margin-top: 3px;
 }
 
+.mfe-badge-converted {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mfe-badge-converted .dashicons {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
+    margin-top: 1px;
+}
+
+.mfe-badge-pending {
+    background: #fef3c7;
+    color: #d97706;
+    border: 1px solid #fde68a;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.mfe-migrate-link {
+    font-size: 12px;
+    color: #2563eb;
+    margin-left: 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.mfe-migrate-link:hover {
+    text-decoration: underline;
+    color: #1d4ed8;
+}
+
+.mfe-migrate-info-banner {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.mfe-migrate-info-banner .dashicons {
+    color: #16a34a;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+}
+
+.mfe-migrate-info-title {
+    margin: 0 0 4px;
+    color: #15803d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mfe-migrate-info-banner p {
+    color: #166534;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.mfe-migrate-info-banner a {
+    color: #15803d;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
 /* ══════════════════════════════════════════════════════════════
    AI SETTINGS & AI PROMPT UI
 ══════════════════════════════════════════════════════════════ */
@@ -6438,4 +6524,71 @@ a:focus .plugin-icon,
     width: 16px !important;
     height: 16px !important;
     line-height: 16px !important;
+}
+
+/* ── Trash & Draft Module Styles ────────────────────────────────────────── */
+.mfe-post-state-draft {
+    display: inline-block !important;
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1px solid #fde68a !important;
+    padding: 1px 7px !important;
+    border-radius: 4px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    vertical-align: middle !important;
+    margin-left: 6px !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span.restore a,
+.mfe-list-form .wp-list-table .row-actions span.restore a {
+    color: #16a34a !important;
+    font-weight: 600 !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span.restore a:hover,
+.mfe-list-form .wp-list-table .row-actions span.restore a:hover {
+    color: #15803d !important;
+    text-decoration: underline !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span.delete_permanently a,
+.mfe-list-form .wp-list-table .row-actions span.delete_permanently a {
+    color: #dc2626 !important;
+}
+
+.mfe-wrap .wp-list-table .row-actions span.delete_permanently a:hover,
+.mfe-list-form .wp-list-table .row-actions span.delete_permanently a:hover {
+    color: #b91c1c !important;
+    text-decoration: underline !important;
+}
+
+.mfe-btn-empty-trash {
+    color: #dc2626 !important;
+    border-color: #fca5a5 !important;
+    background: #fff !important;
+    font-weight: 500 !important;
+    transition: all 0.15s ease !important;
+}
+
+.mfe-btn-empty-trash:hover,
+.mfe-btn-empty-trash:focus {
+    color: #b91c1c !important;
+    border-color: #ef4444 !important;
+    background: #fee2e2 !important;
+}
+
+/* MetaForge PRO Dropdown Options */
+select.mfe-type-input option.mfe-pro-option,
+select.mfe-type-input option:disabled {
+    color: #94a3b8 !important;
+    background-color: #f8fafc;
+    font-style: italic;
+    cursor: not-allowed;
+}
+
+select.mfe-type-input optgroup {
+    font-weight: 700;
+    color: #475569;
 }

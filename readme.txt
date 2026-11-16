@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,8 @@ Whether you are building complex enterprise content models, structured UI compon
 *   **Gutenberg Block Bridge**: Transform any field group into a native WordPress block (`metaforge/` block registry) with zero React or JavaScript boilerplate. Customize block rendering using standard PHP template overrides (`template-parts/blocks/{slug}.php`).
 *   **Enterprise Multi-Provider AI Core**: Integrate OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, or OpenRouter to generate field groups, schemas, and realistic mock data from natural language prompts.
 *   **Guaranteed Zero Lock-In**: Built-in template functions (`metaforge_get_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
+*   **Trash & Restore Lifecycle Module**: Full soft-delete and restore capabilities across Field Groups, Custom Post Types, Taxonomies, and Options Pages. Restored items enter Draft status with automatic duplicate slug and key conflict resolution.
+*   **Complete 28 Field Type Selector**: View and explore all 28 available field types organized cleanly across 5 categories in the field builder dropdown with companion PRO badges.
 *   **Extend with MetaForge Pro**: Unlock 8 advanced field types including Repeaters with drag-and-drop ordering, Flexible Content modular layout builder, Gallery multi-image uploader, Relationship bidirectional selector, oEmbed, Icon Picker, Code Snippet container, and Accordion panels.
 
 ---
@@ -297,6 +299,9 @@ All functions are defensively wrapped with `function_exists()`, ensuring your te
 = How does the 1-click migration from Advanced Custom Fields work? =
 Under **MetaForge → Tools → Switch to MetaForge**, the plugin automatically scans your database for existing custom field groups and legacy configurations and converts them into native MetaForge format in seconds. Once imported, your existing content remains intact, and you can query your data cleanly using MetaForge's template helpers.
 
+= How can I independently verify MetaForge's performance and query optimization? =
+You can verify MetaForge's single-transient caching and 0 N+1 query loop prevention directly on your own server. Navigate to **MetaForge → Tools → Performance & Benchmark** to run a live side-by-side benchmark measuring SQL query counts, memory usage, and execution duration, or execute `wp metaforge benchmark` directly in your terminal via WP-CLI.
+
 = How do nested fields and Repeater fields perform on high-traffic websites? =
 Nested Group fields are included free in MetaForge Engine. Repeatable matrix fields (available in MetaForge Pro) bundle repeater rows into optimized, indexed JSON structures, resolving entire repeater trees in a single database read. This eliminates the multi-query performance bottleneck (N+1 queries) found in older custom field plugins.
 
@@ -329,6 +334,12 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 4. Field type configuration panel with presentation options and location rules.
 
 == Upgrade Notice ==
+= 1.0.7 =
+Version 1.0.7 introduces the Trash and restore lifecycle module across all list tables (Field Groups, Post Types, Taxonomies, Options Pages), duplicate slug conflict detection on item restoration, and ensures all 28 field types are permanently visible in the builder dropdown with PRO indicators.
+
+= 1.0.6 =
+Version 1.0.6 updates author URLs to searchnscore.com, refreshes official brand logo icons, enhances ACF migration detection with clear "Already Converted" status badges and re-sync options, and refines admin links.
+
 = 1.0.5 =
 Version 1.0.5 delivers ACF-standard layout enhancements for Block, Row, and Table display modes. Restores clean vertical Block baseline, introduces 20/80 side-by-side Row view with 100% full-width nested card handling, adds horizontal scroll and min-width protections for Table layout columns, resolves Tab view alignment and padding offsets, fixes conditional logic display toggles for radio buttons and checkboxes, enables zero-lock fallback conversion from Repeater to Group fields during migration, and automates conditional logic detection when re-syncing choices.
 
@@ -348,6 +359,23 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+= 1.0.7 — 2026-11-16 =
+* New: Trash & Restore lifecycle module across all list tables (Field Groups, Custom Post Types, Taxonomies, and Options Pages) with soft deletion, permanent deletion, bulk actions, and Empty Trash support.
+* New: Item restoration now safely restores items to Draft status, allowing administrators to review layouts and configurations before publishing.
+* New: Duplicate slug and key collision detection upon restore, automatically calculating unique identifiers if active items share the same slug.
+* Improved: Field builder dropdown now permanently displays all 28 field types across all 5 categories, with companion PRO field types clearly indicated and disabled until a Pro license key is activated.
+* Improved: Added selection guard and upgrade prompt modal in JavaScript when unlicensed PRO field types are selected.
+* UI: Unified danger confirmation modal styling with red warning icon and red action buttons across all delete and trash operations.
+* UI: Immediate list table views refresh on soft delete, displaying updated All and Trash counts without requiring a manual page reload.
+* Fixed: Resolved empty state placeholder masking list tables when navigating to the Trash view in Taxonomies and Options Pages.
+* Core: Bumped plugin version and database migration version to 1.0.7.
+
+= 1.0.6 — 2026-11-13 =
+* Improved: Updated SearchnScore Solutions author URL to searchnscore.com across plugin headers, navigation header badges, and admin footers.
+* Improved: Refreshed official brand logo icons in plugin assets.
+* Improved: Enhanced "Switch to MetaForge" ACF migration UI to accurately detect already-converted field groups, displaying completion badges, direct edit links, and adaptive "Re-sync" actions.
+* Fixed: Resolved repeated conversion notice by cross-referencing existing MetaForge field groups against detected external ACF field groups.
+
 = 1.0.5 — 2026-11-03 =
 
 **Display Layout Modes (Block, Row, Table, Tabs)**

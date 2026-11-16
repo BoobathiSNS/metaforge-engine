@@ -11,16 +11,60 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class MetaForge_OptionsPageListTable extends WP_List_Table {
 
 	protected function get_views() {
-		$pages = get_option( 'metaforge_options_pages', array() );
-		$count = is_array( $pages ) ? count( $pages ) : 0;
-		return array(
-			'all' => sprintf(
-				'<a href="%s" class="current">%s <span class="count">(%d)</span></a>',
-				admin_url( 'admin.php?page=metaforge_options_pages' ),
-				__( 'All', 'metaforge-engine' ),
-				$count
-			),
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$current = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+		$pages   = get_option( 'metaforge_options_pages', array() );
+
+		$all_count   = 0;
+		$draft_count = 0;
+		$trash_count = 0;
+
+		foreach ( $pages as $p ) {
+			$st = $p['status'] ?? 'publish';
+			if ( $st === 'trash' ) {
+				$trash_count++;
+			} else {
+				$all_count++;
+				if ( $st === 'draft' ) {
+					$draft_count++;
+				}
+			}
+		}
+
+		$views = array();
+
+		$all_class    = ( $current === 'all' || empty( $current ) ) ? 'class="current"' : '';
+		$views['all'] = sprintf(
+			'<a href="%s" %s>%s <span class="count mfe-views-count">(%d)</span></a>',
+			admin_url( 'admin.php?page=metaforge_options_pages' ),
+			$all_class,
+			__( 'All', 'metaforge-engine' ),
+			$all_count
 		);
+
+		if ( $draft_count > 0 || $current === 'draft' ) {
+			$draft_class    = ( $current === 'draft' ) ? 'class="current"' : '';
+			$views['draft'] = sprintf(
+				'<a href="%s" %s>%s <span class="count mfe-views-count">(%d)</span></a>',
+				admin_url( 'admin.php?page=metaforge_options_pages&status=draft' ),
+				$draft_class,
+				__( 'Draft', 'metaforge-engine' ),
+				$draft_count
+			);
+		}
+
+		if ( $trash_count > 0 || $current === 'trash' ) {
+			$trash_class    = ( $current === 'trash' ) ? 'class="current"' : '';
+			$views['trash'] = sprintf(
+				'<a href="%s" %s>%s <span class="count mfe-views-count">(%d)</span></a>',
+				admin_url( 'admin.php?page=metaforge_options_pages&status=trash' ),
+				$trash_class,
+				__( 'Trash', 'metaforge-engine' ),
+				$trash_count
+			);
+		}
+
+		return $views;
 	}
 
 	public function get_columns() {
@@ -38,25 +82,95 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
 	}
 
 	public function get_bulk_actions() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+		if ( $status === 'trash' ) {
+			return array(
+				'bulk-restore'            => __( 'Restore', 'metaforge-engine' ),
+				'bulk-delete-permanently' => __( 'Delete Permanently', 'metaforge-engine' ),
+			);
+		}
 		return array(
-			'bulk-delete' => 'Delete',
+			'bulk-trash' => __( 'Move to Trash', 'metaforge-engine' ),
 		);
 	}
 
+	public static function safe_redirect( $url ) {
+		if ( ! headers_sent() ) {
+			wp_safe_redirect( $url );
+			exit;
+		}
+		echo '<script type="text/javascript">window.location.replace(' . wp_json_encode( $url ) . ');</script>';
+		echo '<noscript><meta http-equiv="refresh" content="0;url=' . esc_url( $url ) . '"></noscript>';
+		exit;
+	}
+
 	public function process_bulk_action() {
-		if ( 'bulk-delete' === $this->current_action() ) {
+		$action = $this->current_action();
+		if ( ! $action ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+
+		if ( 'bulk-trash' === $action || ( 'bulk-delete' === $action && $status !== 'trash' ) ) {
 			check_admin_referer( 'metaforge_bulk_options_pages', 'metaforge_bulk_options_pages_nonce' );
 			if ( ! current_user_can( 'manage_metaforge' ) ) {
 				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
 			}
-			$delete_ids = isset( $_GET['bulk-delete'] ) ? array_map( 'intval', wp_unslash( (array) $_GET['bulk-delete'] ) ) : array();
+			$delete_ids = isset( $_REQUEST['bulk-delete'] ) ? array_map( 'intval', wp_unslash( (array) $_REQUEST['bulk-delete'] ) ) : array();
 			if ( ! empty( $delete_ids ) ) {
-				$pages = get_option( 'metaforge_options_pages', array() );
+				require_once METAFORGE_PATH . 'admin/OptionsPageManager.php';
+				$manager = new MetaForge_OptionsPageManager();
 				foreach ( $delete_ids as $id ) {
-					unset( $pages[ $id ] );
+					$manager->trash_options_page( $id );
 				}
-				update_option( 'metaforge_options_pages', array_values( $pages ) );
-				echo '<div class="mfe-notice-success"><p>Options pages deleted.</p></div>';
+				self::safe_redirect( admin_url( 'admin.php?page=metaforge_options_pages&trashed=' . count( $delete_ids ) ) );
+			} else {
+				self::safe_redirect( admin_url( 'admin.php?page=metaforge_options_pages' ) );
+			}
+		} elseif ( 'bulk-restore' === $action ) {
+			check_admin_referer( 'metaforge_bulk_options_pages', 'metaforge_bulk_options_pages_nonce' );
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
+			}
+			$restore_ids = isset( $_REQUEST['bulk-delete'] ) ? array_map( 'intval', wp_unslash( (array) $_REQUEST['bulk-delete'] ) ) : array();
+			if ( ! empty( $restore_ids ) ) {
+				require_once METAFORGE_PATH . 'admin/OptionsPageManager.php';
+				$manager   = new MetaForge_OptionsPageManager();
+				$conflicts = 0;
+				foreach ( $restore_ids as $id ) {
+					$res = $manager->restore_options_page( $id );
+					if ( ! empty( $res['slug_changed'] ) ) {
+						$conflicts++;
+					}
+				}
+				$redirect_url = admin_url( 'admin.php?page=metaforge_options_pages&status=trash&restored=' . count( $restore_ids ) );
+				if ( $conflicts > 0 ) {
+					$redirect_url = add_query_arg( 'conflicts', $conflicts, $redirect_url );
+				}
+				self::safe_redirect( $redirect_url );
+			} else {
+				self::safe_redirect( admin_url( 'admin.php?page=metaforge_options_pages&status=trash' ) );
+			}
+		} elseif ( 'bulk-delete-permanently' === $action || ( 'bulk-delete' === $action && $status === 'trash' ) ) {
+			check_admin_referer( 'metaforge_bulk_options_pages', 'metaforge_bulk_options_pages_nonce' );
+			if ( ! current_user_can( 'manage_metaforge' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'metaforge-engine' ) );
+			}
+			$delete_ids = isset( $_REQUEST['bulk-delete'] ) ? array_map( 'intval', wp_unslash( (array) $_REQUEST['bulk-delete'] ) ) : array();
+			if ( ! empty( $delete_ids ) ) {
+				require_once METAFORGE_PATH . 'admin/OptionsPageManager.php';
+				$manager = new MetaForge_OptionsPageManager();
+				// Sort reverse to delete cleanly by index
+				rsort( $delete_ids );
+				foreach ( $delete_ids as $id ) {
+					$manager->delete_options_page_completely( $id );
+				}
+				self::safe_redirect( admin_url( 'admin.php?page=metaforge_options_pages&status=trash&deleted_permanently=' . count( $delete_ids ) ) );
+			} else {
+				self::safe_redirect( admin_url( 'admin.php?page=metaforge_options_pages&status=trash' ) );
 			}
 		}
 	}
@@ -82,74 +196,77 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
 	}
 
 	public function column_title( $item ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status     = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+		$is_trashed = ( $status === 'trash' ) || ( ( $item['status'] ?? '' ) === 'trash' );
+
+		if ( $is_trashed ) {
+			$restore_url            = wp_nonce_url( admin_url( 'admin.php?page=metaforge_options_pages&action=restore&index=' . $item['index'] ), 'metaforge_restore_opts_page' );
+			$delete_permanently_url = wp_nonce_url( admin_url( 'admin.php?page=metaforge_options_pages&action=delete_permanently&index=' . $item['index'] ), 'metaforge_delete_permanently_opts_page' );
+			$actions                = array(
+				'restore'            => '<a href="' . esc_url( $restore_url ) . '" class="mfe-action-restore" data-index="' . esc_attr( $item['index'] ) . '">Restore</a>',
+				'delete_permanently' => '<a href="' . esc_url( $delete_permanently_url ) . '" class="mfe-action-delete-opts mfe-action-delete-permanently" data-title="' . esc_attr( $item['title'] ) . '" data-url="' . esc_url( $delete_permanently_url ) . '">Delete Permanently</a>',
+			);
+
+			return sprintf(
+				'<div class="mfe-title-row"><div class="mfe-title-content"><strong>%s</strong> %s</div></div>',
+				esc_html( $item['title'] ),
+				$this->row_actions( $actions )
+			);
+		}
+
 		$view_url   = admin_url( 'admin.php?page=metaforge_opts_' . $item['slug'] );
 		$edit_url   = admin_url( 'admin.php?page=metaforge_options_pages&action=edit&index=' . $item['index'] );
-		$delete_url = wp_nonce_url( admin_url( 'admin.php?page=metaforge_options_pages&action=delete&index=' . $item['index'] ), 'metaforge_delete_opts_page' );
+		$trash_url  = wp_nonce_url( admin_url( 'admin.php?page=metaforge_options_pages&action=trash&index=' . $item['index'] ), 'metaforge_trash_opts_page' );
 
 		$actions = array(
-			'view'   => '<a href="' . esc_url( $view_url ) . '">View</a>',
-			'edit'   => '<a href="' . esc_url( $edit_url ) . '">Edit</a>',
-			'delete' => '<a href="' . esc_url( $delete_url ) . '" class="mfe-action-delete-opts" data-title="' . esc_attr( $item['title'] ) . '" data-url="' . esc_url( $delete_url ) . '">Delete</a>',
+			'view'  => '<a href="' . esc_url( $view_url ) . '">View</a>',
+			'edit'  => '<a href="' . esc_url( $edit_url ) . '">Edit</a>',
+			'trash' => '<a href="' . esc_url( $trash_url ) . '" class="mfe-action-delete-opts" data-title="' . esc_attr( $item['title'] ) . '" data-url="' . esc_url( $trash_url ) . '">Trash</a>',
 		);
 
+		$status_badge = '';
+		if ( ( $item['status'] ?? '' ) === 'draft' ) {
+			$status_badge = ' — <span class="post-state mfe-post-state-draft">' . esc_html__( 'Draft', 'metaforge-engine' ) . '</span>';
+		}
+
 		return sprintf(
-			'<div class="mfe-title-row"><div class="mfe-title-content"><strong><a class="row-title" href="%s">%s</a></strong> %s</div></div>',
+			'<div class="mfe-title-row"><div class="mfe-title-content"><strong><a class="row-title" href="%s">%s</a></strong>%s %s</div></div>',
 			esc_url( $view_url ),
 			esc_html( $item['title'] ),
+			$status_badge,
 			$this->row_actions( $actions )
 		);
 	}
 
-	public function column_slug( $item ) {
-		return '<code class="mfe-code-muted">metaforge_opts_' . esc_html( $item['slug'] ?? '' ) . '</code>';
+	protected function extra_tablenav( $which ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+		if ( $status === 'trash' && $which === 'top' && ! empty( $this->items ) ) {
+			$empty_trash_url = wp_nonce_url( admin_url( 'admin.php?page=metaforge_options_pages&action=empty_trash' ), 'metaforge_empty_trash_opts_pages' );
+			echo '<div class="alignleft actions"><a href="' . esc_url( $empty_trash_url ) . '" class="button mfe-btn-empty-trash" onclick="return confirm(\'' . esc_js( __( 'Are you sure you want to permanently delete all items in Trash? This cannot be undone.', 'metaforge-engine' ) ) . '\');">' . esc_html__( 'Empty Trash', 'metaforge-engine' ) . '</a></div>';
+		}
 	}
 
-	public function column_parent( $item ) {
-		$parent = $item['parent'] ?? 'metaforge_options_pages';
-		if ( $parent === 'mfe_options_pages' ) {
-			$parent = 'metaforge_options_pages';
+	public function no_items() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+		if ( $status === 'trash' ) {
+			esc_html_e( 'No options pages found in Trash.', 'metaforge-engine' );
+		} elseif ( $status === 'draft' ) {
+			esc_html_e( 'No draft options pages found.', 'metaforge-engine' );
+		} else {
+			esc_html_e( 'No options pages found.', 'metaforge-engine' );
 		}
-
-		$labels = array(
-			'metaforge_options_pages' => 'Options Pages (Default)',
-			'metaforge'               => 'MetaForge',
-			'options-general.php'     => 'Settings',
-			'themes.php'              => 'Appearance',
-			'tools.php'               => 'Tools',
-			'plugins.php'             => 'Plugins',
-			'edit.php'                => 'Posts',
-			'edit.php?post_type=page' => 'Pages',
-			'none'                    => 'Top Level Menu',
-		);
-
-		$label = $labels[ $parent ] ?? $parent;
-
-		if ( strpos( $parent, 'metaforge_opts_' ) === 0 ) {
-			$parent_slug = substr( $parent, 9 );
-			$pages       = get_option( 'metaforge_options_pages', array() );
-			foreach ( $pages as $p ) {
-				if ( ( $p['slug'] ?? '' ) === $parent_slug ) {
-					$label = 'Child of ' . ( $p['title'] ?? '' );
-					break;
-				}
-			}
-		}
-
-		return '<span class="mfe-location-tag">' . esc_html( $label ) . '</span>';
-	}
-
-	public function column_fields( $item ) {
-		$count     = $item['fields_count'] ?? 0;
-		$tag_class = $count > 0 ? 'mfe-tag-blue' : 'mfe-tag-gray';
-		return '<span class="mfe-location-tag ' . $tag_class . '">'
-			. $count . ' field' . ( $count !== 1 ? 's' : '' ) . '</span>';
 	}
 
 	public function prepare_items() {
 		$this->process_bulk_action();
 
-		$pages = get_option( 'metaforge_options_pages', array() );
-		$data  = array();
+		$pages  = get_option( 'metaforge_options_pages', array() );
+		$data   = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
 
 		$mgr = null;
 		if ( class_exists( 'MetaForge_OptionsPageManager' ) ) {
@@ -157,6 +274,21 @@ class MetaForge_OptionsPageListTable extends WP_List_Table {
 		}
 
 		foreach ( $pages as $index => $page ) {
+			$item_status = $page['status'] ?? 'publish';
+			if ( $status === 'trash' ) {
+				if ( $item_status !== 'trash' ) {
+					continue;
+				}
+			} elseif ( $status === 'draft' ) {
+				if ( $item_status !== 'draft' ) {
+					continue;
+				}
+			} else {
+				if ( $item_status === 'trash' ) {
+					continue;
+				}
+			}
+
 			$page['index'] = $index;
 			$slug          = $page['slug'] ?? '';
 			$field_count   = 0;

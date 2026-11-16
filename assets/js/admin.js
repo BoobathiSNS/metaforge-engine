@@ -263,17 +263,19 @@ jQuery(document).ready(function ($) {
         var text = $(selectElem).find('option:selected').text();
         var icons = {
             text: 'dashicons-editor-textcolor', textarea: 'dashicons-editor-paragraph',
-            image: 'dashicons-format-image', file: 'dashicons-paperclip',
-            wysiwyg: 'dashicons-editor-kitchensink', select: 'dashicons-list-view',
+            number: 'dashicons-editor-ol', range: 'dashicons-leftright',
+            color_picker: 'dashicons-art', date_time: 'dashicons-calendar-alt',
+            image: 'dashicons-format-image', gallery: 'dashicons-format-gallery',
+            file: 'dashicons-paperclip', wysiwyg: 'dashicons-editor-kitchensink',
+            icon_picker: 'dashicons-star-filled', code_editor: 'dashicons-editor-code',
+            oembed: 'dashicons-video-alt3', select: 'dashicons-list-view',
             checkbox: 'dashicons-yes-alt', radio: 'dashicons-marker',
             true_false: 'dashicons-controls-repeat', link: 'dashicons-admin-links',
-            post_type_selector: 'dashicons-admin-post', taxonomy: 'dashicons-category',
-            group: 'dashicons-networking', repeater: 'dashicons-controls-repeat',
-            color_picker: 'dashicons-art', gallery: 'dashicons-format-gallery',
-            user: 'dashicons-admin-users', flexible_content: 'dashicons-layout',
-            tab: 'dashicons-table-row-before', accordion: 'dashicons-arrow-down-alt2',
-            date_time: 'dashicons-calendar-alt', oembed: 'dashicons-video-alt3',
-            relationship: 'dashicons-randomize'
+            button: 'dashicons-button', post_type_selector: 'dashicons-admin-post',
+            taxonomy: 'dashicons-category', relationship: 'dashicons-randomize',
+            user: 'dashicons-admin-users', group: 'dashicons-networking',
+            repeater: 'dashicons-controls-repeat', flexible_content: 'dashicons-layout',
+            tab: 'dashicons-table-row-before', accordion: 'dashicons-arrow-down-alt2'
         };
         var icon = icons[type] || 'dashicons-admin-generic';
         var isEndpoint = (type === 'tab' && tabGeneral.find('.mfe-tab-endpoint-checkbox').is(':checked'));
@@ -503,11 +505,18 @@ jQuery(document).ready(function ($) {
         if (e && typeof e.preventDefault === 'function') e.preventDefault();
         if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
 
+        var inTrash = (window.location.search.indexOf('status=trash') !== -1);
         var displayTitle = title ? ' "' + title + '"' : '';
+        var modalTitle = inTrash ? 'Delete Field Group Permanently' : 'Move to Trash';
+        var modalMsg = inTrash
+            ? 'Are you sure you want to permanently delete' + displayTitle + '? This action cannot be undone.'
+            : 'Are you sure you want to move' + displayTitle + ' to trash?';
+        var btnText = inTrash ? 'Delete Permanently' : 'Move to Trash';
+
         window.mfeConfirm(
-            'Delete Field Group',
-            'Are you sure you want to delete' + displayTitle + '?This action will delete all fields inside this group and cannot be undone.',
-            'Delete',
+            modalTitle,
+            modalMsg,
+            btnText,
             true,
             function () {
                 var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
@@ -520,25 +529,26 @@ jQuery(document).ready(function ($) {
                 jQuery.post(ajaxEndpoint, {
                     action: 'metaforge_delete_group',
                     index: index,
-                    nonce: nonce
+                    nonce: nonce,
+                    permanent: inTrash ? 1 : 0
                 }, function (response) {
                     if (response && response.success) {
+                        var redirectUrl = inTrash
+                            ? 'admin.php?page=metaforge&status=trash&deleted_permanently=1'
+                            : 'admin.php?page=metaforge&trashed=1';
                         var $row = jQuery('#mfe-group-row-' + index);
                         if ($row.length) {
-                            $row.fadeOut(350, function () {
-                                $row.remove();
-                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
-                                    window.location.href = 'admin.php?page=metaforge&deleted=true';
-                                }
+                            $row.fadeOut(300, function () {
+                                window.location.href = redirectUrl;
                             });
                         } else {
-                            window.location.href = 'admin.php?page=metaforge&deleted=true';
+                            window.location.href = redirectUrl;
                         }
                     } else {
                         if (deleteUrl) {
                             window.location.href = deleteUrl;
                         } else {
-                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting field group.';
+                            var msg = (response && response.data && response.data.message) ? response.data.message : 'Error processing request.';
                             window.mfeAlert('Error', msg, 'error');
                         }
                     }
@@ -565,7 +575,7 @@ jQuery(document).ready(function ($) {
         return false;
     });
 
-    $(document).on('click', '.mfe-action-delete', function (e) {
+    $(document).on('click', '.mfe-action-delete, .mfe-action-delete-permanently', function (e) {
         var $btn = $(this);
         var index = $btn.data('index');
         if (index !== undefined && index !== null && index !== '') {
@@ -584,10 +594,17 @@ jQuery(document).ready(function ($) {
         e.stopPropagation();
         var targetUrl = $(this).data('url') || $(this).attr('href');
         var title = $(this).data('title') || 'this options page';
+        var inTrash = (window.location.search.indexOf('status=trash') !== -1);
+        var modalTitle = inTrash ? 'Delete Options Page Permanently' : 'Move to Trash';
+        var modalMsg = inTrash
+            ? 'Are you sure you want to permanently delete "' + title + '"? This action cannot be undone.'
+            : 'Are you sure you want to move "' + title + '" to trash?';
+        var btnText = inTrash ? 'Delete Permanently' : 'Move to Trash';
+
         window.mfeConfirm(
-            'Delete Options Page',
-            'Are you sure you want to delete "' + title + '"?This action cannot be undone.',
-            'Delete',
+            modalTitle,
+            modalMsg,
+            btnText,
             true,
             function () {
                 window.location.href = targetUrl;
@@ -632,26 +649,42 @@ jQuery(document).ready(function ($) {
     // ── Bulk Actions Confirmation Guard ─────────────────────────────────────────
     $(document).on('submit', '.mfe-list-form', function (e) {
         var action = $(this).find('select[name="action"]').val() || $(this).find('select[name="action2"]').val();
-        if (action === 'bulk-delete') {
-            var $checks = $(this).find('tbody td.check-column input[type="checkbox"]:checked, tbody td.column-cb input[type="checkbox"]:checked, tbody th.check-column input[type="checkbox"]:checked');
-            if ($checks.length === 0) {
-                e.preventDefault();
+        if (!action || action === '-1') {
+            return;
+        }
+
+        var $checks = $(this).find('tbody td.check-column input[type="checkbox"]:checked, tbody td.column-cb input[type="checkbox"]:checked, tbody th.check-column input[type="checkbox"]:checked, tbody input[name="bulk-delete[]"]:checked');
+        if ($checks.length === 0) {
+            e.preventDefault();
+            if (typeof window.mfeAlert === 'function') {
                 window.mfeAlert('No Items Selected', 'Please select at least one item using the checkboxes before applying a bulk action.', 'info');
-                return false;
+            } else {
+                alert('Please select at least one item using the checkboxes before applying a bulk action.');
             }
+            return false;
+        }
+
+        if (action === 'bulk-delete-permanently' || (action === 'bulk-delete' && $(this).find('input[name="status"]').val() === 'trash')) {
             if (!$(this).data('bulk-confirmed')) {
                 e.preventDefault();
                 var $form = $(this);
-                window.mfeConfirm(
-                    'Delete Selected Items',
-                    'Are you sure you want to delete the ' + $checks.length + ' selected item(s)?\nThis action cannot be undone.',
-                    'Delete All Selected',
-                    true,
-                    function () {
+                if (typeof window.mfeConfirm === 'function') {
+                    window.mfeConfirm(
+                        'Delete Permanently',
+                        'Are you sure you want to permanently delete the ' + $checks.length + ' selected item(s)?\nThis action cannot be undone.',
+                        'Delete Permanently',
+                        true,
+                        function () {
+                            $form.data('bulk-confirmed', true);
+                            $form.submit();
+                        }
+                    );
+                } else {
+                    if (confirm('Are you sure you want to permanently delete the selected item(s)? This cannot be undone.')) {
                         $form.data('bulk-confirmed', true);
                         $form.submit();
                     }
-                );
+                }
                 return false;
             }
         }
@@ -669,8 +702,48 @@ jQuery(document).ready(function ($) {
 
     $(document).on('change', '.mfe-type-input', function () {
         var $select = $(this);
-        var prevVal = $select.data('prev-val') || $select.attr('data-original-type');
+        var prevVal = $select.data('prev-val') || $select.attr('data-original-type') || 'text';
         var newVal = $select.val();
+        var isProActive = Boolean(window.mfeAiConfig && window.mfeAiConfig.isPro);
+        var proTypes = ['repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion'];
+
+        // Guard against selecting PRO fields when Pro is not active
+        if (!isProActive && proTypes.indexOf(newVal) !== -1) {
+            $select.val(prevVal);
+            $select.data('prev-val', prevVal);
+
+            var proLabels = {
+                repeater: 'Repeater',
+                flexible_content: 'Flexible Content',
+                gallery: 'Gallery',
+                relationship: 'Relationship Field',
+                oembed: 'oEmbed Field',
+                icon_picker: 'Icon Picker',
+                code_editor: 'Code Editor',
+                accordion: 'Accordion'
+            };
+            var proName = proLabels[newVal] || 'This';
+
+            if (typeof window.mfeConfirm === 'function') {
+                window.mfeConfirm(
+                    'MetaForge PRO Feature',
+                    proName + ' is available exclusively in MetaForge PRO.\n\nPlease activate your MetaForge PRO license key to unlock and use all 28 field types.',
+                    'Upgrade to PRO',
+                    false,
+                    function () {
+                        window.open('https://searchnscore.com/metaforge-pro', '_blank');
+                    }
+                );
+            } else if (typeof window.mfeAlert === 'function') {
+                window.mfeAlert(
+                    'MetaForge PRO Feature',
+                    proName + ' is available exclusively in MetaForge PRO. Please activate your license key to unlock it.',
+                    'info'
+                );
+            }
+            return false;
+        }
+
         var isProInactive = $select.attr('data-pro-inactive') === '1';
         var wrap = $select.closest('.mfe-field-wrap');
         var hasSubFields = wrap.find('.mfe-sub-field-row').length > 0;
@@ -4844,29 +4917,38 @@ jQuery(document).ready(function ($) {
     });
 
     // --- GLOBAL DELETION & MANAGEMENT HANDLERS ---
-        window.mfeDeleteCpt = function (e, slug, nonce) {
+        window.mfeDeleteCpt = function (e, slug, nonce, isPermanent) {
             if (e) e.preventDefault();
-            mfeSafeConfirm('Delete Post Type', 'Are you sure you want to delete this custom post type?', 'Delete', function () {
+            var inTrash = isPermanent || (window.location.search.indexOf('status=trash') !== -1);
+            var title = inTrash ? 'Delete Post Type Permanently' : 'Move to Trash';
+            var msg = inTrash
+                ? 'Are you sure you want to permanently delete this custom post type? This action cannot be undone.'
+                : 'Are you sure you want to move this custom post type to trash?';
+            var btnText = inTrash ? 'Delete Permanently' : 'Move to Trash';
+
+            mfeSafeConfirm(title, msg, btnText, function () {
                 var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
                     ? window.mfeAiConfig.ajaxUrl
                     : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
                 var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteCptNonce || window.mfeAiConfig.cptNonce) : '');
+                var redirectUrl = inTrash
+                    ? 'admin.php?page=metaforge_post_types&status=trash&deleted_permanently=1'
+                    : 'admin.php?page=metaforge_post_types&trashed=1';
                 jQuery.post(ajaxEndpoint, {
                     action: 'metaforge_delete_post_type',
                     slug: slug,
-                    nonce: securityNonce
+                    nonce: securityNonce,
+                    permanent: inTrash ? 1 : 0
                 }, function (response) {
                     if (response && response.success) {
                         var $row = jQuery(document.getElementById('mfe-cpt-row-' + slug));
                         if ($row.length) {
                             $row.fadeOut(300, function () {
                                 $row.remove();
-                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
-                                    window.location.reload();
-                                }
+                                window.location.href = redirectUrl;
                             });
                         } else {
-                            window.location.reload();
+                            window.location.href = redirectUrl;
                         }
                     } else {
                         var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting post type.';
@@ -4881,29 +4963,38 @@ jQuery(document).ready(function ($) {
             });
         };
 
-        window.mfeDeleteTax = function (e, slug, nonce) {
+        window.mfeDeleteTax = function (e, slug, nonce, isPermanent) {
             if (e) e.preventDefault();
-            mfeSafeConfirm('Delete Taxonomy', 'Are you sure you want to delete this taxonomy?', 'Delete', function () {
+            var inTrash = isPermanent || (window.location.search.indexOf('status=trash') !== -1);
+            var title = inTrash ? 'Delete Taxonomy Permanently' : 'Move to Trash';
+            var msg = inTrash
+                ? 'Are you sure you want to permanently delete this taxonomy? This action cannot be undone.'
+                : 'Are you sure you want to move this taxonomy to trash?';
+            var btnText = inTrash ? 'Delete Permanently' : 'Move to Trash';
+
+            mfeSafeConfirm(title, msg, btnText, function () {
                 var ajaxEndpoint = (window.mfeAiConfig && window.mfeAiConfig.ajaxUrl)
                     ? window.mfeAiConfig.ajaxUrl
                     : (typeof ajaxurl !== 'undefined' ? ajaxurl : 'admin-ajax.php');
                 var securityNonce = nonce || (window.mfeAiConfig ? (window.mfeAiConfig.deleteTaxNonce || window.mfeAiConfig.taxNonce) : '');
+                var redirectUrl = inTrash
+                    ? 'admin.php?page=metaforge_taxonomies&status=trash&deleted_permanently=1'
+                    : 'admin.php?page=metaforge_taxonomies&trashed=1';
                 jQuery.post(ajaxEndpoint, {
                     action: 'metaforge_delete_taxonomy',
                     slug: slug,
-                    nonce: securityNonce
+                    nonce: securityNonce,
+                    permanent: inTrash ? 1 : 0
                 }, function (response) {
                     if (response && response.success) {
                         var $row = jQuery(document.getElementById('mfe-tax-row-' + slug));
                         if ($row.length) {
                             $row.fadeOut(300, function () {
                                 $row.remove();
-                                if (jQuery('.mfe-list-form .wp-list-table tbody tr').length === 0) {
-                                    window.location.reload();
-                                }
+                                window.location.href = redirectUrl;
                             });
                         } else {
-                            window.location.reload();
+                            window.location.href = redirectUrl;
                         }
                     } else {
                         var msg = (response && response.data && response.data.message) ? response.data.message : 'Error deleting taxonomy.';

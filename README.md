@@ -1,5 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
+[![Version](https://img.shields.io/badge/Version-1.0.7-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -14,7 +15,8 @@ It delivers a visual field builder with 20 core free field types, nested groups,
 ## Table of Contents
 
 - [Core Capabilities](#core-capabilities)
-  - [WordPress Custom Field Builder (20 Core Free Fields)](#wordpress-custom-field-builder-20-core-free-fields)
+  - [WordPress Custom Field Builder (20 Core Free Fields + 8 Pro Fields)](#wordpress-custom-field-builder-20-core-free-fields--8-pro-fields)
+  - [Trash & Restore Lifecycle Management](#trash--restore-lifecycle-management)
   - [WordPress Repeater Fields (MetaForge Pro)](#wordpress-repeater-fields-metaforge-pro)
   - [WordPress Nested Fields & Multi-Dimensional Hierarchies](#wordpress-nested-fields--multi-dimensional-hierarchies)
   - [WordPress Flexible Content & Modular Layout Builder (MetaForge Pro)](#wordpress-flexible-content--modular-layout-builder-metaforge-pro)
@@ -34,13 +36,14 @@ It delivers a visual field builder with 20 core free field types, nested groups,
 - [WP-CLI & CI/CD Integration](#wp-cli--cicd-integration)
 - [REST API Endpoints](#rest-api-endpoints)
 - [Supported Field Types](#supported-field-types)
+- [Changelog](#changelog)
 - [License & Contributions](#license--contributions)
 
 ---
 
 ## Core Capabilities
 
-### WordPress Custom Field Builder (20 Core Free Fields)
+### WordPress Custom Field Builder (20 Core Free Fields + 8 Pro Fields)
 
 MetaForge Engine provides an intuitive drag-and-drop visual builder to construct custom field groups across:
 * **Custom Post Types & Core Posts/Pages**
@@ -48,7 +51,17 @@ MetaForge Engine provides an intuitive drag-and-drop visual builder to construct
 * **User Profile & Account Screens** (`wp_usermeta`)
 * **Global Options Pages** (`metaforge_options`)
 
-All field settings support custom default values, placeholder text, character limits, prepends/appends, and granular location rules.
+All field settings support custom default values, placeholder text, character limits, prepends/appends, and granular location rules. The field type selector displays all **28 field types** across 5 organized categories (Basic, Content & Media, Relational, Layout & Structure, Advanced). Companion Pro fields are clearly marked with `(PRO)` badges and automatically become selectable when MetaForge Pro is activated.
+
+### Trash & Restore Lifecycle Management
+
+MetaForge Engine includes full lifecycle management across all four management modules (**Field Groups**, **Custom Post Types**, **Taxonomies**, and **Options Pages**):
+* **Soft Deletion to Trash**: Deleting an item safely routes it to the Trash view without immediate data loss.
+* **Filter Views**: Instantly toggle between active items and trashed items via `All (n) | Trash (n)` subsubsub tabs.
+* **Safe Restore to Draft**: Restored items are automatically re-activated into `draft` status, allowing administrators to review and configure layouts before making them publicly active or visible.
+* **Duplicate Slug & Key Collision Resolution**: If an active item already uses the restored item's slug or group key, MetaForge automatically generates a unique deduplicated slug (e.g. `property-type-2`) to protect routing tables and schemas from collisions.
+* **Permanent Deletion & Purge**: Easily delete individual trashed items permanently or use **Empty Trash** for bulk removal.
+* **Danger Modal Confirmation**: Unified, styled confirmation dialogs with warning icons to prevent accidental data removal.
 
 ### WordPress Repeater Fields (Available in MetaForge Pro)
 
@@ -309,9 +322,18 @@ Your content belongs to you. MetaForge Engine strictly follows open WordPress co
 
 ## WP-CLI & CI/CD Integration
 
-MetaForge Engine includes native WP-CLI commands for automated deployment and continuous integration pipelines:
+MetaForge Engine includes native WP-CLI commands for automated deployment, continuous integration, and performance benchmarking:
 
 ```bash
+# Run verifiable performance benchmark comparing queries, memory, and duration
+wp metaforge benchmark
+
+# Run benchmark with custom sample reads (e.g. 100 reads)
+wp metaforge benchmark --count=100
+
+# Export raw performance benchmark metrics as JSON
+wp metaforge benchmark --json
+
 # Synchronize field groups from local JSON definitions into the database
 wp metaforge sync
 
@@ -335,16 +357,31 @@ MetaForge Engine registers custom endpoints under the `metaforge/v1` namespace:
 
 ## Supported Field Types
 
+The field builder dropdown permanently renders all **28 field types** organized across 5 distinct categories. Core free field types are immediately available, while companion PRO fields are marked with `(PRO)` badges and automatically unlocked upon activating MetaForge Pro.
+
 ### 20 Core Free Field Types
 * **Basic**: Text, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA.
 * **Content & Media**: Image, File, WYSIWYG Editor.
 * **Relational**: Post Type Selector, Taxonomy Selector, User Selector.
 * **Layout & Structure**: Group (Nested subfield containers), Tab.
-* **Advanced**: Color Picker, Date & Time Picker.
+* **Advanced**: Color Picker (Iris native WP picker), Date & Time Picker.
 
 ### 8 Advanced Fields in MetaForge Pro
-* **Matrix & Relational**: Repeater, Flexible Content, Gallery, Relationship.
-* **Embed & Utilities**: oEmbed, Icon Picker, Code Editor, Accordion.
+* **Matrix & Relational**: Repeater (Single-query cached arrays), Flexible Content (Modular row builder), Gallery (Multi-image manager), Relationship (Bidirectional post linking).
+* **Embed & Utilities**: oEmbed, Icon Picker, Code Editor (Syntax highlighted), Accordion (Collapsible admin panels).
+
+---
+
+## Changelog
+
+### Version 1.0.7 (2026-11-16)
+* **Trash & Restore Lifecycle Module**: Full lifecycle management across all four entity modules (Field Groups, Custom Post Types, Taxonomies, and Options Pages) with soft deletion, permanent deletion, bulk actions, and Empty Trash support.
+* **Draft Restoration & Slug Conflict Guard**: Restored layouts, post types, taxonomies, and options pages are safely set to `draft` status and verified against active items, auto-generating unique deduplicated slugs to prevent schema and rewrite collisions.
+* **28 Field Types Selector**: Field builder dropdown now permanently displays all 28 field types across all 5 categories, with companion PRO field types clearly indicated with `(PRO)` badges and disabled state until MetaForge Pro is activated.
+* **Selection Guard Modal**: Added JavaScript selection guard and helpful upgrade modal when unlicensed PRO field types are clicked.
+* **UI & UX Polish**: Unified danger confirmation modal styling with red warning icon and red action buttons across all trash and delete workflows. Soft deletes immediately update list view counts (`All` and `Trash`) without a manual browser refresh.
+* **List Table Fixes**: Resolved empty state illustration masking the list tables when navigating to the Trash view for Taxonomies and Options Pages.
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `1.0.7`.
 
 ---
 
@@ -352,4 +389,4 @@ MetaForge Engine registers custom endpoints under the `metaforge/v1` namespace:
 
 MetaForge Engine is open-source software licensed under the [GNU General Public License v2 or later (GPLv2+)](https://www.gnu.org/licenses/gpl-2.0.html).
 
-Developed by **SearchnScore Solutions Pvt Ltd**.
+Developed by [**SearchnScore Solutions Pvt Ltd**](https://searchnscore.com).

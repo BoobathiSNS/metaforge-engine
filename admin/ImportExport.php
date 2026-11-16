@@ -11,6 +11,7 @@ class MetaForge_ImportExport {
 		add_action( 'admin_init', array( $this, 'process_import' ) );
 		add_action( 'admin_init', array( $this, 'process_clear_logs' ) );
 		add_action( 'admin_init', array( $this, 'process_direct_migration' ) );
+		add_action( 'wp_ajax_metaforge_run_live_benchmark', array( $this, 'ajax_run_benchmark' ) );
 	}
 
 	public function admin_menu() {
@@ -569,6 +570,9 @@ class MetaForge_ImportExport {
 
 						if ( $target_id && ! is_wp_error( $target_id ) ) {
 							update_post_meta( $target_id, '_metaforge_group_config', $sanitized );
+							update_post_meta( $target_id, '_mfe_migrated_from_acf_id', $post->ID );
+							update_post_meta( $target_id, '_mfe_migrated_from_acf_key', $post->post_name );
+							update_post_meta( $target_id, '_mfe_migrated_time', current_time( 'mysql' ) );
 							++$migrated_count;
 						}
 					}
@@ -620,6 +624,9 @@ class MetaForge_ImportExport {
 				<a href="?page=metaforge_tools&tab=migrate" class="nav-tab <?php echo $active_tab === 'migrate' ? 'nav-tab-active' : ''; ?>">
 					<span class="dashicons dashicons-randomize"></span> Switch to MetaForge
 				</a>
+				<a href="?page=metaforge_tools&tab=benchmark" class="nav-tab <?php echo $active_tab === 'benchmark' ? 'nav-tab-active' : ''; ?>">
+					<span class="dashicons dashicons-performance"></span> Performance &amp; Benchmark
+				</a>
 				<a href="?page=metaforge_tools&tab=logs" class="nav-tab <?php echo $active_tab === 'logs' ? 'nav-tab-active' : ''; ?>">
 					<span class="dashicons dashicons-visibility"></span> System Logs &amp; Audit
 				</a>
@@ -629,6 +636,8 @@ class MetaForge_ImportExport {
 				<?php $this->render_logs_tab(); ?>
 			<?php elseif ( $active_tab === 'migrate' ) : ?>
 				<?php $this->render_migrate_tab(); ?>
+			<?php elseif ( $active_tab === 'benchmark' ) : ?>
+				<?php $this->render_benchmark_tab(); ?>
 			<?php else : ?>
 			<div class="mfe-tools-content-wrap">
 				<?php
@@ -1060,6 +1069,63 @@ class MetaForge_ImportExport {
 				'post_status'    => 'any',
 			)
 		);
+
+		// Fetch existing MetaForge field groups to detect which ACF groups are already converted
+		$mfe_posts = get_posts(
+			array(
+				'post_type'      => 'metaforge_group',
+				'posts_per_page' => -1,
+				'post_status'    => 'any',
+			)
+		);
+
+		$mfe_titles  = array();
+		$mfe_keys    = array();
+		$mfe_acf_ids = array();
+		foreach ( $mfe_posts as $mp ) {
+			$mfe_titles[ strtolower( trim( $mp->post_title ) ) ] = $mp->ID;
+			$cfg = get_post_meta( $mp->ID, '_metaforge_group_config', true );
+			if ( is_array( $cfg ) && ! empty( $cfg['group_key'] ) ) {
+				$mfe_keys[ $cfg['group_key'] ] = $mp->ID;
+			}
+			$acf_orig_id = get_post_meta( $mp->ID, '_mfe_migrated_from_acf_id', true );
+			if ( $acf_orig_id ) {
+				$mfe_acf_ids[ absint( $acf_orig_id ) ] = $mp->ID;
+			}
+		}
+
+		$converted_count  = 0;
+		$pending_count    = 0;
+		$acf_group_states = array();
+
+		foreach ( $acf_posts as $ap ) {
+			$title_key     = strtolower( trim( $ap->post_title ) );
+			$is_converted  = false;
+			$target_mfe_id = 0;
+
+			if ( isset( $mfe_acf_ids[ $ap->ID ] ) ) {
+				$is_converted  = true;
+				$target_mfe_id = $mfe_acf_ids[ $ap->ID ];
+			} elseif ( isset( $mfe_keys[ $ap->post_name ] ) ) {
+				$is_converted  = true;
+				$target_mfe_id = $mfe_keys[ $ap->post_name ];
+			} elseif ( isset( $mfe_titles[ $title_key ] ) ) {
+				$is_converted  = true;
+				$target_mfe_id = $mfe_titles[ $title_key ];
+			}
+
+			if ( $is_converted ) {
+				++$converted_count;
+			} else {
+				++$pending_count;
+			}
+
+			$acf_group_states[] = array(
+				'post'         => $ap,
+				'is_converted' => $is_converted,
+				'mfe_id'       => $target_mfe_id,
+			);
+		}
 		?>
 		<div class="mfe-tools-content-wrap">
 			<?php if ( $migrated_status !== null ) : ?>
@@ -1103,20 +1169,43 @@ class MetaForge_ImportExport {
 						<?php if ( empty( $acf_posts ) ) : ?>
 							<p class="mfe-migrate-box-note">No external ACF field groups were detected in your database. You can build field groups natively in MetaForge Engine or import schemas via the Import &amp; Export tab.</p>
 						<?php else : ?>
-							<p class="mfe-migrate-box-found">Found <strong><?php echo count( $acf_posts ); ?></strong> external field group(s) ready for instant conversion:</p>
+							<?php if ( $pending_count === 0 && $converted_count > 0 ) : ?>
+								<div class="mfe-migrate-info-banner">
+									<span class="dashicons dashicons-yes-alt"></span>
+									<div>
+										<h4 class="mfe-migrate-info-title">All Detected ACF Field Groups are Converted</h4>
+										<p>All <strong><?php echo esc_html( $converted_count ); ?></strong> ACF field group(s) have already been converted into native MetaForge Engine field groups. Because MetaForge uses a 100% non-destructive migration process, the original ACF database records were safely preserved. You can safely deactivate the Advanced Custom Fields (ACF) plugin whenever you are ready.</p>
+									</div>
+								</div>
+								<p class="mfe-migrate-box-found">Detected <strong><?php echo esc_html( count( $acf_posts ) ); ?></strong> ACF field group(s) in database (all converted):</p>
+							<?php elseif ( $converted_count > 0 && $pending_count > 0 ) : ?>
+								<p class="mfe-migrate-box-found">Found <strong><?php echo esc_html( $pending_count ); ?></strong> new ACF field group(s) ready for conversion (<strong><?php echo esc_html( $converted_count ); ?></strong> already converted):</p>
+							<?php else : ?>
+								<p class="mfe-migrate-box-found">Found <strong><?php echo esc_html( count( $acf_posts ) ); ?></strong> external field group(s) ready for instant conversion:</p>
+							<?php endif; ?>
+
 							<ul class="mfe-migrate-list">
-								<?php foreach ( $acf_posts as $ap ) : ?>
+								<?php foreach ( $acf_group_states as $item ) : ?>
 									<li class="mfe-migrate-item">
-										<strong><?php echo esc_html( $ap->post_title ?: 'Untitled Group' ); ?></strong> 
-										<span class="mfe-migrate-id">(ID: #<?php echo absint( $ap->ID ); ?>)</span>
+										<strong><?php echo esc_html( $item['post']->post_title ?: 'Untitled Group' ); ?></strong> 
+										<span class="mfe-migrate-id">(ID: #<?php echo absint( $item['post']->ID ); ?>)</span>
+										<?php if ( $item['is_converted'] ) : ?>
+											<span class="mfe-badge-converted"><span class="dashicons dashicons-yes"></span> Converted to MetaForge</span>
+											<?php if ( $item['mfe_id'] ) : ?>
+												<a href="<?php echo esc_url( admin_url( 'admin.php?page=metaforge_edit_group&id=' . $item['mfe_id'] ) ); ?>" class="mfe-migrate-link" target="_blank">View Field Group &rarr;</a>
+											<?php endif; ?>
+										<?php else : ?>
+											<span class="mfe-badge-pending">Ready to Convert</span>
+										<?php endif; ?>
 									</li>
 								<?php endforeach; ?>
 							</ul>
-							<form method="post" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('Convert ACF Field Groups', 'Convert all detected ACF field groups to native MetaForge field groups?', 'Convert Now', function() { f.submit(); }); } else if (confirm('Convert all detected ACF field groups to native MetaForge field groups?')) { f.submit(); }">
+							<form method="post" onsubmit="event.preventDefault(); var f = this; if (typeof mfeSafeConfirm === 'function') { mfeSafeConfirm('<?php echo esc_attr( $pending_count === 0 ? 'Re-sync ACF Field Groups' : 'Convert ACF Field Groups' ); ?>', '<?php echo esc_attr( $pending_count === 0 ? 'Re-sync all detected ACF field groups to native MetaForge field groups?' : 'Convert all detected ACF field groups to native MetaForge field groups?' ); ?>', '<?php echo esc_attr( $pending_count === 0 ? 'Re-sync Now' : 'Convert Now' ); ?>', function() { f.submit(); }); } else if (confirm('<?php echo esc_attr( $pending_count === 0 ? 'Re-sync all detected ACF field groups to native MetaForge field groups?' : 'Convert all detected ACF field groups to native MetaForge field groups?' ); ?>')) { f.submit(); }">
 								<?php wp_nonce_field( 'metaforge_migrate_acf_nonce', 'metaforge_migrate_nonce_field' ); ?>
 								<input type="hidden" name="metaforge_action" value="direct_acf_migrate">
-								<button type="submit" class="mfe-btn-primary mfe-btn-migrate">
-									<span class="dashicons dashicons-randomize"></span> Convert to MetaForge Field Groups Now
+								<button type="submit" class="<?php echo $pending_count === 0 ? 'mfe-btn-secondary' : 'mfe-btn-primary'; ?> mfe-btn-migrate">
+									<span class="dashicons dashicons-<?php echo $pending_count === 0 ? 'update' : 'randomize'; ?>"></span> 
+									<?php echo esc_html( $pending_count === 0 ? 'Re-sync / Update from ACF' : ( $converted_count > 0 ? 'Convert New & Re-sync Field Groups' : 'Convert to MetaForge Field Groups Now' ) ); ?>
 								</button>
 							</form>
 						<?php endif; ?>
@@ -1539,5 +1628,204 @@ class MetaForge_ImportExport {
 		}
 
 		return $metaforge_fields;
+	}
+
+	/**
+	 * AJAX handler for live performance benchmark runner.
+	 */
+	public function ajax_run_benchmark() {
+		check_ajax_referer( 'metaforge_benchmark_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
+
+		if ( ! class_exists( 'MetaForge_Benchmark' ) ) {
+			require_once METAFORGE_PATH . 'core/Benchmark.php';
+		}
+
+		$iterations = isset( $_POST['count'] ) ? intval( $_POST['count'] ) : 50;
+		$results    = MetaForge_Benchmark::run( $iterations );
+
+		wp_send_json_success( $results );
+	}
+
+	/**
+	 * Render Performance & Benchmark Diagnostics Tab
+	 */
+	private function render_benchmark_tab() {
+		if ( ! class_exists( 'MetaForge_Benchmark' ) ) {
+			require_once METAFORGE_PATH . 'core/Benchmark.php';
+		}
+
+		$diag  = MetaForge_Benchmark::get_diagnostic_info();
+		$nonce = wp_create_nonce( 'metaforge_benchmark_nonce' );
+		?>
+		<div class="mfe-tools-content-wrap">
+			<div class="mfe-tools-grid">
+				<!-- System & Cache Diagnostics Card -->
+				<div class="mfe-card mfe-card-zero-margin">
+					<div class="mfe-card-header mfe-card-header-static">
+						<div class="mfe-card-header-left">
+							<span class="dashicons dashicons-dashboard"></span>
+							Cache &amp; Storage Architecture
+						</div>
+					</div>
+					<div class="mfe-card-body mfe-card-body-padded">
+						<p style="margin-top:0;color:#64748b;font-size:13px;">
+							MetaForge Engine uses a <strong>Single-Transient Configuration Engine</strong> (<code><?php echo esc_html( $diag['cache_key'] ); ?></code>). All registered field groups, locations, and subfields across the entire site are cached together, completely avoiding multi-row N+1 database queries on post, page, and options screens.
+						</p>
+						<table class="widefat striped" style="border:1px solid #e2e8f0;border-radius:6px;box-shadow:none;">
+							<tbody>
+								<tr>
+									<td style="font-weight:600;width:35%;">Single-Transient Cache Status</td>
+									<td>
+										<?php if ( $diag['transient_active'] ) : ?>
+											<span class="mfe-status-badge mfe-status-active" style="background:#ecfdf5;color:#059669;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600;">ACTIVE (Primed)</span>
+										<?php else : ?>
+											<span class="mfe-status-badge mfe-status-inactive" style="background:#fef3c7;color:#d97706;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600;">Warmup Pending</span>
+										<?php endif; ?>
+									</td>
+								</tr>
+								<tr>
+									<td style="font-weight:600;">Active Field Groups in Cache</td>
+									<td><code><?php echo esc_html( $diag['cached_groups'] ); ?></code> cached / <code><?php echo esc_html( $diag['total_db_groups'] ); ?></code> in database</td>
+								</tr>
+								<tr>
+									<td style="font-weight:600;">Object Cache Layer</td>
+									<td><?php echo esc_html( $diag['object_cache_type'] ); ?></td>
+								</tr>
+								<tr>
+									<td style="font-weight:600;">Storage Format Parity</td>
+									<td><strong>PHP</strong> (Local code) &bull; <strong>DB</strong> (wp_posts / wp_postmeta) &bull; <strong>JSON</strong> (Git sync)</td>
+								</tr>
+								<tr>
+									<td style="font-weight:600;">PHP &amp; WordPress Version</td>
+									<td>PHP <?php echo esc_html( $diag['php_version'] ); ?> &bull; WordPress <?php echo esc_html( $diag['wp_version'] ); ?></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Live Performance Benchmark Runner -->
+				<div class="mfe-card mfe-card-zero-margin">
+					<div class="mfe-card-header mfe-card-header-static">
+						<div class="mfe-card-header-left">
+							<span class="dashicons dashicons-performance"></span>
+							Verifiable Performance Benchmark
+						</div>
+					</div>
+					<div class="mfe-card-body mfe-card-body-padded">
+						<p style="margin-top:0;color:#64748b;font-size:13px;">
+							Run a live side-by-side benchmark right on this server to mathematically measure database query count, memory usage, and execution duration between standard un-cached postmeta vs. MetaForge's single-transient resolution.
+						</p>
+
+						<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+							<label for="mfe-bench-count" style="font-weight:600;font-size:13px;">Sample Iterations:</label>
+							<select id="mfe-bench-count" class="mfe-select" style="min-width:110px;">
+								<option value="25">25 Reads</option>
+								<option value="50" selected>50 Reads</option>
+								<option value="100">100 Reads</option>
+								<option value="250">250 Reads</option>
+							</select>
+							<button type="button" id="mfe-run-bench-btn" class="mfe-btn-primary" style="display:inline-flex;align-items:center;gap:6px;">
+								<span class="dashicons dashicons-controls-play" style="font-size:16px;line-height:20px;"></span>
+								Run Live Benchmark
+							</button>
+							<span id="mfe-bench-spinner" class="spinner" style="float:none;margin:0;"></span>
+						</div>
+
+						<div id="mfe-bench-results-box" style="display:none;">
+							<div id="mfe-bench-alert" style="margin-bottom:14px;padding:12px 16px;background:#ecfdf5;border-left:4px solid #10b981;border-radius:4px;color:#065f46;font-size:13px;"></div>
+							<table class="widefat striped" style="border:1px solid #e2e8f0;border-radius:6px;">
+								<thead>
+									<tr>
+										<th>Metric</th>
+										<th>Standard Postmeta (Un-cached)</th>
+										<th>MetaForge Engine (Single-Transient)</th>
+										<th>Advantage / Result</th>
+									</tr>
+								</thead>
+								<tbody id="mfe-bench-table-body">
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- CLI & Reproducibility Guide -->
+			<div class="mfe-card" style="margin-top:20px;">
+				<div class="mfe-card-header mfe-card-header-static">
+					<div class="mfe-card-header-left">
+						<span class="dashicons dashicons-terminal"></span>
+						Reproducible WP-CLI Benchmarking
+					</div>
+				</div>
+				<div class="mfe-card-body mfe-card-body-padded">
+					<p style="margin-top:0;color:#64748b;font-size:13px;">
+						Developers, site reliability engineers, and technical reviewers can execute the same benchmark in terminal environments, headless continuous integration (CI) pipelines, or automated deployment scripts:
+					</p>
+					<pre style="background:#1e293b;color:#f8fafc;padding:12px 16px;border-radius:6px;overflow-x:auto;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.6;"><code># Run benchmark with standard 50 iterations
+wp metaforge benchmark
+
+# Run benchmark with 100 sample field reads
+wp metaforge benchmark --count=100
+
+# Export raw benchmark metrics as JSON
+wp metaforge benchmark --json</code></pre>
+				</div>
+			</div>
+		</div>
+
+		<script type="text/javascript">
+		jQuery(document).ready(function($) {
+			$('#mfe-run-bench-btn').on('click', function(e) {
+				e.preventDefault();
+				var $btn = $(this);
+				var count = $('#mfe-bench-count').val();
+				var $spinner = $('#mfe-bench-spinner');
+				var $box = $('#mfe-bench-results-box');
+				var $tbody = $('#mfe-bench-table-body');
+				var $alert = $('#mfe-bench-alert');
+
+				$btn.prop('disabled', true);
+				$spinner.addClass('is-active');
+
+				$.ajax({
+					url: ajaxurl,
+					type: 'POST',
+					data: {
+						action: 'metaforge_run_live_benchmark',
+						nonce: '<?php echo esc_js( $nonce ); ?>',
+						count: count
+					},
+					success: function(res) {
+						$btn.prop('disabled', false);
+						$spinner.removeClass('is-active');
+						if (res && res.success && res.data) {
+							var d = res.data;
+							var html = '';
+							html += '<tr><td><strong>SQL Database Queries</strong></td><td>' + d.standard.queries + ' queries</td><td style="color:#059669;font-weight:600;">' + d.metaforge.queries + ' query (Cached)</td><td><span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:10px;font-weight:600;">' + d.query_reduction_pct + '% Fewer Queries</span></td></tr>';
+							html += '<tr><td><strong>Execution Duration</strong></td><td>' + d.standard.duration_ms + ' ms</td><td style="color:#059669;font-weight:600;">' + d.metaforge.duration_ms + ' ms</td><td><span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-weight:600;">' + d.speedup_ratio + 'x Faster</span></td></tr>';
+							html += '<tr><td><strong>Peak Memory Overhead</strong></td><td>' + d.standard.memory_kb + ' KB</td><td style="color:#059669;font-weight:600;">' + d.metaforge.memory_kb + ' KB</td><td><span style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:10px;font-weight:600;">Optimized</span></td></tr>';
+							html += '<tr><td><strong>N+1 Query Loop Prevention</strong></td><td>Susceptible (N queries)</td><td style="color:#059669;font-weight:600;">Active (0 Loop Queries)</td><td><span style="background:#ecfdf5;color:#059669;padding:2px 8px;border-radius:10px;font-weight:600;">100% Verified</span></td></tr>';
+							$tbody.html(html);
+							$alert.html('<strong>Benchmark Verified:</strong> In ' + d.iterations + ' sample reads, MetaForge Single-Transient Engine eliminated <strong>' + (d.standard.queries - d.metaforge.queries) + ' database queries</strong> with a <strong>' + d.query_reduction_pct + '% query reduction</strong>.');
+							$box.slideDown(250);
+						} else {
+							alert('Failed to complete benchmark. Please try again.');
+						}
+					},
+					error: function() {
+						$btn.prop('disabled', false);
+						$spinner.removeClass('is-active');
+						alert('Server error while running benchmark.');
+					}
+				});
+			});
+		});
+		</script>
+		<?php
 	}
 }

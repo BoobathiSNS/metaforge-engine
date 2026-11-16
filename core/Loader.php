@@ -24,6 +24,7 @@ class MetaForge_Loader
         add_action('save_post', array($this, 'save_meta_box'));
         add_action('wp_ajax_metaforge_update_group_order', array($this, 'ajax_update_group_order'));
         add_action('wp_ajax_metaforge_delete_group', array($this, 'ajax_delete_group'));
+        add_action('wp_ajax_metaforge_restore_group', array($this, 'ajax_restore_group'));
         add_action('wp_ajax_metaforge_duplicate_group', array($this, 'ajax_duplicate_group'));
         add_filter('set-screen-option', array($this, 'set_screen_option'), 10, 3);
         add_filter('screen_options_show_screen', array($this, 'disable_screen_options'), 10, 2);
@@ -289,6 +290,7 @@ class MetaForge_Loader
                     'nonce' => wp_create_nonce('metaforge_ai_layout_nonce'),
                     'reorderNonce' => wp_create_nonce('metaforge_reorder_nonce'),
                     'deleteGroupNonce' => wp_create_nonce('metaforge_delete_group_nonce'),
+                    'restoreGroupNonce' => wp_create_nonce('metaforge_restore_group_nonce'),
                     'duplicateGroupNonce' => wp_create_nonce('metaforge_duplicate_group_nonce'),
                     'deleteCptNonce' => wp_create_nonce('metaforge_delete_cpt_nonce'),
                     'deleteTaxNonce' => wp_create_nonce('metaforge_delete_tax_nonce'),
@@ -391,6 +393,7 @@ class MetaForge_Loader
         if ($action !== 'add' && $action !== 'edit') {
             require_once METAFORGE_PATH . 'admin/FieldGroupListTable.php';
             $this->field_group_list_table = new MetaForge_FieldGroupListTable();
+            $this->field_group_list_table->process_bulk_action();
 
             $screen = get_current_screen();
             if ($screen) {
@@ -456,8 +459,10 @@ class MetaForge_Loader
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $search_val = isset($_REQUEST['s']) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : '';
         wp_cache_delete('metaforge_group', 'counts');
-        $total_groups = (int) (wp_count_posts('metaforge_group')->publish ?? 0);
-        $is_empty = ($total_groups === 0 && $sync_count === 0 && empty($search_val) && ($status === 'all' || empty($status)));
+        $counts = wp_count_posts('metaforge_group');
+        $total_groups = (int) ($counts->publish ?? 0) + (int) ($counts->draft ?? 0);
+        $total_trash = (int) ($counts->trash ?? 0);
+        $is_empty = ($total_groups === 0 && $total_trash === 0 && $sync_count === 0 && empty($search_val));
         ?>
         <div class="wrap mfe-wrap">
             <?php MetaForge_AdminHeader::render_top_bar('field_groups'); ?>
@@ -482,12 +487,82 @@ class MetaForge_Loader
 
             <?php
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            if (isset($_GET['trashed'])):
+                $trashed_count = intval(wp_unslash($_GET['trashed']));
+                ?>
+                <div class="mfe-notice-success">
+                    <span class="dashicons dashicons-trash mfe-notice-icon"></span>
+                    <p>
+                        <?php
+                        /* translators: %d: Number of field groups moved to trash. */
+                        echo esc_html(sprintf(_n('%d field group moved to trash.', '%d field groups moved to trash.', $trashed_count, 'metaforge-engine'), $trashed_count));
+                        ?>
+                    </p>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                </div>
+            <?php endif; ?>
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            if (isset($_GET['restored'])):
+                $restored_count = intval(wp_unslash($_GET['restored']));
+                $conflict_title = isset($_GET['conflict']) ? sanitize_text_field(wp_unslash($_GET['conflict'])) : '';
+                $conflicts_num = isset($_GET['conflicts']) ? intval(wp_unslash($_GET['conflicts'])) : 0;
+                ?>
+                <div class="mfe-notice-success">
+                    <span class="dashicons dashicons-yes mfe-notice-icon"></span>
+                    <p>
+                        <?php
+                        /* translators: %d: Number of field groups restored to draft. */
+                        echo esc_html(sprintf(_n('%d field group restored to Draft. You can now edit and save the layout to publish and make it visible.', '%d field groups restored to Draft. You can now edit and save the layouts to publish and make them visible.', $restored_count, 'metaforge-engine'), $restored_count));
+                        if ($conflict_title) {
+                            echo '<br><em>' . esc_html(sprintf(__('Note: Name was adjusted to "%s" to prevent duplicate collision with an existing active layout.', 'metaforge-engine'), $conflict_title)) . '</em>';
+                        } elseif ($conflicts_num > 0) {
+                            echo '<br><em>' . esc_html(sprintf(_n('Note: %d layout had its name adjusted to prevent duplicate collision.', 'Note: %d layouts had their names adjusted to prevent duplicate collision.', $conflicts_num, 'metaforge-engine'), $conflicts_num)) . '</em>';
+                        }
+                        ?>
+                    </p>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                </div>
+            <?php endif; ?>
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            if (isset($_GET['deleted_permanently'])):
+                $deleted_perm_count = intval(wp_unslash($_GET['deleted_permanently']));
+                ?>
+                <div class="mfe-notice-success">
+                    <span class="dashicons dashicons-yes mfe-notice-icon"></span>
+                    <p>
+                        <?php
+                        /* translators: %d: Number of field groups permanently deleted. */
+                        echo esc_html(sprintf(_n('%d field group permanently deleted.', '%d field groups permanently deleted.', $deleted_perm_count, 'metaforge-engine'), $deleted_perm_count));
+                        ?>
+                    </p>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                </div>
+            <?php endif; ?>
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            if (isset($_GET['trash_emptied'])):
+                ?>
+                <div class="mfe-notice-success">
+                    <span class="dashicons dashicons-yes mfe-notice-icon"></span>
+                    <p><?php esc_html_e('Trash emptied.', 'metaforge-engine'); ?></p>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                </div>
+            <?php endif; ?>
+            <?php
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['deleted']) && sanitize_text_field(wp_unslash($_GET['deleted'])) === 'true'):
                 ?>
                 <div class="mfe-notice-success">
                     <span class="dashicons dashicons-yes mfe-notice-icon"></span>
                     <p><?php esc_html_e('Field group deleted.', 'metaforge-engine'); ?></p>
-                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
             <?php endif; ?>
             <?php
@@ -497,7 +572,8 @@ class MetaForge_Loader
                 <div class="mfe-notice-success">
                     <span class="dashicons dashicons-yes mfe-notice-icon"></span>
                     <p><?php esc_html_e('Field group duplicated.', 'metaforge-engine'); ?></p>
-                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
                 <?php
             endif;
@@ -513,14 +589,16 @@ class MetaForge_Loader
                         echo esc_html(sprintf(_n('%d field group synchronized.', '%d field groups synchronized.', $synced_num, 'metaforge-engine'), $synced_num));
                         ?>
                     </p>
-                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
             <?php endif; ?>
             <?php if (isset($_GET['sync_deleted'])): ?>
                 <div class="mfe-notice-success">
                     <span class="dashicons dashicons-yes mfe-notice-icon"></span>
                     <p><?php esc_html_e('JSON sync file deleted.', 'metaforge-engine'); ?></p>
-                    <button type="button" class="mfe-notice-close" aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
+                    <button type="button" class="mfe-notice-close"
+                        aria-label="<?php esc_attr_e('Dismiss notice', 'metaforge-engine'); ?>">&times;</button>
                 </div>
                 <?php
             endif;
@@ -920,16 +998,104 @@ class MetaForge_Loader
             exit;
         }
 
-        // 1. Handle Field Group Deletion
-        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'delete') {
-            check_admin_referer('metaforge_delete_group_get', '_wpnonce');
+        // 1. Handle Field Group Moving to Trash
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'trash') {
             $index = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : 0;
+            check_admin_referer('metaforge_trash_group_' . $index);
+            if (!current_user_can('manage_metaforge')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+            }
+            if ($index > 0) {
+                MetaForge_JSONSyncManager::delete_group($index);
+                wp_trash_post($index);
+                self::clear_cache();
+            }
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&trashed=1'));
+            exit;
+        }
+
+        // 1b. Handle Field Group Restore
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'restore') {
+            $index = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : 0;
+            check_admin_referer('metaforge_restore_group_' . $index);
+            if (!current_user_can('manage_metaforge')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+            }
+            if ($index > 0) {
+                $res = self::restore_group($index);
+                $redirect_url = admin_url('admin.php?page=metaforge&status=trash&restored=1');
+                if (!empty($res['title_changed'])) {
+                    $redirect_url = add_query_arg('conflict', rawurlencode($res['new_title']), $redirect_url);
+                }
+                wp_safe_redirect($redirect_url);
+                exit;
+            }
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&status=trash'));
+            exit;
+        }
+
+        // 1c. Handle Field Group Permanent Deletion
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'delete_permanently') {
+            $index = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : 0;
+            check_admin_referer('metaforge_delete_permanently_group_' . $index);
+            if (!current_user_can('manage_metaforge')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+            }
             if ($index > 0) {
                 MetaForge_JSONSyncManager::delete_group($index);
                 wp_delete_post($index, true);
                 self::clear_cache();
             }
-            wp_safe_redirect(admin_url('admin.php?page=metaforge&deleted=true'));
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&status=trash&deleted_permanently=1'));
+            exit;
+        }
+
+        // 1d. Handle Empty Trash for Field Groups
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'empty_trash') {
+            check_admin_referer('metaforge_empty_trash_groups');
+            if (!current_user_can('manage_metaforge')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
+            }
+            $trashed_posts = get_posts(
+                array(
+                    'post_type' => 'metaforge_group',
+                    'post_status' => 'trash',
+                    'posts_per_page' => -1,
+                    'fields' => 'ids',
+                )
+            );
+            if (!empty($trashed_posts)) {
+                foreach ($trashed_posts as $tid) {
+                    MetaForge_JSONSyncManager::delete_group(intval($tid));
+                    wp_delete_post(intval($tid), true);
+                }
+                self::clear_cache();
+            }
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&trash_emptied=1'));
+            exit;
+        }
+
+        // 1e. Handle Field Group Deletion (Legacy / Fallback)
+        if (isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'metaforge' && isset($_GET['action']) && sanitize_key(wp_unslash($_GET['action'])) === 'delete') {
+            check_admin_referer('metaforge_delete_group_get', '_wpnonce');
+            $index = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : 0;
+            if ($index > 0) {
+                $post = get_post($index);
+                if ($post && $post->post_status === 'trash') {
+                    MetaForge_JSONSyncManager::delete_group($index);
+                    wp_delete_post($index, true);
+                    self::clear_cache();
+                    wp_safe_redirect(admin_url('admin.php?page=metaforge&status=trash&deleted_permanently=1'));
+                    exit;
+                } else {
+                    MetaForge_JSONSyncManager::delete_group($index);
+                    wp_trash_post($index);
+                    self::clear_cache();
+                    wp_safe_redirect(admin_url('admin.php?page=metaforge&trashed=1'));
+                    exit;
+                }
+            }
+            wp_safe_redirect(admin_url('admin.php?page=metaforge'));
             exit;
         }
 
@@ -1356,6 +1522,8 @@ class MetaForge_Loader
             'code_editor' => 'dashicons-editor-code',
             'range' => 'dashicons-leftright',
             'button' => 'dashicons-button',
+            'tab' => 'dashicons-table-row-before',
+            'accordion' => 'dashicons-arrow-down-alt2',
         );
         $icon = $type_icons[$type] ?? 'dashicons-admin-generic';
         $field_json = esc_attr(wp_json_encode($field));
@@ -2048,13 +2216,131 @@ class MetaForge_Loader
 
         $index = isset($_POST['index']) ? absint(wp_unslash($_POST['index'])) : null;
         if ($index === null || $index <= 0) {
-            wp_send_json_error();
+            wp_send_json_error(array('message' => 'Invalid group specified.'));
         }
 
-        MetaForge_JSONSyncManager::delete_group($index);
-        wp_delete_post($index, true);
+        $post = get_post($index);
+        if (!$post || $post->post_type !== 'metaforge_group') {
+            wp_send_json_error(array('message' => 'Field group not found.'));
+        }
+
+        $is_permanent = isset($_POST['permanent']) && ($_POST['permanent'] === '1' || $_POST['permanent'] === 'true');
+        if ($post->post_status === 'trash' || $is_permanent) {
+            MetaForge_JSONSyncManager::delete_group($index);
+            wp_delete_post($index, true);
+            self::clear_cache();
+            wp_send_json_success(array('action' => 'deleted_permanently'));
+        } else {
+            MetaForge_JSONSyncManager::delete_group($index);
+            wp_trash_post($index);
+            self::clear_cache();
+            wp_send_json_success(array('action' => 'trashed'));
+        }
+    }
+
+    public function ajax_restore_group()
+    {
+        if (!check_ajax_referer('metaforge_restore_group_nonce', 'nonce', false) && !check_ajax_referer('metaforge_delete_group_nonce', 'nonce', false)) {
+            wp_send_json_error(array('message' => 'Security check failed.'));
+        }
+        if (!current_user_can('manage_metaforge')) {
+            wp_send_json_error(array('message' => 'Unauthorized'));
+        }
+
+        $index = isset($_POST['index']) ? absint(wp_unslash($_POST['index'])) : 0;
+        if ($index <= 0) {
+            wp_send_json_error(array('message' => 'Invalid group specified.'));
+        }
+
+        $res = self::restore_group($index);
+        if ($res && !empty($res['success'])) {
+            wp_send_json_success($res);
+        }
+
+        wp_send_json_error(array('message' => 'Failed to restore field group.'));
+    }
+
+    /**
+     * Restore a field group to Draft with duplicate slug & name conflict handling.
+     *
+     * @param int $post_id Post ID to restore.
+     * @return array Result info.
+     */
+    public static function restore_group($post_id)
+    {
+        $post_id = absint($post_id);
+        if (!$post_id) {
+            return array('success' => false);
+        }
+
+        $post = get_post($post_id);
+        if (!$post || $post->post_type !== 'metaforge_group') {
+            return array('success' => false);
+        }
+
+        wp_untrash_post($post_id);
+
+        global $wpdb;
+        $current_title = $post->post_title;
+
+        // Duplicate check among active/draft groups
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Conflict check for restoring groups.
+        $duplicate = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'metaforge_group' AND post_title = %s AND post_status IN ('publish', 'draft') AND ID != %d LIMIT 1",
+                $current_title,
+                $post_id
+            )
+        );
+
+        $title_changed = false;
+        $new_title = $current_title;
+        if ($duplicate) {
+            $counter = 1;
+            do {
+                $counter_str = ($counter === 1) ? ' (Restored)' : ' (Restored ' . $counter . ')';
+                $test_title = $current_title . $counter_str;
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $dup_test = $wpdb->get_var(
+                    $wpdb->prepare(
+                        "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'metaforge_group' AND post_title = %s AND post_status IN ('publish', 'draft') AND ID != %d LIMIT 1",
+                        $test_title,
+                        $post_id
+                    )
+                );
+                $counter++;
+            } while ($dup_test && $counter < 50);
+
+            $new_title = $test_title;
+            $title_changed = true;
+        }
+
+        $config = get_post_meta($post_id, '_metaforge_group_config', true);
+        if (is_array($config)) {
+            $config['group_name'] = $new_title;
+            if ($title_changed || empty($config['group_key'])) {
+                $config['group_key'] = 'group_' . substr(md5($new_title . time() . wp_rand()), 0, 12);
+            }
+            update_post_meta($post_id, '_metaforge_group_config', $config);
+        }
+
+        wp_update_post(
+            array(
+                'ID' => $post_id,
+                'post_title' => $new_title,
+                'post_name' => wp_unique_post_slug(sanitize_title($new_title), $post_id, 'draft', 'metaforge_group', 0),
+                'post_status' => 'draft',
+            )
+        );
+
         self::clear_cache();
-        wp_send_json_success();
+
+        return array(
+            'success' => true,
+            'title_changed' => $title_changed,
+            'new_title' => $new_title,
+            'status' => 'draft',
+        );
     }
 
     public function ajax_duplicate_group()
