@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var MetaForge_Loader $this
  */
 ?>
-<div class="<?php echo esc_attr( $row_class ); ?>" data-field-index="<?php echo $is_template ? 'MetaForge_INDEX' : esc_attr( $index ); ?>" data-mfe-field="<?php echo esc_attr( $field_json ); ?>">
+<div class="<?php echo esc_attr( $row_class ); ?>" data-field-index="<?php echo $is_template ? 'MetaForge_INDEX' : esc_attr( $index ); ?>" data-field-type="<?php echo esc_attr( $type ); ?>" data-mfe-field="<?php echo esc_attr( $field_json ); ?>">
 
 	<div class="<?php echo esc_attr( $header_class . ' mfe-toggle' ); ?>">
 		<!-- Drag handle -->
@@ -312,11 +312,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
-			<!-- Sub-fields (repeater / group / flexible_content) — sortable -->
-			<div class="mfe-setting-row mfe-subfields-row<?php echo in_array( $type, array( 'repeater', 'group', 'flexible_content' ) ) ? '' : ' mfe-hidden'; ?>">
-				<div class="mfe-setting-label">Sub Fields</div>
+			<!-- Sub-fields (repeater / group / flexible_content / tab) — sortable -->
+			<?php
+			$is_tab_endpoint = ( $type === 'tab' && ! empty( $field['endpoint'] ) );
+			$show_subfields  = in_array( $type, array( 'repeater', 'group', 'flexible_content' ), true ) || ( $type === 'tab' && ! $is_tab_endpoint );
+			?>
+			<div class="mfe-setting-row mfe-subfields-row<?php echo $show_subfields ? '' : ' mfe-hidden'; ?>">
+				<div class="mfe-setting-label">Sub Fields <small class="mfe-tab-subfields-hint<?php echo ( $type === 'tab' && ! $is_tab_endpoint ) ? '' : ' mfe-hidden'; ?>">Fields created inside this tab</small></div>
 				<div class="mfe-setting-input mfe-setting-input-transparent">
-					<div class="mfe-sub-fields-table mfe-sub-fields mfe-fields-box">
+					<div class="mfe-sub-fields-table mfe-sub-fields mfe-fields-box<?php echo ( $type === 'tab' ) ? ' mfe-tab-sub-fields-table' : ''; ?>">
 						<div class="mfe-sf-head mfe-fields-table-header">
 							<div class="mfe-cell-drag"></div>
 							<div class="mfe-cell-order">#</div>
@@ -333,7 +337,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 							?>
 						</div>
 						<div class="mfe-add-field-action">
-							<button type="button" class="mfe-btn-add" onclick="addSubField(this)">+ Add Field</button>
+							<button type="button" class="mfe-btn-add" onclick="addSubField(this)">
+								<?php echo ( $type === 'tab' ) ? '+ Add Field to Tab' : '+ Add Field'; ?>
+							</button>
 						</div>
 					</div>
 				</div>

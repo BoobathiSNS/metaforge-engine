@@ -123,6 +123,11 @@ class MetaForge_RestController {
 			$formatted = metaforge_format_value( $raw_value, $field );
 
 			$output[ $field_name ] = $formatted;
+
+			// If this is a Tab field with sub-fields, also expose its sub-fields directly
+			if ( ( $field['type'] ?? '' ) === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+				$this->collect_fields_recursive( $field['sub_fields'], $all_meta, $output );
+			}
 		}
 	}
 

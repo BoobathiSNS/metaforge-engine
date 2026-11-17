@@ -852,6 +852,21 @@ button.mfe-btn-secondary:hover {
     border-left: 3px solid #6366f1;
 }
 
+/* Tab Field Sub-fields Styling */
+.mfe-sub-fields-table.mfe-tab-sub-fields-table,
+.mfe-field-wrap[data-field-type="tab"] .mfe-sub-fields-table {
+    border-left: 3px solid #0284c7;
+    background: #f8fafc;
+}
+
+.mfe-tab-subfields-hint {
+    display: inline-block;
+    color: #0284c7;
+    font-size: 11px;
+    margin-left: 6px;
+    font-weight: 500;
+}
+
 /* Deeper nesting tints */
 .mfe-sub-field-row .mfe-sub-fields-table {
     background: #fbfbfb;

@@ -714,6 +714,26 @@ class MetaForge_OptionsPageManager {
 										}
 									}
 									MetaForge_FieldManager::render_field( $field, $value, 'metaforge_option[' . esc_attr( $field_name ) . ']' );
+									if ( ( $field['type'] ?? '' ) === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+										foreach ( $field['sub_fields'] as $sub_field ) {
+											$sub_name = $sub_field['name'] ?? '';
+											if ( ! $sub_name ) {
+												continue;
+											}
+											$sub_value = get_post_meta( $store_id, $sub_name, true );
+											if ( in_array( $sub_field['type'] ?? '', array( 'repeater', 'group' ), true ) ) {
+												if ( ! is_array( $sub_value ) ) {
+													$sub_value = array();
+												} else {
+													$sub_value = $this->strip_template_rows_options( $sub_value );
+													if ( ( $sub_field['type'] ?? '' ) === 'repeater' ) {
+														$sub_value = array_values( $sub_value );
+													}
+												}
+											}
+											MetaForge_FieldManager::render_field( $sub_field, $sub_value, 'metaforge_option[' . esc_attr( $sub_name ) . ']' );
+										}
+									}
 									?>
 								<?php endforeach; ?>
 							</div>
@@ -740,7 +760,18 @@ class MetaForge_OptionsPageManager {
 	private function save_options_values( int $store_id, array $groups, array $submitted ) {
 
 		foreach ( $groups as $group ) {
+			$fields_to_save = array();
 			foreach ( $group['fields'] ?? array() as $field ) {
+				$fields_to_save[] = $field;
+				if ( ( $field['type'] ?? '' ) === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+					foreach ( $field['sub_fields'] as $sub_field ) {
+						if ( ! empty( $sub_field['name'] ) ) {
+							$fields_to_save[] = $sub_field;
+						}
+					}
+				}
+			}
+			foreach ( $fields_to_save as $field ) {
 				$name = $field['name'] ?? '';
 				$type = $field['type'] ?? 'text';
 				if ( ! $name ) {

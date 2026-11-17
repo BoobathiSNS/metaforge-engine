@@ -151,6 +151,8 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$sanitized[ $sub_key ] = array();
 			} elseif ( ( $sub['type'] ?? '' ) === 'true_false' ) {
 				$sanitized[ $sub_key ] = '0';
+			} elseif ( ( $sub['type'] ?? '' ) === 'tab' && ! empty( $sub['sub_fields'] ) ) {
+				$sanitized[ $sub_key ] = array();
 			}
 		}
 		return $sanitized;

@@ -436,5 +436,38 @@ class MetaForge_FieldManager {
 		}
 
 		echo '</div>';
+
+		// If this is a tab container with sub-fields, render each sub-field as direct siblings so tab navigation groups them!
+		if ( $is_tab && ! $is_tab_end && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+			foreach ( $field['sub_fields'] as $sub_field ) {
+				if ( ! is_array( $sub_field ) || empty( $sub_field['name'] ) ) {
+					continue;
+				}
+				$sub_key  = $sub_field['name'];
+				$sub_name = "{$name}[{$sub_key}]";
+				$sub_val  = '';
+
+				if ( is_array( $value ) && array_key_exists( $sub_key, $value ) ) {
+					$sub_val = $value[ $sub_key ];
+				} elseif ( is_null( $custom_name ) ) {
+					// Top-level postmeta fallback: check if stored under tab array or flat
+					global $post;
+					if ( $post && ! empty( $post->ID ) ) {
+						$tab_val = get_post_meta( $post->ID, $field['name'], true );
+						if ( is_array( $tab_val ) && array_key_exists( $sub_key, $tab_val ) ) {
+							$sub_val = $tab_val[ $sub_key ];
+						} else {
+							$sub_val = get_post_meta( $post->ID, $sub_key, true );
+						}
+					}
+				}
+
+				if ( ( $sub_val === '' || $sub_val === null ) && isset( $sub_field['default_value'] ) ) {
+					$sub_val = $sub_field['default_value'];
+				}
+
+				self::render_field( $sub_field, $sub_val, $sub_name );
+			}
+		}
 	}
 }

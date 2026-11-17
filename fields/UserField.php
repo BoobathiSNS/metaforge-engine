@@ -17,8 +17,22 @@ class MetaForge_UserField extends MetaForge_Field_Type {
 
 		$selected_ids = array();
 		if ( ! empty( $value ) ) {
-			$selected_ids = is_array( $value ) ? $value : explode( ',', (string) $value );
-			$selected_ids = array_filter( array_map( 'intval', $selected_ids ) );
+			if ( is_string( $value ) ) {
+				$value = maybe_unserialize( $value );
+			}
+			$items = is_array( $value ) ? $value : explode( ',', (string) $value );
+			foreach ( $items as $item ) {
+				if ( $item instanceof WP_User ) {
+					$selected_ids[] = (int) $item->ID;
+				} elseif ( is_array( $item ) && ! empty( $item['ID'] ?? $item['id'] ) ) {
+					$selected_ids[] = (int) ( $item['ID'] ?? $item['id'] );
+				} elseif ( is_numeric( $item ) ) {
+					$id = (int) $item;
+					if ( $id > 0 ) {
+						$selected_ids[] = $id;
+					}
+				}
+			}
 		}
 
 		$user_args = array(
@@ -62,9 +76,23 @@ class MetaForge_UserField extends MetaForge_Field_Type {
 		if ( empty( $value ) ) {
 			return ! empty( $field['multiple'] ) ? array() : null;
 		}
-
-		$ids = is_array( $value ) ? $value : explode( ',', (string) $value );
-		$ids = array_filter( array_map( 'intval', $ids ) );
+		if ( is_string( $value ) ) {
+			$value = maybe_unserialize( $value );
+		}
+		$items = is_array( $value ) ? $value : explode( ',', (string) $value );
+		$ids   = array();
+		foreach ( $items as $item ) {
+			if ( $item instanceof WP_User ) {
+				$ids[] = (int) $item->ID;
+			} elseif ( is_array( $item ) && ! empty( $item['ID'] ?? $item['id'] ) ) {
+				$ids[] = (int) ( $item['ID'] ?? $item['id'] );
+			} elseif ( is_numeric( $item ) ) {
+				$id = (int) $item;
+				if ( $id > 0 ) {
+					$ids[] = $id;
+				}
+			}
+		}
 		if ( empty( $ids ) ) {
 			return ! empty( $field['multiple'] ) ? array() : null;
 		}
@@ -105,11 +133,26 @@ class MetaForge_UserField extends MetaForge_Field_Type {
 	}
 
 	public function sanitize( $value, $field ) {
-		if ( is_array( $value ) ) {
-			$ids = array_filter( array_map( 'intval', $value ) );
-			return ! empty( $field['multiple'] ) ? $ids : ( reset( $ids ) ?: 0 );
+		if ( empty( $value ) ) {
+			return ! empty( $field['multiple'] ) ? array() : 0;
 		}
-		$val = intval( $value );
-		return ! empty( $field['multiple'] ) ? array( $val ) : $val;
+		if ( is_string( $value ) ) {
+			$value = maybe_unserialize( $value );
+		}
+		$items = is_array( $value ) ? $value : explode( ',', (string) $value );
+		$ids   = array();
+		foreach ( $items as $item ) {
+			if ( $item instanceof WP_User ) {
+				$ids[] = (int) $item->ID;
+			} elseif ( is_array( $item ) && ! empty( $item['ID'] ?? $item['id'] ) ) {
+				$ids[] = (int) ( $item['ID'] ?? $item['id'] );
+			} elseif ( is_numeric( $item ) ) {
+				$id = (int) $item;
+				if ( $id > 0 ) {
+					$ids[] = $id;
+				}
+			}
+		}
+		return ! empty( $field['multiple'] ) ? $ids : ( reset( $ids ) ?: 0 );
 	}
 }

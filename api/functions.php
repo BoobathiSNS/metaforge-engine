@@ -203,10 +203,28 @@ function metaforge_format_value( $value, array $field ) {
 			if ( empty( $value ) ) {
 				return array();
 			}
-			$ids = is_array( $value ) ? $value : explode( ',', (string) $value );
-			$ids = array_filter( array_map( 'intval', $ids ) );
+			if ( is_string( $value ) ) {
+				$value = maybe_unserialize( $value );
+			}
+			$items = is_array( $value ) ? $value : explode( ',', (string) $value );
+			$ids   = array();
+			foreach ( $items as $item ) {
+				if ( $item instanceof WP_Post ) {
+					$ids[] = (int) $item->ID;
+				} elseif ( is_numeric( $item ) ) {
+					$id = (int) $item;
+					if ( $id > 0 ) {
+						$ids[] = $id;
+					}
+				}
+			}
 			if ( empty( $ids ) ) {
 				return array();
+			}
+
+			$return_format = $field['return_format'] ?? 'object';
+			if ( $return_format === 'id' ) {
+				return $ids;
 			}
 
 			$fetched_posts = get_posts(
@@ -226,8 +244,24 @@ function metaforge_format_value( $value, array $field ) {
 			if ( empty( $value ) ) {
 				return array();
 			}
-			$ids     = is_array( $value ) ? $value : explode( ',', (string) $value );
-			$ids     = array_filter( array_map( 'intval', $ids ) );
+			if ( is_string( $value ) ) {
+				$value = maybe_unserialize( $value );
+			}
+			$items = is_array( $value ) ? $value : explode( ',', (string) $value );
+			$ids   = array();
+			foreach ( $items as $item ) {
+				if ( is_array( $item ) && ! empty( $item['id'] ?? $item['ID'] ) ) {
+					$ids[] = (int) ( $item['id'] ?? $item['ID'] );
+				} elseif ( is_numeric( $item ) ) {
+					$id = (int) $item;
+					if ( $id > 0 ) {
+						$ids[] = $id;
+					}
+				}
+			}
+			if ( empty( $ids ) ) {
+				return array();
+			}
 			$format  = $field['image_return_format'] ?? 'array';
 			$gallery = array();
 			foreach ( $ids as $id ) {

@@ -1703,6 +1703,14 @@ class MetaForge_Loader
                     foreach ($group['fields'] as $field) {
                         if (!empty($field['name'])) {
                             $all_fields[] = $field;
+                            // If tab has nested sub-fields, also register them to be sanitized and saved to postmeta!
+                            if (($field['type'] ?? '') === 'tab' && !empty($field['sub_fields']) && is_array($field['sub_fields'])) {
+                                foreach ($field['sub_fields'] as $sub_field) {
+                                    if (!empty($sub_field['name'])) {
+                                        $all_fields[] = $sub_field;
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1821,6 +1829,20 @@ class MetaForge_Loader
                 update_user_meta($object_id, sanitize_key($field_key), $clean);
             } elseif ($object_type === 'comment') {
                 update_comment_meta($object_id, sanitize_key($field_key), $clean);
+            }
+
+            if ($field_type === 'tab' && !empty($field['sub_fields']) && is_array($clean)) {
+                foreach ($clean as $sub_k => $sub_v) {
+                    if ($object_type === 'post') {
+                        update_post_meta($object_id, sanitize_key($sub_k), $sub_v);
+                    } elseif ($object_type === 'term') {
+                        update_term_meta($object_id, sanitize_key($sub_k), $sub_v);
+                    } elseif ($object_type === 'user') {
+                        update_user_meta($object_id, sanitize_key($sub_k), $sub_v);
+                    } elseif ($object_type === 'comment') {
+                        update_comment_meta($object_id, sanitize_key($sub_k), $sub_v);
+                    }
+                }
             }
         }
     }
