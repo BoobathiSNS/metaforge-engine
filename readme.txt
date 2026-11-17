@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -329,11 +329,17 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 == Screenshots ==
 
 1. Visual Field Group Builder with drag-and-drop field reordering and live PHP code generator.
-2. AI Layout Assistant generating custom field schemas from natural language prompts.
-3. Post Type and Custom Taxonomy visual manager dashboard.
-4. Field type configuration panel with presentation options and location rules.
+2. Nested Tab and Group containers with custom sub-fields and live field inspector.
+3. Custom Post Type visual manager dashboard with advanced schema controls.
+4. Custom Taxonomy visual manager for hierarchical categories and flat tags.
+5. Global Options Page visual manager with custom admin menus and field assignments.
+6. Tools & 1-Click Migration Engine with system audit logs and local JSON sync.
+7. Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek).
 
 == Upgrade Notice ==
+= 1.0.8 =
+Version 1.0.8 introduces nested sub-fields support for Tab fields, universal DOM rendering across posts, flexible layouts, and repeaters, tab-wise PHP code generation, standardized WordPress screenshot assets, and defensive PHP 8+ object validation.
+
 = 1.0.7 =
 Version 1.0.7 introduces the Trash and restore lifecycle module across all list tables (Field Groups, Post Types, Taxonomies, Options Pages), duplicate slug conflict detection on item restoration, and ensures all 28 field types are permanently visible in the builder dropdown with PRO indicators.
 
@@ -359,6 +365,15 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+= 1.0.8 — 2026-11-17 =
+* New: Nested Tab Sub-Fields container support allowing direct field creation inside Tab containers in the visual builder.
+* New: Universal Tab Sub-Field DOM rendering across all contexts (post meta boxes, flexible content layouts, repeaters, groups, taxonomies, user profiles, and options pages).
+* New: Tab-wise PHP code generation in builder modal (</> button) and field group code export with dynamic frontend tab switcher.
+* New: Standardized WordPress screenshot assets (screenshot-1.png through screenshot-7.png) for official WordPress.org plugin directory and dashboard info modal.
+* Fixed: Defensive WP_User, WP_Post, and array key id / ID object validation preventing PHP 8 undefined array key warnings.
+* Improved: Recursive sanitization and namespaced storage for tab sub-fields, preventing field name collisions between tabs.
+* Core: Bumped plugin version and database migration version to 1.0.8.
+
 = 1.0.7 — 2026-11-16 =
 * New: Trash & Restore lifecycle module across all list tables (Field Groups, Custom Post Types, Taxonomies, and Options Pages) with soft deletion, permanent deletion, bulk actions, and Empty Trash support.
 * New: Item restoration now safely restores items to Draft status, allowing administrators to review layouts and configurations before publishing.

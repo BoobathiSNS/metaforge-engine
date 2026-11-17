@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-1.0.7-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-1.0.8-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,14 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 1.0.8 (2026-11-17)
+* **Nested Tab Containers**: Added sub-fields container support to Tab fields, allowing fields to be created and managed directly inside tabs in the builder.
+* **Universal Tab DOM Rendering**: Engineered universal tab sub-field rendering across post meta boxes, flexible layouts, repeaters, groups, taxonomies, and options pages.
+* **Tab-Wise Code Generator**: Enhanced live PHP code generator modal (`</>` button) and field group code export to organize PHP variables and HTML templates tab-by-tab.
+* **PHP 8 Object & Array Key Safeguards**: Defensively validated `WP_User`, `WP_Post`, and array key `id` / `ID` conversions to eliminate PHP 8 undefined array key notices.
+* **Standardized Assets**: Added standardized WordPress.org screenshots (`screenshot-1.png` through `screenshot-7.png`).
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `1.0.8`.
 
 ### Version 1.0.7 (2026-11-16)
 * **Trash & Restore Lifecycle Module**: Full lifecycle management across all four entity modules (Field Groups, Custom Post Types, Taxonomies, and Options Pages) with soft deletion, permanent deletion, bulk actions, and Empty Trash support.
