@@ -24,8 +24,8 @@ class MetaForge_UserField extends MetaForge_Field_Type {
 			foreach ( $items as $item ) {
 				if ( $item instanceof WP_User ) {
 					$selected_ids[] = (int) $item->ID;
-				} elseif ( is_array( $item ) && ! empty( $item['ID'] ?? $item['id'] ) ) {
-					$selected_ids[] = (int) ( $item['ID'] ?? $item['id'] );
+				} elseif ( is_array( $item ) && ( ! empty( $item['ID'] ) || ! empty( $item['id'] ) ) ) {
+					$selected_ids[] = (int) ( $item['ID'] ?? ( $item['id'] ?? 0 ) );
 				} elseif ( is_numeric( $item ) ) {
 					$id = (int) $item;
 					if ( $id > 0 ) {
@@ -84,8 +84,8 @@ class MetaForge_UserField extends MetaForge_Field_Type {
 		foreach ( $items as $item ) {
 			if ( $item instanceof WP_User ) {
 				$ids[] = (int) $item->ID;
-			} elseif ( is_array( $item ) && ! empty( $item['ID'] ?? $item['id'] ) ) {
-				$ids[] = (int) ( $item['ID'] ?? $item['id'] );
+			} elseif ( is_array( $item ) && ( ! empty( $item['ID'] ) || ! empty( $item['id'] ) ) ) {
+				$ids[] = (int) ( $item['ID'] ?? ( $item['id'] ?? 0 ) );
 			} elseif ( is_numeric( $item ) ) {
 				$id = (int) $item;
 				if ( $id > 0 ) {
@@ -144,8 +144,8 @@ class MetaForge_UserField extends MetaForge_Field_Type {
 		foreach ( $items as $item ) {
 			if ( $item instanceof WP_User ) {
 				$ids[] = (int) $item->ID;
-			} elseif ( is_array( $item ) && ! empty( $item['ID'] ?? $item['id'] ) ) {
-				$ids[] = (int) ( $item['ID'] ?? $item['id'] );
+			} elseif ( is_array( $item ) && ( ! empty( $item['ID'] ) || ! empty( $item['id'] ) ) ) {
+				$ids[] = (int) ( $item['ID'] ?? ( $item['id'] ?? 0 ) );
 			} elseif ( is_numeric( $item ) ) {
 				$id = (int) $item;
 				if ( $id > 0 ) {

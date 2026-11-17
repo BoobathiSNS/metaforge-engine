@@ -250,8 +250,8 @@ function metaforge_format_value( $value, array $field ) {
 			$items = is_array( $value ) ? $value : explode( ',', (string) $value );
 			$ids   = array();
 			foreach ( $items as $item ) {
-				if ( is_array( $item ) && ! empty( $item['id'] ?? $item['ID'] ) ) {
-					$ids[] = (int) ( $item['id'] ?? $item['ID'] );
+				if ( is_array( $item ) && ( ! empty( $item['id'] ) || ! empty( $item['ID'] ) ) ) {
+					$ids[] = (int) ( $item['id'] ?? ( $item['ID'] ?? 0 ) );
 				} elseif ( is_numeric( $item ) ) {
 					$id = (int) $item;
 					if ( $id > 0 ) {
