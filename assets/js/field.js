@@ -2495,23 +2495,25 @@ jQuery(document).ready(function ($) {
                     $el[0].style.setProperty('margin', '0', 'important');
                 }
 
-                if (isEndpoint) {
+                var tabLabel = $tabDivider.attr('data-tab-label') ||
+                               $tabDivider.data('tab-label') ||
+                               $el.attr('data-tab-label') ||
+                               $el.data('tab-label') ||
+                               $tabDivider.find('.mfe-tab-title').text().trim() ||
+                               $el.find('.mfe-tab-title').text().trim() ||
+                               $tabDivider.find('h4').text().trim() ||
+                               $el.find('h4').text().trim() || '';
+
+                var isPureEndpoint = isEndpoint && (!tabLabel || tabLabel.toLowerCase() === 'endpoint');
+
+                if (isPureEndpoint) {
                     // Close active tab group so all following fields appear below the tabs!
                     currentTab = null;
                     inFooter = true;
                 } else {
                     inFooter = false;
-                    var tabLabel = $tabDivider.attr('data-tab-label') ||
-                                   $tabDivider.data('tab-label') ||
-                                   $el.attr('data-tab-label') ||
-                                   $el.data('tab-label') ||
-                                   $tabDivider.find('.mfe-tab-title').text().trim() ||
-                                   $el.find('.mfe-tab-title').text().trim() ||
-                                   $tabDivider.find('h4').text().trim() ||
-                                   $el.find('h4').text().trim() ||
-                                   ('Tab ' + (tabs.length + 1));
                     currentTab = {
-                        label: tabLabel,
+                        label: tabLabel || ('Tab ' + (tabs.length + 1)),
                         fields: []
                     };
                     tabs.push(currentTab);
@@ -2650,7 +2652,34 @@ jQuery(document).ready(function ($) {
             mfeProcessTabsInContainer($(this));
         });
 
-        // 4. Accordion processing
+        // 4. Container Accordion processing (.mfe-field-accordion)
+        $root.find('.mfe-field-accordion').each(function () {
+            var $acc = $(this);
+            if ($acc.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
+            if ($acc.data('accordion-initialized')) return;
+            $acc.data('accordion-initialized', true);
+
+            var $header = $acc.find('> .mfe-accordion-header');
+            var $body = $acc.find('> .mfe-accordion-body');
+            var $arrow = $header.find('.mfe-accordion-icon, .dashicons');
+
+            $header.off('click.mfeAcc').on('click.mfeAcc', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $body.slideToggle(200, function () {
+                    if ($body.is(':visible')) {
+                        $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+                        $acc.removeClass('mfe-accordion-closed').addClass('mfe-accordion-open');
+                    } else {
+                        $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+                        $acc.removeClass('mfe-accordion-open').addClass('mfe-accordion-closed');
+                    }
+                });
+                return false;
+            });
+        });
+
+        // 4b. Legacy Accordion dividers processing (.mfe-accordion-field-divider)
         var $allAccordions = $root.find('.mfe-accordion-field-divider');
         $allAccordions.each(function () {
             var $accDivider = $(this);

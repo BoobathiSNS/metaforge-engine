@@ -859,7 +859,8 @@ button.mfe-btn-secondary:hover {
     background: #f8fafc;
 }
 
-.mfe-tab-subfields-hint {
+.mfe-tab-subfields-hint,
+.mfe-accordion-subfields-hint {
     display: inline-block;
     color: #0284c7;
     font-size: 11px;

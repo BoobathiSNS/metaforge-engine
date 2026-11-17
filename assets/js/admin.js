@@ -234,18 +234,23 @@ jQuery(document).ready(function ($) {
         mfeToggleRow(tabGeneral.children('.mfe-appearance-row'), ['select', 'taxonomy', 'post_type_selector'].indexOf(type) !== -1);
         var isEndpoint = (type === 'tab' && tabGeneral.find('.mfe-tab-endpoint-checkbox').is(':checked'));
         mfeToggleRow(tabGeneral.children('.mfe-tab-endpoint-row'), type === 'tab');
-        mfeToggleRow(tabGeneral.children('.mfe-subfields-row'), ['repeater', 'group'].indexOf(type) !== -1 || (type === 'tab' && !isEndpoint));
+        mfeToggleRow(tabGeneral.children('.mfe-subfields-row'), ['repeater', 'group', 'accordion', 'tab'].indexOf(type) !== -1);
 
         var isTab = (type === 'tab');
+        var isAccordion = (type === 'accordion');
         wrap.attr('data-field-type', type);
-        tabGeneral.find('.mfe-tab-subfields-hint').toggleClass('mfe-hidden', !isTab || isEndpoint);
+        tabGeneral.find('.mfe-tab-subfields-hint').toggleClass('mfe-hidden', !isTab);
+        tabGeneral.find('.mfe-accordion-subfields-hint').toggleClass('mfe-hidden', !isAccordion);
         var $subAddBtn = tabGeneral.find('.mfe-subfields-row .mfe-btn-add').first();
         if (isTab) {
             $subAddBtn.text('+ Add Field to Tab');
-            tabGeneral.find('.mfe-sub-fields-table').addClass('mfe-tab-sub-fields-table');
+            tabGeneral.find('.mfe-sub-fields-table').addClass('mfe-tab-sub-fields-table').removeClass('mfe-accordion-sub-fields-table');
+        } else if (isAccordion) {
+            $subAddBtn.text('+ Add Field to Accordion');
+            tabGeneral.find('.mfe-sub-fields-table').addClass('mfe-accordion-sub-fields-table').removeClass('mfe-tab-sub-fields-table');
         } else {
             $subAddBtn.text('+ Add Field');
-            tabGeneral.find('.mfe-sub-fields-table').removeClass('mfe-tab-sub-fields-table');
+            tabGeneral.find('.mfe-sub-fields-table').removeClass('mfe-tab-sub-fields-table mfe-accordion-sub-fields-table');
         }
 
         // Show FC layouts panel only for flexible_content
@@ -258,9 +263,10 @@ jQuery(document).ready(function ($) {
         // Show Accept Empty Rows only for repeater
         mfeToggleRow(tabPresentation.children('.mfe-repeater-empty-row'), type === 'repeater');
 
-        // Tab and Accordion are structural dividers \u2014 hide non-essential tabs
-        var isStructural = ['tab', 'accordion'].indexOf(type) !== -1;
-        body.find('.mfe-field-tabs li[data-tab="validation"], .mfe-field-tabs li[data-tab="presentation"], .mfe-field-tabs li[data-tab="conditional-logic"]').toggle(!isStructural);
+        // Tab is a structural divider — hide non-essential tabs
+        var isStructural = ['tab'].indexOf(type) !== -1;
+        body.find('.mfe-field-tabs li[data-tab="validation"]').toggle(!isStructural && !isAccordion);
+        body.find('.mfe-field-tabs li[data-tab="presentation"], .mfe-field-tabs li[data-tab="conditional-logic"]').toggle(!isStructural);
 
         var layoutTab = body.find('.mfe-field-tabs li[data-tab="layout"]').first();
         var isLayout = ['repeater', 'group', 'flexible_content'].indexOf(type) !== -1;
@@ -803,12 +809,13 @@ jQuery(document).ready(function ($) {
         if (isChecked) {
             badgeText.text('Tab (Endpoint)');
             badge.addClass('mfe-badge-endpoint').css({ 'background': '#eff6ff', 'color': '#1d4ed8', 'border': '1px solid #bfdbfe' });
-            $subfieldsRow.addClass('mfe-hidden').css('display', 'none');
-            wrap.find('.mfe-tab-subfields-hint').addClass('mfe-hidden');
+            // Do NOT hide subfields table! Subfields created inside this tab remain fully accessible.
+            $subfieldsRow.removeClass('mfe-hidden').css('display', '');
+            wrap.find('.mfe-tab-subfields-hint').removeClass('mfe-hidden');
         } else {
             badgeText.text('Tab');
             badge.removeClass('mfe-badge-endpoint').css({ 'background': '', 'color': '', 'border': '' });
-            $subfieldsRow.removeClass('mfe-hidden').css('display', 'flex');
+            $subfieldsRow.removeClass('mfe-hidden').css('display', '');
             wrap.find('.mfe-tab-subfields-hint').removeClass('mfe-hidden');
             wrap.find('.mfe-subfields-row .mfe-btn-add').first().text('+ Add Field to Tab');
             wrap.find('.mfe-sub-fields-table').addClass('mfe-tab-sub-fields-table');
@@ -3432,7 +3439,15 @@ jQuery(document).ready(function ($) {
         // Pass 1: Extract all variables
         code += "\n// --- Variable Extractions ---\n";
         allFields.forEach(function (field) {
-            if (field.type === 'accordion') return;
+            if (field.type === 'accordion') {
+                if (field.sub_fields && Array.isArray(field.sub_fields) && field.sub_fields.length > 0) {
+                    var accVarCode = mfeBuildPHPVarExtraction(field, null, 0, null, false, true, 'vars', allFields, context);
+                    if (accVarCode && accVarCode.trim()) {
+                        code += accVarCode;
+                    }
+                }
+                return;
+            }
             if (field.type === 'tab') {
                 if (field.sub_fields && Array.isArray(field.sub_fields) && field.sub_fields.length > 0) {
                     var tabVarCode = mfeBuildPHPVarExtraction(field, null, 0, null, false, true, 'vars', allFields, context);
@@ -3952,8 +3967,32 @@ jQuery(document).ready(function ($) {
             return out;
 
         } else if (type === 'accordion') {
-            // Structural layout dividers do not produce PHP extraction variables or frontend markup
-            return "";
+            if (field.sub_fields && Array.isArray(field.sub_fields) && field.sub_fields.length > 0) {
+                if (mode === 'vars') {
+                    if (parentVar) {
+                        var accAccess = (parentVar === '$layout')
+                            ? parentVar + "['" + name + "'] ?? (" + parentVar + " ?? (metaforge_get_field('" + name + "') ?? []))"
+                            : parentVar + "['" + name + "'] ?? []";
+                        out += pad + "$" + varName + " = function_exists('metaforge_format_field') ? metaforge_format_field('" + name + "', " + accAccess + ") : (" + accAccess + ");\n";
+                    } else {
+                        out += pad + "$" + varName + " = " + getRootExtractionCode() + " ?? [];\n";
+                    }
+                    field.sub_fields.forEach(function (sf) {
+                        out += mfeBuildPHPVarExtraction(sf, "$" + varName, indent, localDisplayOption, false, recurseRepeaters, 'vars', allFields, context);
+                    });
+                } else if (mode === 'html') {
+                    out += "\n" + pad + "<!-- Accordion: " + (field.label || field.name) + " -->\n";
+                    out += pad + "<details class=\"mfe-accordion-item acc-" + name + "\" open>\n";
+                    out += pad + "  <summary class=\"mfe-accordion-summary\"><strong><?php echo esc_html('" + (field.label || field.name) + "'); ?></strong></summary>\n";
+                    out += pad + "  <div class=\"mfe-accordion-content\">\n";
+                    field.sub_fields.forEach(function (sf) {
+                        out += mfeBuildPHPVarExtraction(sf, "$" + varName, indent + 2, localDisplayOption, false, recurseRepeaters, 'html', allFields, context);
+                    });
+                    out += pad + "  </div>\n";
+                    out += pad + "</details>\n";
+                }
+            }
+            return out;
 
         } else if (type === 'group') {
             if (mode === 'vars') {

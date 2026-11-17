@@ -182,11 +182,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<!-- Tab Endpoint Setting (tab type only) -->
 			<?php $is_tab_endpoint = ! empty( $field['endpoint'] ); ?>
 			<div class="mfe-setting-row mfe-tab-endpoint-row<?php echo ( $type === 'tab' ) ? '' : ' mfe-hidden'; ?>">
-				<div class="mfe-setting-label">Endpoint <small>Define an endpoint for the previous tabs to stop.<br>Fields added after this will appear below the tabs.</small></div>
+				<div class="mfe-setting-label">Endpoint <small>Marks this tab as the final tab in the group.<br>Fields added after this tab will appear below the tabs.</small></div>
 				<div class="mfe-setting-input">
 					<label class="mfe-checkbox-label mfe-tab-endpoint-label">
 						<input type="checkbox" name="<?php echo esc_attr( $name_prefix . '[endpoint]' ); ?>" value="1" <?php checked( $is_tab_endpoint ); ?> class="mfe-tab-endpoint-checkbox">
-						<span class="mfe-tab-endpoint-text">Close previous tab group (Endpoint)</span>
+						<span class="mfe-tab-endpoint-text">Close tab group after this tab (Endpoint)</span>
 					</label>
 				</div>
 			</div>
@@ -312,15 +312,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
-			<!-- Sub-fields (repeater / group / flexible_content / tab) — sortable -->
+			<!-- Sub-fields (repeater / group / flexible_content / tab / accordion) — sortable -->
 			<?php
 			$is_tab_endpoint = ( $type === 'tab' && ! empty( $field['endpoint'] ) );
-			$show_subfields  = in_array( $type, array( 'repeater', 'group', 'flexible_content' ), true ) || ( $type === 'tab' && ! $is_tab_endpoint );
+			$show_subfields  = in_array( $type, array( 'repeater', 'group', 'flexible_content', 'accordion' ), true ) || $type === 'tab';
 			?>
 			<div class="mfe-setting-row mfe-subfields-row<?php echo $show_subfields ? '' : ' mfe-hidden'; ?>">
-				<div class="mfe-setting-label">Sub Fields <small class="mfe-tab-subfields-hint<?php echo ( $type === 'tab' && ! $is_tab_endpoint ) ? '' : ' mfe-hidden'; ?>">Fields created inside this tab</small></div>
+				<div class="mfe-setting-label">Sub Fields <small class="mfe-tab-subfields-hint<?php echo ( $type === 'tab' ) ? '' : ' mfe-hidden'; ?>">Fields created inside this tab</small><small class="mfe-accordion-subfields-hint<?php echo ( $type === 'accordion' ) ? '' : ' mfe-hidden'; ?>">Fields created inside this accordion</small></div>
 				<div class="mfe-setting-input mfe-setting-input-transparent">
-					<div class="mfe-sub-fields-table mfe-sub-fields mfe-fields-box<?php echo ( $type === 'tab' ) ? ' mfe-tab-sub-fields-table' : ''; ?>">
+					<div class="mfe-sub-fields-table mfe-sub-fields mfe-fields-box<?php echo ( $type === 'tab' ) ? ' mfe-tab-sub-fields-table' : ( ( $type === 'accordion' ) ? ' mfe-accordion-sub-fields-table' : '' ); ?>">
 						<div class="mfe-sf-head mfe-fields-table-header">
 							<div class="mfe-cell-drag"></div>
 							<div class="mfe-cell-order">#</div>
@@ -338,7 +338,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</div>
 						<div class="mfe-add-field-action">
 							<button type="button" class="mfe-btn-add" onclick="addSubField(this)">
-								<?php echo ( $type === 'tab' ) ? '+ Add Field to Tab' : '+ Add Field'; ?>
+								<?php echo ( $type === 'tab' ) ? '+ Add Field to Tab' : ( ( $type === 'accordion' ) ? '+ Add Field to Accordion' : '+ Add Field' ); ?>
 							</button>
 						</div>
 					</div>

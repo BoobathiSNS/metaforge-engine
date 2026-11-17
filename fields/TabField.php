@@ -15,11 +15,12 @@ class MetaForge_TabField extends MetaForge_Field_Type
 
 	public function render($field, $value = '', $name = null)
 	{
-		$is_endpoint = !empty($field['endpoint']);
+		$has_subfields = !empty($field['sub_fields']) && is_array($field['sub_fields']);
+		$is_pure_endpoint = !empty($field['endpoint']) && !$has_subfields;
 		$label = !empty($field['label']) ? $field['label'] : 'Tab';
 		$slug = sanitize_title($field['name'] ?? $label);
 
-		if ($is_endpoint) {
+		if ($is_pure_endpoint) {
 			echo '<div class="mfe-field mfe-tab-field-divider mfe-tab-endpoint mfe-tab-hidden-divider" data-type="tab" data-endpoint="1" style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;"></div>';
 			return;
 		}

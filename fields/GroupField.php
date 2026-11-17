@@ -68,7 +68,7 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
 				$is_tab     = ( ( $sub_field['type'] ?? '' ) === 'tab' );
 				$cell_style = $is_tab ? 'display:none!important;width:0!important;min-width:0!important;flex:0 0 0px!important;padding:0!important;border:none!important;margin:0!important;' : ( $width > 0 ? "width:{$width}%;flex:0 0 {$width}%;" : ( $is_nested ? 'flex:2 1 0%;' : 'flex:1 1 0%;' ) );
-				$is_tab_end = ( $is_tab && ! empty( $sub_field['endpoint'] ) );
+				$is_tab_end = ( $is_tab && ! empty( $sub_field['endpoint'] ) && empty( $sub_field['sub_fields'] ) );
 				$cell_class = 'mfe-table-cell-field' . ( $is_nested ? ' mfe-table-cell-nested' : '' ) . ( $is_tab ? ( ' mfe-tab-hidden-divider' . ( $is_tab_end ? ' mfe-tab-endpoint' : '' ) ) : '' );
 				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
@@ -91,7 +91,7 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$sub_value  = isset( $value[ $sub_name ] ) ? $value[ $sub_name ] : '';
 				$is_nested  = in_array( $sub_field['type'] ?? '', array( 'group', 'repeater', 'flexible_content' ), true );
 				$is_tab     = ( ( $sub_field['type'] ?? '' ) === 'tab' );
-				$is_tab_end = ( $is_tab && ! empty( $sub_field['endpoint'] ) );
+				$is_tab_end = ( $is_tab && ! empty( $sub_field['endpoint'] ) && empty( $sub_field['sub_fields'] ) );
 				$row_class  = 'mfe-row-cell-field' . ( $is_nested ? ' mfe-row-cell-nested' : '' ) . ( $is_tab ? ( ' mfe-tab-hidden-divider' . ( $is_tab_end ? ' mfe-tab-endpoint' : '' ) ) : '' );
 				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';

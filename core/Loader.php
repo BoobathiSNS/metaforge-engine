@@ -1632,7 +1632,7 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_post_meta($post->ID, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
@@ -1703,8 +1703,8 @@ class MetaForge_Loader
                     foreach ($group['fields'] as $field) {
                         if (!empty($field['name'])) {
                             $all_fields[] = $field;
-                            // If tab has nested sub-fields, also register them to be sanitized and saved to postmeta!
-                            if (($field['type'] ?? '') === 'tab' && !empty($field['sub_fields']) && is_array($field['sub_fields'])) {
+                            // If tab or accordion has nested sub-fields, also register them to be sanitized and saved to postmeta!
+                            if (in_array($field['type'] ?? '', array('tab', 'accordion'), true) && !empty($field['sub_fields']) && is_array($field['sub_fields'])) {
                                 foreach ($field['sub_fields'] as $sub_field) {
                                     if (!empty($sub_field['name'])) {
                                         $all_fields[] = $sub_field;
@@ -1738,7 +1738,7 @@ class MetaForge_Loader
                 $value = '0';
             }
 
-            if ($field_type === 'group' && !empty($field['sub_fields'])) {
+            if (in_array($field_type, array('group', 'accordion'), true) && !empty($field['sub_fields'])) {
                 $raw_group = is_array($value) ? $value : array();
                 foreach ($field['sub_fields'] as $sub_field) {
                     $sub_key = $sub_field['name'] ?? '';
@@ -1806,7 +1806,7 @@ class MetaForge_Loader
             }
             if ($registry_instance) {
                 $clean = $registry_instance->sanitize($value, $field);
-                if (is_array($clean) && in_array($field_type, array('repeater', 'group', 'flexible_content'), true)) {
+                if (is_array($clean) && in_array($field_type, array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
                     $clean = $this->strip_template_rows($clean);
                     if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
                         $clean = array_values($clean);
@@ -1905,7 +1905,7 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_term_meta($term->term_id, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
@@ -1973,7 +1973,7 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_user_meta($user->ID, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
@@ -2053,7 +2053,7 @@ class MetaForge_Loader
                     continue;
                 }
                 $value = get_comment_meta($comment->comment_ID, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group', 'flexible_content'), true)) {
+                if (in_array($field['type'], array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {

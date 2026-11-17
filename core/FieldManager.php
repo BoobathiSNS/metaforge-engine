@@ -372,11 +372,12 @@ class MetaForge_FieldManager {
 		}
 		$width_class = " mfe-width-{$width}";
 
-		$is_tab     = ( ( $field['type'] ?? '' ) === 'tab' );
-		$is_tab_end = ( $is_tab && ! empty( $field['endpoint'] ) );
-		$tab_class  = $is_tab ? ( ' mfe-tab-hidden-divider' . ( $is_tab_end ? ' mfe-tab-endpoint' : '' ) ) : '';
-		$tab_style  = $is_tab ? ' style="display:none!important;border:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;"' : '';
-		$tab_attr   = $is_tab ? ( ' data-type="tab" data-endpoint="' . ( $is_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $field['label'] ?? '' ) . '"' ) : '';
+		$is_tab            = ( ( $field['type'] ?? '' ) === 'tab' );
+		$has_tab_subfields = ( $is_tab && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) );
+		$is_pure_tab_end   = ( $is_tab && ! empty( $field['endpoint'] ) && ! $has_tab_subfields );
+		$tab_class         = $is_tab ? ( ' mfe-tab-hidden-divider' . ( $is_pure_tab_end ? ' mfe-tab-endpoint' : '' ) ) : '';
+		$tab_style         = $is_tab ? ' style="display:none!important;border:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;"' : '';
+		$tab_attr          = $is_tab ? ( ' data-type="tab" data-endpoint="' . ( $is_pure_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $field['label'] ?? '' ) . '"' ) : '';
 
 		echo '<div class="' . esc_attr( 'mfe-condition-watcher' . $width_class . $cond_class . $tab_class ) . '" data-field-name="' . esc_attr( $field['name'] ) . '"' . $tab_attr . $tab_style;
 		if ( ! empty( $conditions ) ) {
@@ -438,7 +439,7 @@ class MetaForge_FieldManager {
 		echo '</div>';
 
 		// If this is a tab container with sub-fields, render each sub-field as direct siblings so tab navigation groups them!
-		if ( $is_tab && ! $is_tab_end && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+		if ( $is_tab && $has_tab_subfields ) {
 			foreach ( $field['sub_fields'] as $sub_field ) {
 				if ( ! is_array( $sub_field ) || empty( $sub_field['name'] ) ) {
 					continue;
@@ -467,6 +468,11 @@ class MetaForge_FieldManager {
 				}
 
 				self::render_field( $sub_field, $sub_val, $sub_name );
+			}
+
+			// If this tab was marked with Endpoint / close tab group, output closing endpoint boundary divider!
+			if ( ! empty( $field['endpoint'] ) ) {
+				echo '<div class="mfe-condition-watcher mfe-tab-hidden-divider mfe-tab-endpoint" data-type="tab" data-endpoint="1" style="display:none!important;border:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;"><div class="mfe-field mfe-tab-field-divider mfe-tab-endpoint" data-type="tab" data-endpoint="1"></div></div>';
 			}
 		}
 	}
