@@ -146,7 +146,7 @@ jQuery(document).ready(function ($) {
     });
 
     // --- RELOCATE WORDPRESS NOTICES OUT OF FLEX TOP-BAR ---
-    var relocateMfeNotices = function() {
+    var relocateMfeNotices = function () {
         var $topBarNotices = $('.mfe-wrap .mfe-top-bar .notice, .mfe-wrap .mfe-top-bar div.error, .mfe-wrap .mfe-top-bar div.updated, .mfe-wrap .mfe-top-bar div.notice');
         if ($topBarNotices.length > 0) {
             if ($('.mfe-nav-header').length > 0) {
@@ -156,12 +156,12 @@ jQuery(document).ready(function ($) {
             }
         }
     };
-    
+
     // Prepend a hidden heading so WordPress core JS targets it instead of headers inside the flex bar
     if ($('.mfe-wrap .screen-reader-text').length === 0) {
         $('.mfe-wrap').prepend('<h2 class="screen-reader-text" style="display:none !important;"></h2>');
     }
-    
+
     // Run relocation immediately and with delayed timeouts to prevent race conditions
     relocateMfeNotices();
     setTimeout(relocateMfeNotices, 50);
@@ -1256,9 +1256,9 @@ jQuery(document).ready(function ($) {
                     }
                 } else {
                     isMatch = (strVal === strExp)
-                           || (strVal.toLowerCase() === strExp.toLowerCase())
-                           || (normVal === normExp)
-                           || (normSelText && (normSelText === normExp));
+                        || (strVal.toLowerCase() === strExp.toLowerCase())
+                        || (normVal === normExp)
+                        || (normSelText && (normSelText === normExp));
                 }
                 break;
             case '!=':
@@ -1268,9 +1268,9 @@ jQuery(document).ready(function ($) {
                     isMatch = (val.indexOf(expected) === -1) && (val.indexOf(strExp) === -1);
                 } else {
                     isMatch = (strVal !== strExp)
-                           && (strVal.toLowerCase() !== strExp.toLowerCase())
-                           && (normVal !== normExp)
-                           && (!normSelText || (normSelText !== normExp));
+                        && (strVal.toLowerCase() !== strExp.toLowerCase())
+                        && (normVal !== normExp)
+                        && (!normSelText || (normSelText !== normExp));
                 }
                 break;
             case '>':
@@ -1502,8 +1502,8 @@ jQuery(document).ready(function ($) {
                 var isConditional = col.attr('data-has-conditions') === '1' ||
                     col.hasClass('mfe-condition-hidden') ||
                     rows.find('.mfe-condition-watcher[data-field-name="' + fieldName + '"][data-conditions], ' +
-                              '.mfe-condition-watcher[data-field-name="' + fnUnderscore + '"][data-conditions], ' +
-                              '.mfe-condition-watcher[data-field-name="' + fnDash + '"][data-conditions]').length > 0;
+                        '.mfe-condition-watcher[data-field-name="' + fnUnderscore + '"][data-conditions], ' +
+                        '.mfe-condition-watcher[data-field-name="' + fnDash + '"][data-conditions]').length > 0;
 
                 if (!isConditional) {
                     col.removeClass('mfe-condition-hidden');
@@ -1920,7 +1920,7 @@ jQuery(document).ready(function ($) {
 
         oembedTimeout = setTimeout(function () {
             $preview.removeClass('mfe-hidden').show().html('<span class="spinner is-active" style="float:none; margin:10px auto; display:block;"></span>');
-            
+
             $.post(ajaxurl, {
                 action: 'metaforge_get_oembed_preview',
                 url: url,
@@ -1948,7 +1948,7 @@ jQuery(document).ready(function ($) {
         clearTimeout(relTimeout);
         relTimeout = setTimeout(function () {
             $list.html('<li style="padding:10px; font-size:12px; color:#9ca3af; text-align:center;">Searching...</li>');
-            
+
             $.post(ajaxurl, {
                 action: 'metaforge_relationship_search',
                 search: query,
@@ -1963,7 +1963,7 @@ jQuery(document).ready(function ($) {
                     }
 
                     var selectedVal = $wrap.find('.mfe-relationship-value').val() || '';
-                    var selectedIds = selectedVal.split(',').map(function(id) { return parseInt(id, 10); });
+                    var selectedIds = selectedVal.split(',').map(function (id) { return parseInt(id, 10); });
 
                     $.each(response.data, function (i, item) {
                         var isSelected = selectedIds.indexOf(parseInt(item.id, 10)) !== -1;
@@ -2027,7 +2027,7 @@ jQuery(document).ready(function ($) {
         var $selectedItem = $btn.closest('.mfe-relationship-item-selected');
         var id = $selectedItem.data('id');
         var $wrap = $btn.closest('.mfe-relationship-field-wrap');
-        
+
         $selectedItem.remove();
         $wrap.find('.mfe-relationship-item[data-id="' + id + '"]').removeClass('is-selected');
 
@@ -2070,7 +2070,7 @@ jQuery(document).ready(function ($) {
     function serializeInputsWithPrefix($form, prefix) {
         var data = {};
         var selector = 'input[name^="' + prefix + '["], select[name^="' + prefix + '["], textarea[name^="' + prefix + '["]';
-        $form.find(selector).each(function() {
+        $form.find(selector).each(function () {
             var $input = $(this);
             if ($input.prop('disabled')) return;
             if ($input.closest('.mfe-repeater-template, .mfe-flexible-template').length) return;
@@ -2107,7 +2107,7 @@ jQuery(document).ready(function ($) {
                         current[part] = value;
                     }
                 } else {
-                    var nextPart = parts[i+1];
+                    var nextPart = parts[i + 1];
                     var isNextNumber = !isNaN(nextPart);
 
                     if (!current[part]) {
@@ -2132,7 +2132,7 @@ jQuery(document).ready(function ($) {
 
     function syncMfePostJson($form) {
         if (typeof tinymce !== 'undefined') {
-            try { tinymce.triggerSave(); } catch (e) {}
+            try { tinymce.triggerSave(); } catch (e) { }
         }
         var $jsonField = $form.find('.mfe-post-json-field');
         if ($jsonField.length) {
@@ -2211,7 +2211,7 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click', '.mfe-remove-row', function () {
         var $form = $(this).closest('form');
-        setTimeout(function() {
+        setTimeout(function () {
             if ($form.length) {
                 updateMfePostJson($form);
             }
@@ -2232,7 +2232,7 @@ jQuery(document).ready(function ($) {
         var $idsInput = $wrap.find('.mfe-gallery-ids');
         var $thumbsContainer = $wrap.find('.mfe-gallery-thumbnails');
 
-        var currentIds = $idsInput.val() ? $idsInput.val().split(',').map(function(id){ return parseInt(id, 10); }).filter(Boolean) : [];
+        var currentIds = $idsInput.val() ? $idsInput.val().split(',').map(function (id) { return parseInt(id, 10); }).filter(Boolean) : [];
 
         // Build a pre-populated selection from existing IDs
         var selection = wp.media.query({ post__in: currentIds, orderby: 'post__in', order: 'ASC', posts_per_page: -1 });
@@ -2396,18 +2396,56 @@ jQuery(document).ready(function ($) {
 
     // Flexible Content row toggle (click header or chevron toggle)
     $(document).on('click', '.mfe-fc-toggle-row, .mfe-fc-row-header', function (e) {
-        if ($(e.target).closest('.mfe-fc-remove-row, input, select, textarea, button:not(.mfe-fc-toggle-row)').length) return;
+        if ($(e.target).closest('.mfe-fc-remove-row, input, select, textarea, button:not(.mfe-fc-toggle-row), a').length) return;
         e.preventDefault();
         var $row = $(this).closest('.mfe-fc-row');
-        var $body = $row.find('.mfe-fc-row-body').first();
+        var $body = $row.find('> .mfe-fc-row-body');
         var $icon = $row.find('.mfe-fc-toggle-row .dashicons');
-        $body.slideToggle(180, function() {
-            if ($body.is(':visible')) {
-                $icon.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
-            } else {
-                $icon.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+        var $collapsedInput = $row.find('input.mfe-fc-collapsed-input').first();
+
+        if ($row.hasClass('mfe-fc-row-collapsed') || $body.is(':hidden')) {
+            // Expand
+            $row.removeClass('mfe-fc-row-collapsed');
+            $icon.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+            if ($collapsedInput.length) {
+                $collapsedInput.val('0');
             }
-        });
+            $body.hide().slideDown(180);
+        } else {
+            // Collapse
+            $icon.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+            if ($collapsedInput.length) {
+                $collapsedInput.val('1');
+            }
+            $body.slideUp(180, function () {
+                $row.addClass('mfe-fc-row-collapsed');
+            });
+        }
+    });
+
+    // Container Accordion Toggle (direct delegation)
+    $(document).on('click', '.mfe-field-accordion > .mfe-accordion-header', function (e) {
+        if ($(e.target).closest('input, select, textarea, button, a').length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var $header = $(this);
+        var $acc = $header.closest('.mfe-field-accordion');
+        var $body = $acc.find('> .mfe-accordion-body');
+        var $arrow = $header.find('.mfe-accordion-icon, .dashicons');
+
+        if ($acc.hasClass('mfe-accordion-closed') || $body.is(':hidden')) {
+            // Expand
+            $acc.removeClass('mfe-accordion-closed').addClass('mfe-accordion-open');
+            $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+            $body.hide().slideDown(200);
+        } else {
+            // Collapse
+            $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+            $body.slideUp(200, function () {
+                $acc.removeClass('mfe-accordion-open').addClass('mfe-accordion-closed');
+            });
+        }
+        return false;
     });
 
     // --- POST-EDIT TABS & ACCORDIONS ORCHESTRATION ---------------------------
@@ -2509,13 +2547,13 @@ jQuery(document).ready(function ($) {
                 }
 
                 var tabLabel = $tabDivider.attr('data-tab-label') ||
-                               $tabDivider.data('tab-label') ||
-                               $el.attr('data-tab-label') ||
-                               $el.data('tab-label') ||
-                               $tabDivider.find('.mfe-tab-title').text().trim() ||
-                               $el.find('.mfe-tab-title').text().trim() ||
-                               $tabDivider.find('h4').text().trim() ||
-                               $el.find('h4').text().trim() || '';
+                    $tabDivider.data('tab-label') ||
+                    $el.attr('data-tab-label') ||
+                    $el.data('tab-label') ||
+                    $tabDivider.find('.mfe-tab-title').text().trim() ||
+                    $el.find('.mfe-tab-title').text().trim() ||
+                    $tabDivider.find('h4').text().trim() ||
+                    $el.find('h4').text().trim() || '';
 
                 var isPureEndpoint = isEndpoint && (!tabLabel || tabLabel.toLowerCase() === 'endpoint');
 
@@ -2673,23 +2711,12 @@ jQuery(document).ready(function ($) {
             $acc.data('accordion-initialized', true);
 
             var $header = $acc.find('> .mfe-accordion-header');
-            var $body = $acc.find('> .mfe-accordion-body');
             var $arrow = $header.find('.mfe-accordion-icon, .dashicons');
-
-            $header.off('click.mfeAcc').on('click.mfeAcc', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                $body.slideToggle(200, function () {
-                    if ($body.is(':visible')) {
-                        $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
-                        $acc.removeClass('mfe-accordion-closed').addClass('mfe-accordion-open');
-                    } else {
-                        $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
-                        $acc.removeClass('mfe-accordion-open').addClass('mfe-accordion-closed');
-                    }
-                });
-                return false;
-            });
+            if ($acc.hasClass('mfe-accordion-closed')) {
+                $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+            } else {
+                $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+            }
         });
 
         // 4b. Legacy Accordion dividers processing (.mfe-accordion-field-divider)

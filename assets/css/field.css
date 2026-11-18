@@ -5315,14 +5315,17 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     border-radius: 7px;
 }
 .mfe-field-accordion > .mfe-accordion-body {
-    padding: 20px !important;
-    background: #ffffff !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    box-sizing: border-box !important;
-    width: 100% !important;
+    padding: 20px;
+    background: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    width: 100%;
     border-radius: 0 0 7px 7px;
-    overflow: visible !important;
+    overflow: visible;
+}
+.mfe-field-accordion.mfe-accordion-closed > .mfe-accordion-body {
+    display: none !important;
 }
 
 /* Accordion subfield vertical spacing & clean dividers */
@@ -5943,25 +5946,25 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-fc-rows {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 16px;
+    margin-bottom: 16px;
 }
 
 .mfe-fc-controls {
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
-    border-radius: 6px;
-    padding: 12px;
+    border-radius: 8px;
+    padding: 12px 16px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 12px;
 }
 
 .mfe-fc-controls-label {
-    font-weight: 600;
-    font-size: 12px;
-    color: #475569;
+    font-weight: 700;
+    font-size: 13px;
+    color: #334155;
 }
 
 .mfe-fc-controls-empty {
@@ -5973,7 +5976,23 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-fc-add-layout-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    padding: 6px 14px;
+    background: #ffffff;
+    border: 1px solid #2271b1;
+    border-radius: 4px;
+    color: #2271b1;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: all 0.15s ease;
+}
+
+.mfe-fc-add-layout-btn:hover {
+    background: #2271b1;
+    color: #ffffff;
+    border-color: #2271b1;
 }
 
 .mfe-fc-add-layout-btn .dashicons {
@@ -5985,20 +6004,42 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 
 .mfe-fc-row {
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #fff;
+    border-radius: 8px;
+    background: #ffffff;
     overflow: visible;
     position: relative;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mfe-fc-row:hover {
+    border-color: #94a3b8;
+}
+
+.mfe-fc-row.mfe-fc-row-collapsed {
+    overflow: hidden;
 }
 
 .mfe-fc-row-header {
-    background: #f1f5f9;
-    padding: 8px 12px;
+    background: #f8fafc;
+    padding: 11px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid #e2e8f0;
-    cursor: grab;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 7px 7px 0 0;
+    transition: background 0.15s ease;
+}
+
+.mfe-fc-row-header:hover {
+    background: #f1f5f9;
+}
+
+.mfe-fc-row.mfe-fc-row-collapsed .mfe-fc-row-header {
+    border-bottom: none;
+    border-radius: 7px;
 }
 
 .mfe-fc-row-title-wrap {
@@ -6017,13 +6058,17 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 
 .mfe-fc-row-title-wrap strong {
     font-size: 13px;
-    color: #334155;
+    color: #1e293b;
+    font-weight: 700;
 }
 
 .mfe-fc-row-title-wrap .mfe-fc-layout-slug {
     font-size: 11px;
-    color: #94a3b8;
-    font-family: monospace;
+    color: #64748b;
+    background: #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: Consolas, Monaco, monospace;
 }
 
 .mfe-fc-remove-row {
@@ -6031,6 +6076,14 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     text-decoration: none;
     display: inline-flex;
     align-items: center;
+    padding: 2px;
+    border-radius: 3px;
+    transition: background 0.15s ease;
+}
+
+.mfe-fc-remove-row:hover {
+    background: #fee2e2;
+    color: #dc2626;
 }
 
 .mfe-fc-remove-row .dashicons {
@@ -6039,8 +6092,55 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     height: 16px;
 }
 
+.mfe-fc-toggle-row {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #64748b;
+    padding: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mfe-fc-toggle-row:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
 .mfe-fc-row-body {
-    padding: 12px;
+    padding: 20px;
+    background: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    width: 100%;
+    border-radius: 0 0 7px 7px;
+    overflow: visible;
+}
+
+.mfe-fc-row.mfe-fc-row-collapsed > .mfe-fc-row-body {
+    display: none !important;
+}
+
+/* Flexible Content subfield vertical spacing & dividers */
+.mfe-fc-row-body > .mfe-condition-watcher:not(.mfe-condition-hidden),
+.mfe-fc-row-body > .mfe-field {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 20px !important;
+    padding-bottom: 20px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-fc-row-body > .mfe-condition-watcher:last-child,
+.mfe-fc-row-body > .mfe-field:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
 }
 
 .mfe-fc-empty-notice {
