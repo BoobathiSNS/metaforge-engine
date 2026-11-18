@@ -17,6 +17,7 @@ class MetaForge_Loader
 
     private function init_hooks()
     {
+        MetaForge_AdminHeader::init();
         add_action('init', array($this, 'init'));
         add_action('admin_menu', array($this, 'admin_menu'));
         add_filter('parent_file', array($this, 'filter_parent_file'));

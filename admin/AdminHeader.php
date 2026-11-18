@@ -290,38 +290,110 @@ class MetaForge_AdminHeader {
 	}
 
 	/**
+	 * Hook MetaForge branding into WordPress admin footer (matching ACF bottom-bar style).
+	 */
+	public static function init() {
+		add_filter( 'admin_footer_text', array( __CLASS__, 'filter_admin_footer_left' ), 999 );
+		add_filter( 'update_footer', array( __CLASS__, 'filter_admin_footer_right' ), 999 );
+	}
+
+	/**
+	 * Check if the current admin request is for a MetaForge page.
+	 *
+	 * @return bool
+	 */
+	public static function is_metaforge_admin_screen() {
+		if ( ! is_admin() ) {
+			return false;
+		}
+
+		// Check $_GET['page']
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+		if ( ! empty( $page ) && ( strpos( $page, 'metaforge' ) !== false || strpos( $page, 'mfe' ) !== false ) ) {
+			return true;
+		}
+
+		// Check $_GET['post_type']
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$post_type = isset( $_GET['post_type'] ) ? sanitize_text_field( wp_unslash( $_GET['post_type'] ) ) : '';
+		if ( ! empty( $post_type ) && strpos( $post_type, 'metaforge' ) !== false ) {
+			return true;
+		}
+
+		if ( function_exists( 'get_current_screen' ) ) {
+			$screen = get_current_screen();
+			if ( $screen ) {
+				if ( ! empty( $screen->post_type ) && strpos( $screen->post_type, 'metaforge' ) !== false ) {
+					return true;
+				}
+				if ( ! empty( $screen->id ) && ( strpos( $screen->id, 'metaforge' ) !== false || strpos( $screen->id, 'mfe' ) !== false ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Replace WordPress admin footer left text on MetaForge screens.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public static function filter_admin_footer_left( $text ) {
+		if ( ! self::is_metaforge_admin_screen() ) {
+			return $text;
+		}
+
+		$is_pro      = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : false;
+		$wl_settings = get_option( 'metaforge_pro_white_label_settings', array() );
+		$has_agency  = ! empty( $wl_settings['agency_name'] );
+		$agency_name = $has_agency ? esc_html( $wl_settings['agency_name'] ) : 'SearchnScore Solutions Pvt Ltd';
+		$agency_url  = ! empty( $wl_settings['agency_url'] ) ? esc_url( $wl_settings['agency_url'] ) : 'https://searchnscore.com';
+		$brand_label = ! empty( $wl_settings['brand_name'] ) ? esc_html( $wl_settings['brand_name'] ) : ( $is_pro ? 'MetaForge Pro&reg;' : 'MetaForge Engine&reg;' );
+
+		if ( $has_agency ) {
+			return wp_kses_post( $brand_label ) . ' is developed and maintained by <a href="' . esc_url( $agency_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $agency_name ) . '</a>.';
+		} elseif ( $is_pro ) {
+			return '<a href="https://metaforgeengine.com" target="_blank" rel="noopener noreferrer">MetaForge Engine&reg;</a> and <a href="https://metaforgeengine.com/pricing" target="_blank" rel="noopener noreferrer">MetaForge Pro&reg;</a> are developed and maintained by <a href="https://searchnscore.com" target="_blank" rel="noopener noreferrer">SearchnScore Solutions Pvt Ltd</a>.';
+		}
+
+		return '<a href="https://metaforgeengine.com" target="_blank" rel="noopener noreferrer">MetaForge Engine&reg;</a> is developed and maintained by <a href="https://searchnscore.com" target="_blank" rel="noopener noreferrer">SearchnScore Solutions Pvt Ltd</a>.';
+	}
+
+	/**
+	 * Replace WordPress admin footer right text on MetaForge screens.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public static function filter_admin_footer_right( $text ) {
+		if ( ! self::is_metaforge_admin_screen() ) {
+			return $text;
+		}
+
+		$is_pro      = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : false;
+		$version_str = $is_pro
+			? 'MetaForge Pro ' . ( defined( 'METAFORGE_PRO_VERSION' ) ? esc_html( METAFORGE_PRO_VERSION ) : '1.0.8' )
+			: 'MetaForge Engine ' . ( defined( 'METAFORGE_VERSION' ) ? esc_html( METAFORGE_VERSION ) : '1.0.8' );
+
+		$wl_settings = get_option( 'metaforge_pro_white_label_settings', array() );
+		$docs_url    = ! empty( $wl_settings['docs_url'] ) ? esc_url( $wl_settings['docs_url'] ) : 'https://metaforgeengine.com/docs';
+		$support_url = ! empty( $wl_settings['support_url'] ) ? esc_url( $wl_settings['support_url'] ) : 'https://metaforgeengine.com/support';
+
+		return '<a href="' . esc_url( $docs_url ) . '" target="_blank" rel="noopener noreferrer">Documentation</a> &middot; ' .
+			'<a href="' . esc_url( $support_url ) . '" target="_blank" rel="noopener noreferrer">Support</a> &middot; ' .
+			'<a href="https://wordpress.org/support/plugin/metaforge-engine/reviews/#new-post" target="_blank" rel="noopener noreferrer">Rating</a> &middot; ' .
+			'<span class="mfe-version" style="font-weight:600;color:#50575e;">' . esc_html( $version_str ) . '</span>';
+	}
+
+	/**
 	 * Render the admin footer
 	 */
 	public static function render_footer() {
-		$is_pro      = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : false;
-		$version_str = $is_pro
-			? 'MetaForge Pro ' . ( defined( 'METAFORGE_PRO_VERSION' ) ? esc_html( METAFORGE_PRO_VERSION ) : '1.0.0' )
-			: 'MetaForge Engine ' . ( defined( 'METAFORGE_VERSION' ) ? esc_html( METAFORGE_VERSION ) : '1.0.0' );
-		?>
-		<div class="mfe-admin-footer">
-			<div class="mfe-footer-left">
-				<?php
-				$wl_settings = get_option( 'metaforge_pro_white_label_settings', array() );
-				$has_agency  = ! empty( $wl_settings['agency_name'] );
-				$agency_name = $has_agency ? esc_html( $wl_settings['agency_name'] ) : 'SearchnScore Solutions Pvt Ltd';
-				$agency_url  = ! empty( $wl_settings['agency_url'] ) ? esc_url( $wl_settings['agency_url'] ) : 'https://searchnscore.com';
-				$brand_label = ! empty( $wl_settings['brand_name'] ) ? esc_html( $wl_settings['brand_name'] ) : ( $is_pro ? 'MetaForge Pro&reg;' : 'MetaForge Engine&reg;' );
-				?>
-				<?php if ( $has_agency ) : ?>
-					<?php echo wp_kses_post( $brand_label ); ?> is developed and maintained by <a href="<?php echo esc_url( $agency_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $agency_name ); ?></a>.
-				<?php elseif ( $is_pro ) : ?>
-					<a href="https://metaforgeengine.com" target="_blank" rel="noopener noreferrer">MetaForge Engine&reg;</a> and <a href="https://metaforgeengine.com/pricing" target="_blank" rel="noopener noreferrer">MetaForge Pro&reg;</a> are developed and maintained by <a href="https://searchnscore.com" target="_blank" rel="noopener noreferrer">SearchnScore Solutions Pvt Ltd</a>.
-				<?php else : ?>
-					<a href="https://metaforgeengine.com" target="_blank" rel="noopener noreferrer">MetaForge Engine&reg;</a> is developed and maintained by <a href="https://searchnscore.com" target="_blank" rel="noopener noreferrer">SearchnScore Solutions Pvt Ltd</a>.
-				<?php endif; ?>
-			</div>
-			<div class="mfe-footer-right">
-				<a href="<?php echo ! empty( $wl_settings['docs_url'] ) ? esc_url( $wl_settings['docs_url'] ) : 'https://metaforgeengine.com/docs'; ?>" target="_blank" rel="noopener noreferrer">Documentation</a> &middot;
-				<a href="<?php echo ! empty( $wl_settings['support_url'] ) ? esc_url( $wl_settings['support_url'] ) : 'https://metaforgeengine.com/support'; ?>" target="_blank" rel="noopener noreferrer">Support</a> &middot;
-				<a href="https://wordpress.org/support/plugin/metaforge-engine/reviews/#new-post" target="_blank" rel="noopener noreferrer">Rating</a> &middot;
-				<span class="mfe-version"><?php echo esc_html( $version_str ); ?></span>
-			</div>
-		</div>
-		<?php
+		// Footer text is rendered natively via admin_footer_text and update_footer in the WP footer bar.
+		echo '<!-- MetaForge Admin Footer Rendered in #wpfooter -->';
 	}
 }

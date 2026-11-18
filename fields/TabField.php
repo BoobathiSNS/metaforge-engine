@@ -35,8 +35,15 @@ class MetaForge_TabField extends MetaForge_Field_Type
 
 	public function format_value($value, $post_id, $field)
 	{
+		$tab_label = !empty($field['label']) ? $field['label'] : ($field['name'] ?? 'Tab');
+		$tab_slug  = sanitize_title($field['name'] ?? $tab_label);
+
 		if (!empty($field['sub_fields']) && is_array($field['sub_fields'])) {
-			$data = array();
+			$data = array(
+				'tab_title' => $tab_label,
+				'tab_label' => $tab_label,
+				'tab_name'  => $tab_slug,
+			);
 			foreach ($field['sub_fields'] as $sub_field) {
 				$sub_key = $sub_field['name'] ?? '';
 				if (!$sub_key) {
@@ -53,7 +60,14 @@ class MetaForge_TabField extends MetaForge_Field_Type
 			}
 			return $data;
 		}
-		return $value;
+
+		// If queried directly as a layout divider, return tab title details
+		return array(
+			'tab_title' => $tab_label,
+			'tab_label' => $tab_label,
+			'tab_name'  => $tab_slug,
+			'title'     => $tab_label,
+		);
 	}
 
 	public function sanitize($value, $field)

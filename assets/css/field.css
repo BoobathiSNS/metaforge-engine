@@ -6007,55 +6007,82 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 }
 
 .mfe-fc-controls {
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-    border-radius: 8px;
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+    background: #f8fafc !important;
+    border: 1px dashed #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 12px 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    margin-top: 12px !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-fc-controls-label {
-    font-weight: 700;
-    font-size: 13px;
-    color: #334155;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    color: #334155 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    line-height: 1 !important;
 }
 
 .mfe-fc-controls-empty {
-    font-size: 12px;
-    color: #94a3b8;
-    font-style: italic;
+    font-size: 12px !important;
+    color: #94a3b8 !important;
+    font-style: italic !important;
 }
 
 .mfe-fc-add-layout-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    background: #ffffff;
-    border: 1px solid #2271b1;
-    border-radius: 4px;
-    color: #2271b1;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    transition: all 0.15s ease;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 0 14px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    line-height: 30px !important;
+    background: #ffffff !important;
+    border: 1px solid #2271b1 !important;
+    border-radius: 5px !important;
+    color: #2271b1 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+    transition: all 0.15s ease !important;
+    vertical-align: middle !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-fc-add-layout-btn:hover {
-    background: #2271b1;
-    color: #ffffff;
-    border-color: #2271b1;
+    background: #2271b1 !important;
+    color: #ffffff !important;
+    border-color: #2271b1 !important;
 }
 
-.mfe-fc-add-layout-btn .dashicons {
-    font-size: 14px;
-    line-height: normal;
-    width: 14px;
-    height: 14px;
+.mfe-fc-add-layout-btn .dashicons,
+.mfe-fc-add-layout-btn .dashicons-plus-alt2 {
+    font-size: 14px !important;
+    width: 14px !important;
+    height: 14px !important;
+    line-height: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    vertical-align: middle !important;
+    position: relative !important;
+    top: 0 !important;
+}
+
+.mfe-fc-add-layout-btn .mfe-fc-btn-text {
+    line-height: 1 !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
 }
 
 .mfe-fc-row {

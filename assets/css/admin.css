@@ -4400,33 +4400,32 @@ body[class*="page_mfe_"] #screen-meta {
     text-decoration: underline;
 }
 
-/* ── Admin Page Footer ── */
+/* ── Admin Page Footer: Rendered natively via #wpfooter matching ACF ── */
 .mfe-admin-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 24px 28px 16px 28px !important;
-    box-sizing: border-box !important;
-    margin-top: 40px;
-    border-top: 1px solid #dcdcde;
-    font-size: 12px;
-    color: #646970;
+    display: none !important;
 }
 
-.mfe-footer-left a,
-.mfe-footer-right a {
-    color: #2271b1;
-    text-decoration: none;
+body[class*="metaforge"] #wpfooter,
+body[class*="mfe-"] #wpfooter {
+    color: #646970 !important;
+    font-size: 13px !important;
 }
 
-.mfe-footer-left a:hover,
-.mfe-footer-right a:hover {
-    text-decoration: underline;
+body[class*="metaforge"] #wpfooter a,
+body[class*="mfe-"] #wpfooter a {
+    color: #2271b1 !important;
+    text-decoration: none !important;
 }
 
-.mfe-version {
-    color: #50575e;
-    font-weight: 600;
+body[class*="metaforge"] #wpfooter a:hover,
+body[class*="mfe-"] #wpfooter a:hover {
+    text-decoration: underline !important;
+}
+
+body[class*="metaforge"] #wpfooter .mfe-version,
+body[class*="mfe-"] #wpfooter .mfe-version {
+    color: #50575e !important;
+    font-weight: 600 !important;
 }
 
 /* ── Custom Confirm & Alert Modal ─────────────────────────────────────── */

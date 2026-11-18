@@ -997,4 +997,156 @@ if ( ! function_exists( 'reset_rows' ) ) {
 		metaforge_reset_rows();
 	}
 }
+
+/**
+ * Retrieve all registered tabs and their fields for a post.
+ * Supports both nested subfield tabs and sequential divider tabs.
+ *
+ * Example Usage in theme:
+ *   $tabs = metaforge_get_tabs();
+ *   foreach ($tabs as $tab) {
+ *       echo '<h2>' . esc_html($tab['tab_title']) . '</h2>';
+ *       echo '<p>' . esc_html($tab['title']) . '</p>';
+ *       echo '<div>' . esc_html($tab['description']) . '</div>';
+ *   }
+ *
+ * @param int|null    $post_id    Post ID (default: current post).
+ * @param string|null $group_slug Optional field group key/slug filter.
+ * @return array Array of tabs with title, slug, and fields.
+ */
+function metaforge_get_tabs( $post_id = null, $group_slug = null ) {
+	if ( ! $post_id ) {
+		$post_id = get_the_ID();
+	}
+	if ( ! $post_id ) {
+		return array();
+	}
+
+	$post_type = get_post_type( $post_id );
+	if ( ! $post_type ) {
+		return array();
+	}
+
+	$field_manager = new MetaForge_FieldManager();
+	$groups        = $field_manager->get_groups_by_post_type( $post_type, $post_id );
+
+	$tabs        = array();
+	$current_tab = null;
+
+	if ( is_array( $groups ) ) {
+		foreach ( $groups as $group ) {
+			if ( $group_slug && ( $group['name'] ?? '' ) !== $group_slug && ( $group['key'] ?? '' ) !== $group_slug ) {
+				continue;
+			}
+
+			if ( empty( $group['fields'] ) || ! is_array( $group['fields'] ) ) {
+				continue;
+			}
+
+			foreach ( $group['fields'] as $field ) {
+				$type  = $field['type'] ?? 'text';
+				$name  = $field['name'] ?? '';
+				$label = $field['label'] ?? ( $name ?: 'Tab' );
+
+				if ( 'tab' === $type ) {
+					// Save previous tab if open
+					if ( $current_tab ) {
+						$tabs[ $current_tab['tab_name'] ] = $current_tab;
+						$current_tab                       = null;
+					}
+
+					// Check if this tab is a pure endpoint (closing tabs)
+					if ( ! empty( $field['endpoint'] ) && empty( $field['sub_fields'] ) ) {
+						continue;
+					}
+
+					$tab_slug = sanitize_title( $name ?: $label );
+
+					// Check if this tab has nested sub_fields
+					if ( ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+						$tab_data = array(
+							'tab_title'  => $label,
+							'tab_label'  => $label,
+							'tab_name'   => $tab_slug,
+							'sub_fields' => array(),
+							'fields'     => array(),
+						);
+						foreach ( $field['sub_fields'] as $sub ) {
+							$sub_name = $sub['name'] ?? '';
+							if ( ! $sub_name ) {
+								continue;
+							}
+							$sub_val                       = metaforge_get_field( $sub_name, $post_id );
+							$tab_data['fields'][ $sub_name ]     = $sub_val;
+							$tab_data['sub_fields'][ $sub_name ] = $sub_val;
+							$tab_data[ $sub_name ]         = $sub_val;
+						}
+						$tabs[ $tab_slug ] = $tab_data;
+					} else {
+						// Sequential tab divider
+						$current_tab = array(
+							'tab_title'  => $label,
+							'tab_label'  => $label,
+							'tab_name'   => $tab_slug,
+							'sub_fields' => array(),
+							'fields'     => array(),
+						);
+					}
+				} elseif ( $current_tab ) {
+					// Regular field belonging to the current sequential tab
+					if ( $name ) {
+						$val                                  = metaforge_get_field( $name, $post_id );
+						$current_tab['fields'][ $name ]     = $val;
+						$current_tab['sub_fields'][ $name ] = $val;
+						$current_tab[ $name ]               = $val;
+					}
+				}
+			}
+
+			if ( $current_tab ) {
+				$tabs[ $current_tab['tab_name'] ] = $current_tab;
+				$current_tab                       = null;
+			}
+		}
+	}
+
+	return $tabs;
+}
+
+if ( ! function_exists( 'get_tabs' ) ) {
+	function get_tabs( $post_id = false, $group_slug = null ) {
+		return metaforge_get_tabs( $post_id, $group_slug );
+	}
+}
+
+if ( ! function_exists( 'get_fields' ) ) {
+	function get_fields( $post_id = false, $format_value = true ) {
+		if ( ! $post_id ) {
+			$post_id = get_the_ID();
+		}
+		if ( ! $post_id ) {
+			return false;
+		}
+		$field_manager = new MetaForge_FieldManager();
+		$post_type     = get_post_type( $post_id );
+		$groups        = $field_manager->get_groups_by_post_type( $post_type, $post_id );
+		if ( empty( $groups ) ) {
+			return false;
+		}
+		$results = array();
+		foreach ( $groups as $group ) {
+			if ( empty( $group['fields'] ) ) {
+				continue;
+			}
+			foreach ( $group['fields'] as $field ) {
+				$name = $field['name'] ?? '';
+				if ( ! $name ) {
+					continue;
+				}
+				$results[ $name ] = $format_value ? metaforge_get_field( $name, $post_id ) : get_post_meta( $post_id, $name, true );
+			}
+		}
+		return ! empty( $results ) ? $results : false;
+	}
+}
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
