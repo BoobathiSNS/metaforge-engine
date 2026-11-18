@@ -415,23 +415,31 @@ jQuery(document).ready(function ($) {
         mfeInitColorPickers($row || $(document));
     });
 
-    // Smart flip and auto-position for color picker popup
+    // Smart flip, position and ancestor elevation for color picker popup
     $(document).on('click', '.mfe-color-picker-wrap .wp-color-result', function () {
         var $btn = $(this);
         var $container = $btn.closest('.wp-picker-container');
-        var $row = $btn.closest('.mfe-repeater-row, .mfe-repeater-row-layout-row, .mfe-row-cell-field, .mfe-table-cell-field');
+        var $ancestors = $btn.parents(
+            '.mfe-field-accordion, .mfe-accordion-body, .mfe-group-card, .mfe-group-body, .mfe-group-wrap, ' +
+            '.mfe-tab-panel, .mfe-tab-panels-wrap, .mfe-fc-row, .mfe-fc-row-body, ' +
+            '.mfe-repeater-row, .mfe-repeater-row-layout-row, .mfe-row-cell-field, .mfe-table-cell-field, ' +
+            '.mfe-repeater-row-fields, .mfe-repeater-row-fields-wrapper, .mfe-condition-watcher, .mfe-field, ' +
+            '.mfe-color-picker-wrap, .postbox'
+        );
+
         setTimeout(function () {
-            if ($container.hasClass('wp-picker-active')) {
-                $('.mfe-row-has-active-picker').removeClass('mfe-row-has-active-picker');
-                if ($row.length) {
-                    $row.addClass('mfe-row-has-active-picker');
-                }
+            if ($container.hasClass('wp-picker-active') || $container.find('.wp-picker-holder:visible').length) {
+                $('.mfe-has-active-picker, .mfe-row-has-active-picker').removeClass('mfe-has-active-picker mfe-row-has-active-picker');
+                $ancestors.addClass('mfe-has-active-picker mfe-row-has-active-picker');
+
                 var containerEl = $container[0];
                 var rect = containerEl.getBoundingClientRect();
                 var pickerHeight = 240;
+                var pickerWidth = 260;
                 var spaceBelow = window.innerHeight - rect.bottom;
                 var spaceAbove = rect.top;
 
+                // Smart flip-up if tight below and room above
                 if (spaceBelow < pickerHeight && spaceAbove > pickerHeight) {
                     $container.addClass('mfe-picker-flip-up');
                 } else {
@@ -447,11 +455,16 @@ jQuery(document).ready(function ($) {
                         }
                     }
                 }
-            } else {
-                $container.removeClass('mfe-picker-flip-up');
-                if ($row.length) {
-                    $row.removeClass('mfe-row-has-active-picker');
+
+                // Horizontal smart alignment (right align if near screen right edge)
+                if (rect.left + pickerWidth > window.innerWidth) {
+                    $container.addClass('mfe-picker-align-right');
+                } else {
+                    $container.removeClass('mfe-picker-align-right');
                 }
+            } else {
+                $container.removeClass('mfe-picker-flip-up mfe-picker-align-right');
+                $ancestors.removeClass('mfe-has-active-picker mfe-row-has-active-picker');
             }
         }, 30);
     });
@@ -459,14 +472,14 @@ jQuery(document).ready(function ($) {
     // Close color picker popup when clicking outside (ACF behavior)
     $(document).on('mousedown touchstart', function (e) {
         if (!$(e.target).closest('.wp-picker-container').length) {
-            $('.mfe-row-has-active-picker').removeClass('mfe-row-has-active-picker');
+            $('.mfe-has-active-picker, .mfe-row-has-active-picker').removeClass('mfe-has-active-picker mfe-row-has-active-picker');
             $('.wp-picker-container.wp-picker-active').each(function () {
                 var $container = $(this);
                 var $input = $container.find('input.mfe-color-picker');
                 if ($input.length && typeof $input.wpColorPicker === 'function') {
                     $input.wpColorPicker('close');
                 }
-                $container.removeClass('wp-picker-active mfe-picker-flip-up');
+                $container.removeClass('wp-picker-active mfe-picker-flip-up mfe-picker-align-right');
                 $container.find('.wp-picker-input-wrap').addClass('hidden');
                 $container.find('.wp-picker-holder').hide();
             });

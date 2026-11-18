@@ -5286,7 +5286,8 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     border-radius: 8px;
     background: #ffffff;
     margin: 16px 0;
-    overflow: hidden;
+    overflow: visible;
+    position: relative;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     box-sizing: border-box;
     width: 100%;
@@ -5300,13 +5301,18 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     cursor: pointer;
     user-select: none;
     border-bottom: 1px solid #e2e8f0;
+    border-radius: 7px 7px 0 0;
     transition: background 0.15s ease;
 }
 .mfe-field-accordion > .mfe-accordion-header:hover {
     background: #f1f5f9;
 }
+.mfe-field-accordion.mfe-accordion-closed {
+    overflow: hidden;
+}
 .mfe-field-accordion.mfe-accordion-closed > .mfe-accordion-header {
     border-bottom: none;
+    border-radius: 7px;
 }
 .mfe-field-accordion > .mfe-accordion-body {
     padding: 20px !important;
@@ -5315,6 +5321,8 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     flex-wrap: wrap !important;
     box-sizing: border-box !important;
     width: 100% !important;
+    border-radius: 0 0 7px 7px;
+    overflow: visible !important;
 }
 
 /* Accordion subfield vertical spacing & clean dividers */
@@ -5595,6 +5603,12 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-fc-row {
     border: 1px solid #cbd5e1;
     border-radius: 6px;
+    background: #fff;
+    overflow: visible;
+    position: relative;
+}
+
+.mfe-fc-row.mfe-fc-row-collapsed {
     overflow: hidden;
 }
 
@@ -5605,6 +5619,11 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     justify-content: space-between;
     align-items: center;
     cursor: move;
+    border-radius: 5px 5px 0 0;
+}
+
+.mfe-fc-row.mfe-fc-row-collapsed .mfe-fc-row-header {
+    border-radius: 5px;
 }
 
 .mfe-fc-row-header-left {
@@ -5968,7 +5987,8 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     background: #fff;
-    overflow: hidden;
+    overflow: visible;
+    position: relative;
 }
 
 .mfe-fc-row-header {
@@ -6655,8 +6675,29 @@ h4.mfe-group-heading .dashicons {
     color: #135e96 !important;
 }
 
+.mfe-color-picker-wrap {
+    display: inline-block !important;
+    position: relative !important;
+    width: auto !important;
+    vertical-align: middle !important;
+}
+
+.mfe-color-picker-wrap:has(.wp-picker-active),
+.mfe-color-picker-wrap.mfe-has-active-picker {
+    z-index: 999999 !important;
+    position: relative !important;
+}
+
+.mfe-color-picker-wrap .wp-picker-container {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    vertical-align: middle !important;
+}
+
 .mfe-color-picker-wrap .wp-picker-container.wp-picker-active {
-    z-index: 1000 !important;
+    z-index: 999999 !important;
+    position: relative !important;
 }
 
 /* Popup Panel directly anchored below container */
@@ -6664,7 +6705,7 @@ h4.mfe-group-heading .dashicons {
     position: absolute !important;
     top: calc(100% + 6px) !important;
     left: 0 !important;
-    z-index: 99999 !important;
+    z-index: 9999999 !important;
     margin: 0 !important;
 }
 
@@ -6674,11 +6715,19 @@ h4.mfe-group-heading .dashicons {
     bottom: calc(100% + 6px) !important;
 }
 
+/* Align right when near right edge */
+.mfe-color-picker-wrap .wp-picker-container.mfe-picker-align-right .wp-picker-holder {
+    left: auto !important;
+    right: 0 !important;
+}
+
 .mfe-color-picker-wrap .iris-picker {
+    position: relative !important;
+    z-index: 9999999 !important;
     background: #ffffff !important;
     border: 1px solid #c3c4c7 !important;
     border-radius: 4px !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
     padding: 10px !important;
     margin: 0 !important;
 }
@@ -6734,19 +6783,49 @@ h4.mfe-group-heading .dashicons {
     transition: background 0.15s ease !important;
 }
 
-/* Ensure color pickers and floating popups never clip in row/table/block layouts */
+/* Ensure color pickers and floating popups never clip in ANY container (Accordion, Group, Tab, FC, Repeater, etc.) */
+.mfe-field-accordion:has(.wp-picker-active),
+.mfe-field-accordion.mfe-has-active-picker,
+.mfe-accordion-body:has(.wp-picker-active),
+.mfe-accordion-body.mfe-has-active-picker,
+.mfe-group-card:has(.wp-picker-active),
+.mfe-group-card.mfe-has-active-picker,
+.mfe-group-body:has(.wp-picker-active),
+.mfe-group-body.mfe-has-active-picker,
+.mfe-group-wrap:has(.wp-picker-active),
+.mfe-group-wrap.mfe-has-active-picker,
+.mfe-tab-panel:has(.wp-picker-active),
+.mfe-tab-panel.mfe-has-active-picker,
+.mfe-tab-panels-wrap:has(.wp-picker-active),
+.mfe-tab-panels-wrap.mfe-has-active-picker,
+.mfe-fc-row:has(.wp-picker-active),
+.mfe-fc-row.mfe-has-active-picker,
+.mfe-fc-row-body:has(.wp-picker-active),
+.mfe-fc-row-body.mfe-has-active-picker,
 .mfe-repeater-row:has(.wp-picker-active),
-.mfe-repeater-row-layout-row:has(.wp-picker-active),
+.mfe-repeater-row.mfe-has-active-picker,
 .mfe-repeater-row.mfe-row-has-active-picker,
+.mfe-repeater-row-layout-row:has(.wp-picker-active),
+.mfe-repeater-row-layout-row.mfe-has-active-picker,
 .mfe-repeater-row-layout-row.mfe-row-has-active-picker,
 .mfe-row-cell-field:has(.wp-picker-active),
+.mfe-row-cell-field.mfe-has-active-picker,
 .mfe-row-cell-field.mfe-row-has-active-picker,
 .mfe-table-cell-field:has(.wp-picker-active),
+.mfe-table-cell-field.mfe-has-active-picker,
 .mfe-table-cell-field.mfe-row-has-active-picker,
 .mfe-repeater-row-fields:has(.wp-picker-active),
-.mfe-repeater-row-fields-wrapper:has(.wp-picker-active) {
+.mfe-repeater-row-fields.mfe-has-active-picker,
+.mfe-repeater-row-fields-wrapper:has(.wp-picker-active),
+.mfe-repeater-row-fields-wrapper.mfe-has-active-picker,
+.mfe-condition-watcher:has(.wp-picker-active),
+.mfe-condition-watcher.mfe-has-active-picker,
+.mfe-field:has(.wp-picker-active),
+.mfe-field.mfe-has-active-picker,
+.mfe-color-picker-field:has(.wp-picker-active),
+.mfe-color-picker-field.mfe-has-active-picker {
     overflow: visible !important;
-    z-index: 99999 !important;
+    z-index: 999999 !important;
     position: relative !important;
 }
 
