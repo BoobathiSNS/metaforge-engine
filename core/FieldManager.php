@@ -178,6 +178,39 @@ class MetaForge_FieldManager {
 		wp_send_json_success( array( 'groups' => $groups ) );
 	}
 
+	/**
+	 * Get all active field groups across single-transient cache, database, and local registrations.
+	 *
+	 * @return array
+	 */
+	public static function get_active_field_groups() {
+		$db_groups = get_transient( 'metaforge_all_field_groups_cache' );
+		if ( false === $db_groups ) {
+			$posts     = get_posts(
+				array(
+					'post_type'      => 'metaforge_group',
+					'posts_per_page' => -1,
+					'post_status'    => 'publish',
+					'orderby'        => 'menu_order',
+					'order'          => 'ASC',
+				)
+			);
+			$db_groups = array();
+			foreach ( $posts as $post ) {
+				$config = get_post_meta( $post->ID, '_metaforge_group_config', true );
+				if ( is_array( $config ) ) {
+					$db_groups[] = $config;
+				}
+			}
+			set_transient( 'metaforge_all_field_groups_cache', $db_groups, HOUR_IN_SECONDS * 24 );
+		}
+
+		global $metaforge_local_field_groups;
+		$local_groups = is_array( $metaforge_local_field_groups ) ? array_values( $metaforge_local_field_groups ) : array();
+
+		return array_merge( is_array( $db_groups ) ? $db_groups : array(), $local_groups );
+	}
+
 	public function get_groups_by_context( array $context ) {
 		$db_groups = get_transient( 'metaforge_all_field_groups_cache' );
 		if ( false === $db_groups ) {

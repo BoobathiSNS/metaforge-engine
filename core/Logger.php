@@ -83,6 +83,47 @@ class MetaForge_Logger {
 	}
 
 	/**
+	 * Retrieve paginated audit logs for AJAX "Load More" and table view.
+	 *
+	 * @param int    $page         Current page (1-based).
+	 * @param int    $per_page     Entries per page.
+	 * @param string $event_filter Optional event type filter.
+	 * @return array Array with items, page, per_page, total, and has_more flag.
+	 */
+	public static function get_logs_paginated( $page = 1, $per_page = 10, $event_filter = '' ) {
+		$page     = max( 1, intval( $page ) );
+		$per_page = max( 1, min( 100, intval( $per_page ) ) );
+
+		$log_history = get_option( 'metaforge_audit_log', array() );
+		if ( ! is_array( $log_history ) ) {
+			$log_history = array();
+		}
+
+		if ( ! empty( $event_filter ) ) {
+			$log_history = array_filter(
+				$log_history,
+				function ( $entry ) use ( $event_filter ) {
+					return isset( $entry['event'] ) && stripos( $entry['event'], $event_filter ) !== false;
+				}
+			);
+		}
+
+		$log_history = array_reverse( array_values( $log_history ) );
+		$total       = count( $log_history );
+		$offset      = ( $page - 1 ) * $per_page;
+		$items       = array_slice( $log_history, $offset, $per_page );
+		$has_more    = ( $offset + $per_page ) < $total;
+
+		return array(
+			'items'    => $items,
+			'page'     => $page,
+			'per_page' => $per_page,
+			'total'    => $total,
+			'has_more' => $has_more,
+		);
+	}
+
+	/**
 	 * Clear all stored audit logs.
 	 *
 	 * @return bool

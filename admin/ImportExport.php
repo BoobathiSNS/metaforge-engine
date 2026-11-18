@@ -12,6 +12,7 @@ class MetaForge_ImportExport {
 		add_action( 'admin_init', array( $this, 'process_clear_logs' ) );
 		add_action( 'admin_init', array( $this, 'process_direct_migration' ) );
 		add_action( 'wp_ajax_metaforge_run_live_benchmark', array( $this, 'ajax_run_benchmark' ) );
+		add_action( 'wp_ajax_metaforge_load_audit_logs', array( $this, 'ajax_load_audit_logs' ) );
 	}
 
 	public function admin_menu() {
@@ -967,11 +968,72 @@ class MetaForge_ImportExport {
 	/**
 	 * Render System Logs & Audit Tab
 	 */
+	/**
+	 * Render HTML rows for audit log entries.
+	 *
+	 * @param array $logs
+	 */
+	private function render_log_rows( array $logs ) {
+		foreach ( $logs as $l ) :
+			?>
+			<tr>
+				<td class="mfe-log-time"><?php echo esc_html( $l['time'] ?? 'N/A' ); ?></td>
+				<td>
+					<span class="mfe-log-badge">
+						<?php echo esc_html( strtoupper( $l['event'] ?? 'INFO' ) ); ?>
+					</span>
+				</td>
+				<td class="mfe-log-user"><?php echo esc_html( $l['user'] ?? 'system' ); ?></td>
+				<td class="mfe-log-context">
+					<?php
+					if ( ! empty( $l['ctx'] ) && is_array( $l['ctx'] ) ) {
+						echo esc_html( wp_json_encode( $l['ctx'] ) );
+					} else {
+						echo '<span class="mfe-text-muted">None</span>';
+					}
+					?>
+				</td>
+			</tr>
+			<?php
+		endforeach;
+	}
+
+	/**
+	 * AJAX handler for paginated audit log loading ("Load More").
+	 */
+	public function ajax_load_audit_logs() {
+		check_ajax_referer( 'metaforge_audit_log_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_metaforge' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
+		}
+
+		$page   = isset( $_POST['page'] ) ? max( 1, intval( $_POST['page'] ) ) : 1;
+		$filter = isset( $_POST['event_filter'] ) ? sanitize_text_field( wp_unslash( $_POST['event_filter'] ) ) : '';
+
+		$data = MetaForge_Logger::get_logs_paginated( $page, 10, $filter );
+
+		ob_start();
+		$this->render_log_rows( $data['items'] );
+		$html = ob_get_clean();
+
+		wp_send_json_success(
+			array(
+				'html'     => $html,
+				'page'     => $data['page'],
+				'has_more' => $data['has_more'],
+				'total'    => $data['total'],
+				'count'    => count( $data['items'] ),
+			)
+		);
+	}
+
 	private function render_logs_tab() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only log filter.
-		$filter   = isset( $_GET['event_filter'] ) ? sanitize_text_field( wp_unslash( $_GET['event_filter'] ) ) : '';
-		$logs     = MetaForge_Logger::get_logs( 150, $filter );
-		$raw_logs = MetaForge_Logger::get_raw_log_string();
+		$filter     = isset( $_GET['event_filter'] ) ? sanitize_text_field( wp_unslash( $_GET['event_filter'] ) ) : '';
+		$page_data  = MetaForge_Logger::get_logs_paginated( 1, 10, $filter );
+		$logs       = $page_data['items'];
+		$raw_logs   = MetaForge_Logger::get_raw_log_string();
+		$logs_nonce = wp_create_nonce( 'metaforge_audit_log_nonce' );
 		?>
 		<div class="mfe-tools-content-wrap">
 			<?php
@@ -1025,33 +1087,80 @@ class MetaForge_ImportExport {
 								<th>Context Data</th>
 							</tr>
 						</thead>
-						<tbody>
-							<?php foreach ( $logs as $l ) : ?>
-								<tr>
-									<td class="mfe-log-time"><?php echo esc_html( $l['time'] ?? 'N/A' ); ?></td>
-									<td>
-										<span class="mfe-log-badge">
-											<?php echo esc_html( strtoupper( $l['event'] ?? 'INFO' ) ); ?>
-										</span>
-									</td>
-									<td class="mfe-log-user"><?php echo esc_html( $l['user'] ?? 'system' ); ?></td>
-									<td class="mfe-log-context">
-										<?php
-										if ( ! empty( $l['ctx'] ) && is_array( $l['ctx'] ) ) {
-											echo esc_html( wp_json_encode( $l['ctx'] ) );
-										} else {
-											echo '<span class="mfe-text-muted">None</span>';
-										}
-										?>
-									</td>
-								</tr>
-							<?php endforeach; ?>
+						<tbody id="mfe-audit-logs-tbody">
+							<?php $this->render_log_rows( $logs ); ?>
 						</tbody>
 					</table>
+					<div class="mfe-logs-pagination-bar" style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;border-radius:0 0 8px 8px;">
+						<div style="font-size:13px;color:#64748b;" id="mfe-logs-counter">
+							Showing <span id="mfe-logs-visible-count"><?php echo count( $logs ); ?></span> of <strong><?php echo intval( $page_data['total'] ); ?></strong> audit records
+						</div>
+						<div style="display:flex;align-items:center;gap:10px;">
+							<span id="mfe-logs-spinner" class="spinner" style="float:none;margin:0;"></span>
+							<?php if ( $page_data['has_more'] ) : ?>
+								<button type="button" id="mfe-load-more-logs-btn" class="mfe-btn-secondary mfe-btn-sm" data-page="1" data-filter="<?php echo esc_attr( $filter ); ?>" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+									<span class="dashicons dashicons-arrow-down-alt2" style="font-size:15px;line-height:18px;"></span>
+									Load More (Next 10)
+								</button>
+							<?php endif; ?>
+						</div>
+					</div>
 				<?php endif; ?>
 			</div>
 		</div>
 		</div><!-- /.mfe-tools-content-wrap -->
+
+		<script type="text/javascript">
+		jQuery(document).ready(function($) {
+			$('#mfe-load-more-logs-btn').on('click', function(e) {
+				e.preventDefault();
+				var $btn = $(this);
+				var currentPage = parseInt($btn.data('page'), 10) || 1;
+				var nextPage = currentPage + 1;
+				var filter = $btn.data('filter') || '';
+				var $spinner = $('#mfe-logs-spinner');
+				var $tbody = $('#mfe-audit-logs-tbody');
+
+				$btn.prop('disabled', true);
+				$spinner.addClass('is-active');
+
+				$.ajax({
+					url: ajaxurl,
+					type: 'POST',
+					data: {
+						action: 'metaforge_load_audit_logs',
+						nonce: '<?php echo esc_js( $logs_nonce ); ?>',
+						page: nextPage,
+						event_filter: filter
+					},
+					success: function(res) {
+						$btn.prop('disabled', false);
+						$spinner.removeClass('is-active');
+						if (res && res.success && res.data) {
+							var d = res.data;
+							$tbody.append(d.html);
+							$btn.data('page', d.page);
+
+							var currentCount = parseInt($('#mfe-logs-visible-count').text(), 10) || 0;
+							var newCount = currentCount + d.count;
+							$('#mfe-logs-visible-count').text(newCount);
+
+							if (!d.has_more) {
+								$btn.replaceWith('<span style="font-size:12px;color:#94a3b8;font-weight:600;">All records loaded (' + d.total + ')</span>');
+							}
+						} else {
+							alert('Could not load more logs. Please try again.');
+						}
+					},
+					error: function() {
+						$btn.prop('disabled', false);
+						$spinner.removeClass('is-active');
+						alert('Server error while loading logs.');
+					}
+				});
+			});
+		});
+		</script>
 		<?php
 	}
 
@@ -1643,10 +1752,13 @@ class MetaForge_ImportExport {
 			require_once METAFORGE_PATH . 'core/Benchmark.php';
 		}
 
-		$iterations = isset( $_POST['count'] ) ? intval( $_POST['count'] ) : 50;
-		$results    = MetaForge_Benchmark::run( $iterations );
-
-		wp_send_json_success( $results );
+		try {
+			$iterations = isset( $_POST['count'] ) ? intval( $_POST['count'] ) : 50;
+			$results    = MetaForge_Benchmark::run( $iterations );
+			wp_send_json_success( $results );
+		} catch ( Throwable $e ) {
+			wp_send_json_error( array( 'message' => $e->getMessage() ) );
+		}
 	}
 
 	/**
@@ -1814,7 +1926,8 @@ wp metaforge benchmark --json</code></pre>
 							$alert.html('<strong>Benchmark Verified:</strong> In ' + d.iterations + ' sample reads, MetaForge Single-Transient Engine eliminated <strong>' + (d.standard.queries - d.metaforge.queries) + ' database queries</strong> with a <strong>' + d.query_reduction_pct + '% query reduction</strong>.');
 							$box.slideDown(250);
 						} else {
-							alert('Failed to complete benchmark. Please try again.');
+							var err = (res && res.data && res.data.message) ? res.data.message : 'Failed to complete benchmark. Please try again.';
+							alert(err);
 						}
 					},
 					error: function() {

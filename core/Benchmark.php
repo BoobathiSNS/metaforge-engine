@@ -55,7 +55,11 @@ class MetaForge_Benchmark {
 	 * @return bool True if cached.
 	 */
 	public static function warmup_cache() {
-		$groups = MetaForge_FieldManager::get_active_field_groups();
+		if ( method_exists( 'MetaForge_FieldManager', 'get_active_field_groups' ) ) {
+			$groups = MetaForge_FieldManager::get_active_field_groups();
+		} else {
+			$groups = get_transient( self::CACHE_TRANSIENT );
+		}
 		return ! empty( $groups );
 	}
 
@@ -124,7 +128,11 @@ class MetaForge_Benchmark {
 
 		for ( $i = 0; $i < $iterations; $i++ ) {
 			// 1. Reads configuration via single-transient cache
-			$groups = MetaForge_FieldManager::get_active_field_groups();
+			if ( method_exists( 'MetaForge_FieldManager', 'get_active_field_groups' ) ) {
+				$groups = MetaForge_FieldManager::get_active_field_groups();
+			} else {
+				$groups = get_transient( self::CACHE_TRANSIENT );
+			}
 
 			// 2. Fast core meta lookup with runtime cache
 			$val = get_post_meta( $post_id, $test_key, true );
