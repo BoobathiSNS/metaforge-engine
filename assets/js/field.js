@@ -940,15 +940,7 @@ jQuery(document).ready(function ($) {
             mfeInitSortable(this, {
                 handle: '.mfe-fc-row-header',
                 onEnd: function () {
-                    $container.children('.mfe-fc-row').each(function (idx) {
-                        $(this).find('input, select, textarea').each(function () {
-                            var name = $(this).attr('name');
-                            if (name) {
-                                var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']');
-                                $(this).attr('name', updatedName);
-                            }
-                        });
-                    });
+                    mfeReindexFlexibleRows($container);
                 }
             });
         });
@@ -2317,6 +2309,32 @@ jQuery(document).ready(function ($) {
     });
 
     // --- FLEXIBLE CONTENT FIELD HANDLERS ------------------------------------
+    function mfeReindexFlexibleRows($container) {
+        if (!$container || !$container.length) return;
+        $container.children('.mfe-fc-row').each(function (idx) {
+            var order = idx + 1;
+            var $row = $(this);
+            // Update sequence index badge and label
+            var $idxBadge = $row.find('.mfe-fc-row-index');
+            if ($idxBadge.length) {
+                $idxBadge.text(order);
+            }
+            var $seqBadge = $row.find('.mfe-fc-row-seq-badge');
+            if ($seqBadge.length) {
+                $seqBadge.text('#' + order);
+            }
+
+            // Renumber form input names
+            $row.find('input, select, textarea').each(function () {
+                var name = $(this).attr('name');
+                if (name) {
+                    var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']').replace(/\[__INDEX__\]/, '[' + idx + ']');
+                    $(this).attr('name', updatedName);
+                }
+            });
+        });
+    }
+
     $(document).on('click', '.mfe-fc-add-layout-btn', function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -2329,6 +2347,7 @@ jQuery(document).ready(function ($) {
         var $fieldWrap = $btn.closest('.mfe-flexible-content-field');
         var $rowsContainer = $fieldWrap.find('.mfe-fc-rows').first();
         var rowIndex = $rowsContainer.children('.mfe-fc-row').length;
+        var displayOrder = rowIndex + 1;
 
         // Look for pre-rendered template tag
         var $template = $fieldWrap.find('template.mfe-fc-template[data-layout="' + layoutSlug + '"]');
@@ -2337,30 +2356,37 @@ jQuery(document).ready(function ($) {
         if ($template.length && $template[0].content) {
             var clone = document.importNode($template[0].content, true);
             var $tempDiv = $('<div>').append(clone);
-            rowHtml = $tempDiv.html().replace(/__INDEX__/g, rowIndex);
+            rowHtml = $tempDiv.html().replace(/__INDEX__/g, rowIndex).replace(/__ORDER__/g, displayOrder);
         } else if ($template.length) {
-            rowHtml = $template.html().replace(/__INDEX__/g, rowIndex);
+            rowHtml = $template.html().replace(/__INDEX__/g, rowIndex).replace(/__ORDER__/g, displayOrder);
         } else {
             // Fallback empty row
             var fieldName = $fieldWrap.data('field-name') || 'flexible_content';
             var inputPrefix = 'metaforge[' + fieldName + '][' + rowIndex + ']';
             rowHtml = '<div class="mfe-fc-row" data-layout="' + layoutSlug + '" style="border:1px solid #cbd5e1; border-radius:6px; background:#fff; overflow:hidden;">' +
-                '<div class="mfe-fc-row-header" style="background:#f1f5f9; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; cursor:grab;">' +
-                '<div style="display:flex; align-items:center; gap:8px;">' +
-                '<span class="dashicons dashicons-menu" style="font-size:16px; width:16px; height:16px; color:#94a3b8; flex-shrink:0;"></span>' +
-                '<strong style="font-size:13px; color:#334155;">' + $('<div>').text(layoutSlug).html() + '</strong>' +
-                '</div>' +
-                '<a href="#" class="mfe-fc-remove-row" style="color:#ef4444; text-decoration:none; display:inline-flex; align-items:center;" title="Remove"><span class="dashicons dashicons-trash" style="font-size:16px; width:16px; height:16px;"></span></a>' +
-                '</div>' +
-                '<div class="mfe-fc-row-body" style="padding:12px;">' +
                 '<input type="hidden" name="' + inputPrefix + '[metaforge_layout]" value="' + layoutSlug + '">' +
+                '<input type="hidden" class="mfe-fc-collapsed-input" name="' + inputPrefix + '[metaforge_collapsed]" value="0">' +
+                '<div class="mfe-fc-row-header" style="background:#f1f5f9; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; cursor:grab;">' +
+                '<div class="mfe-fc-row-title-wrap" style="display:flex; align-items:center; gap:8px;">' +
+                '<span class="dashicons dashicons-menu mfe-fc-drag-handle" style="font-size:16px; width:16px; height:16px; color:#94a3b8; flex-shrink:0;"></span>' +
+                '<span class="mfe-row-index mfe-fc-row-index">' + displayOrder + '</span>' +
+                '<strong class="mfe-fc-layout-title" style="font-size:13px; color:#334155;">' + $('<div>').text(layoutSlug).html() + '</strong>' +
+                '<span class="mfe-fc-row-seq-badge">#' + displayOrder + '</span>' +
+                '<span class="mfe-fc-layout-slug">' + $('<div>').text(layoutSlug).html() + '</span>' +
                 '</div>' +
+                '<div class="mfe-fc-row-actions">' +
+                '<a href="#" class="mfe-fc-remove-row" style="color:#ef4444; text-decoration:none; display:inline-flex; align-items:center;" title="Remove"><span class="dashicons dashicons-trash" style="font-size:16px; width:16px; height:16px;"></span></a>' +
+                '<button type="button" class="mfe-fc-toggle-row" title="Toggle Layout"><span class="dashicons dashicons-arrow-down-alt2"></span></button>' +
+                '</div>' +
+                '</div>' +
+                '<div class="mfe-fc-row-body" style="padding:12px;"></div>' +
                 '</div>';
         }
 
         var $newRow = $(rowHtml).hide();
         $rowsContainer.append($newRow);
         $newRow.slideDown(200);
+        mfeReindexFlexibleRows($rowsContainer);
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [$newRow]);
 
@@ -2381,16 +2407,7 @@ jQuery(document).ready(function ($) {
         var $container = $row.closest('.mfe-fc-rows');
         $row.slideUp(200, function () {
             $(this).remove();
-            // Renumber indices
-            $container.children('.mfe-fc-row').each(function (idx) {
-                $(this).find('input, select, textarea').each(function () {
-                    var name = $(this).attr('name');
-                    if (name) {
-                        var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']');
-                        $(this).attr('name', updatedName);
-                    }
-                });
-            });
+            mfeReindexFlexibleRows($container);
         });
     });
 
@@ -2401,7 +2418,10 @@ jQuery(document).ready(function ($) {
         var $row = $(this).closest('.mfe-fc-row');
         var $body = $row.find('> .mfe-fc-row-body');
         var $icon = $row.find('.mfe-fc-toggle-row .dashicons');
-        var $collapsedInput = $row.find('input.mfe-fc-collapsed-input').first();
+        var $collapsedInput = $row.children('input.mfe-fc-collapsed-input');
+        if (!$collapsedInput.length) {
+            $collapsedInput = $row.find('input.mfe-fc-collapsed-input').first();
+        }
 
         if ($row.hasClass('mfe-fc-row-collapsed') || $body.is(':hidden')) {
             // Expand
@@ -2432,15 +2452,32 @@ jQuery(document).ready(function ($) {
         var $acc = $header.closest('.mfe-field-accordion');
         var $body = $acc.find('> .mfe-accordion-body');
         var $arrow = $header.find('.mfe-accordion-icon, .dashicons');
+        var $openInput = $acc.children('.mfe-accordion-open-input');
+        if (!$openInput.length) {
+            $openInput = $acc.find('.mfe-accordion-open-input').first();
+        }
+        var fieldName = $acc.data('field-name') || '';
 
         if ($acc.hasClass('mfe-accordion-closed') || $body.is(':hidden')) {
             // Expand
             $acc.removeClass('mfe-accordion-closed').addClass('mfe-accordion-open');
             $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+            if ($openInput.length) {
+                $openInput.val('1');
+            }
+            if (fieldName) {
+                try { localStorage.setItem('mfe_acc_state_' + fieldName, '1'); } catch (err) {}
+            }
             $body.hide().slideDown(200);
         } else {
             // Collapse
             $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+            if ($openInput.length) {
+                $openInput.val('0');
+            }
+            if (fieldName) {
+                try { localStorage.setItem('mfe_acc_state_' + fieldName, '0'); } catch (err) {}
+            }
             $body.slideUp(200, function () {
                 $acc.removeClass('mfe-accordion-open').addClass('mfe-accordion-closed');
             });
@@ -2712,11 +2749,39 @@ jQuery(document).ready(function ($) {
 
             var $header = $acc.find('> .mfe-accordion-header');
             var $arrow = $header.find('.mfe-accordion-icon, .dashicons');
-            if ($acc.hasClass('mfe-accordion-closed')) {
+            var $body = $acc.find('> .mfe-accordion-body');
+            var $openInput = $acc.children('.mfe-accordion-open-input');
+            if (!$openInput.length) {
+                $openInput = $acc.find('.mfe-accordion-open-input').first();
+            }
+            var fieldName = $acc.data('field-name') || '';
+
+            // Check if open state was remembered in localStorage if input is missing
+            if (fieldName && (!$openInput.length || $openInput.val() === '')) {
+                try {
+                    var localState = localStorage.getItem('mfe_acc_state_' + fieldName);
+                    if (localState === '0') {
+                        $acc.removeClass('mfe-accordion-open').addClass('mfe-accordion-closed');
+                        $body.hide();
+                        if ($openInput.length) $openInput.val('0');
+                    } else if (localState === '1') {
+                        $acc.removeClass('mfe-accordion-closed').addClass('mfe-accordion-open');
+                        $body.show();
+                        if ($openInput.length) $openInput.val('1');
+                    }
+                } catch (err) {}
+            }
+
+            if ($acc.hasClass('mfe-accordion-closed') || $body.is(':hidden')) {
                 $arrow.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
             } else {
                 $arrow.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
             }
+        });
+
+        // 4b. Re-index Flexible Content rows if present
+        $root.find('.mfe-fc-rows').each(function () {
+            mfeReindexFlexibleRows($(this));
         });
 
         // 4b. Legacy Accordion dividers processing (.mfe-accordion-field-divider)
