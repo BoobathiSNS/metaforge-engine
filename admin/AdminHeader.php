@@ -376,8 +376,8 @@ class MetaForge_AdminHeader {
 
 		$is_pro      = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : false;
 		$version_str = $is_pro
-			? 'MetaForge Pro ' . ( defined( 'METAFORGE_PRO_VERSION' ) ? esc_html( METAFORGE_PRO_VERSION ) : '1.0.8' )
-			: 'MetaForge Engine ' . ( defined( 'METAFORGE_VERSION' ) ? esc_html( METAFORGE_VERSION ) : '1.0.8' );
+			? 'MetaForge Pro ' . ( defined( 'METAFORGE_PRO_VERSION' ) ? esc_html( METAFORGE_PRO_VERSION ) : '1.0.9' )
+			: 'MetaForge Engine ' . ( defined( 'METAFORGE_VERSION' ) ? esc_html( METAFORGE_VERSION ) : '1.0.9' );
 
 		$wl_settings = get_option( 'metaforge_pro_white_label_settings', array() );
 		$docs_url    = ! empty( $wl_settings['docs_url'] ) ? esc_url( $wl_settings['docs_url'] ) : 'https://metaforgeengine.com/docs';

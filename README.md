@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-1.0.8-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-1.0.9-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,13 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 1.0.9 (2026-11-19)
+* **Accordion State Persistence**: Preserved Accordion open/collapsed toggle states across post saves and page refreshes via hidden input serialization (`_mfe_open`) and client-side storage. Excluded UI state keys from template helper return values.
+* **Flexible Content Sequence Numbering**: Automatically assign and re-index sequential numbers (`1, 2, 3...`) and `#1, #2, #3` badges across all layout rows during addition, removal, and drag-and-drop sorting.
+* **WordPress.org Directory Alignment**: Updated plugin title to `MetaForge Engine – Custom Fields` for enhanced search discoverability, and refreshed banner assets (`banner-1544x500.png`, `banner-772x250.png`).
+* **License & Admin Polish**: Modernized License screen into a two-column responsive layout with dedicated Update Information card, 1-click update checks, native ACF-standard bottom admin footer, and server-side paginated audit logs.
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `1.0.9`.
 
 ### Version 1.0.8 (2026-11-17)
 * **Nested Tab Containers**: Added sub-fields container support to Tab fields, allowing fields to be created and managed directly inside tabs in the builder.

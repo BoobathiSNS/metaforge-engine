@@ -5,7 +5,7 @@ Tags: advanced custom fields, custom fields, field builder, meta box, custom pos
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -337,6 +337,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 7. Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek).
 
 == Upgrade Notice ==
+= 1.0.9 =
+Version 1.0.9 preserves Accordion collapse/expand states across updates and page refreshes, adds sequential numbering to Flexible Content layouts, updates plugin title and official directory banner assets, and delivers responsive license updates.
+
 = 1.0.8 =
 Version 1.0.8 introduces nested sub-fields support for Tab fields, universal DOM rendering across posts, flexible layouts, and repeaters, tab-wise PHP code generation, standardized WordPress screenshot assets, and defensive PHP 8+ object validation.
 
@@ -365,6 +368,14 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+= 1.0.9 — 2026-11-19 =
+* Fixed: Preserved Accordion open/collapse states across post saves and refreshes with persistent hidden state (_mfe_open) and client-side storage fallback.
+* New: Sequential numbering (1, 2, 3...) and sequence badges (#1, #2, #3) for Flexible Content layouts with real-time re-indexing on add, remove, and drag-and-drop sort.
+* Improved: Official plugin title updated to "MetaForge Engine – Custom Fields" for high-impact search SEO discoverability.
+* Improved: Refreshed official WordPress.org banner assets (banner-1544x500.png, banner-772x250.png).
+* Improved: Modernized Pro license screen with 2-column responsive layout, dedicated Update Information sidebar, and 1-click update checks.
+* Core: Bumped plugin version and database migration version to 1.0.9.
+
 = 1.0.8 — 2026-11-17 =
 * New: Nested Tab Sub-Fields container support allowing direct field creation inside Tab containers in the visual builder.
 * New: Universal Tab Sub-Field DOM rendering across all contexts (post meta boxes, flexible content layouts, repeaters, groups, taxonomies, user profiles, and options pages).
