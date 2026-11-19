@@ -5765,19 +5765,40 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    margin-top: 6px;
 }
 
-.mfe-gallery-add-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+.mfe-gallery-add-btn,
+.button.mfe-gallery-add-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 32px !important;
+    line-height: 1 !important;
+    padding: 0 12px !important;
+    vertical-align: middle !important;
 }
 
 .mfe-gallery-add-btn .dashicons {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    vertical-align: middle !important;
+    position: static !important;
+    flex-shrink: 0 !important;
+}
+
+.mfe-gallery-add-btn .mfe-gallery-btn-text {
+    display: inline-block !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
 }
 
 .mfe-gallery-clear-btn {
