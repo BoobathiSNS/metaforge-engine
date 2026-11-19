@@ -23,19 +23,19 @@ class MetaForge_ButtonField extends MetaForge_Field_Type {
 		echo '<div class="mfe-input mfe-button-grid">';
 
 		// Button Text
-		echo '<div>';
+		echo '<div class="mfe-button-field-item">';
 		echo '<label class="mfe-sub-label">Button Text</label>';
 		echo '<input type="text" name="' . esc_attr( $name ) . '[text]" value="' . esc_attr( $text ) . '" placeholder="e.g. Get Started Now" class="mfe-text mfe-select-full">';
 		echo '</div>';
 
 		// Target URL
-		echo '<div>';
+		echo '<div class="mfe-button-field-item">';
 		echo '<label class="mfe-sub-label">Target URL</label>';
 		echo '<input type="url" name="' . esc_attr( $name ) . '[url]" value="' . esc_attr( $url ) . '" placeholder="https://example.com" class="mfe-text mfe-select-full">';
 		echo '</div>';
 
 		// Target Window
-		echo '<div>';
+		echo '<div class="mfe-button-field-item">';
 		echo '<label class="mfe-sub-label">Open In</label>';
 		echo '<select name="' . esc_attr( $name ) . '[target]" class="mfe-select mfe-select-full">';
 		echo '<option value="_self"' . selected( $target, '_self', false ) . '>Same Tab (_self)</option>';
@@ -44,7 +44,7 @@ class MetaForge_ButtonField extends MetaForge_Field_Type {
 		echo '</div>';
 
 		// Button Style
-		echo '<div>';
+		echo '<div class="mfe-button-field-item">';
 		echo '<label class="mfe-sub-label">Style</label>';
 		echo '<select name="' . esc_attr( $name ) . '[style]" class="mfe-select mfe-select-full">';
 		echo '<option value="primary"' . selected( $style, 'primary', false ) . '>Primary Solid</option>';
