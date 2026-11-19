@@ -85,10 +85,14 @@ class MetaForge_Benchmark {
 			array(
 				'posts_per_page' => 1,
 				'post_type'      => 'any',
-				'post_status'    => 'publish',
+				'post_status'    => 'any',
 			)
 		);
-		$post_id     = ! empty( $sample_post[0] ) ? $sample_post[0]->ID : 1;
+		$post_id = ! empty( $sample_post[0] ) ? (int) $sample_post[0]->ID : 0;
+		if ( ! $post_id ) {
+			$found_id = $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} LIMIT 1" );
+			$post_id  = $found_id ? (int) $found_id : 1;
+		}
 
 		// Seed sample metadata for realistic field reads if post exists
 		$test_key = '_mfe_bench_test_' . wp_rand( 1000, 9999 );

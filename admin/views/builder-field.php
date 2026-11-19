@@ -312,10 +312,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
-			<!-- Sub-fields (repeater / group / flexible_content / tab / accordion) — sortable -->
+			<!-- Sub-fields (repeater / group / tab / accordion) — sortable -->
 			<?php
 			$is_tab_endpoint = ( $type === 'tab' && ! empty( $field['endpoint'] ) );
-			$show_subfields  = in_array( $type, array( 'repeater', 'group', 'flexible_content', 'accordion' ), true ) || $type === 'tab';
+			$show_subfields  = in_array( $type, array( 'repeater', 'group', 'accordion' ), true ) || $type === 'tab';
 			?>
 			<div class="mfe-setting-row mfe-subfields-row<?php echo $show_subfields ? '' : ' mfe-hidden'; ?>">
 				<div class="mfe-setting-label">Sub Fields <small class="mfe-tab-subfields-hint<?php echo ( $type === 'tab' ) ? '' : ' mfe-hidden'; ?>">Fields created inside this tab</small><small class="mfe-accordion-subfields-hint<?php echo ( $type === 'accordion' ) ? '' : ' mfe-hidden'; ?>">Fields created inside this accordion</small></div>

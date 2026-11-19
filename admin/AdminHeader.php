@@ -120,7 +120,7 @@ class MetaForge_AdminHeader {
 					<?php if ( $is_pro ) : ?>
 						<?php if ( empty( $wl_settings['hide_pro_badge'] ) ) : ?>
 							<div class="mfe-pro-active-badge">
-								<span class="mfe-pro-dot"></span>
+								<span class="mfe-pro-check" style="color:#10b981;font-weight:700;font-size:12px;margin-right:2px;">✔</span>
 								<span>MetaForge PRO Active</span>
 							</div>
 						<?php endif; ?>

@@ -6160,27 +6160,9 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     margin-right: 2px;
 }
 
-.mfe-fc-row-seq-badge {
-    display: inline-flex;
-    align-items: center;
-    background: #eef2ff;
-    color: #4f46e5;
-    border: 1px solid #c7d2fe;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-    padding: 2px 7px;
-    border-radius: 9999px;
-    letter-spacing: 0.02em;
-}
-
+.mfe-fc-row-seq-badge,
 .mfe-fc-row-title-wrap .mfe-fc-layout-slug {
-    font-size: 11px;
-    color: #64748b;
-    background: #e2e8f0;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-family: Consolas, Monaco, monospace;
+    display: none !important;
 }
 
 .mfe-fc-remove-row {

@@ -1003,7 +1003,7 @@ class MetaForge_ImportExport {
 	 */
 	public function ajax_load_audit_logs() {
 		check_ajax_referer( 'metaforge_audit_log_nonce', 'nonce' );
-		if ( ! current_user_can( 'manage_metaforge' ) ) {
+		if ( ! current_user_can( 'manage_metaforge' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
 		}
 
@@ -1744,7 +1744,7 @@ class MetaForge_ImportExport {
 	 */
 	public function ajax_run_benchmark() {
 		check_ajax_referer( 'metaforge_benchmark_nonce', 'nonce' );
-		if ( ! current_user_can( 'manage_metaforge' ) ) {
+		if ( ! current_user_can( 'manage_metaforge' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => 'Unauthorized' ) );
 		}
 
@@ -1756,7 +1756,7 @@ class MetaForge_ImportExport {
 			$iterations = isset( $_POST['count'] ) ? intval( $_POST['count'] ) : 50;
 			$results    = MetaForge_Benchmark::run( $iterations );
 			wp_send_json_success( $results );
-		} catch ( Throwable $e ) {
+		} catch ( \Throwable $e ) {
 			wp_send_json_error( array( 'message' => $e->getMessage() ) );
 		}
 	}
@@ -1847,6 +1847,12 @@ class MetaForge_ImportExport {
 							<span id="mfe-bench-spinner" class="spinner" style="float:none;margin:0;"></span>
 						</div>
 
+						<div id="mfe-bench-placeholder" style="margin-top:16px;padding:24px 20px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;">
+							<span class="dashicons dashicons-performance" style="font-size:36px;width:36px;height:36px;color:#94a3b8;margin-bottom:8px;"></span>
+							<p style="margin:0;font-weight:600;color:#334155;font-size:14px;">Ready to run benchmark</p>
+							<p style="margin:4px 0 0;color:#64748b;font-size:12.5px;">Click <strong>Run Live Benchmark</strong> above to execute a real-time comparison test between standard WordPress un-cached postmeta and MetaForge's single-transient configuration cache engine.</p>
+						</div>
+
 						<div id="mfe-bench-results-box" style="display:none;">
 							<div id="mfe-bench-alert" style="margin-bottom:14px;padding:12px 16px;background:#ecfdf5;border-left:4px solid #10b981;border-radius:4px;color:#065f46;font-size:13px;"></div>
 							<table class="widefat striped" style="border:1px solid #e2e8f0;border-radius:6px;">
@@ -1924,6 +1930,7 @@ wp metaforge benchmark --json</code></pre>
 							html += '<tr><td><strong>N+1 Query Loop Prevention</strong></td><td>Susceptible (N queries)</td><td style="color:#059669;font-weight:600;">Active (0 Loop Queries)</td><td><span style="background:#ecfdf5;color:#059669;padding:2px 8px;border-radius:10px;font-weight:600;">100% Verified</span></td></tr>';
 							$tbody.html(html);
 							$alert.html('<strong>Benchmark Verified:</strong> In ' + d.iterations + ' sample reads, MetaForge Single-Transient Engine eliminated <strong>' + (d.standard.queries - d.metaforge.queries) + ' database queries</strong> with a <strong>' + d.query_reduction_pct + '% query reduction</strong>.');
+							$('#mfe-bench-placeholder').hide();
 							$box.slideDown(250);
 						} else {
 							var err = (res && res.data && res.data.message) ? res.data.message : 'Failed to complete benchmark. Please try again.';

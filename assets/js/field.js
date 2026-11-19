@@ -869,15 +869,8 @@ jQuery(document).ready(function ($) {
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [newRow]);
 
-        // Anchor scroll position to prevent jumping to top
-        var newBtnTop = $btn.offset().top;
-        var targetScrollY = Math.max(0, newBtnTop - btnViewportDiff);
-        window.scrollTo(scrollX, targetScrollY);
-        if (window.requestAnimationFrame) {
-            window.requestAnimationFrame(function () {
-                window.scrollTo(scrollX, targetScrollY);
-            });
-        }
+        // Maintain scroll position to prevent jarring jumps
+        window.scrollTo(scrollX, scrollY);
 
         setTimeout(function () {
             if (typeof window.metaforge_evaluate_conditions === 'function') {
@@ -2311,27 +2304,46 @@ jQuery(document).ready(function ($) {
     // --- FLEXIBLE CONTENT FIELD HANDLERS ------------------------------------
     function mfeReindexFlexibleRows($container) {
         if (!$container || !$container.length) return;
+        var $fieldWrap = $container.closest('.mfe-flexible-content-field');
+        var fieldName = $fieldWrap.data('field-name') || '';
+        var pattern = null;
+        if (fieldName) {
+            var escaped = String(fieldName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            pattern = new RegExp('(\\[' + escaped + '\\])\\[(\\d+|__INDEX__)\\]');
+        }
         $container.children('.mfe-fc-row').each(function (idx) {
             var order = idx + 1;
             var $row = $(this);
-            // Update sequence index badge and label
-            var $idxBadge = $row.find('.mfe-fc-row-index');
+            // Update sequence index badge inside the direct row header
+            var $idxBadge = $row.find('> .mfe-fc-row-header .mfe-fc-row-index');
             if ($idxBadge.length) {
                 $idxBadge.text(order);
             }
-            var $seqBadge = $row.find('.mfe-fc-row-seq-badge');
-            if ($seqBadge.length) {
-                $seqBadge.text('#' + order);
+            var $title = $row.find('> .mfe-fc-row-header .mfe-fc-layout-title');
+            if ($title.length) {
+                var curText = $title.text();
+                if (/^Layout(\s*\d+)?$/i.test(curText.trim())) {
+                    $title.text('Layout ' + order);
+                }
             }
 
-            // Renumber form input names
-            $row.find('input, select, textarea').each(function () {
-                var name = $(this).attr('name');
-                if (name) {
-                    var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']').replace(/\[__INDEX__\]/, '[' + idx + ']');
-                    $(this).attr('name', updatedName);
-                }
-            });
+            // Renumber form input names accurately
+            if (pattern) {
+                $row.find('input, select, textarea').each(function () {
+                    var name = $(this).attr('name');
+                    if (name) {
+                        $(this).attr('name', name.replace(pattern, '$1[' + idx + ']'));
+                    }
+                });
+            } else {
+                $row.find('input, select, textarea').each(function () {
+                    var name = $(this).attr('name');
+                    if (name) {
+                        var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']').replace(/\[__INDEX__\]/, '[' + idx + ']');
+                        $(this).attr('name', updatedName);
+                    }
+                });
+            }
         });
     }
 
@@ -2341,8 +2353,6 @@ jQuery(document).ready(function ($) {
         var $btn = $(this);
         var scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
         var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-        var btnOffsetTop = $btn.offset().top;
-        var btnViewportDiff = btnOffsetTop - scrollY;
         var layoutSlug = $btn.data('layout');
         var $fieldWrap = $btn.closest('.mfe-flexible-content-field');
         var $rowsContainer = $fieldWrap.find('.mfe-fc-rows').first();
@@ -2363,6 +2373,8 @@ jQuery(document).ready(function ($) {
             // Fallback empty row
             var fieldName = $fieldWrap.data('field-name') || 'flexible_content';
             var inputPrefix = 'metaforge[' + fieldName + '][' + rowIndex + ']';
+            var btnText = $btn.find('.mfe-fc-btn-text').text() || layoutSlug;
+            var layoutTitle = (/^Layout(\s*\d+)?$/i.test(btnText.trim())) ? ('Layout ' + displayOrder) : btnText;
             rowHtml = '<div class="mfe-fc-row" data-layout="' + layoutSlug + '" style="border:1px solid #cbd5e1; border-radius:6px; background:#fff; overflow:hidden;">' +
                 '<input type="hidden" name="' + inputPrefix + '[metaforge_layout]" value="' + layoutSlug + '">' +
                 '<input type="hidden" class="mfe-fc-collapsed-input" name="' + inputPrefix + '[metaforge_collapsed]" value="0">' +
@@ -2370,9 +2382,7 @@ jQuery(document).ready(function ($) {
                 '<div class="mfe-fc-row-title-wrap" style="display:flex; align-items:center; gap:8px;">' +
                 '<span class="dashicons dashicons-menu mfe-fc-drag-handle" style="font-size:16px; width:16px; height:16px; color:#94a3b8; flex-shrink:0;"></span>' +
                 '<span class="mfe-row-index mfe-fc-row-index">' + displayOrder + '</span>' +
-                '<strong class="mfe-fc-layout-title" style="font-size:13px; color:#334155;">' + $('<div>').text(layoutSlug).html() + '</strong>' +
-                '<span class="mfe-fc-row-seq-badge">#' + displayOrder + '</span>' +
-                '<span class="mfe-fc-layout-slug">' + $('<div>').text(layoutSlug).html() + '</span>' +
+                '<strong class="mfe-fc-layout-title" style="font-size:13px; color:#334155;">' + $('<div>').text(layoutTitle).html() + '</strong>' +
                 '</div>' +
                 '<div class="mfe-fc-row-actions">' +
                 '<a href="#" class="mfe-fc-remove-row" style="color:#ef4444; text-decoration:none; display:inline-flex; align-items:center;" title="Remove"><span class="dashicons dashicons-trash" style="font-size:16px; width:16px; height:16px;"></span></a>' +
@@ -2390,14 +2400,8 @@ jQuery(document).ready(function ($) {
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [$newRow]);
 
-        var newBtnTop = $btn.offset().top;
-        var targetScrollY = Math.max(0, newBtnTop - btnViewportDiff);
-        window.scrollTo(scrollX, targetScrollY);
-        if (window.requestAnimationFrame) {
-            window.requestAnimationFrame(function () {
-                window.scrollTo(scrollX, targetScrollY);
-            });
-        }
+        // Keep view stable without scroll jump
+        window.scrollTo(scrollX, scrollY);
         return false;
     });
 
