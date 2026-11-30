@@ -5668,7 +5668,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     padding: 4px 8px;
 }
 
-.mfe-color-picker {
+.mfe-color-picker:not(.wp-color-picker) {
     width: 36px;
     height: 36px;
     border: none;
@@ -6853,29 +6853,63 @@ h4.mfe-group-heading .dashicons {
 /* ══════════════════════════════════════════════════════════════
    MODERN COLOR PICKER UI COMPONENT
 ══════════════════════════════════════════════════════════════ */
-.mfe-field.mfe-field-color .mfe-input {
+.mfe-field.mfe-field-color .mfe-input,
+.mfe-post-edit-group > .mfe-condition-watcher > .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-layout-block .mfe-group-block-fields .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-repeater.mfe-layout-block .mfe-repeater-row-fields .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-field-accordion > .mfe-accordion-body .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-fc-row-body .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-layout-table .mfe-table-cell-field .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Preserve 20/80 cell padding & column width in Tabs and Row Layouts while aligning picker left */
+.mfe-tab-panel > .mfe-condition-watcher:not(.mfe-condition-hidden):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) > .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-tab-panel .mfe-row-cell-field:not(.mfe-row-cell-nested):not(:has(.mfe-field-group)):not(:has(.mfe-field-repeater)):not(:has(.mfe-field-flexible_content)) .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap {
+    flex: 1 1 0% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 12px 18px !important;
     width: auto !important;
+    max-width: 100% !important;
 }
 
 /* ── Color Picker (Exact ACF Style with WordPress Iris Engine) ── */
 .mfe-color-picker-wrap {
-    display: inline-block !important;
     position: relative !important;
-    width: auto !important;
     vertical-align: middle !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-color-picker-wrap .wp-picker-container {
     position: relative !important;
     display: inline-flex !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    width: auto !important;
+    max-width: 100% !important;
     vertical-align: middle !important;
+    margin: 0 !important;
 }
 
 /* ACF Style Swatch Button with "Select Color" */
 .mfe-color-picker-wrap .wp-color-result.button {
     height: 30px !important;
     min-height: 30px !important;
+    line-height: 28px !important;
     padding: 0 0 0 30px !important;
     margin: 0 !important;
     border: 1px solid #c3c4c7 !important;
@@ -6883,14 +6917,14 @@ h4.mfe-group-heading .dashicons {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
     cursor: pointer !important;
     position: relative !important;
-    vertical-align: middle !important;
+    vertical-align: top !important;
     transition: border-color .15s ease, box-shadow .15s ease !important;
-    background-size: 10px 10px;
-    background-position: 0 0, 5px 5px;
     overflow: hidden !important;
     display: inline-flex !important;
     align-items: stretch !important;
+    flex-shrink: 0 !important;
     width: auto !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-color-picker-wrap .wp-color-result.button:hover,
@@ -6899,36 +6933,29 @@ h4.mfe-group-heading .dashicons {
     box-shadow: 0 0 0 1px #2271b1 !important;
 }
 
-/* Color swatch square on left (native WordPress/ACF :after) */
+/* Use button background directly for the 30px swatch without overlapping pseudo-borders */
 .mfe-color-picker-wrap .wp-color-result.button:after {
-    content: "" !important;
-    display: block !important;
-    position: absolute !important;
-    top: -1px !important;
-    left: -1px !important;
-    bottom: -1px !important;
-    width: 30px !important;
-    border-radius: 3px 0 0 3px !important;
-    border-right: 1px solid #c3c4c7 !important;
-    background-color: inherit !important;
-    background-image: inherit !important;
-    box-sizing: border-box !important;
+    content: none !important;
+    display: none !important;
 }
 
 /* Show the native text "Select Color" like ACF */
 .mfe-color-picker-wrap .wp-color-result-text {
-    display: block !important;
+    display: inline-flex !important;
+    align-items: center !important;
     background: #f6f7f7 !important;
     border-left: 1px solid #c3c4c7 !important;
     color: #2c3338 !important;
     font-size: 12px !important;
     font-weight: 500 !important;
     line-height: 28px !important;
-    height: 28px !important;
+    height: 100% !important;
     padding: 0 10px !important;
     border-radius: 0 2px 2px 0 !important;
     text-align: center !important;
+    white-space: nowrap !important;
     user-select: none !important;
+    box-sizing: border-box !important;
 }
 
 .mfe-color-picker-wrap .wp-color-result.button:hover .wp-color-result-text {
@@ -6946,19 +6973,34 @@ h4.mfe-group-heading .dashicons {
 /* ── Open state: show input wrap and popup panel ── */
 .mfe-color-picker-wrap .wp-picker-container.wp-picker-active .wp-picker-input-wrap {
     display: inline-flex !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 6px !important;
-    margin: 0 0 0 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
     vertical-align: middle !important;
+}
+
+.mfe-color-picker-wrap .wp-picker-container.wp-picker-active .wp-picker-input-wrap label {
+    display: inline-flex !important;
+    align-items: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    font-weight: normal !important;
 }
 
 .mfe-color-picker-wrap .wp-picker-container.wp-picker-active .wp-picker-holder {
     display: block !important;
 }
 
-/* ACF Style Hex Input */
-.mfe-color-picker-wrap input[type="text"].wp-color-picker {
+/* ACF Style Hex Input (higher specificity to override table/layout full-width text input rules) */
+.mfe-field.mfe-field-color .mfe-color-picker-wrap input[type="text"].wp-color-picker,
+.mfe-layout-table .mfe-table-cell-field .mfe-color-picker-wrap input[type="text"].wp-color-picker {
     height: 30px !important;
+    min-height: 30px !important;
     line-height: 28px !important;
     padding: 0 8px !important;
     border: 1px solid #c3c4c7 !important;
@@ -6969,24 +7011,34 @@ h4.mfe-group-heading .dashicons {
     color: #1d2327 !important;
     background: #ffffff !important;
     width: 85px !important;
+    min-width: 85px !important;
+    max-width: 85px !important;
     margin: 0 !important;
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
     text-transform: uppercase !important;
     text-align: center !important;
+    box-sizing: border-box !important;
     transition: border-color .15s ease, box-shadow .15s ease !important;
 }
 
-.mfe-color-picker-wrap input[type="text"].wp-color-picker:focus {
+.mfe-field.mfe-field-color .mfe-color-picker-wrap input[type="text"].wp-color-picker:focus,
+.mfe-layout-table .mfe-table-cell-field .mfe-color-picker-wrap input[type="text"].wp-color-picker:focus {
     border-color: #2271b1 !important;
     box-shadow: 0 0 0 1px #2271b1 !important;
     outline: none !important;
 }
 
 /* ACF Style Clear / Default Button with blue border */
-.mfe-color-picker-wrap .button.wp-picker-default,
-.mfe-color-picker-wrap .button.wp-picker-clear {
+.mfe-field.mfe-field-color .mfe-color-picker-wrap .button.wp-picker-default,
+.mfe-field.mfe-field-color .mfe-color-picker-wrap .button.wp-picker-clear {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    width: auto !important;
     height: 30px !important;
-    line-height: 28px !important;
+    min-height: 30px !important;
+    line-height: 1 !important;
     padding: 0 10px !important;
     border-radius: 3px !important;
     border: 1px solid #2271b1 !important;
@@ -6996,34 +7048,22 @@ h4.mfe-group-heading .dashicons {
     font-weight: 500 !important;
     margin: 0 !important;
     cursor: pointer !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
     transition: all .15s ease !important;
 }
 
-.mfe-color-picker-wrap .button.wp-picker-default:hover,
-.mfe-color-picker-wrap .button.wp-picker-clear:hover {
+.mfe-field.mfe-field-color .mfe-color-picker-wrap .button.wp-picker-default:hover,
+.mfe-field.mfe-field-color .mfe-color-picker-wrap .button.wp-picker-clear:hover {
     background: #f0f6fc !important;
     border-color: #135e96 !important;
     color: #135e96 !important;
-}
-
-.mfe-color-picker-wrap {
-    display: inline-block !important;
-    position: relative !important;
-    width: auto !important;
-    vertical-align: middle !important;
 }
 
 .mfe-color-picker-wrap:has(.wp-picker-active),
 .mfe-color-picker-wrap.mfe-has-active-picker {
     z-index: 999999 !important;
     position: relative !important;
-}
-
-.mfe-color-picker-wrap .wp-picker-container {
-    position: relative !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    vertical-align: middle !important;
 }
 
 .mfe-color-picker-wrap .wp-picker-container.wp-picker-active {
@@ -7116,6 +7156,19 @@ h4.mfe-group-heading .dashicons {
 }
 
 /* Ensure color pickers and floating popups never clip in ANY container (Accordion, Group, Tab, FC, Repeater, etc.) */
+.mfe-table-wrap:has(.wp-picker-active),
+.mfe-table-wrap.mfe-has-active-picker,
+.mfe-layout-table:has(.wp-picker-active),
+.mfe-layout-table.mfe-has-active-picker,
+.mfe-layout-table .mfe-table-wrap:has(.wp-picker-active),
+.mfe-group-card > .mfe-group-body.mfe-layout-table:has(.wp-picker-active),
+.mfe-group-body.mfe-layout-table:has(.wp-picker-active),
+.mfe-repeater:has(.wp-picker-active),
+.mfe-repeater.mfe-has-active-picker,
+.mfe-repeater.mfe-layout-block .mfe-repeater-row:has(.wp-picker-active),
+.mfe-repeater.mfe-layout-block .mfe-repeater-row.mfe-has-active-picker,
+.mfe-flexible-content-field:has(.wp-picker-active),
+.mfe-flexible-content-field.mfe-has-active-picker,
 .mfe-field-accordion:has(.wp-picker-active),
 .mfe-field-accordion.mfe-has-active-picker,
 .mfe-accordion-body:has(.wp-picker-active),
@@ -7155,10 +7208,30 @@ h4.mfe-group-heading .dashicons {
 .mfe-field:has(.wp-picker-active),
 .mfe-field.mfe-has-active-picker,
 .mfe-color-picker-field:has(.wp-picker-active),
-.mfe-color-picker-field.mfe-has-active-picker {
+.mfe-color-picker-field.mfe-has-active-picker,
+.mfe-layout-table:has(.wp-picker-active),
+.mfe-layout-table.mfe-has-active-picker,
+.mfe-table-wrap:has(.wp-picker-active),
+.mfe-table-wrap.mfe-has-active-picker {
     overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
     z-index: 999999 !important;
     position: relative !important;
+}
+
+.mfe-color-picker-wrap .mfe-field-instructions {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    margin: 6px 0 0 0 !important;
+}
+
+@media screen and (max-width: 782px) {
+    .mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap,
+    .mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) .mfe-field.mfe-field-color > .mfe-input.mfe-color-picker-wrap {
+        width: 100% !important;
+        padding: 12px 14px !important;
+    }
 }
 
 .mfe-repeater.mfe-layout-row .mfe-repeater-row-fields-wrapper,

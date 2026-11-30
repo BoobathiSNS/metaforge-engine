@@ -45,7 +45,7 @@ class MetaForge_Benchmark {
 			'memory_limit'       => $memory_limit,
 			'php_version'        => PHP_VERSION,
 			'wp_version'         => $wp_version,
-			'metaforge_version'  => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '1.0.9',
+			'metaforge_version'  => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '2.1.1',
 		);
 	}
 

@@ -158,7 +158,7 @@ class MetaForge_CLI_Command {
 		}
 
 		$data = array(
-			'metaforge_version' => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '1.0.9',
+			'metaforge_version' => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '2.1.1',
 			'exported_at'       => gmdate( 'Y-m-d\TH:i:s\Z' ),
 			'groups'            => $groups,
 			'post_types'        => get_option( 'metaforge_post_types', array() ),

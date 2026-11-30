@@ -2680,6 +2680,12 @@ body[class*="metaforge"] .update-nag {
     letter-spacing: 0.02em;
 }
 
+.mfe-location-tag.mfe-tag-block {
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe) !important;
+    color: #6366f1 !important;
+    border: 1px solid #ddd6fe !important;
+}
+
 /* ── Yes/No pill indicators ──────────────────────────────────── */
 .mfe-list-form .wp-list-table td.column-rest_api::before,
 .mfe-list-form .wp-list-table td.column-hierarchical::before {
@@ -6179,6 +6185,23 @@ body[class*="mfe-"] #wpfooter .mfe-version {
 .mfe-fc-remove-layout {
     color: #ef4444;
     text-decoration: none;
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    margin: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border-radius: 4px;
+}
+
+.mfe-fc-remove-layout:hover,
+.mfe-fc-remove-layout:focus {
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.08);
+    outline: none;
 }
 
 .mfe-fc-layout-body {
@@ -6607,3 +6630,67 @@ select.mfe-type-input optgroup {
     font-weight: 700;
     color: #475569;
 }
+
+/* ============================================================
+   MetaForge 5-Star Review Encouragement Notice
+   ============================================================ */
+#metaforge-review-notice.metaforge-review-notice {
+    padding: 14px 18px;
+    border-left: 4px solid #2271b1;
+    background: #fff;
+    margin: 15px 0 20px 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    border-radius: 4px;
+}
+
+.metaforge-review-notice-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.metaforge-review-notice-stars {
+    font-size: 26px;
+    line-height: 1;
+    color: #f59e0b;
+    margin-top: 2px;
+}
+
+.metaforge-review-notice-content {
+    flex: 1;
+}
+
+.metaforge-review-notice-title {
+    margin: 0 0 6px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.metaforge-review-notice-desc {
+    margin: 0 0 12px 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.metaforge-review-notice-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.metaforge-review-btn-primary {
+    background: #2271b1 !important;
+    border-color: #2271b1 !important;
+    font-weight: 600 !important;
+}
+
+.metaforge-review-dismiss-link {
+    color: #64748b !important;
+    text-decoration: none !important;
+    font-size: 12px !important;
+    margin-left: 6px !important;
+}
+

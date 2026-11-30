@@ -29,6 +29,8 @@ class MetaForge_Loader
         add_action('wp_ajax_metaforge_duplicate_group', array($this, 'ajax_duplicate_group'));
         add_filter('set-screen-option', array($this, 'set_screen_option'), 10, 3);
         add_filter('screen_options_show_screen', array($this, 'disable_screen_options'), 10, 2);
+        add_filter('upload_mimes', array($this, 'filter_upload_mimes'), 20);
+        add_filter('wp_check_filetype_and_ext', array($this, 'verify_upload_filetype_and_ext'), 20, 5);
 
         // Taxonomy term hooks
         add_action('admin_init', array($this, 'register_taxonomy_hooks'));
@@ -667,7 +669,7 @@ class MetaForge_Loader
             return null;
         }
 
-        if (empty($raw_field['name'])) {
+        if (!is_array($raw_field) || empty($raw_field['name'])) {
             return null;
         }
 
@@ -761,6 +763,9 @@ class MetaForge_Loader
         if (!empty($raw_field['layouts']) && is_array($raw_field['layouts'])) {
             $raw_layouts = array_slice($raw_field['layouts'], 0, 50);
             foreach ($raw_layouts as $li => $layout) {
+                if (!is_array($layout)) {
+                    continue;
+                }
                 $raw_label = sanitize_text_field(wp_unslash($layout['label'] ?? ''));
                 $raw_name = !empty($layout['name']) ? sanitize_key($layout['name']) : sanitize_key($raw_label);
 
@@ -793,14 +798,20 @@ class MetaForge_Loader
         $conditions = array();
         if ($conditional_logic && !empty($raw_field['conditions']) && is_array($raw_field['conditions'])) {
             foreach ($raw_field['conditions'] as $rule) {
-                if (!empty($rule['field'])) {
-                    $conditions[] = array(
-                        'field' => sanitize_key($rule['field']),
-                        'operator' => sanitize_text_field($rule['operator']),
-                        'value' => sanitize_text_field(wp_unslash($rule['value'] ?? '')),
-                    );
+                if (!is_array($rule) || empty($rule['field'])) {
+                    continue;
                 }
+                $conditions[] = array(
+                    'field' => sanitize_key($rule['field']),
+                    'operator' => sanitize_text_field($rule['operator'] ?? '=='),
+                    'value' => sanitize_text_field(wp_unslash($rule['value'] ?? '')),
+                );
             }
+        }
+
+        $user_return_format = sanitize_key($raw_field['user_return_format'] ?? 'array');
+        if (!in_array($user_return_format, array('array', 'object', 'id'), true)) {
+            $user_return_format = 'array';
         }
 
         return array(
@@ -820,6 +831,9 @@ class MetaForge_Loader
             'required' => !empty($raw_field['required']) ? 1 : 0,
             'sub_layout' => sanitize_text_field($raw_field['sub_layout'] ?? 'block'),
             'image_return_format' => sanitize_text_field($raw_field['image_return_format'] ?? 'array'),
+            'user_return_format' => $user_return_format,
+            'role_filter' => sanitize_text_field($raw_field['role_filter'] ?? ''),
+            'multiple' => !empty($raw_field['multiple']) ? 1 : 0,
             'dynamic_source' => sanitize_key($raw_field['dynamic_source'] ?? ''),
             'taxonomy_slug' => sanitize_key($raw_field['taxonomy_slug'] ?? ''),
             'appearance' => sanitize_key($raw_field['appearance'] ?? 'select'),
@@ -1246,6 +1260,13 @@ class MetaForge_Loader
                 );
             }
 
+            $allowed_stabs = array('location', 'presentation', 'group-settings', 'block-settings');
+            $submitted_stab = !empty($_POST['active_settings_tab']) ? sanitize_key(wp_unslash($_POST['active_settings_tab'])) : '';
+            $is_register_block = !empty($_POST['register_as_block']) ? 1 : 0;
+            $active_stab = in_array($submitted_stab, $allowed_stabs, true)
+                ? $submitted_stab
+                : ($is_register_block ? 'block-settings' : 'location');
+
             $new_group = array(
                 'group_name' => sanitize_text_field(wp_unslash($_POST['group_name'] ?? '')),
                 'post_type' => $primary_post_type,
@@ -1254,10 +1275,10 @@ class MetaForge_Loader
                 'style' => sanitize_text_field(wp_unslash($_POST['style'] ?? 'default')),
                 'position' => sanitize_text_field(wp_unslash($_POST['position'] ?? 'normal')),
                 'active' => !empty($_POST['active']) ? 1 : 0,
-                'active_settings_tab' => !empty($_POST['active_settings_tab']) ? sanitize_key(wp_unslash($_POST['active_settings_tab'])) : 'location',
+                'active_settings_tab' => $active_stab,
                 'schema_version' => 1,
                 // Block Bridge settings
-                'register_as_block' => !empty($_POST['register_as_block']) ? 1 : 0,
+                'register_as_block' => $is_register_block,
                 'block_title' => !empty($_POST['block_title']) ? sanitize_text_field(wp_unslash($_POST['block_title'])) : $group_name,
                 'block_slug' => !empty($_POST['block_slug']) ? sanitize_title(wp_unslash($_POST['block_slug'])) : sanitize_title($group_name ?: 'block-' . ($post_id ?: time())),
                 'block_category' => sanitize_text_field(wp_unslash($_POST['block_category'] ?? 'common')),
@@ -1272,6 +1293,7 @@ class MetaForge_Loader
                 if ($post_id) {
                     $redirect_url = add_query_arg('index', $post_id, $redirect_url);
                 }
+                $redirect_url = add_query_arg('stab', $active_stab, $redirect_url);
                 wp_safe_redirect($redirect_url);
                 exit;
             }
@@ -1291,6 +1313,8 @@ class MetaForge_Loader
 
             if ($post_id && !is_wp_error($post_id)) {
                 MetaForge_JSONSyncManager::save_group($post_id, $new_group);
+                update_post_meta($post_id, '_metaforge_is_gutenberg_block', $is_register_block ? '1' : '0');
+                update_post_meta($post_id, '_mfe_is_gutenberg_block', $is_register_block ? '1' : '0');
             }
 
             self::clear_cache();
@@ -1304,7 +1328,7 @@ class MetaForge_Loader
                 )
             );
 
-            wp_safe_redirect(admin_url('admin.php?page=metaforge&action=edit&index=' . $post_id . '&saved=1'));
+            wp_safe_redirect(admin_url('admin.php?page=metaforge&action=edit&index=' . $post_id . '&saved=1&stab=' . rawurlencode($active_stab)));
             exit;
         }
     }
@@ -2439,5 +2463,175 @@ class MetaForge_Loader
                 'new_id' => $new_post_id,
             )
         );
+    }
+
+    /**
+     * Return extended safe MIME mappings for spreadsheets, documents, archives,
+     * data files, modern images, fonts, and media uploads.
+     *
+     * @return array<string, string>
+     */
+    private function get_supported_upload_mimes()
+    {
+        $mimes = array(
+            // Spreadsheets & tabular data
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'xlsm' => 'application/vnd.ms-excel.sheet.macroEnabled.12',
+            'xlsb' => 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+            'xltx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
+            'xltm' => 'application/vnd.ms-excel.template.macroEnabled.12',
+            'xls' => 'application/vnd.ms-excel',
+            'xlt' => 'application/vnd.ms-excel',
+            'xla' => 'application/vnd.ms-excel',
+            'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
+            'csv' => 'text/csv',
+            'tsv' => 'text/tab-separated-values',
+            // Documents & e-books
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'docm' => 'application/vnd.ms-word.document.macroEnabled.12',
+            'dotx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+            'dotm' => 'application/vnd.ms-word.template.macroEnabled.12',
+            'doc' => 'application/msword',
+            'odt' => 'application/vnd.oasis.opendocument.text',
+            'rtf' => 'application/rtf',
+            'pdf' => 'application/pdf',
+            'epub' => 'application/epub+zip',
+            'mobi' => 'application/x-mobipocket-ebook',
+            // Presentations
+            'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'pptm' => 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+            'ppsx' => 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
+            'potx' => 'application/vnd.openxmlformats-officedocument.presentationml.template',
+            'ppt|pps' => 'application/vnd.ms-powerpoint',
+            'odp' => 'application/vnd.oasis.opendocument.presentation',
+            // Structured data & plain text
+            'json' => 'application/json',
+            'xml' => 'application/xml',
+            'yaml|yml' => 'application/x-yaml',
+            'md' => 'text/markdown',
+            'txt|log' => 'text/plain',
+            'vcf' => 'text/vcard',
+            'ics' => 'text/calendar',
+            // Archives
+            'zip' => 'application/zip',
+            'rar' => 'application/vnd.rar',
+            '7z' => 'application/x-7z-compressed',
+            'tar' => 'application/x-tar',
+            'gz|gzip' => 'application/gzip',
+            // Images & design assets
+            'webp' => 'image/webp',
+            'avif' => 'image/avif',
+            'heic' => 'image/heic',
+            'heif' => 'image/heif',
+            'ico' => 'image/x-icon',
+            'bmp' => 'image/bmp',
+            'tif|tiff' => 'image/tiff',
+            'psd' => 'image/vnd.adobe.photoshop',
+            'ai|eps' => 'application/postscript',
+            // Web fonts
+            'woff' => 'font/woff',
+            'woff2' => 'font/woff2',
+            'ttf' => 'font/ttf',
+            'otf' => 'font/otf',
+            'eot' => 'application/vnd.ms-fontobject',
+            // Audio & video
+            'mp3' => 'audio/mpeg',
+            'wav' => 'audio/wav',
+            'ogg|oga' => 'audio/ogg',
+            'flac' => 'audio/flac',
+            'm4a|aac' => 'audio/mp4',
+            'mp4|m4v' => 'video/mp4',
+            'webm' => 'video/webm',
+            'mov|qt' => 'video/quicktime',
+            'avi' => 'video/x-msvideo',
+            'mkv' => 'video/x-matroska',
+        );
+
+        if (current_user_can('unfiltered_html')) {
+            $mimes['svg'] = 'image/svg+xml';
+            $mimes['svgz'] = 'image/svg+xml';
+        }
+
+        return apply_filters('metaforge/upload_mimes', $mimes);
+    }
+
+    /**
+     * Expand WordPress allowed upload MIME types so common business, spreadsheet,
+     * document, archive, font, data, and media formats upload cleanly.
+     *
+     * @param array $mimes Existing allowed MIME types.
+     * @return array
+     */
+    public function filter_upload_mimes($mimes)
+    {
+        if (!is_array($mimes)) {
+            $mimes = array();
+        }
+
+        if (!current_user_can('upload_files')) {
+            return $mimes;
+        }
+
+        return array_merge($mimes, $this->get_supported_upload_mimes());
+    }
+
+    /**
+     * Allow valid non-executable uploads whose PHP finfo MIME detection reports a generic
+     * container type (e.g., .xlsx/.docx/.pptx detected as application/zip or application/octet-stream).
+     *
+     * @param array       $data      Values for the extension, mime type, and corrected filename.
+     * @param string      $file      Full path to the file.
+     * @param string      $filename  The name of the file.
+     * @param array|null  $mimes     Allowed MIME types keyed by file extension regex.
+     * @param string|null $real_mime Real MIME type detected from file contents.
+     * @return array
+     */
+    public function verify_upload_filetype_and_ext($data, $file, $filename, $mimes, $real_mime = null)
+    {
+        if (!empty($data['ext']) && !empty($data['type'])) {
+            return $data;
+        }
+
+        if (!current_user_can('upload_files')) {
+            return $data;
+        }
+
+        $ext = strtolower(pathinfo((string) $filename, PATHINFO_EXTENSION));
+        if (!$ext) {
+            return $data;
+        }
+
+        $blocked_extensions = array('php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phar', 'exe', 'sh', 'bat', 'cmd', 'com', 'msi', 'js', 'mjs', 'vbs', 'pl', 'py', 'rb', 'cgi', 'htaccess', 'html', 'htm');
+        if (in_array($ext, $blocked_extensions, true)) {
+            return $data;
+        }
+
+        $merged_mimes = is_array($mimes) ? array_merge($mimes, $this->get_supported_upload_mimes()) : $this->get_supported_upload_mimes();
+        $checked = wp_check_filetype($filename, $merged_mimes);
+        if (empty($checked['ext']) || empty($checked['type'])) {
+            return $data;
+        }
+
+        if (empty($real_mime) && !empty($file) && is_readable($file) && function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo) {
+                $detected = finfo_file($finfo, $file);
+                finfo_close($finfo);
+                if (is_string($detected) && $detected !== '') {
+                    $real_mime = $detected;
+                }
+            }
+        }
+
+        $blocked_real_mimes = array('text/x-php', 'application/x-php', 'application/x-httpd-php', 'application/x-executable', 'application/x-msdownload', 'application/x-sh', 'text/html');
+        if ($real_mime && in_array(strtolower((string) $real_mime), $blocked_real_mimes, true)) {
+            return $data;
+        }
+
+        $data['ext'] = $checked['ext'];
+        $data['type'] = $checked['type'];
+        $data['proper_filename'] = $filename;
+
+        return $data;
     }
 }

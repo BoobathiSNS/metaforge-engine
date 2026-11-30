@@ -49,60 +49,9 @@ class MetaForge_BlockBridge {
 	}
 
 	/**
-	 * Enqueue block editor assets and localize blocks metadata.
+	 * Build array of registered block definitions.
 	 */
-	public function enqueue_block_editor_assets() {
-
-		wp_enqueue_script(
-			'metaforge-blocks-js',
-			METAFORGE_URL . 'assets/js/blocks.js',
-			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor' ),
-			METAFORGE_VERSION,
-			true
-		);
-
-		wp_add_inline_style(
-			'wp-block-editor',
-			'
-            .mfe-block-card .mfe-canvas-fields-stack {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 16px !important;
-                width: 100% !important;
-            }
-            .mfe-block-card .mfe-canvas-field-row {
-                width: 100% !important;
-            }
-            .mfe-block-card .components-base-control,
-            .mfe-block-card .components-base-control__field,
-            .mfe-block-card .components-text-control__input,
-            .mfe-block-card .components-textarea-control__input,
-            .mfe-block-card .components-select-control__input {
-                width: 100% !important;
-                max-width: 100% !important;
-                box-sizing: border-box !important;
-            }
-            .mfe-block-card .components-base-control__label {
-                font-weight: 600 !important;
-                font-size: 12px !important;
-                text-transform: uppercase !important;
-                letter-spacing: 0.5px !important;
-                color: #475569 !important;
-                margin-bottom: 6px !important;
-                display: block !important;
-            }
-            .mfe-block-card input.components-text-control__input,
-            .mfe-block-card textarea.components-textarea-control__input {
-                border: 1px solid #cbd5e1 !important;
-                border-radius: 6px !important;
-                padding: 8px 12px !important;
-                font-size: 14px !important;
-                width: 100% !important;
-                box-sizing: border-box !important;
-            }
-            '
-		);
-
+	public function get_blocks_data(): array {
 		$posts = get_posts(
 			array(
 				'post_type'      => 'metaforge_group',
@@ -152,6 +101,85 @@ class MetaForge_BlockBridge {
 			);
 		}
 
+		return $blocks_data;
+	}
+
+	/**
+	 * Enqueue block editor assets and localize blocks metadata.
+	 */
+	public function enqueue_block_editor_assets() {
+		$blocks_file = METAFORGE_PATH . 'assets/js/blocks.js';
+		$blocks_ver  = METAFORGE_VERSION . '.' . ( file_exists( $blocks_file ) ? filemtime( $blocks_file ) : time() );
+
+		wp_enqueue_script(
+			'metaforge-blocks-js',
+			METAFORGE_URL . 'assets/js/blocks.js',
+			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-editor', 'wp-data' ),
+			$blocks_ver,
+			true
+		);
+
+		wp_add_inline_style(
+			'wp-block-editor',
+			'
+            .mfe-block-card .mfe-canvas-fields-stack {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 16px !important;
+                width: 100% !important;
+            }
+            .mfe-block-card .mfe-canvas-field-row {
+                width: 100% !important;
+            }
+            .mfe-block-card .components-base-control,
+            .mfe-block-card .components-base-control__field,
+            .mfe-block-card .components-text-control__input,
+            .mfe-block-card .components-textarea-control__input,
+            .mfe-block-card .components-select-control__input {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .mfe-block-card .components-base-control__label {
+                font-weight: 600 !important;
+                font-size: 12px !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.5px !important;
+                color: #475569 !important;
+                margin-bottom: 6px !important;
+                display: block !important;
+            }
+            .mfe-block-card input.components-text-control__input,
+            .mfe-block-card textarea.components-textarea-control__input {
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 6px !important;
+                padding: 8px 12px !important;
+                font-size: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .mfe-block-group-card {
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                background: #f8fafc;
+                margin-bottom: 14px;
+                overflow: hidden;
+            }
+            .mfe-group-subfield-row .components-base-control {
+                margin-bottom: 0 !important;
+            }
+            .mfe-block-link-card,
+            .mfe-block-repeater-card {
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                background: #ffffff;
+                padding: 12px;
+                margin-bottom: 14px;
+            }
+            '
+		);
+
+		$blocks_data = $this->get_blocks_data();
 		wp_localize_script( 'metaforge-blocks-js', 'metaforgeBlocksData', $blocks_data );
 	}
 
@@ -164,13 +192,19 @@ class MetaForge_BlockBridge {
 			return;
 		}
 
+		$blocks_file = METAFORGE_PATH . 'assets/js/blocks.js';
+		$blocks_ver  = METAFORGE_VERSION . '.' . ( file_exists( $blocks_file ) ? filemtime( $blocks_file ) : time() );
+
 		wp_register_script(
 			'metaforge-blocks-js',
 			METAFORGE_URL . 'assets/js/blocks.js',
 			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-editor', 'wp-data' ),
-			METAFORGE_VERSION,
+			$blocks_ver,
 			true
 		);
+
+		$blocks_data = $this->get_blocks_data();
+		wp_localize_script( 'metaforge-blocks-js', 'metaforgeBlocksData', $blocks_data );
 
 		$posts = get_posts(
 			array(
@@ -225,6 +259,10 @@ class MetaForge_BlockBridge {
 		}
 
 		$block_name = 'metaforge/' . $block_slug; // e.g. metaforge/hero-banner
+
+		if ( class_exists( 'WP_Block_Type_Registry' ) && WP_Block_Type_Registry::get_instance()->is_registered( $block_name ) ) {
+			return;
+		}
 
 		$title    = ! empty( $config['block_title'] ) ? sanitize_text_field( $config['block_title'] ) : sanitize_text_field( $raw_name );
 		$icon     = ! empty( $config['block_icon'] ) ? sanitize_text_field( $config['block_icon'] ) : 'admin-generic';
@@ -291,13 +329,16 @@ class MetaForge_BlockBridge {
 						'default' => null,
 					);
 					break;
-				case 'repeater':
 				case 'group':
+				case 'link':
+				case 'button':
 					$attrs[ $name ] = array(
-						'type'    => 'array',
+						'type'    => 'object',
 						'default' => array(),
 					);
 					break;
+				case 'repeater':
+				case 'flexible_content':
 				case 'checkbox':
 					$attrs[ $name ] = array(
 						'type'    => 'array',
@@ -416,7 +457,7 @@ class MetaForge_BlockBridge {
 		switch ( $type ) {
 			case 'image':
 				if ( is_array( $value ) && ! empty( $value['url'] ) ) {
-					$alt = esc_attr( $value['alt'] ?? '' );
+					$alt = (string) ( $value['alt'] ?? '' );
 					echo '<img src="' . esc_url( $value['url'] ) . '" alt="' . esc_attr( $alt ) . '" class="mfe-block__image">';
 				} elseif ( is_numeric( $value ) && $value > 0 ) {
 					$src = wp_get_attachment_image_url( $value, 'full' );
@@ -429,8 +470,17 @@ class MetaForge_BlockBridge {
 				break;
 
 			case 'wysiwyg':
+				$raw_html = is_scalar( $value ) ? (string) $value : '';
+				if ( class_exists( 'MetaForge_WysiwygField' ) ) {
+					$safe_html = current_user_can( 'unfiltered_html' ) ? $raw_html : wp_kses( $raw_html, MetaForge_WysiwygField::get_allowed_html() );
+					echo '<div class="mfe-block__text">' . $safe_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered with MetaForge_WysiwygField::get_allowed_html() unless unfiltered_html capability is present.
+				} else {
+					echo '<div class="mfe-block__text">' . wp_kses_post( $raw_html ) . '</div>';
+				}
+				break;
+
 			case 'textarea':
-				echo '<div class="mfe-block__text">' . wp_kses_post( $value ) . '</div>';
+				echo '<div class="mfe-block__text">' . wp_kses_post( is_scalar( $value ) ? (string) $value : '' ) . '</div>';
 				break;
 
 			case 'true_false':
@@ -452,28 +502,137 @@ class MetaForge_BlockBridge {
 				echo '<span class="mfe-block__range">' . esc_html( (string) $value ) . '</span>';
 				break;
 
+			case 'group':
+				if ( is_array( $value ) && ! empty( $value ) ) {
+					echo '<div class="mfe-block__group mfe-block__group--' . esc_attr( $name ) . '">';
+					$sub_fields = $field['sub_fields'] ?? ( $field['subfields'] ?? array() );
+					if ( ! empty( $sub_fields ) && is_array( $sub_fields ) ) {
+						foreach ( $sub_fields as $sub_field ) {
+							$sub_name = $sub_field['name'] ?? '';
+							if ( $sub_name && isset( $value[ $sub_name ] ) ) {
+								$this->render_block_field( $sub_field, $value[ $sub_name ] );
+							}
+						}
+					} else {
+						foreach ( $value as $sub_k => $sub_v ) {
+							echo '<div class="mfe-block__sub-field" data-field="' . esc_attr( (string) $sub_k ) . '">';
+							echo '<span class="mfe-block__value">' . esc_html( is_scalar( $sub_v ) ? (string) $sub_v : wp_json_encode( $sub_v ) ) . '</span>';
+							echo '</div>';
+						}
+					}
+					echo '</div>';
+				}
+				break;
+
 			case 'button':
 				if ( is_array( $value ) && ! empty( $value['url'] ) ) {
-					$btn_class = 'mfe-btn mfe-btn-' . esc_attr( $value['style'] ?? 'primary' );
-					echo '<a href="' . esc_url( $value['url'] ) . '"';
-					if ( ! empty( $value['target'] ) ) {
-						echo ' target="' . esc_attr( $value['target'] ) . '"';
-					}
-					echo ' class="' . esc_attr( $btn_class ) . '">'
-						. esc_html( $value['title'] ?: $value['url'] )
+					$btn_class  = 'mfe-btn mfe-btn-' . esc_attr( $value['style'] ?? 'primary' );
+					$btn_target = ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '" rel="noopener noreferrer"' : '';
+					$btn_label  = ! empty( $value['title'] ) ? $value['title'] : ( ! empty( $value['text'] ) ? $value['text'] : $value['url'] );
+					echo '<a href="' . esc_url( $value['url'] ) . '"' . $btn_target . ' class="' . esc_attr( $btn_class ) . '">'
+						. esc_html( $btn_label )
 						. '</a>';
+				} elseif ( is_string( $value ) && ! empty( $value ) ) {
+					echo '<a href="' . esc_url( $value ) . '" class="mfe-btn mfe-btn-primary">' . esc_html( $value ) . '</a>';
 				}
 				break;
 
 			case 'link':
-				if ( ! empty( $value['url'] ) ) {
-					echo '<a href="' . esc_url( $value['url'] ) . '"';
-					if ( ! empty( $value['target'] ) ) {
-						echo ' target="' . esc_attr( $value['target'] ) . '"';
-					}
-					echo ' class="mfe-block__link">'
-						. esc_html( $value['title'] ?: $value['url'] )
+				if ( is_array( $value ) && ! empty( $value['url'] ) ) {
+					$link_target = ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '" rel="noopener noreferrer"' : '';
+					$link_label  = ! empty( $value['title'] ) ? $value['title'] : ( ! empty( $value['text'] ) ? $value['text'] : $value['url'] );
+					echo '<a href="' . esc_url( $value['url'] ) . '"' . $link_target . ' class="mfe-block__link">'
+						. esc_html( $link_label )
 						. '</a>';
+				} elseif ( is_string( $value ) && ! empty( $value ) ) {
+					echo '<a href="' . esc_url( $value ) . '" class="mfe-block__link">' . esc_html( $value ) . '</a>';
+				}
+				break;
+
+			case 'file':
+				if ( is_array( $value ) && ! empty( $value['url'] ) ) {
+					$file_label = ! empty( $value['filename'] ) ? $value['filename'] : ( $value['title'] ?? $value['url'] );
+					echo '<a href="' . esc_url( $value['url'] ) . '" target="_blank" rel="noopener noreferrer" class="mfe-block__file">'
+						. esc_html( $file_label )
+						. '</a>';
+				} elseif ( is_numeric( $value ) && (int) $value > 0 ) {
+					$file_url = wp_get_attachment_url( (int) $value );
+					if ( $file_url ) {
+						$attached   = get_attached_file( (int) $value );
+						$file_label = $attached ? basename( $attached ) : ( get_the_title( (int) $value ) ?: $file_url );
+						echo '<a href="' . esc_url( $file_url ) . '" target="_blank" rel="noopener noreferrer" class="mfe-block__file">'
+							. esc_html( $file_label )
+							. '</a>';
+					}
+				}
+				break;
+
+			case 'user':
+				$user_items = array();
+				if ( $value instanceof WP_User || ( is_array( $value ) && ( isset( $value['ID'] ) || isset( $value['id'] ) ) ) || is_numeric( $value ) ) {
+					$user_items = array( $value );
+				} elseif ( is_array( $value ) ) {
+					$user_items = $value;
+				}
+				$names = array();
+				foreach ( $user_items as $u_item ) {
+					if ( $u_item instanceof WP_User ) {
+						$names[] = $u_item->display_name;
+					} elseif ( is_array( $u_item ) && ! empty( $u_item['display_name'] ) ) {
+						$names[] = (string) $u_item['display_name'];
+					} elseif ( is_array( $u_item ) && ( ! empty( $u_item['ID'] ) || ! empty( $u_item['id'] ) ) ) {
+						$u_obj = get_userdata( (int) ( $u_item['ID'] ?? $u_item['id'] ) );
+						if ( $u_obj ) {
+							$names[] = $u_obj->display_name;
+						}
+					} elseif ( is_numeric( $u_item ) && (int) $u_item > 0 ) {
+						$u_obj = get_userdata( (int) $u_item );
+						if ( $u_obj ) {
+							$names[] = $u_obj->display_name;
+						}
+					}
+				}
+				if ( ! empty( $names ) ) {
+					echo '<span class="mfe-block__user">' . esc_html( implode( ', ', $names ) ) . '</span>';
+				}
+				break;
+
+			case 'flexible_content':
+				if ( is_array( $value ) && ! empty( $value ) ) {
+					$layouts_by_slug = array();
+					foreach ( $field['layouts'] ?? array() as $fc_layout ) {
+						if ( ! empty( $fc_layout['name'] ) ) {
+							$layouts_by_slug[ $fc_layout['name'] ] = $fc_layout['sub_fields'] ?? array();
+						}
+					}
+					echo '<div class="mfe-block__flexible">';
+					foreach ( $value as $row_index => $row ) {
+						if ( ! is_array( $row ) ) {
+							continue;
+						}
+						$l_slug   = $row['metaforge_layout'] ?? ( $row['acf_fc_layout'] ?? '' );
+						$sub_defs = $layouts_by_slug[ $l_slug ] ?? array();
+						echo '<div class="mfe-block__fc-row" data-layout="' . esc_attr( $l_slug ) . '" data-row="' . absint( $row_index ) . '">';
+						if ( ! empty( $sub_defs ) ) {
+							foreach ( $sub_defs as $sf ) {
+								$sf_name = $sf['name'] ?? '';
+								if ( $sf_name && array_key_exists( $sf_name, $row ) ) {
+									$this->render_block_field( $sf, $row[ $sf_name ] );
+								}
+							}
+						} else {
+							foreach ( $row as $sub_name => $sub_val ) {
+								if ( in_array( $sub_name, array( 'metaforge_layout', 'acf_fc_layout', 'metaforge_collapsed' ), true ) ) {
+									continue;
+								}
+								echo '<span class="mfe-block__sub" data-key="' . esc_attr( $sub_name ) . '">'
+									. esc_html( is_scalar( $sub_val ) ? (string) $sub_val : wp_json_encode( $sub_val ) )
+									. '</span>';
+							}
+						}
+						echo '</div>';
+					}
+					echo '</div>';
 				}
 				break;
 

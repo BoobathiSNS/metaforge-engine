@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: MetaForge Engine – Custom Fields
- * Description: WordPress custom field builder & Advanced Custom Fields engine. Create custom fields, meta boxes, options pages & dynamic meta with zero lock-in.
- * Version: 1.0.9
+ * Description: WordPress custom field builder & Advanced Custom Fields alternative. Create custom fields, post types, meta boxes, options pages & dynamic meta with zero lock-in.
+ * Version: 2.1.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: SearchnScore Solutions Pvt Ltd
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 define('METAFORGE_PATH', plugin_dir_path(__FILE__));
 define('METAFORGE_URL', plugin_dir_url(__FILE__));
-define('METAFORGE_VERSION', '1.0.9');
+define('METAFORGE_VERSION', '2.1.1');
 
 // Add "Settings" action link on plugins.php page (WordPress Developer Guidelines)
 add_filter(
@@ -118,6 +118,9 @@ function metaforge_activate()
 {
 	metaforge_sync_capabilities();
 	metaforge_register_core_cpts();
+	if (!get_option('metaforge_install_time')) {
+		update_option('metaforge_install_time', time(), false);
+	}
 	flush_rewrite_rules(false);
 }
 register_activation_hook(__FILE__, 'metaforge_activate');
@@ -215,5 +218,6 @@ if (is_admin() || wp_doing_ajax()) {
 	new MetaForge_ImportExport();
 	new MetaForge_AISettings();
 	new MetaForge_LayoutAssistant();
+	new MetaForge_ReviewNotice();
 
 }

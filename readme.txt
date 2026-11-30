@@ -1,15 +1,15 @@
 === MetaForge Engine – Custom Fields ===
 Contributors: searchnscoresolutions
 Donate link: https://searchnscore.com/
-Tags: advanced custom fields, custom fields, field builder, meta box, custom post type
+Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress custom field builder & Advanced Custom Fields engine. Create custom fields, meta boxes, options pages & dynamic meta with zero lock-in.
+WordPress custom field builder & Advanced Custom Fields alternative. Create custom fields, post types, meta boxes, options pages with zero lock-in.
 
 == Description ==
 
@@ -102,36 +102,31 @@ MetaForge Engine provides a developer-friendly PHP template API designed for fas
         }
     });
 
-#### 4. High-Performance Repeater Field Loop (MetaForge Pro)
+#### 4. Direct Field Output with Automatic Formatting (Free)
 
     <?php
-    // Loop through a repeater field using standard row syntax (Pro)
-    if (metaforge_have_rows('pricing_features')) : ?>
-        <ul class="features-list">
-            <?php while (metaforge_have_rows('pricing_features')) : metaforge_the_row(); ?>
-                <li>
-                    <span class="icon"><?php echo esc_html(metaforge_get_sub_field('icon_class')); ?></span>
-                    <strong><?php echo esc_html(metaforge_get_sub_field('feature_title')); ?></strong>:
-                    <?php echo esc_html(metaforge_get_sub_field('feature_description')); ?>
-                </li>
-            <?php endwhile; ?>
-        </ul>
-        <?php metaforge_reset_rows(); ?>
-    <?php endif; ?>
-
-#### 5. Flexible Content Layout Builder Dispatcher (MetaForge Pro)
-
-    <?php
-    // Modular flexible layout builder dispatcher (Pro)
-    if (metaforge_have_rows('page_sections')) :
-        while (metaforge_have_rows('page_sections')) : metaforge_the_row();
-            $layout = metaforge_get_row_layout();
-            // Dispatches to template-parts/blocks/{layout}.php
-            get_template_part('template-parts/blocks/' . sanitize_file_name($layout));
-        endwhile;
-        metaforge_reset_rows();
-    endif;
+    // Directly output formatted field values with built-in escaping
+    metaforge_the_field('hero_subtitle');
+    metaforge_the_field('contact_email');
     ?>
+
+#### 5. Native Gutenberg Block Template Rendering (Free)
+
+    <?php
+    /**
+     * Custom block template override: template-parts/blocks/{slug}.php
+     * All registered fields are dynamically available.
+     */
+    $title       = metaforge_get_field('block_heading');
+    $button_text = metaforge_get_field('button_label');
+    $button_url  = metaforge_get_field('button_link');
+    ?>
+    <div class="custom-metaforge-block">
+        <h2><?php echo esc_html($title); ?></h2>
+        <?php if (!empty($button_url)) : ?>
+            <a href="<?php echo esc_url($button_url); ?>" class="btn"><?php echo esc_html($button_text); ?></a>
+        <?php endif; ?>
+    </div>
 
 ---
 
@@ -175,6 +170,8 @@ Upgrade to MetaForge Pro to unlock 8 additional enterprise-grade field types:
 27. **Code Snippet**: Syntax-formatted read-only code display container for documentation and code block presentation.
 28. **Accordion**: Collapsible interface panels for complex admin forms.
 
+👉 [Upgrade to MetaForge Pro](https://metaforgeengine.com/checkout) to unlock all 8 advanced field types, repeater matrices, and modular layout builders.
+
 ---
 
 ### Complete WordPress Administration Suite
@@ -190,92 +187,42 @@ Upgrade to MetaForge Pro to unlock 8 additional enterprise-grade field types:
 
 ---
 
-== External Services ==
+### External AI Services & Data Privacy Notice
 
-MetaForge Engine integrates optional third-party AI service providers to power its AI Layout Assistant, Schema Generator, and Content Generation tools. MetaForge Engine supports the official WordPress 7.0+ Core AI Client (`wp_ai_client_prompt()`), allowing site administrators to use centralized AI providers configured under Settings > Connectors. For sites running earlier WordPress versions (WP 6.x) or users who wish to supply their own API keys, MetaForge Engine connects directly to user-configured LLM providers. These services are only invoked when a site administrator explicitly configures an API key under MetaForge -> AI Settings and initiates an AI generation action.
+MetaForge Engine integrates optional third-party AI service providers to power its AI Layout Assistant, Schema Generator, and Content Generation tools. It supports direct API connections and includes forward-compatibility for upcoming WordPress Core AI connectors (`wp_ai_client_prompt()`). These services are strictly optional and only invoked when a site administrator explicitly configures an API key under **MetaForge → AI Settings** and initiates an AI generation action. No user or visitor personal data (PII) is ever collected, transmitted, or tracked.
 
-1. OpenAI API
-* Service: OpenAI LLM APIs (ChatGPT & Responses API)
-* Purpose: Powering natural language field schema generation and content creation.
-* Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
-* Condition: Sent only when OpenAI is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://openai.com/policies/terms-of-use/
-* Privacy Policy: https://openai.com/policies/privacy-policy/
+*   **OpenAI API**: Generates field schemas, post types, and realistic mock data from natural language prompts. [Terms of Service](https://openai.com/policies/terms-of-use/) | [Privacy Policy](https://openai.com/policies/privacy-policy/)
+*   **Anthropic Claude API**: Natural language schema and meta box generation. [Terms of Service](https://www.anthropic.com/legal/terms) | [Privacy Policy](https://www.anthropic.com/legal/privacy)
+*   **Google Gemini API**: Fast prompt-based layout, content, and schema structure creation. [Terms of Service](https://ai.google.dev/terms) | [Privacy Policy](https://policies.google.com/privacy)
+*   **Groq API**: High-speed inference for open models (Llama). [Terms of Service](https://groq.com/terms-of-use/) | [Privacy Policy](https://groq.com/privacy-policy/)
+*   **DeepSeek API**: Intelligent custom schema design and field modeling. [Terms of Service](https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html) | [Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)
+*   **OpenRouter API**: Multi-model gateway routing for user-selected LLM models. [Terms of Service](https://openrouter.ai/terms) | [Privacy Policy](https://openrouter.ai/privacy)
 
-2. Anthropic Claude API
-* Service: Anthropic Messages API
-* Purpose: Powering natural language field schema generation and content creation.
-* Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
-* Condition: Sent only when Anthropic is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://www.anthropic.com/legal/terms
-* Privacy Policy: https://www.anthropic.com/legal/privacy
-
-3. Google Gemini API
-* Service: Google Generative AI API
-* Purpose: Powering natural language field schema generation and content creation.
-* Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
-* Condition: Sent only when Google Gemini is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://ai.google.dev/terms
-* Privacy Policy: https://policies.google.com/privacy
-
-4. Groq API
-* Service: Groq LPU Inference Cloud API
-* Purpose: Fast natural language field schema generation and content creation using open models.
-* Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
-* Condition: Sent only when Groq is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://groq.com/terms-of-use/
-* Privacy Policy: https://groq.com/privacy-policy/
-
-5. DeepSeek API
-* Service: DeepSeek API
-* Purpose: Powering natural language field schema generation and content creation.
-* Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
-* Condition: Sent only when DeepSeek is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html
-* Privacy Policy: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
-
-6. OpenRouter API
-* Service: OpenRouter LLM Gateway
-* Purpose: Routing natural language prompts to user-selected AI models.
-* Data Sent: Admin-provided prompts and field structure context. No user PII is sent.
-* Condition: Sent only when OpenRouter is selected as the active AI provider in AI Settings and an AI action is triggered by an administrator.
-* Terms of Service: https://openrouter.ai/terms
-* Privacy Policy: https://openrouter.ai/privacy
-
----
-
-== Copyright and 3rd Party Libraries ==
+### Third-Party Open Source Libraries
 
 MetaForge Engine bundles the following open-source third-party libraries:
-
-* Select2:
-    * Source: https://github.com/select2/select2
-    * License: MIT (https://github.com/select2/select2/blob/master/LICENSE.md)
-    * Copyright: (c) 2012-2020 Kevin Brown, Igor Vaynberg, and Select2 contributors
-
-* SortableJS:
-    * Source: https://github.com/SortableJS/Sortable
-    * License: MIT (https://github.com/SortableJS/Sortable/blob/master/LICENSE)
-    * Copyright: (c) 2019-2024 Lebedev Konstantin and SortableJS contributors
+*   **Select2**: Searchable dropdowns. Source: https://github.com/select2/select2 (License: MIT)
+*   **SortableJS**: Drag-and-drop reordering engine. Source: https://github.com/SortableJS/Sortable (License: MIT)
 
 ---
 
 == Installation ==
 
-1. Upload the `metaforge-engine` directory to the `/wp-content/plugins/` directory (or upload the `.zip` via **Plugins → Add New → Upload Plugin**).
+1. Upload the `metaforge-engine` directory to the `/wp-content/plugins/` directory (or install via **Plugins → Add New → Upload Plugin**).
 2. Activate **MetaForge Engine** through the **Plugins** menu in WordPress.
 3. Access **MetaForge** from the WordPress admin sidebar menu.
 
----
+### Post-Activation Quick Start
 
-== Post-Activation Setup ==
-
-1. **Configure AI Settings**: Navigate to **MetaForge → AI Settings** and enter your API key (OpenAI, Anthropic, Gemini, Groq, DeepSeek, or OpenRouter), or define `MetaForge_AI_API_KEY` in `wp-config.php`.
-2. **Create Custom Post Types & Taxonomies**: Use the **MetaForge → Post Types** and **MetaForge → Taxonomies** menus to register custom content structures.
-3. **Build Field Groups**: Go to **MetaForge → Field Groups** to create new field groups or use the **AI Layout Assistant** to generate them from natural language.
-4. **Setup Git JSON Sync**: Enable JSON Sync under settings to commit field group definitions directly into your Git repository.
+1. **Configure AI Settings**: (Optional) Navigate to **MetaForge → AI Settings** to connect your preferred AI provider, or define `MetaForge_AI_API_KEY` in `wp-config.php`.
+2. **Create Custom Post Types & Taxonomies**: Use the visual **Post Types** and **Taxonomies** managers to register custom content structures with zero code.
+3. **Build Field Groups**: Go to **MetaForge → Field Groups** to add custom fields or use the **AI Layout Assistant** to generate schemas from natural language.
+4. **Setup Git JSON Sync**: Enable local JSON Sync under settings to commit field definitions directly into your theme or plugin repository for team version control.
 
 == Frequently Asked Questions ==
+
+= Is MetaForge Engine a drop-in Advanced Custom Fields (ACF) alternative? =
+Yes. MetaForge Engine is engineered as a modern, high-performance Advanced Custom Fields alternative with zero data lock-in. You can migrate existing custom field groups in a single click under MetaForge → Tools → Switch to MetaForge. Your field definitions are cleanly converted, and your templates can query data using familiar developer helper functions (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`). Built-in defensive function wrappers ensure your website never crashes with fatal PHP errors even if the plugin is deactivated.
 
 = Is MetaForge Engine free to use for WordPress custom fields? =
 Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core field types (including Group, Post Type Selector, Taxonomy, User Selector, Date/Time, Color Picker, Range, and Button), visual custom post type builders, taxonomy managers, global options pages, and developer PHP helper functions are completely free.
@@ -328,15 +275,23 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Screenshots ==
 
-1. Visual Field Group Builder with drag-and-drop field reordering and live PHP code generator.
-2. Nested Tab and Group containers with custom sub-fields and live field inspector.
-3. Custom Post Type visual manager dashboard with advanced schema controls.
-4. Custom Taxonomy visual manager for hierarchical categories and flat tags.
-5. Global Options Page visual manager with custom admin menus and field assignments.
-6. Tools & 1-Click Migration Engine with system audit logs and local JSON sync.
-7. Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek).
+1. Build Smarter Custom Fields, Without the Complexity — Visual Field Group Builder with drag-and-drop reordering and live PHP code generator.
+2. Manage Custom Post Types with Ease — Visual Custom Post Type manager with advanced schema and menu configuration.
+3. Organize Your Content, Your Way! — Custom Taxonomy visual manager for hierarchical categories and flat tags.
+4. One Place for All Your WordPress Settings! — Global Options Pages visual manager for site-wide settings and branding.
+5. Smarter Performance. Faster WordPress! — Verifiable Performance Benchmarks, single-transient query optimization, and 1-click ACF migration.
+6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
+= 2.1.1 =
+Version 2.1.1 fixes multi-layout Flexible Content PHP template generation (`elseif` syntax error), eliminates PHP 8+ `user_return_format` warnings, enables Office/archive file uploads like `.xlsx`, fixes Flexible Content layout deletion and Block Settings default tab selection, and improves Color Picker, WYSIWYG, User Selector, and Block Bridge reliability.
+
+= 2.1.0 =
+Version 2.1.0 resolves administrative navigation freezes and white-screen loading delays across Field Groups, Post Types, Taxonomies, and Options Pages, and provides native Gutenberg editor rendering for nested Group sub-fields, Buttons, and Links.
+
+= 2.0.0 =
+Major release: official WordPress.org 128x128 and 256x256 high-resolution icon assets, non-intrusive 5-star review milestone engine, optimized search tags and FAQ schema, and core architectural polish.
+
 = 1.0.9 =
 Version 1.0.9 preserves Accordion collapse/expand states across updates and page refreshes, adds sequential numbering to Flexible Content layouts, updates plugin title and official directory banner assets, and delivers responsive license updates.
 
@@ -368,6 +323,29 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 2.1.1 — 2026-11-30 =
+* Fixed: PHP Code Generator emitting invalid whitespace before `elseif` across multi-layout Flexible Content templates, and isolated per-field layout variables so outer `$layout_type` is never overwritten.
+* Fixed: PHP 8+ `Undefined array key "user_return_format"` warning and missing condition operator fallback in `MetaForge_Loader::sanitize_builder_field()`.
+* Fixed: Default to the **Block Settings** tab instead of **Location Rules** when editing Gutenberg block field groups, preserving the active tab across saves and redirects.
+* Fixed: Flexible Content layout delete buttons in the Field Group Builder failing due to global `$` usage in WordPress `noConflict` mode; scoped layout renumbering and serialization cleanly.
+* Fixed: Expanded allowed upload MIME types (`xlsx`, `docx`, `pptx`, archives, fonts, media) with finfo verification and executable blocking so spreadsheets and office documents upload seamlessly.
+* Fixed: Preserved allowed `<span>` attributes and Text-mode edits in WYSIWYG fields, fixed Color Picker alignment/clearing, dynamically resolved User Selector outputs (`metaforge_resolve_user()`), and hardened Options Page & Tab container sanitization.
+* Improved: Expanded Gutenberg Block Bridge editor/frontend rendering for Group, Tab, Accordion, File, User, Color Picker, Button, Repeater, and Flexible Content fields, and prevented duplicate block registration.
+* Core: Bumped plugin version and database migration schema to 2.1.1.
+
+= 2.1.0 — 2026-11-24 =
+* Performance: Prevented administrative navigation delay and white screen loading stalls across Field Groups, Post Types, Taxonomies, and Options Pages by removing synchronous blocking HTTP requests during tab switches.
+* Gutenberg Blocks: Added native rendering and editing support for nested Group sub-fields, Buttons, and Links inside the Gutenberg Block editor.
+* Core: Bumped plugin version and database migration schema to 2.1.0.
+
+= 2.0.0 — 2026-11-20 =
+* Assets: Added official high-resolution 128x128 and 256x256 icon assets (`icon-128x128.png`, `icon-256x256.png`) adhering strictly to WordPress.org directory specifications.
+* New: Added non-intrusive, milestone-based 5-star review encouragement notice for active site administrators.
+* SEO & Ranking: Enhanced WordPress.org search tags and added high-intent ACF alternative FAQ.
+* Maintained: Official plugin title retained as "MetaForge Engine – Custom Fields".
+* Core: Bumped plugin version and database migration version to 2.0.0.
+
 = 1.0.9 — 2026-11-19 =
 * Fixed: Preserved Accordion open/collapse states across post saves and refreshes with persistent hidden state (_mfe_open) and client-side storage fallback.
 * New: Sequential numbering (1, 2, 3...) and sequence badges (#1, #2, #3) for Flexible Content layouts with real-time re-indexing on add, remove, and drag-and-drop sort.

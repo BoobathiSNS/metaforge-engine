@@ -51,12 +51,12 @@ class MetaForge_TabField extends MetaForge_Field_Type
 				}
 				if (is_array($value) && array_key_exists($sub_key, $value)) {
 					$sub_val = $value[$sub_key];
+					$data[$sub_key] = function_exists('metaforge_format_value')
+						? metaforge_format_value($sub_val, $sub_field)
+						: $sub_val;
 				} else {
-					$sub_val = function_exists('metaforge_get_field') ? metaforge_get_field($sub_key, $post_id) : null;
+					$data[$sub_key] = function_exists('metaforge_get_field') ? metaforge_get_field($sub_key, $post_id) : null;
 				}
-				$data[$sub_key] = function_exists('metaforge_format_value')
-					? metaforge_format_value($sub_val, $sub_field)
-					: $sub_val;
 			}
 			return $data;
 		}
@@ -93,6 +93,17 @@ class MetaForge_TabField extends MetaForge_Field_Type
 				}
 				if ($instance) {
 					$clean[$sub_key] = $instance->sanitize($sub_val, $sub);
+				} elseif ($sub_val === null) {
+					$is_multi_user = ($sub_type === 'user') && (!empty($sub['multiple']) || in_array($sub['appearance'] ?? '', array('multi_select', 'checkbox'), true));
+					if (in_array($sub_type, array('checkbox', 'repeater', 'flexible_content', 'gallery', 'group'), true) || $is_multi_user) {
+						$clean[$sub_key] = array();
+					} elseif ($sub_type === 'true_false') {
+						$clean[$sub_key] = '0';
+					} elseif ($sub_type === 'user') {
+						$clean[$sub_key] = 0;
+					} else {
+						$clean[$sub_key] = '';
+					}
 				} else {
 					$clean[$sub_key] = is_array($sub_val) ? map_deep($sub_val, 'sanitize_text_field') : sanitize_text_field((string) $sub_val);
 				}

@@ -21,6 +21,9 @@ class MetaForge_OptionsPageManager {
 	/** Hidden WP post type used to store options values. */
 	const STORAGE_POST_TYPE = 'metaforge_options';
 
+	/** Cached list table instance for manager screen. */
+	private $list_table = null;
+
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_options_manager_page' ), 35 );
 		add_action( 'admin_menu', array( $this, 'register_options_pages' ), 40 );
@@ -626,9 +629,10 @@ class MetaForge_OptionsPageManager {
 	 * Render a user-defined options page with MetaForge fields.
 	 */
 	public function render_options_page( array $page ) {
-		$slug     = sanitize_key( $page['slug'] );
-		$title    = esc_html( $page['title'] );
-		$store_id = $this->get_or_create_store_post( $slug, $page['title'] );
+		$slug      = sanitize_key( $page['slug'] );
+		$raw_title = (string) ( $page['title'] ?? 'Options' );
+		$title     = esc_html( $raw_title );
+		$store_id  = $this->get_or_create_store_post( $slug, $raw_title );
 
 		// Get all field groups assigned to this options page
 		$groups = $this->get_groups_for_options_page( $slug );
@@ -659,13 +663,13 @@ class MetaForge_OptionsPageManager {
 
 			<?php if ( empty( $groups ) ) : ?>
 				<?php
-				MetaForge_AdminHeader::render_sub_header( esc_html( $page['title'] ), admin_url( 'admin.php?page=metaforge&action=add' ) );
+				MetaForge_AdminHeader::render_sub_header( $raw_title, admin_url( 'admin.php?page=metaforge&action=add' ) );
 				?>
 				<div class="mfe-builder-wrap">
 					<div class="mfe-notice-warning mfe-mt-20">
 						<p>No field groups are assigned to this options page yet. <a
 								href="<?php echo esc_url( admin_url( 'admin.php?page=metaforge&action=add' ) ); ?>">Create a Field Group</a>
-							and set its Location to <strong>Options Page &rarr; <?php echo esc_html( $title ); ?></strong>.</p>
+							and set its Location to <strong>Options Page &rarr; <?php echo esc_html( $raw_title ); ?></strong>.</p>
 					</div>
 				</div>
 			<?php else : ?>
@@ -675,7 +679,7 @@ class MetaForge_OptionsPageManager {
 
 					<?php
 					$save_btn = '<button type="submit" class="mfe-btn-primary"><span class="dashicons dashicons-saved"></span> ' . esc_html__( 'Save Options', 'metaforge-engine' ) . '</button>';
-					MetaForge_AdminHeader::render_sub_header( esc_html( $page['title'] ), '', $save_btn );
+					MetaForge_AdminHeader::render_sub_header( $raw_title, '', $save_btn );
 					?>
 
 					<?php if ( $saved ) : ?>
@@ -693,47 +697,52 @@ class MetaForge_OptionsPageManager {
 								continue;}
 							?>
 							<div class="mfe-post-edit-group mfe-mb-20">
-								<?php if ( strtolower( $group['group_name'] ?? '' ) !== strtolower( $title ) ) : ?>
+								<?php if ( strtolower( (string) ( $group['group_name'] ?? '' ) ) !== strtolower( $raw_title ) ) : ?>
 									<h3><?php echo esc_html( $group['group_name'] ?? 'Settings' ); ?></h3>
 								<?php endif; ?>
 								<?php foreach ( $group['fields'] as $field ) : ?>
 									<?php
 									$field_name = $field['name'] ?? '';
+									$field_type = $field['type'] ?? 'text';
 									if ( ! $field_name ) {
 										continue;
 									}
 									$value = get_post_meta( $store_id, $field_name, true );
-									if ( in_array( $field['type'] ?? '', array( 'repeater', 'group' ), true ) ) {
+									if ( in_array( $field_type, array( 'repeater', 'group', 'flexible_content', 'accordion' ), true ) ) {
 										if ( ! is_array( $value ) ) {
 											$value = array();
 										} else {
 											$value = $this->strip_template_rows_options( $value );
-											if ( ( $field['type'] ?? '' ) === 'repeater' ) {
+											if ( in_array( $field_type, array( 'repeater', 'flexible_content' ), true ) ) {
 												$value = array_values( $value );
 											}
 										}
-									}
-									MetaForge_FieldManager::render_field( $field, $value, 'metaforge_option[' . esc_attr( $field_name ) . ']' );
-									if ( ( $field['type'] ?? '' ) === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+									} elseif ( $field_type === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+										$tab_values = is_array( $value ) ? $value : array();
 										foreach ( $field['sub_fields'] as $sub_field ) {
 											$sub_name = $sub_field['name'] ?? '';
 											if ( ! $sub_name ) {
 												continue;
 											}
-											$sub_value = get_post_meta( $store_id, $sub_name, true );
-											if ( in_array( $sub_field['type'] ?? '', array( 'repeater', 'group' ), true ) ) {
-												if ( ! is_array( $sub_value ) ) {
-													$sub_value = array();
+											if ( ! array_key_exists( $sub_name, $tab_values ) ) {
+												$tab_values[ $sub_name ] = get_post_meta( $store_id, $sub_name, true );
+											}
+											if ( in_array( $sub_field['type'] ?? '', array( 'repeater', 'group', 'flexible_content', 'accordion' ), true ) ) {
+												$sub_val = $tab_values[ $sub_name ];
+												if ( ! is_array( $sub_val ) ) {
+													$tab_values[ $sub_name ] = array();
 												} else {
-													$sub_value = $this->strip_template_rows_options( $sub_value );
-													if ( ( $sub_field['type'] ?? '' ) === 'repeater' ) {
-														$sub_value = array_values( $sub_value );
+													$sub_val = $this->strip_template_rows_options( $sub_val );
+													if ( in_array( $sub_field['type'] ?? '', array( 'repeater', 'flexible_content' ), true ) ) {
+														$sub_val = array_values( $sub_val );
 													}
+													$tab_values[ $sub_name ] = $sub_val;
 												}
 											}
-											MetaForge_FieldManager::render_field( $sub_field, $sub_value, 'metaforge_option[' . esc_attr( $sub_name ) . ']' );
 										}
+										$value = $tab_values;
 									}
+									MetaForge_FieldManager::render_field( $field, $value, 'metaforge_option[' . $field_name . ']' );
 									?>
 								<?php endforeach; ?>
 							</div>
@@ -760,18 +769,7 @@ class MetaForge_OptionsPageManager {
 	private function save_options_values( int $store_id, array $groups, array $submitted ) {
 
 		foreach ( $groups as $group ) {
-			$fields_to_save = array();
 			foreach ( $group['fields'] ?? array() as $field ) {
-				$fields_to_save[] = $field;
-				if ( ( $field['type'] ?? '' ) === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
-					foreach ( $field['sub_fields'] as $sub_field ) {
-						if ( ! empty( $sub_field['name'] ) ) {
-							$fields_to_save[] = $sub_field;
-						}
-					}
-				}
-			}
-			foreach ( $fields_to_save as $field ) {
 				$name = $field['name'] ?? '';
 				$type = $field['type'] ?? 'text';
 				if ( ! $name ) {
@@ -780,10 +778,24 @@ class MetaForge_OptionsPageManager {
 
 				$raw = $submitted[ $name ] ?? null;
 				if ( $raw === null ) {
-					if ( $type === 'repeater' ) {
+					$is_multi_user = ( $type === 'user' && ( ! empty( $field['multiple'] ) || in_array( $field['appearance'] ?? '', array( 'multi_select', 'checkbox' ), true ) ) );
+					if ( in_array( $type, array( 'repeater', 'flexible_content', 'checkbox', 'group', 'gallery' ), true ) || $is_multi_user ) {
 						$raw = array();
+					} elseif ( $type === 'accordion' ) {
+						$raw = array();
+					} elseif ( $type === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+						$raw = array();
+					} elseif ( $type === 'true_false' ) {
+						$raw = '0';
 					} else {
 						delete_post_meta( $store_id, $name );
+						if ( $type === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+							foreach ( $field['sub_fields'] as $sub_field ) {
+								if ( ! empty( $sub_field['name'] ) ) {
+									delete_post_meta( $store_id, $sub_field['name'] );
+								}
+							}
+						}
 						continue;
 					}
 				}
@@ -799,7 +811,7 @@ class MetaForge_OptionsPageManager {
 				}
 				if ( $registry_instance ) {
 					$clean = $registry_instance->sanitize( $raw, $field );
-					if ( is_array( $clean ) && in_array( $type, array( 'repeater', 'group', 'flexible_content' ), true ) ) {
+					if ( is_array( $clean ) && in_array( $type, array( 'repeater', 'group', 'flexible_content', 'accordion' ), true ) ) {
 						$clean = $this->strip_template_rows_options( $clean );
 						if ( in_array( $type, array( 'repeater', 'flexible_content' ), true ) ) {
 							$clean = array_values( $clean );
@@ -811,7 +823,23 @@ class MetaForge_OptionsPageManager {
 							$clean = sanitize_textarea_field( $raw );
 							break;
 						case 'wysiwyg':
-							$clean = wp_kses_post( $raw );
+							if ( current_user_can( 'unfiltered_html' ) ) {
+								$clean = (string) $raw;
+							} else {
+								$allowed = class_exists( 'MetaForge_WysiwygField' ) ? MetaForge_WysiwygField::get_allowed_html() : wp_kses_allowed_html( 'post' );
+								$clean   = wp_kses( (string) $raw, $allowed );
+							}
+							break;
+						case 'color_picker':
+							$hex   = trim( (string) $raw );
+							$clean = '';
+							if ( $hex !== '' ) {
+								if ( $hex[0] !== '#' ) {
+									$hex = '#' . $hex;
+								}
+								$san   = sanitize_hex_color( $hex );
+								$clean = $san ? $san : '';
+							}
 							break;
 						case 'true_false':
 							$clean = (bool) $raw ? 1 : 0;
@@ -823,32 +851,57 @@ class MetaForge_OptionsPageManager {
 								? array_map( 'sanitize_text_field', $raw )
 								: sanitize_text_field( $raw );
 							break;
+						case 'user':
+							if ( is_array( $raw ) ) {
+								$clean = array_values( array_filter( array_map( 'absint', $raw ) ) );
+							} else {
+								$is_multi_user = ( ! empty( $field['multiple'] ) || in_array( $field['appearance'] ?? '', array( 'multi_select', 'checkbox' ), true ) );
+								$uid           = absint( $raw );
+								$clean         = $is_multi_user ? ( $uid > 0 ? array( $uid ) : array() ) : $uid;
+							}
+							break;
 						case 'image':
 						case 'file':
 							$clean = absint( $raw );
 							break;
 						case 'repeater':
 						case 'group':
+						case 'flexible_content':
+						case 'accordion':
 							$clean = $this->sanitize_recursive_options( $raw );
 							if ( is_array( $clean ) ) {
 								$clean = $this->strip_template_rows_options( $clean );
-								if ( $type === 'repeater' ) {
+								if ( in_array( $type, array( 'repeater', 'flexible_content' ), true ) ) {
 									$clean = array_values( $clean );
 								}
 							}
 							break;
+						case 'button':
 						case 'link':
 							$clean = is_array( $raw ) ? array(
 								'url'    => esc_url_raw( $raw['url'] ?? '' ),
 								'text'   => sanitize_text_field( $raw['text'] ?? ( $raw['title'] ?? '' ) ),
-								'target' => in_array( $raw['target'] ?? '', array( '', '_blank' ) ) ? ( $raw['target'] ?? '' ) : '',
+								'target' => in_array( $raw['target'] ?? '', array( '', '_blank' ), true ) ? ( $raw['target'] ?? '' ) : '',
 							) : sanitize_text_field( $raw );
+							if ( $type === 'button' && is_array( $clean ) ) {
+								$clean['style'] = sanitize_key( $raw['style'] ?? 'primary' );
+							}
 							break;
 						default:
 							$clean = sanitize_text_field( $raw );
 					}
 				}
 				update_post_meta( $store_id, $name, $clean );
+
+				// Keep flat meta keys synced for Tab container sub-fields so metaforge_get_option($sub_name) works directly.
+				if ( $type === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $clean ) ) {
+					foreach ( $clean as $sub_k => $sub_v ) {
+						$meta_key = sanitize_text_field( (string) $sub_k );
+						if ( $meta_key !== '' ) {
+							update_post_meta( $store_id, $meta_key, $sub_v );
+						}
+					}
+				}
 			}
 		}
 	}
@@ -883,6 +936,10 @@ class MetaForge_OptionsPageManager {
 			}
 			set_transient( 'metaforge_all_field_groups_cache', $all_groups, HOUR_IN_SECONDS * 24 );
 		}
+
+		global $metaforge_local_field_groups;
+		$local_groups = is_array( $metaforge_local_field_groups ) ? array_values( $metaforge_local_field_groups ) : array();
+		$all_groups   = array_merge( is_array( $all_groups ) ? $all_groups : array(), $local_groups );
 
 		$result = array();
 		foreach ( $all_groups as $config ) {
@@ -939,7 +996,14 @@ class MetaForge_OptionsPageManager {
 			return $out;
 		}
 
-		return wp_kses_post( wp_unslash( (string) $value ) );
+		// Values from save_options_values() are already unslashed via wp_unslash().
+		$raw_val = (string) $value;
+		if ( current_user_can( 'unfiltered_html' ) ) {
+			return $raw_val;
+		}
+		return class_exists( 'MetaForge_WysiwygField' )
+			? wp_kses( $raw_val, MetaForge_WysiwygField::get_allowed_html() )
+			: wp_kses_post( $raw_val );
 	}
 
 	private function strip_template_rows_options( $data ) {
@@ -948,7 +1012,7 @@ class MetaForge_OptionsPageManager {
 		}
 		$out = array();
 		foreach ( $data as $k => $v ) {
-			if ( (string) $k === '999' ) {
+			if ( (string) $k === '999' || (string) $k === '__INDEX__' ) {
 				continue;
 			}
 			$out[ $k ] = is_array( $v ) ? $this->strip_template_rows_options( $v ) : $v;

@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-1.0.9-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.1-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,27 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.1 (2026-11-30)
+* **PHP Code Generator**: Fixed multi-layout Flexible Content `elseif` syntax errors, prevented outer `$layout_type` collisions, and fixed `//` URL highlighting inside quoted strings.
+* **PHP 8+ Schema Hardening**: Resolved `Undefined array key "user_return_format"` warnings and guarded condition rules/layouts inside `MetaForge_Loader::sanitize_builder_field()`.
+* **Block Builder UX**: Automatically activates the **Block Settings** tab when editing block-registered field groups and preserves active tab state on save/validation redirects.
+* **Flexible Content Builder**: Fixed layout deletion in WordPress `noConflict` mode and scoped layout renumbering/serialization to direct child containers.
+* **Uploads & Fields**: Enabled safe uploads for `.xlsx`, `.docx`, `.pptx`, archives, fonts, and media; preserved `<span>` attributes and Text-mode edits in WYSIWYG; fixed Color Picker clearing/alignment; added dynamic `metaforge_resolve_user()` support and Options Page/Tab empty-state fixes.
+* **Gutenberg Block Bridge**: Expanded recursive rendering and editor controls across Group, Tab, Accordion, File, User, Button, Repeater, and Flexible Content fields.
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `2.1.1`.
+
+### Version 2.1.0 (2026-11-24)
+* **Performance**: Removed synchronous blocking HTTP checks during admin tab navigation to eliminate navigation delays across Field Groups, Post Types, Taxonomies, and Options Pages.
+* **Gutenberg Blocks**: Added native Block Editor support for nested Group sub-fields, Buttons, and Links.
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `2.1.0`.
+
+### Version 2.0.0 (2026-11-20)
+* **Directory Assets**: Added official high-resolution 128x128 and 256x256 icon assets (`assets/icon-128x128.png`, `assets/icon-256x256.png`) adhering strictly to WordPress.org directory requirements.
+* **Review Milestone Engine**: Integrated polite, non-intrusive 5-star review encouragement notice for administrators with value milestones.
+* **Discoverability**: Enhanced repository tags and FAQ documentation for high-volume developer queries.
+* **Plugin Title**: Maintained official plugin title as `MetaForge Engine – Custom Fields`.
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `2.0.0`.
 
 ### Version 1.0.9 (2026-11-19)
 * **Accordion State Persistence**: Preserved Accordion open/collapsed toggle states across post saves and page refreshes via hidden input serialization (`_mfe_open`) and client-side storage. Excluded UI state keys from template helper return values.

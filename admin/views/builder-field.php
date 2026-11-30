@@ -215,6 +215,59 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
+			<!-- User Selector settings (only for user type) -->
+			<?php
+			$user_return   = $field['user_return_format'] ?? 'array';
+			$role_filter   = $field['role_filter'] ?? '';
+			$user_multiple = ! empty( $field['multiple'] ) || ( ( $field['appearance'] ?? '' ) === 'multi_select' );
+			$wp_roles_obj  = wp_roles();
+			$all_roles     = ( $wp_roles_obj && is_array( $wp_roles_obj->get_names() ) ) ? $wp_roles_obj->get_names() : array();
+			?>
+			<div class="mfe-setting-row mfe-user-return-row<?php echo ( $type === 'user' ) ? '' : ' mfe-hidden'; ?>">
+				<div class="mfe-setting-label">Return Format <small>What gets returned by PHP API</small></div>
+				<div class="mfe-setting-input">
+					<div class="mfe-radio-pill-group">
+						<?php
+						foreach ( array(
+							'array'  => 'User Array',
+							'object' => 'WP_User Object',
+							'id'     => 'User ID',
+						) as $val => $lbl ) :
+							?>
+							<label class="mfe-radio-pill <?php echo ( $user_return === $val ) ? 'active' : ''; ?>">
+								<input type="radio" name="<?php echo esc_attr( $name_prefix . '[user_return_format]' ); ?>"
+									value="<?php echo esc_attr( $val ); ?>" <?php checked( $user_return, $val ); ?>>
+								<?php echo esc_html( $lbl ); ?>
+							</label>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</div>
+
+			<div class="mfe-setting-row mfe-user-role-row<?php echo ( $type === 'user' ) ? '' : ' mfe-hidden'; ?>">
+				<div class="mfe-setting-label">Filter by Role <small>Optionally limit selectable users</small></div>
+				<div class="mfe-setting-input">
+					<select name="<?php echo esc_attr( $name_prefix . '[role_filter]' ); ?>" class="mfe-user-role-select">
+						<option value="">— All Roles —</option>
+						<?php foreach ( $all_roles as $r_slug => $r_name ) : ?>
+							<option value="<?php echo esc_attr( $r_slug ); ?>" <?php selected( $role_filter, $r_slug ); ?>>
+								<?php echo esc_html( translate_user_role( $r_name ) ); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+			</div>
+
+			<div class="mfe-setting-row mfe-user-multiple-row<?php echo ( $type === 'user' ) ? '' : ' mfe-hidden'; ?>">
+				<div class="mfe-setting-label">Select Multiple <small>Allow selecting multiple users</small></div>
+				<div class="mfe-setting-input">
+					<label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+						<input type="checkbox" class="mfe-user-multiple-toggle" name="<?php echo esc_attr( $name_prefix . '[multiple]' ); ?>" value="1" <?php checked( $user_multiple ); ?>>
+						<span>Allow selecting multiple users</span>
+					</label>
+				</div>
+			</div>
+
 			<!-- Choices (select / radio / checkbox) -->
 			<div class="mfe-setting-row mfe-options-row<?php echo in_array( $type, array( 'select', 'radio', 'checkbox' ) ) ? '' : ' mfe-hidden'; ?>">
 				<div class="mfe-setting-label">
@@ -369,7 +422,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 										<span class="mfe-fc-slug-label">slug:</span>
 										<input type="text" name="<?php echo esc_attr( $lpfx . '[name]' ); ?>" value="<?php echo esc_attr( $lname ); ?>" placeholder="layout_slug" class="mfe-fc-layout-name-input" onclick="event.stopPropagation();">
 									</div>
-									<a href="#" class="mfe-fc-remove-layout" title="Remove Layout" onclick="event.stopPropagation(); event.preventDefault(); $(this).closest('.mfe-fc-layout-block').remove(); if(typeof mfeRenumberAllFields==='function') mfeRenumberAllFields();"><span class="dashicons dashicons-trash"></span></a>
+									<button type="button" class="mfe-fc-remove-layout" title="Remove Layout" aria-label="Remove Layout"><span class="dashicons dashicons-trash"></span></button>
 								</div>
 								<div class="mfe-fc-layout-body">
 									<div class="mfe-sub-fields-table mfe-fields-box">

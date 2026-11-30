@@ -680,6 +680,34 @@ if ( ! function_exists( 'metaforge_resolve_image' ) ) {
 	}
 }
 
+if ( ! function_exists( 'metaforge_resolve_user' ) ) {
+	/**
+	 * metaforge_resolve_user( $value, $format, $multiple )
+	 *
+	 * Public helper — resolve a raw user ID, array of IDs, WP_User, or array payload
+	 * into normalized user data dynamically.
+	 *
+	 * @param  mixed  $value    Stored ID, formatted array, WP_User, or array thereof.
+	 * @param  string $format   'array' | 'object' | 'id'.
+	 * @param  bool   $multiple Whether to return a list of users or a single user.
+	 * @return mixed
+	 */
+	function metaforge_resolve_user( $value, $format = 'array', $multiple = false ) {
+		if ( ! class_exists( 'MetaForge_UserField' ) ) {
+			return $multiple ? array() : null;
+		}
+		$uf = new MetaForge_UserField();
+		return $uf->format_value(
+			$value,
+			0,
+			array(
+				'user_return_format' => $format,
+				'multiple'           => $multiple ? 1 : 0,
+			)
+		);
+	}
+}
+
 if ( ! function_exists( 'metaforge_render_oembed' ) ) {
 	/**
 	 * Public API: Safely render an oEmbed URL or iframe embed code.

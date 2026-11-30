@@ -227,6 +227,26 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 			}
 		}
 
+		/**
+		 * Determine whether a field group item is configured as a Gutenberg block.
+		 *
+		 * @param array $item Field group list item.
+		 * @return bool
+		 */
+		private function is_block_group( $item ) {
+			if ( ! empty( $item['register_as_block'] ) ) {
+				return true;
+			}
+
+			if ( ! empty( $item['index'] ) && is_numeric( $item['index'] ) ) {
+				$post_id = intval( $item['index'] );
+				return get_post_meta( $post_id, '_metaforge_is_gutenberg_block', true ) === '1'
+					|| get_post_meta( $post_id, '_mfe_is_gutenberg_block', true ) === '1';
+			}
+
+			return false;
+		}
+
 		public function column_default( $item, $column_name ) {
 			return isset( $item[ $column_name ] ) ? esc_html( $item[ $column_name ] ) : '';
 		}
@@ -280,7 +300,8 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 			}
 
 			$plain_title   = ! empty( $item['group_name'] ) ? $item['group_name'] : '(no title)';
-			$edit_url      = '?page=metaforge&action=edit&index=' . $item['index'];
+			$is_block      = $this->is_block_group( $item );
+			$edit_url      = '?page=metaforge&action=edit&index=' . $item['index'] . ( $is_block ? '&stab=block-settings' : '' );
 			$duplicate_url = wp_nonce_url( admin_url( 'admin.php?page=metaforge&action=duplicate&index=' . $item['index'] ), 'metaforge_duplicate_group' );
 			$trash_url     = wp_nonce_url( admin_url( 'admin.php?page=metaforge&action=trash&index=' . $item['index'] ), 'metaforge_trash_group_' . $item['index'] );
 			$actions       = array(
@@ -327,12 +348,24 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 
 		public function column_post_type( $item ) {
 			$locations = array();
+			$is_block  = $this->is_block_group( $item );
+
+			if ( $is_block ) {
+				$block_name  = ! empty( $item['block_title'] ) ? $item['block_title'] : ( ! empty( $item['group_name'] ) ? $item['group_name'] : 'Block' );
+				$locations[] = 'Block: ' . $block_name;
+			}
+
 			if ( ! empty( $item['location_rules'] ) ) {
 				foreach ( $item['location_rules'] as $rule_group ) {
 					foreach ( $rule_group as $rule ) {
 						$param = $rule['param'] ?? '';
 						$value = $rule['value'] ?? '';
 						if ( empty( $value ) ) {
+							continue;
+						}
+
+						// When registered as a block, skip redundant default 'post' location rule
+						if ( $is_block && $param === 'post_type' && $value === 'post' ) {
 							continue;
 						}
 
@@ -386,7 +419,8 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 
 			$html = '';
 			foreach ( array_unique( $locations ) as $loc ) {
-				$html .= '<span class="mfe-location-tag">' . esc_html( $loc ) . '</span>';
+				$tag_class = ( strpos( $loc, 'Block:' ) === 0 || $loc === 'Block' ) ? 'mfe-location-tag mfe-tag-block' : 'mfe-location-tag';
+				$html     .= '<span class="' . esc_attr( $tag_class ) . '">' . esc_html( $loc ) . '</span>';
 			}
 			return $html;
 		}

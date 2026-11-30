@@ -141,7 +141,7 @@ jQuery(document).ready(function ($) {
     $(document).on('change', '.mfe-icon-quick-select', function () {
         var val = $(this).val();
         var $wrap = $(this).closest('.mfe-icon-picker-wrap');
-        $wrap.find('.mfe-icon-input').val(val);
+        $wrap.find('.mfe-icon-input').val(val).trigger('change');
         $wrap.find('.mfe-icon-preview .dashicons').attr('class', 'dashicons ' + val);
     });
 
@@ -366,7 +366,7 @@ jQuery(document).ready(function ($) {
             if ($input.closest('.wp-picker-container').length) return;
             if ($input.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
 
-            var defaultColor = $input.data('default-color') || $input.val() || '#ffffff';
+            var defaultColor = $input.data('default-color') || '#ffffff';
 
             $input.wpColorPicker({
                 defaultColor: defaultColor,
@@ -389,10 +389,12 @@ jQuery(document).ready(function ($) {
             $container.find('.wp-picker-input-wrap').addClass('hidden');
             $container.find('.wp-picker-holder').hide();
 
-            // Ensure initial background color is rendered on the swatch button
-            var initColor = $input.val() || defaultColor;
+            // Render initial swatch color only when value is non-empty (preserve cleared state)
+            var initColor = ($input.val() || '').trim();
             if (initColor) {
                 $container.find('.wp-color-result').css('background-color', initColor);
+            } else {
+                $container.find('.wp-color-result').css('background-color', '');
             }
 
             // Sync swatch button when user edits input text directly
@@ -421,10 +423,10 @@ jQuery(document).ready(function ($) {
         var $container = $btn.closest('.wp-picker-container');
         var $ancestors = $btn.parents(
             '.mfe-field-accordion, .mfe-accordion-body, .mfe-group-card, .mfe-group-body, .mfe-group-wrap, ' +
-            '.mfe-tab-panel, .mfe-tab-panels-wrap, .mfe-fc-row, .mfe-fc-row-body, ' +
-            '.mfe-repeater-row, .mfe-repeater-row-layout-row, .mfe-row-cell-field, .mfe-table-cell-field, ' +
-            '.mfe-repeater-row-fields, .mfe-repeater-row-fields-wrapper, .mfe-condition-watcher, .mfe-field, ' +
-            '.mfe-color-picker-wrap, .postbox'
+            '.mfe-tab-panel, .mfe-tab-panels-wrap, .mfe-fc-row, .mfe-fc-row-body, .mfe-flexible-content-field, ' +
+            '.mfe-repeater, .mfe-table-wrap, .mfe-repeater-row, .mfe-repeater-row-layout-row, ' +
+            '.mfe-row-cell-field, .mfe-table-cell-field, .mfe-repeater-row-fields, .mfe-repeater-row-fields-wrapper, ' +
+            '.mfe-condition-watcher, .mfe-field, .mfe-color-picker-wrap, .postbox, .inside'
         );
 
         setTimeout(function () {
@@ -456,8 +458,11 @@ jQuery(document).ready(function ($) {
                     }
                 }
 
-                // Horizontal smart alignment (right align if near screen right edge)
-                if (rect.left + pickerWidth > window.innerWidth) {
+                // Horizontal smart alignment (right align if near viewport or container right edge)
+                var $boundsEl = $btn.closest('.mfe-layout-table, .mfe-table-wrap, .edit-post-meta-boxes-main, .mfe-wrap');
+                var boundsRect = $boundsEl.length ? $boundsEl[0].getBoundingClientRect() : null;
+                var rightLimit = boundsRect ? Math.min(window.innerWidth, boundsRect.right) : window.innerWidth;
+                if (rect.left + pickerWidth > rightLimit) {
                     $container.addClass('mfe-picker-align-right');
                 } else {
                     $container.removeClass('mfe-picker-align-right');
@@ -564,7 +569,7 @@ jQuery(document).ready(function ($) {
         frame = wp.media({ title: 'Select Image', button: { text: 'Use this image' }, multiple: false });
         frame.on('select', function () {
             var att = frame.state().get('selection').first().toJSON();
-            wrapper.find('.mfe-image-id').val(att.id);
+            wrapper.find('.mfe-image-id').val(att.id).trigger('change');
             wrapper.removeClass('is-empty').addClass('has-value');
 
             var preview = wrapper.find('.mfe-image-preview');
@@ -582,7 +587,7 @@ jQuery(document).ready(function ($) {
         e.preventDefault();
         e.stopPropagation();
         var wrapper = $(this).closest('.mfe-image-wrap');
-        wrapper.find('.mfe-image-id').val('');
+        wrapper.find('.mfe-image-id').val('').trigger('change');
         wrapper.removeClass('has-value').addClass('is-empty');
         wrapper.find('.mfe-image-preview img').remove();
     });
@@ -615,7 +620,7 @@ jQuery(document).ready(function ($) {
 
         fileFrame.on('select', function () {
             var att = fileFrame.state().get('selection').first().toJSON();
-            $wrapper.find('.mfe-file-id').val(att.id);
+            $wrapper.find('.mfe-file-id').val(att.id).trigger('change');
 
             var $preview = $wrapper.find('.mfe-file-preview');
             var displayName = att.filename || att.title || 'File';
@@ -635,7 +640,7 @@ jQuery(document).ready(function ($) {
         var $button = $(this);
         var $wrapper = $button.closest('.mfe-file-wrap');
 
-        $wrapper.find('.mfe-file-id').val('');
+        $wrapper.find('.mfe-file-id').val('').trigger('change');
         $wrapper.find('.mfe-file-preview').addClass('mfe-hidden').hide().empty();
 
         $wrapper.removeClass('has-file').addClass('is-empty');
@@ -666,9 +671,9 @@ jQuery(document).ready(function ($) {
                 var url = $('#wp-link-url').val();
                 var text = $('#wp-link-text').val();
                 var target = $('#wp-link-target').is(':checked') ? '_blank' : '';
-                fieldWrap.find('.mfe-link-url').val(url);
-                fieldWrap.find('.mfe-link-text').val(text);
-                fieldWrap.find('.mfe-link-target').val(target);
+                fieldWrap.find('.mfe-link-url').val(url).trigger('change');
+                fieldWrap.find('.mfe-link-text').val(text).trigger('change');
+                fieldWrap.find('.mfe-link-target').val(target).trigger('change');
                 mfeLinkUpdatePreview(fieldWrap, url, text);
                 wpLink.close();
             });
@@ -697,16 +702,16 @@ jQuery(document).ready(function ($) {
                                 'Yes',
                                 false,
                                 function () {
-                                    fieldWrap.find('.mfe-link-url').val(url);
-                                    fieldWrap.find('.mfe-link-text').val(text);
-                                    fieldWrap.find('.mfe-link-target').val('_blank');
+                                    fieldWrap.find('.mfe-link-url').val(url).trigger('change');
+                                    fieldWrap.find('.mfe-link-text').val(text).trigger('change');
+                                    fieldWrap.find('.mfe-link-target').val('_blank').trigger('change');
                                     mfeLinkUpdatePreview(fieldWrap, url, text);
                                 },
                                 null,
                                 function () {
-                                    fieldWrap.find('.mfe-link-url').val(url);
-                                    fieldWrap.find('.mfe-link-text').val(text);
-                                    fieldWrap.find('.mfe-link-target').val('');
+                                    fieldWrap.find('.mfe-link-url').val(url).trigger('change');
+                                    fieldWrap.find('.mfe-link-text').val(text).trigger('change');
+                                    fieldWrap.find('.mfe-link-target').val('').trigger('change');
                                     mfeLinkUpdatePreview(fieldWrap, url, text);
                                 }
                             );
@@ -739,7 +744,7 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click', '.mfe-link-remove-btn', function () {
         var fieldWrap = $(this).closest('.mfe-link-field');
-        fieldWrap.find('.mfe-link-url, .mfe-link-text, .mfe-link-target').val('');
+        fieldWrap.find('.mfe-link-url, .mfe-link-text, .mfe-link-target').val('').trigger('change');
         var display = fieldWrap.find('.mfe-link-display');
         display.html('<button type="button" class="button mfe-link-select-btn">Select Link</button>');
     });
@@ -780,6 +785,17 @@ jQuery(document).ready(function ($) {
         return rows;
     }
 
+    function mfeReplaceIndexedAttributes($scope, pattern, newIndex) {
+        if (!pattern) return;
+        $scope.find('[name], [data-tpl-name]').each(function () {
+            var $el = $(this);
+            var nm = $el.attr('name');
+            if (nm) $el.attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
+            var tplNm = $el.attr('data-tpl-name');
+            if (tplNm) $el.attr('data-tpl-name', tplNm.replace(pattern, '$1[' + newIndex + ']'));
+        });
+    }
+
     function reindexRows(repeater) {
         var repeaterName = repeater.data('repeater-name');
         var rows = getDirectRows(repeater);
@@ -787,19 +803,14 @@ jQuery(document).ready(function ($) {
         var pattern = null;
         if (repeaterName) {
             var escaped = String(repeaterName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
+            pattern = new RegExp('(\\[' + escaped + '\\])\\[(?:\\d+|__INDEX__)\\]');
         }
         rows.each(function (newIndex) {
             var row = $(this);
             row.attr('data-row-index', newIndex);
             // ONLY update index badge inside the direct handle of this row
             row.children('.mfe-repeater-row-handle').find('.mfe-row-index').text(newIndex + 1);
-            if (pattern) {
-                row.find('[name]').each(function () {
-                    var nm = $(this).attr('name');
-                    if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
-                });
-            }
+            mfeReplaceIndexedAttributes(row, pattern, newIndex);
         });
         // In table layout always keep remove button visible (no single-row auto-hide)
         var allowEmpty = repeater.data('allow-empty') == 1 || repeater.hasClass('mfe-allow-empty');
@@ -819,8 +830,6 @@ jQuery(document).ready(function ($) {
         var $btn = $(this);
         var scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
         var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-        var btnOffsetTop = $btn.offset().top;
-        var btnViewportDiff = btnOffsetTop - scrollY;
         var repeater = $(this).closest('.mfe-repeater');
         var repeaterName = repeater.data('repeater-name');
         var rowsContainer = getRowsContainer(repeater);
@@ -836,6 +845,10 @@ jQuery(document).ready(function ($) {
         var newRow = templateRow.clone(false);
 
         newRow.find('[data-tpl-name]').each(function () {
+            // Preserve data-tpl-name inside any nested repeater or flexible template
+            if ($(this).closest('.mfe-repeater-template, .mfe-flexible-template, template').length) {
+                return;
+            }
             $(this).attr('name', $(this).attr('data-tpl-name')).removeAttr('data-tpl-name');
         });
 
@@ -844,11 +857,8 @@ jQuery(document).ready(function ($) {
 
         if (repeaterName) {
             var escaped = String(repeaterName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            var pattern = new RegExp('(\\[' + escaped + '\\])\\[\\d+\\]');
-            newRow.find('[name]').each(function () {
-                var nm = $(this).attr('name');
-                if (nm) $(this).attr('name', nm.replace(pattern, '$1[' + newIndex + ']'));
-            });
+            var pattern = new RegExp('(\\[' + escaped + '\\])\\[(?:\\d+|__INDEX__)\\]');
+            mfeReplaceIndexedAttributes(newRow, pattern, newIndex);
         }
 
         // Ensure newly added row is expanded and visible
@@ -868,6 +878,10 @@ jQuery(document).ready(function ($) {
         reindexRows(repeater);
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [newRow]);
+        var $parentForm = repeater.closest('form');
+        if ($parentForm.length && typeof syncMfePostJson === 'function') {
+            syncMfePostJson($parentForm);
+        }
 
         // Maintain scroll position to prevent jarring jumps
         window.scrollTo(scrollX, scrollY);
@@ -890,6 +904,7 @@ jQuery(document).ready(function ($) {
         var allowEmpty = repeater.data('allow-empty') == 1 || repeater.hasClass('mfe-allow-empty');
         var directRows = getDirectRows(repeater);
         if (directRows.length <= 1 && !allowEmpty) return;
+        var $parentForm = repeater.closest('form');
         var row = $(this).closest('.mfe-repeater-row');
         mfeDestroyAllWysiwyg(row);
         row.remove();
@@ -898,6 +913,9 @@ jQuery(document).ready(function ($) {
             repeater.find('.mfe-repeater-empty-message').removeClass('mfe-hidden').slideDown(150);
         } else {
             repeater.find('.mfe-repeater-empty-message').addClass('mfe-hidden').hide();
+        }
+        if ($parentForm.length && typeof syncMfePostJson === 'function') {
+            syncMfePostJson($parentForm);
         }
         setTimeout(function () { if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions(); }, 60);
     });
@@ -921,6 +939,10 @@ jQuery(document).ready(function ($) {
                     if (typeof window.metaforge_evaluate_conditions === 'function') window.metaforge_evaluate_conditions();
                     var $repeater = $(evt.from).closest('.mfe-repeater');
                     mfeInitAllWysiwyg($repeater);
+                    var $parentForm = stripper.closest('form');
+                    if ($parentForm.length && typeof syncMfePostJson === 'function') {
+                        syncMfePostJson($parentForm);
+                    }
                 }
             });
         });
@@ -934,6 +956,10 @@ jQuery(document).ready(function ($) {
                 handle: '.mfe-fc-row-header',
                 onEnd: function () {
                     mfeReindexFlexibleRows($container);
+                    var $parentForm = $container.closest('form');
+                    if ($parentForm.length && typeof syncMfePostJson === 'function') {
+                        syncMfePostJson($parentForm);
+                    }
                 }
             });
         });
@@ -1192,7 +1218,7 @@ jQuery(document).ready(function ($) {
         }
         var id = $(wrapper).find('input.mfe-image-id, input.mfe-file-id');
         if (id.length) return id.val();
-        return $(wrapper).find('select,textarea,input[type="text"],input[type="number"],input[type="email"],input[type="url"],input[type="password"]').first().val() || '';
+        return $(wrapper).find('select,textarea,input[type="text"],input[type="number"],input[type="email"],input[type="url"],input[type="password"],input[type="range"],input[type="date"],input[type="datetime-local"]').first().val() || '';
     }
 
     function mfeNormalizeConditionToken(str) {
@@ -1756,7 +1782,26 @@ jQuery(document).ready(function ($) {
         $scope.find('select.mfe-select2').each(function () {
             var $el = $(this);
             // Skip already initialized selects and template selects (used for cloning)
-            if ($el.data('select2') || $el.attr('data-tpl-name')) return; // already initialised or template
+            if ($el.data('select2') || $el.attr('data-tpl-name')) return;
+            if ($el.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
+
+            // Ensure cloned row selects have a unique DOM id so Select2 dropdown/ARIA IDs never collide across rows.
+            var curId = $el.attr('id');
+            if (curId && document.querySelectorAll('[id="' + curId.replace(/"/g, '\\"') + '"]').length > 1) {
+                var newSelectId = 'mfe-s2-' + Math.random().toString(36).substr(2, 9);
+                var $prevLabel = $el.closest('.mfe-field').find('label[for="' + curId.replace(/"/g, '\\"') + '"]').first();
+                $el.attr('id', newSelectId);
+                if ($prevLabel.length) {
+                    $prevLabel.attr('for', newSelectId);
+                }
+            }
+
+            // Remove orphaned Select2 containers copied by DOM cloning before re-initializing
+            $el.next('.select2-container').remove();
+            if ($el.hasClass('select2-hidden-accessible')) {
+                $el.removeClass('select2-hidden-accessible').removeAttr('data-select2-id tabindex aria-hidden');
+                $el.find('option[data-select2-id]').removeAttr('data-select2-id');
+            }
 
             var placeholder = $el.data('placeholder') || '\u2014 Select \u2014';
             var isMultiple = $el.prop('multiple');
@@ -1779,22 +1824,44 @@ jQuery(document).ready(function ($) {
     });
 
 
+    function mfeShouldSyncTinymce(ed) {
+        if (!ed) return false;
+        var el = typeof ed.getElement === 'function' ? ed.getElement() : null;
+        var wrap = el && typeof el.closest === 'function' ? el.closest('.wp-editor-wrap') : null;
+        if (wrap) {
+            return !wrap.classList.contains('html-active');
+        }
+        return typeof ed.isHidden === 'function' ? !ed.isHidden() : true;
+    }
+
     // --- WYSIWYG EDITOR (TinyMCE) DYNAMIC INITIALIZATION ---------------------
     var mfeEditorSettings = {
         tinymce: {
             wpautop: true,
+            verify_html: false,
+            invalid_elements: '',
+            cleanup: false,
+            convert_urls: false,
+            keep_styles: true,
+            paste_webkit_styles: 'all',
+            paste_retain_style_properties: 'all',
+            paste_remove_styles_if_webkit: false,
+            paste_merge_formats: false,
+            paste_data_images: true,
             plugins: 'charmap,colorpicker,hr,lists,media,paste,tabfocus,textcolor,fullscreen,wordpress,wpautoresize,wpeditimage,wplink,wpdialogs,wptextpattern',
             toolbar1: 'formatselect,bold,italic,bullist,numlist,blockquote,alignleft,aligncenter,alignright,link,wp_more,fullscreen,wp_adv',
             toolbar2: 'strikethrough,hr,forecolor,pastetext,removeformat,charmap,outdent,indent,undo,redo,wp_help',
             valid_elements: '*[*]',
-            extended_valid_elements: '*[*]',
+            extended_valid_elements: '*[*],+span[*],#span[*]',
             schema: 'html5',
-            valid_children: '+body[style|script],+pre[script],+div[script|iframe|style]',
+            valid_children: '+body[style|script|span],+pre[script],+div[script|iframe|style|span],+p[span],+li[span],+a[span],+h1[span],+h2[span],+h3[span],+h4[span],+h5[span],+h6[span],+span[*]',
             forced_root_block: 'p',
             setup: function (editor) {
-                editor.on('change keyup', function () {
-                    editor.save();
-                    $(editor.getElement()).trigger('input');
+                editor.on('change keyup blur ExecCommand SetContent NodeChange PastePostProcess', function () {
+                    if (mfeShouldSyncTinymce(editor)) {
+                        editor.save();
+                        $(editor.getElement()).trigger('input');
+                    }
                 });
             }
         },
@@ -1807,6 +1874,7 @@ jQuery(document).ready(function ($) {
     function mfeInitWysiwyg(textarea) {
         var $ta = $(textarea);
         if ($ta.hasClass('mfe-editor-initialized')) return;
+        if ($ta.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
 
         var row = $ta.closest('.mfe-repeater-row');
         if (row.length && row.attr('data-row-index') === '999') {
@@ -1831,8 +1899,9 @@ jQuery(document).ready(function ($) {
 
         var id = $ta.attr('id');
         if (id && typeof wp !== 'undefined' && wp.editor && wp.editor.remove) {
-            if (typeof tinymce !== 'undefined' && tinymce.get(id)) {
-                tinymce.get(id).save();
+            var ed = typeof tinymce !== 'undefined' ? tinymce.get(id) : null;
+            if (mfeShouldSyncTinymce(ed)) {
+                ed.save();
             }
             wp.editor.remove(id);
             $ta.removeClass('mfe-editor-initialized');
@@ -1867,21 +1936,19 @@ jQuery(document).ready(function ($) {
     $(document).on('mfe:row-added', function (e, $row) {
         $row.find('.mfe-wysiwyg-textarea').each(function () {
             var $ta = $(this);
+            if ($ta.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
             $ta.removeClass('mfe-editor-initialized');
 
             var newId = 'metaforge_editor_' + Math.random().toString(36).substr(2, 9);
             $ta.attr('id', newId);
 
-
             mfeInitWysiwyg(this);
         });
     });
 
-    // Make sure we trigger TinyMCE save on form submit to sync values
+    // Make sure we trigger active TinyMCE save on form submit without overwriting Text-tab edits
     $(document).on('submit', 'form', function () {
-        if (typeof tinymce !== 'undefined') {
-            tinymce.triggerSave();
-        }
+        syncActiveTinymceEditors();
     });
 
     // --- OEMBED PREVIEW ------------------------------------------------------
@@ -2058,7 +2125,7 @@ jQuery(document).ready(function ($) {
         $form.find(selector).each(function () {
             var $input = $(this);
             if ($input.prop('disabled')) return;
-            if ($input.closest('.mfe-repeater-template, .mfe-flexible-template').length) return;
+            if ($input.closest('.mfe-repeater-template, .mfe-flexible-template, template').length) return;
 
             var name = $input.attr('name');
             if (!name) return;
@@ -2083,20 +2150,19 @@ jQuery(document).ready(function ($) {
                 var isLast = (i === parts.length - 1);
 
                 if (isLast) {
-                    if ($input.is(':checkbox') && name.endsWith('[]')) {
+                    if ($input.is(':checkbox') && name.slice(-2) === '[]') {
                         if (!current[part]) {
                             current[part] = [];
                         }
                         current[part].push(value);
+                    } else if ($input.is('select[multiple]')) {
+                        current[part] = Array.isArray(value) ? value : (value ? [value] : []);
                     } else {
                         current[part] = value;
                     }
                 } else {
-                    var nextPart = parts[i + 1];
-                    var isNextNumber = !isNaN(nextPart);
-
-                    if (!current[part]) {
-                        current[part] = isNextNumber ? [] : {};
+                    if (!current[part] || typeof current[part] !== 'object') {
+                        current[part] = {};
                     }
                     current = current[part];
                 }
@@ -2115,10 +2181,34 @@ jQuery(document).ready(function ($) {
         return serializeInputsWithPrefix($form, 'metaforge_option');
     }
 
-    function syncMfePostJson($form) {
-        if (typeof tinymce !== 'undefined') {
-            try { tinymce.triggerSave(); } catch (e) { }
+    function syncActiveTinymceEditors() {
+        if (typeof tinymce !== 'undefined' && Array.isArray(tinymce.editors)) {
+            try {
+                tinymce.editors.forEach(function (ed) {
+                    if (mfeShouldSyncTinymce(ed)) {
+                        ed.save();
+                    }
+                });
+            } catch (e) { }
         }
+    }
+
+    function ensureFormJsonFields($form) {
+        var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["]').length;
+        var hasMetaForgeOption = $form.find('input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]').length;
+
+        if (hasMfe && !$form.find('.mfe-post-json-field').length) {
+            $form.prepend('<input type="hidden" name="metaforge_post_json" class="mfe-post-json-field" value="" />');
+        }
+        if (hasMetaForgeOption && !$form.find('.mfe-opts-json-field').length) {
+            $form.prepend('<input type="hidden" name="metaforge_opts_json" class="mfe-opts-json-field" value="" />');
+        }
+        return !!(hasMfe || hasMetaForgeOption);
+    }
+
+    function syncMfePostJson($form) {
+        if (!$form || !$form.length) return;
+        syncActiveTinymceEditors();
         var $jsonField = $form.find('.mfe-post-json-field');
         if ($jsonField.length) {
             var serialized = serializeMfeInputs($form);
@@ -2139,30 +2229,25 @@ jQuery(document).ready(function ($) {
         }
     }
 
+    function syncAllMfeFormsPostJson() {
+        $('form').each(function () {
+            var $form = $(this);
+            if (ensureFormJsonFields($form)) {
+                syncMfePostJson($form);
+            }
+        });
+    }
+
     var mfeSaveTimeout;
     function updateMfePostJson($form) {
         clearTimeout(mfeSaveTimeout);
         mfeSaveTimeout = setTimeout(function () {
             syncMfePostJson($form);
-        }, 150);
+        }, 50);
     }
 
     function initMfePostJson() {
-        $('form').each(function () {
-            var $form = $(this);
-            var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["]').length;
-            var hasMetaForgeOption = $form.find('input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]').length;
-
-            if (hasMfe || hasMetaForgeOption) {
-                if (hasMfe && !$form.find('.mfe-post-json-field').length) {
-                    $form.prepend('<input type="hidden" name="metaforge_post_json" class="mfe-post-json-field" value="" />');
-                }
-                if (hasMetaForgeOption && !$form.find('.mfe-opts-json-field').length) {
-                    $form.prepend('<input type="hidden" name="metaforge_opts_json" class="mfe-opts-json-field" value="" />');
-                }
-                updateMfePostJson($form);
-            }
-        });
+        syncAllMfeFormsPostJson();
     }
 
     // Auto-inject and serialize on load
@@ -2172,42 +2257,52 @@ jQuery(document).ready(function ($) {
     $(document).on('change input', 'input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["], input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]', function () {
         var $form = $(this).closest('form');
         if ($form.length) {
+            ensureFormJsonFields($form);
             updateMfePostJson($form);
         }
     });
 
     $(document).on('mfe:row-added', function () {
-        $('form').each(function () {
-            var $form = $(this);
-            var hasMfe = $form.find('input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["]').length;
-            var hasMetaForgeOption = $form.find('input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]').length;
-
-            if (hasMfe || hasMetaForgeOption) {
-                if (hasMfe && !$form.find('.mfe-post-json-field').length) {
-                    $form.prepend('<input type="hidden" name="metaforge_post_json" class="mfe-post-json-field" value="" />');
-                }
-                if (hasMetaForgeOption && !$form.find('.mfe-opts-json-field').length) {
-                    $form.prepend('<input type="hidden" name="metaforge_opts_json" class="mfe-opts-json-field" value="" />');
-                }
-                updateMfePostJson($form);
-            }
-        });
+        syncAllMfeFormsPostJson();
     });
 
     $(document).on('click', '.mfe-remove-row', function () {
         var $form = $(this).closest('form');
-        setTimeout(function () {
-            if ($form.length) {
-                updateMfePostJson($form);
-            }
-        }, 50);
+        if ($form.length) {
+            setTimeout(function () {
+                syncMfePostJson($form);
+            }, 0);
+        }
     });
 
-    // Make sure we capture the final state synchronously on form submission
+    // Sync synchronously before Classic Editor submit or Gutenberg Block Editor save
     $(document).on('submit', 'form', function () {
-        var $form = $(this);
-        syncMfePostJson($form);
+        syncMfePostJson($(this));
     });
+
+    $(document).on('mousedown pointerdown', '.editor-post-publish-button, .editor-post-publish-panel__toggle, .editor-post-save-draft, input#publish, input#save-post', function () {
+        syncAllMfeFormsPostJson();
+    });
+
+    $(document).on('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+            syncAllMfeFormsPostJson();
+        }
+    });
+
+    if (typeof wp !== 'undefined' && wp.data && typeof wp.data.subscribe === 'function') {
+        var mfeWasSavingMeta = false;
+        wp.data.subscribe(function () {
+            try {
+                var editor = wp.data.select('core/editor');
+                var isSaving = editor && typeof editor.isSavingPost === 'function' ? editor.isSavingPost() : false;
+                if (isSaving && !mfeWasSavingMeta) {
+                    syncAllMfeFormsPostJson();
+                }
+                mfeWasSavingMeta = !!isSaving;
+            } catch (err) { }
+        });
+    }
 
     // --- GALLERY FIELD MULTI-MEDIA FRAME HANDLER -------------------------------
     $(document).on('click', '.mfe-gallery-add-btn', function (e) {
@@ -2263,7 +2358,7 @@ jQuery(document).ready(function ($) {
 
             // Fully replace the thumbnail grid
             $thumbsContainer.html(newThumbs);
-            $idsInput.val(newIds.join(','));
+            $idsInput.val(newIds.join(',')).trigger('change');
 
             if (newIds.length > 0) {
                 $wrap.removeClass('is-empty').addClass('has-value');
@@ -2286,7 +2381,7 @@ jQuery(document).ready(function ($) {
 
         var currentIds = $idsInput.val() ? $idsInput.val().split(',') : [];
         currentIds = currentIds.filter(function (id) { return id !== removeId; });
-        $idsInput.val(currentIds.join(','));
+        $idsInput.val(currentIds.join(',')).trigger('change');
 
         if (currentIds.length === 0) {
             $wrap.removeClass('has-value').addClass('is-empty');
@@ -2297,7 +2392,7 @@ jQuery(document).ready(function ($) {
         e.preventDefault();
         var $wrap = $(this).closest('.mfe-gallery-wrap');
         $wrap.find('.mfe-gallery-thumbnails').empty();
-        $wrap.find('.mfe-gallery-ids').val('');
+        $wrap.find('.mfe-gallery-ids').val('').trigger('change');
         $wrap.removeClass('has-value').addClass('is-empty');
     });
 
@@ -2309,7 +2404,7 @@ jQuery(document).ready(function ($) {
         var pattern = null;
         if (fieldName) {
             var escaped = String(fieldName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            pattern = new RegExp('(\\[' + escaped + '\\])\\[(\\d+|__INDEX__)\\]');
+            pattern = new RegExp('(\\[' + escaped + '\\])\\[(?:\\d+|__INDEX__)\\]');
         }
         $container.children('.mfe-fc-row').each(function (idx) {
             var order = idx + 1;
@@ -2327,20 +2422,19 @@ jQuery(document).ready(function ($) {
                 }
             }
 
-            // Renumber form input names accurately
+            // Renumber both live input names and nested repeater template names
             if (pattern) {
-                $row.find('input, select, textarea').each(function () {
-                    var name = $(this).attr('name');
-                    if (name) {
-                        $(this).attr('name', name.replace(pattern, '$1[' + idx + ']'));
-                    }
-                });
+                mfeReplaceIndexedAttributes($row, pattern, idx);
             } else {
-                $row.find('input, select, textarea').each(function () {
-                    var name = $(this).attr('name');
+                $row.find('[name], [data-tpl-name]').each(function () {
+                    var $el = $(this);
+                    var name = $el.attr('name');
                     if (name) {
-                        var updatedName = name.replace(/\[\d+\]/, '[' + idx + ']').replace(/\[__INDEX__\]/, '[' + idx + ']');
-                        $(this).attr('name', updatedName);
+                        $el.attr('name', name.replace(/\[\d+\]/, '[' + idx + ']').replace(/\[__INDEX__\]/, '[' + idx + ']'));
+                    }
+                    var tplName = $el.attr('data-tpl-name');
+                    if (tplName) {
+                        $el.attr('data-tpl-name', tplName.replace(/\[\d+\]/, '[' + idx + ']').replace(/\[__INDEX__\]/, '[' + idx + ']'));
                     }
                 });
             }
@@ -2399,6 +2493,10 @@ jQuery(document).ready(function ($) {
         mfeReindexFlexibleRows($rowsContainer);
         mfeInitRepeaterSortables();
         $(document).trigger('mfe:row-added', [$newRow]);
+        var $parentForm = $rowsContainer.closest('form');
+        if ($parentForm.length && typeof syncMfePostJson === 'function') {
+            syncMfePostJson($parentForm);
+        }
 
         // Keep view stable without scroll jump
         window.scrollTo(scrollX, scrollY);
@@ -2409,9 +2507,14 @@ jQuery(document).ready(function ($) {
         e.preventDefault();
         var $row = $(this).closest('.mfe-fc-row');
         var $container = $row.closest('.mfe-fc-rows');
+        var $parentForm = $container.closest('form');
+        mfeDestroyAllWysiwyg($row);
         $row.slideUp(200, function () {
             $(this).remove();
             mfeReindexFlexibleRows($container);
+            if ($parentForm.length && typeof syncMfePostJson === 'function') {
+                syncMfePostJson($parentForm);
+            }
         });
     });
 
@@ -2470,7 +2573,7 @@ jQuery(document).ready(function ($) {
                 $openInput.val('1');
             }
             if (fieldName) {
-                try { localStorage.setItem('mfe_acc_state_' + fieldName, '1'); } catch (err) {}
+                try { localStorage.setItem('mfe_acc_state_' + fieldName, '1'); } catch (err) { }
             }
             $body.hide().slideDown(200);
         } else {
@@ -2480,7 +2583,7 @@ jQuery(document).ready(function ($) {
                 $openInput.val('0');
             }
             if (fieldName) {
-                try { localStorage.setItem('mfe_acc_state_' + fieldName, '0'); } catch (err) {}
+                try { localStorage.setItem('mfe_acc_state_' + fieldName, '0'); } catch (err) { }
             }
             $body.slideUp(200, function () {
                 $acc.removeClass('mfe-accordion-open').addClass('mfe-accordion-closed');
@@ -2773,7 +2876,7 @@ jQuery(document).ready(function ($) {
                         $body.show();
                         if ($openInput.length) $openInput.val('1');
                     }
-                } catch (err) {}
+                } catch (err) { }
             }
 
             if ($acc.hasClass('mfe-accordion-closed') || $body.is(':hidden')) {
