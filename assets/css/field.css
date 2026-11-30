@@ -821,7 +821,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 }
 
 /* ── 10. Select dropdown arrow fix ── */
-.mfe-input select:not(.select2-hidden-accessible) {
+.mfe-input select:not(.select2-hidden-accessible):not([multiple]) {
     -webkit-appearance: none !important;
     -moz-appearance: none !important;
     appearance: none !important;
@@ -1223,8 +1223,7 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-layout-table .mfe-table-cell-field input[type="number"],
 .mfe-layout-table .mfe-table-cell-field input[type="email"],
 .mfe-layout-table .mfe-table-cell-field input[type="url"],
-.mfe-layout-table .mfe-table-cell-field input[type="password"],
-.mfe-layout-table .mfe-table-cell-field select {
+.mfe-layout-table .mfe-table-cell-field input[type="password"] {
     width: 100% !important;
     max-width: 100% !important;
     height: 36px !important;
@@ -1234,6 +1233,21 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     border: 1px solid #cbd5e1 !important;
     border-radius: 4px !important;
     background: #ffffff !important;
+    color: #1e293b !important;
+}
+
+.mfe-layout-table .mfe-table-cell-field select:not(.select2-hidden-accessible):not([multiple]) {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    line-height: normal !important;
+    box-sizing: border-box !important;
+    padding: 0 32px 0 10px !important;
+    font-size: 13px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    background-color: #ffffff !important;
     color: #1e293b !important;
 }
 
@@ -1497,15 +1511,17 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     color: #1e293b !important;
 }
 
-.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) select,
-.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) select {
+.mfe-layout-row .mfe-row-cell-field:not(.mfe-row-cell-nested) select:not(.select2-hidden-accessible):not([multiple]),
+.mfe-repeater-row-layout .mfe-row-cell-field:not(.mfe-row-cell-nested) select:not(.select2-hidden-accessible):not([multiple]) {
     width: 100% !important;
     max-width: 100% !important;
     height: 36px !important;
-    padding: 0 10px !important;
+    min-height: 36px !important;
+    line-height: normal !important;
+    padding: 0 32px 0 10px !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 4px !important;
-    background: #ffffff !important;
+    background-color: #ffffff !important;
     color: #1e293b !important;
 }
 
@@ -2526,9 +2542,17 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 .mfe-layout-table .mfe-input input[type="text"],
 .mfe-layout-table .mfe-input input[type="url"],
 .mfe-layout-table .mfe-input input[type="email"],
-.mfe-layout-table .mfe-input select:not(.select2-hidden-accessible),
 .mfe-layout-table .mfe-input textarea {
     padding: 5px 9px !important;
+    font-size: 13px !important;
+    border-radius: 5px !important;
+}
+
+.mfe-layout-table .mfe-input select:not(.select2-hidden-accessible):not([multiple]) {
+    height: 36px !important;
+    min-height: 36px !important;
+    line-height: normal !important;
+    padding: 0 32px 0 9px !important;
     font-size: 13px !important;
     border-radius: 5px !important;
 }
@@ -4150,6 +4174,14 @@ select.mfe-select2.select2-hidden-accessible {
     box-sizing: border-box !important;
 }
 
+/* Native single selects must keep zero vertical padding + normal line-height so Chrome never clips option text */
+.mfe-input select:not(.select2-hidden-accessible):not([multiple]) {
+    height: 38px !important;
+    min-height: 38px !important;
+    line-height: normal !important;
+    padding: 0 32px 0 12px !important;
+}
+
 .mfe-input input[type="text"]:focus,
 .mfe-input input[type="url"]:focus,
 .mfe-input input[type="email"]:focus,
@@ -5621,15 +5653,27 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 }
 
 .mfe-button-grid input[type="text"],
-.mfe-button-grid input[type="url"],
-.mfe-button-grid select {
+.mfe-button-grid input[type="url"] {
     width: 100% !important;
     height: 38px !important;
-    line-height: 38px !important;
-    padding: 0 12px !important;
+    line-height: normal !important;
+    padding: 6px 12px !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 6px !important;
     background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+.mfe-input.mfe-button-grid select:not(.select2-hidden-accessible):not([multiple]),
+.mfe-button-grid select:not(.select2-hidden-accessible):not([multiple]) {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    line-height: normal !important;
+    padding: 0 32px 0 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    background-color: #ffffff !important;
     box-sizing: border-box !important;
 }
 
@@ -5921,10 +5965,11 @@ div.mfe-condition-watcher.mfe-condition-hidden,
 
 .mfe-icon-picker-control .mfe-icon-input {
     flex: 1 1 200px !important;
-    max-width: 280px !important;
+    width: 100% !important;
+    max-width: 100% !important;
     height: 38px !important;
-    line-height: 38px !important;
-    padding: 0 12px !important;
+    line-height: normal !important;
+    padding: 6px 12px !important;
     margin: 0 !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 6px !important;
@@ -5932,16 +5977,19 @@ div.mfe-condition-watcher.mfe-condition-hidden,
     box-sizing: border-box !important;
 }
 
+.mfe-input.mfe-icon-picker-control .mfe-icon-quick-select:not(.select2-hidden-accessible),
 .mfe-icon-picker-control .mfe-icon-quick-select {
     flex: 1 1 200px !important;
-    max-width: 260px !important;
+    width: 100% !important;
+    max-width: 100% !important;
     height: 38px !important;
-    line-height: 38px !important;
-    padding: 0 12px !important;
+    min-height: 38px !important;
+    line-height: normal !important;
+    padding: 0 32px 0 12px !important;
     margin: 0 !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 6px !important;
-    background: #ffffff !important;
+    background-color: #ffffff !important;
     box-sizing: border-box !important;
 }
 
