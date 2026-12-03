@@ -5094,6 +5094,178 @@ body[class*="mfe-"] #wpfooter .mfe-version {
     vertical-align: middle;
 }
 
+/* Performance & Benchmark Diagnostics */
+.mfe-tools-grid > .mfe-card {
+    min-width: 0;
+}
+
+.mfe-tools-grid.mfe-bench-top-grid {
+    align-items: stretch;
+}
+
+.mfe-tools-grid.mfe-bench-top-grid > .mfe-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.mfe-tools-grid.mfe-bench-top-grid > .mfe-card > .mfe-card-body {
+    flex: 1;
+}
+
+.mfe-card.mfe-tools-full-card {
+    margin-top: 24px !important;
+    margin-bottom: 0 !important;
+}
+
+.mfe-bench-desc {
+    margin: 0 0 13px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.mfe-bench-table {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.mfe-bench-label-cell {
+    font-weight: 600;
+}
+
+.mfe-bench-label-cell-wide {
+    font-weight: 600;
+    width: 35%;
+}
+
+.mfe-status-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mfe-status-active {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.mfe-status-inactive {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.mfe-bench-cli-pre {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 12px 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.mfe-bench-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.mfe-bench-control-label {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.mfe-bench-select {
+    min-width: 110px;
+}
+
+.spinner.mfe-bench-spinner {
+    float: none;
+    margin: 0;
+}
+
+.mfe-bench-placeholder {
+    margin-top: 16px;
+    padding: 24px 20px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.mfe-bench-placeholder .dashicons {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+}
+
+.mfe-bench-placeholder-title {
+    margin: 0;
+    font-weight: 600;
+    color: #334155;
+    font-size: 14px;
+}
+
+.mfe-bench-placeholder-sub {
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 12.5px;
+}
+
+.mfe-bench-results-box {
+    display: none;
+}
+
+.mfe-bench-alert {
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    background: #ecfdf5;
+    border-left: 4px solid #10b981;
+    border-radius: 4px;
+    color: #065f46;
+    font-size: 13px;
+}
+
+.mfe-bench-metric-good {
+    color: #059669;
+    font-weight: 600;
+}
+
+.mfe-bench-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.mfe-bench-pill-green {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.mfe-bench-pill-blue {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.mfe-bench-pill-slate {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.mfe-bench-pill-emerald {
+    background: #ecfdf5;
+    color: #059669;
+}
+
 /* System Logs & Audit */
 .mfe-card-header-flex {
     display: flex;

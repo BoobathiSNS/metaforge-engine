@@ -1773,8 +1773,31 @@ class MetaForge_ImportExport {
 		$nonce = wp_create_nonce( 'metaforge_benchmark_nonce' );
 		?>
 		<div class="mfe-tools-content-wrap">
-			<div class="mfe-tools-grid">
-				<!-- System & Cache Diagnostics Card -->
+			<div class="mfe-tools-grid mfe-bench-top-grid">
+				<!-- CLI & Reproducibility Guide (Top Left) -->
+				<div class="mfe-card mfe-card-zero-margin">
+					<div class="mfe-card-header mfe-card-header-static">
+						<div class="mfe-card-header-left">
+							<span class="dashicons dashicons-terminal"></span>
+							Reproducible WP-CLI Benchmarking
+						</div>
+					</div>
+					<div class="mfe-card-body mfe-card-body-padded">
+						<p class="mfe-bench-desc">
+							Developers, site reliability engineers, and technical reviewers can execute the same benchmark in terminal environments, headless continuous integration (CI) pipelines, or automated deployment scripts:
+						</p>
+						<pre class="mfe-bench-cli-pre"><code># Run benchmark with standard 50 iterations
+wp metaforge benchmark
+
+# Run benchmark with 100 sample field reads
+wp metaforge benchmark --count=100
+
+# Export raw benchmark metrics as JSON
+wp metaforge benchmark --json</code></pre>
+					</div>
+				</div>
+
+				<!-- System & Cache Diagnostics Card (Top Right) -->
 				<div class="mfe-card mfe-card-zero-margin">
 					<div class="mfe-card-header mfe-card-header-static">
 						<div class="mfe-card-header-left">
@@ -1783,121 +1806,107 @@ class MetaForge_ImportExport {
 						</div>
 					</div>
 					<div class="mfe-card-body mfe-card-body-padded">
-						<p style="margin-top:0;color:#64748b;font-size:13px;">
+						<p class="mfe-bench-desc">
 							MetaForge Engine uses a <strong>Single-Transient Configuration Engine</strong> (<code><?php echo esc_html( $diag['cache_key'] ); ?></code>). All registered field groups, locations, and subfields across the entire site are cached together, completely avoiding multi-row N+1 database queries on post, page, and options screens.
 						</p>
-						<table class="widefat striped" style="border:1px solid #e2e8f0;border-radius:6px;box-shadow:none;">
+						<table class="widefat striped mfe-bench-table">
 							<tbody>
 								<tr>
-									<td style="font-weight:600;width:35%;">Single-Transient Cache Status</td>
+									<td class="mfe-bench-label-cell-wide">Single-Transient Cache Status</td>
 									<td>
 										<?php if ( $diag['transient_active'] ) : ?>
-											<span class="mfe-status-badge mfe-status-active" style="background:#ecfdf5;color:#059669;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600;">ACTIVE (Primed)</span>
+											<span class="mfe-status-badge mfe-status-active">ACTIVE (Primed)</span>
 										<?php else : ?>
-											<span class="mfe-status-badge mfe-status-inactive" style="background:#fef3c7;color:#d97706;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600;">Warmup Pending</span>
+											<span class="mfe-status-badge mfe-status-inactive">Warmup Pending</span>
 										<?php endif; ?>
 									</td>
 								</tr>
 								<tr>
-									<td style="font-weight:600;">Active Field Groups in Cache</td>
+									<td class="mfe-bench-label-cell">Active Field Groups in Cache</td>
 									<td><code><?php echo esc_html( $diag['cached_groups'] ); ?></code> cached / <code><?php echo esc_html( $diag['total_db_groups'] ); ?></code> in database</td>
 								</tr>
 								<tr>
-									<td style="font-weight:600;">Object Cache Layer</td>
+									<td class="mfe-bench-label-cell">Object Cache Layer</td>
 									<td><?php echo esc_html( $diag['object_cache_type'] ); ?></td>
 								</tr>
 								<tr>
-									<td style="font-weight:600;">Storage Format Parity</td>
+									<td class="mfe-bench-label-cell">Storage Format Parity</td>
 									<td><strong>PHP</strong> (Local code) &bull; <strong>DB</strong> (wp_posts / wp_postmeta) &bull; <strong>JSON</strong> (Git sync)</td>
 								</tr>
 								<tr>
-									<td style="font-weight:600;">PHP &amp; WordPress Version</td>
+									<td class="mfe-bench-label-cell">PHP &amp; WordPress Version</td>
 									<td>PHP <?php echo esc_html( $diag['php_version'] ); ?> &bull; WordPress <?php echo esc_html( $diag['wp_version'] ); ?></td>
 								</tr>
 							</tbody>
 						</table>
 					</div>
 				</div>
+			</div><!-- /.mfe-tools-grid -->
 
-				<!-- Live Performance Benchmark Runner -->
-				<div class="mfe-card mfe-card-zero-margin">
-					<div class="mfe-card-header mfe-card-header-static">
-						<div class="mfe-card-header-left">
-							<span class="dashicons dashicons-performance"></span>
-							Verifiable Performance Benchmark
-						</div>
-					</div>
-					<div class="mfe-card-body mfe-card-body-padded">
-						<p style="margin-top:0;color:#64748b;font-size:13px;">
-							Run a live side-by-side benchmark right on this server to mathematically measure database query count, memory usage, and execution duration between standard un-cached postmeta vs. MetaForge's single-transient resolution.
-						</p>
-
-						<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-							<label for="mfe-bench-count" style="font-weight:600;font-size:13px;">Sample Iterations:</label>
-							<select id="mfe-bench-count" class="mfe-select" style="min-width:110px;">
-								<option value="25">25 Reads</option>
-								<option value="50" selected>50 Reads</option>
-								<option value="100">100 Reads</option>
-								<option value="250">250 Reads</option>
-							</select>
-							<button type="button" id="mfe-run-bench-btn" class="mfe-btn-primary" style="display:inline-flex;align-items:center;gap:6px;">
-								<span class="dashicons dashicons-controls-play" style="font-size:16px;line-height:20px;"></span>
-								Run Live Benchmark
-							</button>
-							<span id="mfe-bench-spinner" class="spinner" style="float:none;margin:0;"></span>
-						</div>
-
-						<div id="mfe-bench-placeholder" style="margin-top:16px;padding:24px 20px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;">
-							<span class="dashicons dashicons-performance" style="font-size:36px;width:36px;height:36px;color:#94a3b8;margin-bottom:8px;"></span>
-							<p style="margin:0;font-weight:600;color:#334155;font-size:14px;">Ready to run benchmark</p>
-							<p style="margin:4px 0 0;color:#64748b;font-size:12.5px;">Click <strong>Run Live Benchmark</strong> above to execute a real-time comparison test between standard WordPress un-cached postmeta and MetaForge's single-transient configuration cache engine.</p>
-						</div>
-
-						<div id="mfe-bench-results-box" style="display:none;">
-							<div id="mfe-bench-alert" style="margin-bottom:14px;padding:12px 16px;background:#ecfdf5;border-left:4px solid #10b981;border-radius:4px;color:#065f46;font-size:13px;"></div>
-							<table class="widefat striped" style="border:1px solid #e2e8f0;border-radius:6px;">
-								<thead>
-									<tr>
-										<th>Metric</th>
-										<th>Standard Postmeta (Un-cached)</th>
-										<th>MetaForge Engine (Single-Transient)</th>
-										<th>Advantage / Result</th>
-									</tr>
-								</thead>
-								<tbody id="mfe-bench-table-body">
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- CLI & Reproducibility Guide -->
-			<div class="mfe-card" style="margin-top:20px;">
+			<!-- Live Performance Benchmark Runner (Full Width Bottom) -->
+			<div class="mfe-card mfe-card-zero-margin mfe-tools-full-card">
 				<div class="mfe-card-header mfe-card-header-static">
 					<div class="mfe-card-header-left">
-						<span class="dashicons dashicons-terminal"></span>
-						Reproducible WP-CLI Benchmarking
+						<span class="dashicons dashicons-performance"></span>
+						Verifiable Performance Benchmark
 					</div>
 				</div>
 				<div class="mfe-card-body mfe-card-body-padded">
-					<p style="margin-top:0;color:#64748b;font-size:13px;">
-						Developers, site reliability engineers, and technical reviewers can execute the same benchmark in terminal environments, headless continuous integration (CI) pipelines, or automated deployment scripts:
+					<p class="mfe-bench-desc">
+						Run a live side-by-side benchmark right on this server to mathematically measure database query count, memory usage, and execution duration between standard un-cached postmeta vs. MetaForge's single-transient resolution.
 					</p>
-					<pre style="background:#1e293b;color:#f8fafc;padding:12px 16px;border-radius:6px;overflow-x:auto;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.6;"><code># Run benchmark with standard 50 iterations
-wp metaforge benchmark
 
-# Run benchmark with 100 sample field reads
-wp metaforge benchmark --count=100
+					<div class="mfe-bench-controls">
+						<label for="mfe-bench-count" class="mfe-bench-control-label">Sample Iterations:</label>
+						<select id="mfe-bench-count" class="mfe-select mfe-bench-select">
+							<option value="25">25 Reads</option>
+							<option value="50" selected>50 Reads</option>
+							<option value="100">100 Reads</option>
+							<option value="250">250 Reads</option>
+						</select>
+						<button type="button" id="mfe-run-bench-btn" class="mfe-btn-primary">
+							<span class="dashicons dashicons-controls-play"></span>
+							Run Live Benchmark
+						</button>
+						<span id="mfe-bench-spinner" class="spinner mfe-bench-spinner"></span>
+					</div>
 
-# Export raw benchmark metrics as JSON
-wp metaforge benchmark --json</code></pre>
+					<div id="mfe-bench-placeholder" class="mfe-bench-placeholder">
+						<span class="dashicons dashicons-performance"></span>
+						<p class="mfe-bench-placeholder-title">Ready to run benchmark</p>
+						<p class="mfe-bench-placeholder-sub">Click <strong>Run Live Benchmark</strong> above to execute a real-time comparison test between standard WordPress un-cached postmeta and MetaForge's single-transient configuration cache engine.</p>
+					</div>
+
+					<div id="mfe-bench-results-box" class="mfe-bench-results-box">
+						<div id="mfe-bench-alert" class="mfe-bench-alert"></div>
+						<table class="widefat striped mfe-bench-table">
+							<thead>
+								<tr>
+									<th>Metric</th>
+									<th>Standard Postmeta (Un-cached)</th>
+									<th>MetaForge Engine (Single-Transient)</th>
+									<th>Advantage / Result</th>
+								</tr>
+							</thead>
+							<tbody id="mfe-bench-table-body">
+							</tbody>
+						</table>
+					</div>
 				</div>
 			</div>
 		</div>
 
 		<script type="text/javascript">
 		jQuery(document).ready(function($) {
+			function appendBenchmarkRow($tbody, label, stdText, mfeText, pillText, pillClass) {
+				var $tr = $('<tr></tr>');
+				$tr.append($('<td></td>').append($('<strong></strong>').text(label)));
+				$tr.append($('<td></td>').text(stdText));
+				$tr.append($('<td class="mfe-bench-metric-good"></td>').text(mfeText));
+				$tr.append($('<td></td>').append($('<span></span>').addClass('mfe-bench-pill ' + pillClass).text(pillText)));
+				$tbody.append($tr);
+			}
+
 			$('#mfe-run-bench-btn').on('click', function(e) {
 				e.preventDefault();
 				var $btn = $(this);
@@ -1923,13 +1932,22 @@ wp metaforge benchmark --json</code></pre>
 						$spinner.removeClass('is-active');
 						if (res && res.success && res.data) {
 							var d = res.data;
-							var html = '';
-							html += '<tr><td><strong>SQL Database Queries</strong></td><td>' + d.standard.queries + ' queries</td><td style="color:#059669;font-weight:600;">' + d.metaforge.queries + ' query (Cached)</td><td><span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:10px;font-weight:600;">' + d.query_reduction_pct + '% Fewer Queries</span></td></tr>';
-							html += '<tr><td><strong>Execution Duration</strong></td><td>' + d.standard.duration_ms + ' ms</td><td style="color:#059669;font-weight:600;">' + d.metaforge.duration_ms + ' ms</td><td><span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-weight:600;">' + d.speedup_ratio + 'x Faster</span></td></tr>';
-							html += '<tr><td><strong>Peak Memory Overhead</strong></td><td>' + d.standard.memory_kb + ' KB</td><td style="color:#059669;font-weight:600;">' + d.metaforge.memory_kb + ' KB</td><td><span style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:10px;font-weight:600;">Optimized</span></td></tr>';
-							html += '<tr><td><strong>N+1 Query Loop Prevention</strong></td><td>Susceptible (N queries)</td><td style="color:#059669;font-weight:600;">Active (0 Loop Queries)</td><td><span style="background:#ecfdf5;color:#059669;padding:2px 8px;border-radius:10px;font-weight:600;">100% Verified</span></td></tr>';
-							$tbody.html(html);
-							$alert.html('<strong>Benchmark Verified:</strong> In ' + d.iterations + ' sample reads, MetaForge Single-Transient Engine eliminated <strong>' + (d.standard.queries - d.metaforge.queries) + ' database queries</strong> with a <strong>' + d.query_reduction_pct + '% query reduction</strong>.');
+							var stdQueries = Number(d.standard.queries) || 0;
+							var mfeQueries = Number(d.metaforge.queries) || 0;
+							$tbody.empty();
+							appendBenchmarkRow($tbody, 'SQL Database Queries', stdQueries + ' queries', mfeQueries + ' query (Cached)', d.query_reduction_pct + '% Fewer Queries', 'mfe-bench-pill-green');
+							appendBenchmarkRow($tbody, 'Execution Duration', d.standard.duration_ms + ' ms', d.metaforge.duration_ms + ' ms', d.speedup_ratio + 'x Faster', 'mfe-bench-pill-blue');
+							appendBenchmarkRow($tbody, 'Peak Memory Overhead', d.standard.memory_kb + ' KB', d.metaforge.memory_kb + ' KB', 'Optimized', 'mfe-bench-pill-slate');
+							appendBenchmarkRow($tbody, 'N+1 Query Loop Prevention', 'Susceptible (N queries)', 'Active (0 Loop Queries)', '100% Verified', 'mfe-bench-pill-emerald');
+
+							$alert.empty().append(
+								$('<strong></strong>').text('Benchmark Verified: '),
+								'In ' + (Number(d.iterations) || 0) + ' sample reads, MetaForge Single-Transient Engine eliminated ',
+								$('<strong></strong>').text((stdQueries - mfeQueries) + ' database queries'),
+								' with a ',
+								$('<strong></strong>').text(d.query_reduction_pct + '% query reduction'),
+								'.'
+							);
 							$('#mfe-bench-placeholder').hide();
 							$box.slideDown(250);
 						} else {

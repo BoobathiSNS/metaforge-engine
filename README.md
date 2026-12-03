@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.1-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.3-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,11 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.3 (2026-12-03)
+* **Performance & Benchmark Diagnostics UI**: Moved **Reproducible WP-CLI Benchmarking** to the top-left next to **Cache & Storage Architecture** (top-right), moved **Verifiable Performance Benchmark** to full width at the bottom, and migrated benchmark presentation styles out of inline attributes into `assets/css/admin.css`.
+* **Field & UI Alignment**: Centered vertical text alignment in native `<select>` dropdowns, fixed uploaded image preview placement/hiding (`.mfe-image-empty.is-empty` and `.has-value .hide-if-value`), and fixed `.mfe-icon-picker-control` layout overrides in `assets/css/field.css`.
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `2.1.3`.
 
 ### Version 2.1.1 (2026-11-30)
 * **PHP Code Generator**: Fixed multi-layout Flexible Content `elseif` syntax errors, prevented outer `$layout_type` collisions, and fixed `//` URL highlighting inside quoted strings.
