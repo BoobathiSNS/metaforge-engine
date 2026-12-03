@@ -1301,7 +1301,7 @@ class MetaForge_ImportExport {
 										<?php if ( $item['is_converted'] ) : ?>
 											<span class="mfe-badge-converted"><span class="dashicons dashicons-yes"></span> Converted to MetaForge</span>
 											<?php if ( $item['mfe_id'] ) : ?>
-												<a href="<?php echo esc_url( admin_url( 'admin.php?page=metaforge_edit_group&id=' . $item['mfe_id'] ) ); ?>" class="mfe-migrate-link" target="_blank">View Field Group &rarr;</a>
+												<a href="<?php echo esc_url( admin_url( 'admin.php?page=metaforge&action=edit&index=' . absint( $item['mfe_id'] ) ) ); ?>" class="mfe-migrate-link" target="_blank">View Field Group &rarr;</a>
 											<?php endif; ?>
 										<?php else : ?>
 											<span class="mfe-badge-pending">Ready to Convert</span>

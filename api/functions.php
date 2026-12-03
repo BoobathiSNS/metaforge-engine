@@ -577,19 +577,27 @@ function metaforge_resolve_raw_meta( $field_name, $post_id = null ) {
 
 if ( ! function_exists( 'metaforge_get_field' ) ) {
 	/**
-	 * metaforge_get_field( $field_name, $post_id )
+	 * metaforge_get_field( $field_name, $post_id, $format_value )
 	 *
 	 * Get any single field value — auto-formatted by type.
 	 * Supports post IDs, 'term_12', 'user_5', 'comment_3', or 'options'.
 	 *
-	 *   metaforge_get_field('hero_image')           → image array (or url/id per builder setting)
+	 *   metaforge_get_field('hero_image')               → image array (or url/id per builder setting)
 	 *   metaforge_get_field('category_icon', 'term_15') → formatted field for term
 	 *   metaforge_get_field('bio_link', 'user_2')       → formatted field for user
-	 *   metaforge_get_field('layouts')              → fully formatted repeater rows
-	 *   metaforge_get_field('page_title')           → plain string
+	 *   metaforge_get_field('layouts')                  → fully formatted repeater rows
+	 *   metaforge_get_field('page_title')               → plain string
+	 *
+	 * @param string $field_name   Field name key.
+	 * @param mixed  $post_id      Post ID or entity identifier string.
+	 * @param bool   $format_value Whether to apply field-type formatting.
+	 * @return mixed
 	 */
-	function metaforge_get_field( $field_name, $post_id = null ) {
+	function metaforge_get_field( $field_name, $post_id = null, $format_value = true ) {
 		$value = metaforge_resolve_raw_meta( $field_name, $post_id );
+		if ( ! $format_value ) {
+			return $value;
+		}
 		$field = metaforge_find_field_config( $field_name );
 
 		return $field ? metaforge_format_value( $value, $field ) : $value;
@@ -991,41 +999,6 @@ add_shortcode(
 	}
 );
 
-// ┌─────────────────────────────────────────────────────────────────────────┐
-// │  UNIVERSAL THEME COMPATIBILITY ALIASES (get_field, have_rows, etc.)     │
-// └─────────────────────────────────────────────────────────────────────────┘
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Universal theme compatibility polyfills for seamless ACF theme migration.
-if ( ! function_exists( 'get_field' ) ) {
-	function get_field( $field_name, $post_id = false, $format_value = true ) {
-		return metaforge_get_field( $field_name, $post_id );
-	}
-}
-if ( ! function_exists( 'the_field' ) ) {
-	function the_field( $field_name, $post_id = false ) {
-		metaforge_the_field( $field_name, $post_id );
-	}
-}
-if ( ! function_exists( 'have_rows' ) ) {
-	function have_rows( $field_name, $post_id = false ) {
-		return metaforge_have_rows( $field_name, $post_id );
-	}
-}
-if ( ! function_exists( 'the_row' ) ) {
-	function the_row() {
-		return metaforge_the_row();
-	}
-}
-if ( ! function_exists( 'get_sub_field' ) ) {
-	function get_sub_field( $field_name, $row = null ) {
-		return metaforge_get_sub_field( $field_name, $row );
-	}
-}
-if ( ! function_exists( 'reset_rows' ) ) {
-	function reset_rows() {
-		metaforge_reset_rows();
-	}
-}
-
 /**
  * Retrieve all registered tabs and their fields for a post.
  * Supports both nested subfield tabs and sequential divider tabs.
@@ -1141,14 +1114,15 @@ function metaforge_get_tabs( $post_id = null, $group_slug = null ) {
 	return $tabs;
 }
 
-if ( ! function_exists( 'get_tabs' ) ) {
-	function get_tabs( $post_id = false, $group_slug = null ) {
-		return metaforge_get_tabs( $post_id, $group_slug );
-	}
-}
-
-if ( ! function_exists( 'get_fields' ) ) {
-	function get_fields( $post_id = false, $format_value = true ) {
+if ( ! function_exists( 'metaforge_get_fields' ) ) {
+	/**
+	 * Retrieve all field values registered for a post.
+	 *
+	 * @param int|false|null $post_id      Post ID (default: current post).
+	 * @param bool           $format_value Whether to format each field value.
+	 * @return array|false Associative array of field values, or false if none exist.
+	 */
+	function metaforge_get_fields( $post_id = false, $format_value = true ) {
 		if ( ! $post_id ) {
 			$post_id = get_the_ID();
 		}
@@ -1171,10 +1145,9 @@ if ( ! function_exists( 'get_fields' ) ) {
 				if ( ! $name ) {
 					continue;
 				}
-				$results[ $name ] = $format_value ? metaforge_get_field( $name, $post_id ) : get_post_meta( $post_id, $name, true );
+				$results[ $name ] = metaforge_get_field( $name, $post_id, $format_value );
 			}
 		}
 		return ! empty( $results ) ? $results : false;
 	}
 }
-// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound

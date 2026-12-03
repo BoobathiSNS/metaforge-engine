@@ -5,7 +5,7 @@ Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.3
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,8 +283,8 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
-= 2.1.3 =
-Version 2.1.3 reorganizes the Performance & Benchmark diagnostics layout (WP-CLI guide and Cache Architecture on top, full-width Live Benchmark runner below), aligns native select dropdown text and uploaded image previews, and enforces proper Icon Picker spacing.
+= 2.1.2 =
+Version 2.1.2 reorganizes the Performance & Benchmark diagnostics layout (WP-CLI guide and Cache Architecture on top, full-width Live Benchmark runner below), aligns native select dropdown text and uploaded image previews, and enforces proper Icon Picker spacing.
 
 = 2.1.1 =
 Version 2.1.1 fixes multi-layout Flexible Content PHP template generation (`elseif` syntax error), eliminates PHP 8+ `user_return_format` warnings, enables Office/archive file uploads like `.xlsx`, fixes Flexible Content layout deletion and Block Settings default tab selection, and improves Color Picker, WYSIWYG, User Selector, and Block Bridge reliability.
@@ -327,12 +327,12 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 
 == Changelog ==
 
-= 2.1.3 — 2026-12-03 =
+= 2.1.2 — 2026-12-03 =
 * Improved: Reorganized the Tools Performance & Benchmark layout by placing Reproducible WP-CLI Benchmarking (top-left) alongside Cache & Storage Architecture (top-right) and moving Verifiable Performance Benchmark to full width at the bottom.
 * Improved: Moved Performance & Benchmark presentation styles out of inline HTML attributes into `assets/css/admin.css` and updated dynamic result row rendering to safe DOM construction.
 * Fixed: Centered vertical text alignment in native `<select>` dropdowns across `.mfe-input`, Button, Icon Picker, Table, and Row fields (`assets/css/field.css`).
 * Fixed: Scoped `.mfe-image-empty` flex display and enforced `.has-value .hide-if-value` so uploaded image previews replace the upload box cleanly, and excluded `.mfe-icon-picker-control` from block/accordion `.mfe-input` overrides (`assets/css/field.css`).
-* Core: Bumped plugin version and database migration schema (`DB_VERSION`) to 2.1.3.
+* Core: Bumped plugin version and database migration schema (`DB_VERSION`) to 2.1.2.
 
 = 2.1.1 — 2026-11-30 =
 * Fixed: PHP Code Generator emitting invalid whitespace before `elseif` across multi-layout Flexible Content templates, and isolated per-field layout variables so outer `$layout_type` is never overwritten.
