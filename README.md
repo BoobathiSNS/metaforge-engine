@@ -375,6 +375,8 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ## Changelog
 
 ### Version 2.1.2 (2026-12-03)
+* **ACF Coexistence & Public API**: Removed un-prefixed global aliases (`get_field`, `have_rows`, `get_fields`, etc.) from `api/functions.php` to prevent fatal `Cannot redeclare get_field()` conflicts when activating ACF/SCF alongside MetaForge, added `metaforge_get_fields()`, and added optional `$format_value` support to `metaforge_get_field()`.
+* **Migration Link Fix**: Updated the **View Field Group** link on **Tools → Switch to MetaForge** (`admin/ImportExport.php`) to `?page=metaforge&action=edit&index=...`.
 * **Performance & Benchmark Diagnostics UI**: Moved **Reproducible WP-CLI Benchmarking** to the top-left next to **Cache & Storage Architecture** (top-right), moved **Verifiable Performance Benchmark** to full width at the bottom, and migrated benchmark presentation styles out of inline attributes into `assets/css/admin.css`.
 * **Field & UI Alignment**: Centered vertical text alignment in native `<select>` dropdowns, fixed uploaded image preview placement/hiding (`.mfe-image-empty.is-empty` and `.has-value .hide-if-value`), and fixed `.mfe-icon-picker-control` layout overrides in `assets/css/field.css`.
 * **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `2.1.2`.

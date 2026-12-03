@@ -284,7 +284,7 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Upgrade Notice ==
 = 2.1.2 =
-Version 2.1.2 reorganizes the Performance & Benchmark diagnostics layout (WP-CLI guide and Cache Architecture on top, full-width Live Benchmark runner below), aligns native select dropdown text and uploaded image previews, and enforces proper Icon Picker spacing.
+Version 2.1.2 fixes the ACF plugin activation fatal conflict by enforcing prefixed metaforge_* functions, fixes the migration View Field Group link, reorganizes the Benchmark layout, refines select/image/Icon Picker UI, and adds metaforge_get_fields().
 
 = 2.1.1 =
 Version 2.1.1 fixes multi-layout Flexible Content PHP template generation (`elseif` syntax error), eliminates PHP 8+ `user_return_format` warnings, enables Office/archive file uploads like `.xlsx`, fixes Flexible Content layout deletion and Block Settings default tab selection, and improves Color Picker, WYSIWYG, User Selector, and Block Bridge reliability.
@@ -328,6 +328,9 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 == Changelog ==
 
 = 2.1.2 — 2026-12-03 =
+* Fixed: Eliminated the ACF/SCF plugin activation fatal error (`Cannot redeclare get_field()`) by removing un-prefixed global theme aliases from `api/functions.php` and enforcing strict `metaforge_*` function prefixing.
+* Added: Added prefixed `metaforge_get_fields()` and optional `$format_value = true` parameter support to `metaforge_get_field()` for full raw/formatted parity (`api/functions.php`).
+* Fixed: Updated the **View Field Group** link under **Tools → Switch to MetaForge** (`admin/ImportExport.php`) to route to `?page=metaforge&action=edit&index=...`, resolving the "Sorry, you are not allowed to access this page." error.
 * Improved: Reorganized the Tools Performance & Benchmark layout by placing Reproducible WP-CLI Benchmarking (top-left) alongside Cache & Storage Architecture (top-right) and moving Verifiable Performance Benchmark to full width at the bottom.
 * Improved: Moved Performance & Benchmark presentation styles out of inline HTML attributes into `assets/css/admin.css` and updated dynamic result row rendering to safe DOM construction.
 * Fixed: Centered vertical text alignment in native `<select>` dropdowns across `.mfe-input`, Button, Icon Picker, Table, and Row fields (`assets/css/field.css`).
