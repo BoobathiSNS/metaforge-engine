@@ -5,7 +5,7 @@ Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
+= 2.1.3 =
+Version 2.1.3 updates the top-right Pro upgrade button label, restores Cache & Storage Architecture to top-left alongside Reproducible WP-CLI Benchmarking on top-right, and fixes the missing benchmark section icon with a valid WordPress Dashicon.
+
 = 2.1.2 =
 Version 2.1.2 fixes the ACF plugin activation fatal conflict by enforcing prefixed metaforge_* functions, fixes the migration View Field Group link, reorganizes the Benchmark layout, refines select/image/Icon Picker UI, and adds metaforge_get_fields().
 
@@ -326,6 +329,12 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 2.1.3 — 2026-12-04 =
+* Improved: Simplified the header Pro CTA button label to **Upgrade to MetaForge PRO** by removing the extra tag pill (`admin/AdminHeader.php`).
+* Improved: Interchanged the top two cards on **Tools → Performance & Benchmark**, placing **Cache & Storage Architecture** on the top-left and **Reproducible WP-CLI Benchmarking** on the top-right (`admin/ImportExport.php`).
+* Fixed: Replaced the invalid `dashicons-terminal` class on the **Reproducible WP-CLI Benchmarking** card header with `dashicons-editor-code` so the section icon renders properly.
+* Core: Bumped plugin version and database migration schema (`DB_VERSION`) to 2.1.3.
 
 = 2.1.2 — 2026-12-03 =
 * Fixed: Eliminated the ACF/SCF plugin activation fatal error (`Cannot redeclare get_field()`) by removing un-prefixed global theme aliases from `api/functions.php` and enforcing strict `metaforge_*` function prefixing.

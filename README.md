@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.2-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.3-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,12 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.3 (2026-12-04)
+* **Header Pro CTA**: Updated the top-right upgrade CTA button text to **Upgrade to MetaForge PRO** (`admin/AdminHeader.php`).
+* **Performance & Benchmark Diagnostics UI**: Swapped the top two columns so **Cache & Storage Architecture** renders on the top-left and **Reproducible WP-CLI Benchmarking** renders on the top-right (`admin/ImportExport.php`).
+* **Benchmark Icon Fix**: Replaced the non-existent `dashicons-terminal` icon class with `dashicons-editor-code` on the **Reproducible WP-CLI Benchmarking** header.
+* **Core**: Bumped plugin version and database migration version (`DB_VERSION`) to `2.1.3`.
 
 ### Version 2.1.2 (2026-12-03)
 * **ACF Coexistence & Public API**: Removed un-prefixed global aliases (`get_field`, `have_rows`, `get_fields`, etc.) from `api/functions.php` to prevent fatal `Cannot redeclare get_field()` conflicts when activating ACF/SCF alongside MetaForge, added `metaforge_get_fields()`, and added optional `$format_value` support to `metaforge_get_field()`.

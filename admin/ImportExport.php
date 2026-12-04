@@ -1774,30 +1774,7 @@ class MetaForge_ImportExport {
 		?>
 		<div class="mfe-tools-content-wrap">
 			<div class="mfe-tools-grid mfe-bench-top-grid">
-				<!-- CLI & Reproducibility Guide (Top Left) -->
-				<div class="mfe-card mfe-card-zero-margin">
-					<div class="mfe-card-header mfe-card-header-static">
-						<div class="mfe-card-header-left">
-							<span class="dashicons dashicons-terminal"></span>
-							Reproducible WP-CLI Benchmarking
-						</div>
-					</div>
-					<div class="mfe-card-body mfe-card-body-padded">
-						<p class="mfe-bench-desc">
-							Developers, site reliability engineers, and technical reviewers can execute the same benchmark in terminal environments, headless continuous integration (CI) pipelines, or automated deployment scripts:
-						</p>
-						<pre class="mfe-bench-cli-pre"><code># Run benchmark with standard 50 iterations
-wp metaforge benchmark
-
-# Run benchmark with 100 sample field reads
-wp metaforge benchmark --count=100
-
-# Export raw benchmark metrics as JSON
-wp metaforge benchmark --json</code></pre>
-					</div>
-				</div>
-
-				<!-- System & Cache Diagnostics Card (Top Right) -->
+				<!-- System & Cache Diagnostics Card (Top Left) -->
 				<div class="mfe-card mfe-card-zero-margin">
 					<div class="mfe-card-header mfe-card-header-static">
 						<div class="mfe-card-header-left">
@@ -1839,6 +1816,29 @@ wp metaforge benchmark --json</code></pre>
 								</tr>
 							</tbody>
 						</table>
+					</div>
+				</div>
+
+				<!-- CLI & Reproducibility Guide (Top Right) -->
+				<div class="mfe-card mfe-card-zero-margin">
+					<div class="mfe-card-header mfe-card-header-static">
+						<div class="mfe-card-header-left">
+							<span class="dashicons dashicons-editor-code"></span>
+							Reproducible WP-CLI Benchmarking
+						</div>
+					</div>
+					<div class="mfe-card-body mfe-card-body-padded">
+						<p class="mfe-bench-desc">
+							Developers, site reliability engineers, and technical reviewers can execute the same benchmark in terminal environments, headless continuous integration (CI) pipelines, or automated deployment scripts:
+						</p>
+						<pre class="mfe-bench-cli-pre"><code># Run benchmark with standard 50 iterations
+wp metaforge benchmark
+
+# Run benchmark with 100 sample field reads
+wp metaforge benchmark --count=100
+
+# Export raw benchmark metrics as JSON
+wp metaforge benchmark --json</code></pre>
 					</div>
 				</div>
 			</div><!-- /.mfe-tools-grid -->
