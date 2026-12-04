@@ -5,7 +5,7 @@ Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
+= 2.1.4 =
+Version 2.1.4 aligns MetaForge Engine core version parity with MetaForge Pro 2.1.4, supporting White-Label sidebar branding updates, logo uploads, and suite-wide v2.1.4 synchronization.
+
 = 2.1.3 =
 Version 2.1.3 updates the top-right Pro upgrade button label, restores Cache & Storage Architecture to top-left alongside Reproducible WP-CLI Benchmarking on top-right, and fixes the missing benchmark section icon with a valid WordPress Dashicon.
 
@@ -329,6 +332,9 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 2.1.4 — 2026-12-04 =
+* Core: Synchronized MetaForge Engine plugin version and database migration schema (`DB_VERSION`) to 2.1.4 for full suite parity with MetaForge Pro 2.1.4.
 
 = 2.1.3 — 2026-12-04 =
 * Improved: Simplified the header Pro CTA button label to **Upgrade to MetaForge PRO** by removing the extra tag pill (`admin/AdminHeader.php`).

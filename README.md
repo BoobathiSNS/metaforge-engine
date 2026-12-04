@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.3-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.4-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,9 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.4 (2026-12-04)
+* **Core**: Synchronized MetaForge Engine plugin version and database migration version (`DB_VERSION`) to `2.1.4` for parity with MetaForge Pro `2.1.4`.
 
 ### Version 2.1.3 (2026-12-04)
 * **Header Pro CTA**: Updated the top-right upgrade CTA button text to **Upgrade to MetaForge PRO** (`admin/AdminHeader.php`).
