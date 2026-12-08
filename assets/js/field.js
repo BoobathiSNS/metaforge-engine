@@ -2151,7 +2151,7 @@ jQuery(document).ready(function ($) {
 
                 if (isLast) {
                     if ($input.is(':checkbox') && name.slice(-2) === '[]') {
-                        if (!current[part]) {
+                        if (!Array.isArray(current[part])) {
                             current[part] = [];
                         }
                         current[part].push(value);
@@ -2161,7 +2161,7 @@ jQuery(document).ready(function ($) {
                         current[part] = value;
                     }
                 } else {
-                    if (!current[part] || typeof current[part] !== 'object') {
+                    if (!current[part] || typeof current[part] !== 'object' || Array.isArray(current[part])) {
                         current[part] = {};
                     }
                     current = current[part];
@@ -2200,6 +2200,9 @@ jQuery(document).ready(function ($) {
         if (hasMfe && !$form.find('.mfe-post-json-field').length) {
             $form.prepend('<input type="hidden" name="metaforge_post_json" class="mfe-post-json-field" value="" />');
         }
+        if (hasMfe && $form.find('.mfe-post-edit-group').length && !$form.find('.mfe-post-groups-json-field').length) {
+            $form.prepend('<input type="hidden" name="metaforge_post_groups_json" class="mfe-post-groups-json-field" value="" />');
+        }
         if (hasMetaForgeOption && !$form.find('.mfe-opts-json-field').length) {
             $form.prepend('<input type="hidden" name="metaforge_opts_json" class="mfe-opts-json-field" value="" />');
         }
@@ -2217,6 +2220,17 @@ jQuery(document).ready(function ($) {
             } else {
                 $jsonField.val('');
             }
+        }
+        var $groupsJsonField = $form.find('.mfe-post-groups-json-field');
+        if ($groupsJsonField.length) {
+            var groupsPayload = {};
+            $form.find('.mfe-post-edit-group').each(function (idx) {
+                var $group = $(this);
+                var token = $group.find('input[name="metaforge_rendered_groups[]"]').first().val() || ('group_' + idx);
+                var groupSerialized = serializeMfeInputs($group);
+                groupsPayload[token] = groupSerialized;
+            });
+            $groupsJsonField.val(Object.keys(groupsPayload).length > 0 ? JSON.stringify(groupsPayload) : '');
         }
         var $optsJsonField = $form.find('.mfe-opts-json-field');
         if ($optsJsonField.length) {

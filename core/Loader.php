@@ -1780,20 +1780,44 @@ class MetaForge_Loader
                 }
             }
         }
+        $groups_json_data = array();
+        if (!empty($_POST['metaforge_post_groups_json'])) {
+            $raw_groups_json = wp_unslash($_POST['metaforge_post_groups_json']);
+            if (is_string($raw_groups_json) && $raw_groups_json !== '' && $raw_groups_json !== '{}' && $raw_groups_json !== '[]') {
+                $decoded_groups = json_decode($raw_groups_json, true);
+                if (is_array($decoded_groups)) {
+                    $groups_json_data = $decoded_groups;
+                }
+            }
+        }
         // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
-        $all_fields = array();
+        $entries_by_key = array();
         if (is_array($groups)) {
-            foreach ($groups as $group) {
+            foreach ($groups as $g_idx => $group) {
                 if (!empty($group['fields']) && is_array($group['fields'])) {
+                    $group_token = self::get_group_identifier($group, 'group_' . $g_idx);
                     foreach ($group['fields'] as $field) {
                         if (!empty($field['name'])) {
-                            $all_fields[] = $field;
+                            $clean_name = sanitize_key($field['name']);
+                            if ('' === $clean_name) {
+                                continue;
+                            }
+                            $entries_by_key[$clean_name][] = array(
+                                'field' => $field,
+                                'group_token' => $group_token,
+                            );
                             // If tab or accordion has nested sub-fields, also register them to be sanitized and saved to postmeta!
                             if (in_array($field['type'] ?? '', array('tab', 'accordion'), true) && !empty($field['sub_fields']) && is_array($field['sub_fields'])) {
                                 foreach ($field['sub_fields'] as $sub_field) {
                                     if (!empty($sub_field['name'])) {
-                                        $all_fields[] = $sub_field;
+                                        $sub_clean = sanitize_key($sub_field['name']);
+                                        if ('' !== $sub_clean) {
+                                            $entries_by_key[$sub_clean][] = array(
+                                                'field' => $sub_field,
+                                                'group_token' => $group_token,
+                                            );
+                                        }
                                     }
                                 }
                             }
@@ -1804,133 +1828,457 @@ class MetaForge_Loader
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Meta values sanitized per field type below.
-        foreach ($all_fields as $field) {
-            $field_key = $field['name'];
-            $field_type = $field['type'] ?? 'text';
-            $value = isset(($_POST['metaforge'] ?? $_POST['mfe'])[$field_key]) ? wp_unslash(($_POST['metaforge'] ?? $_POST['mfe'])[$field_key]) : null;
-            // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+        $submitted_post_fields = isset($_POST['metaforge']) && is_array($_POST['metaforge'])
+            ? wp_unslash($_POST['metaforge'])
+            : (isset($_POST['mfe']) && is_array($_POST['mfe']) ? wp_unslash($_POST['mfe']) : array());
+        // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 
-            // Protect existing Pro field data in database if MetaForge Pro extension is inactive
-            $is_pro_type = in_array($field_type, array('flexible_content', 'repeater', 'gallery', 'relationship', 'icon_picker', 'code_editor', 'accordion', 'oembed'), true);
-            if ($is_pro_type && !MetaForge_Field_Registry::get_field_type($field_type) && !class_exists('MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field')) {
+        foreach ($entries_by_key as $clean_key => $entries) {
+            if (count($entries) === 1) {
+                $field = $entries[0]['field'];
+                $field_key = $field['name'];
+                $value = array_key_exists($field_key, $submitted_post_fields)
+                    ? $submitted_post_fields[$field_key]
+                    : ($submitted_post_fields[$clean_key] ?? null);
+
+                $this->save_single_field_entry($object_id, $object_type, $clean_key, $field, $value);
                 continue;
             }
 
-            if ($value === null && $field_type === 'checkbox') {
+            $this->save_colliding_field_entries(
+                $object_id,
+                $object_type,
+                $clean_key,
+                $entries,
+                $groups_json_data,
+                $submitted_post_fields
+            );
+        }
+    }
+
+    /**
+     * Normalize missing checkboxes/toggles and save a single field definition.
+     *
+     * @param int    $object_id   Target post/term/user/comment ID.
+     * @param string $object_type Target meta object type.
+     * @param string $clean_key   Sanitized meta key.
+     * @param array  $field       Field schema config.
+     * @param mixed  $value       Unslashed raw value or null.
+     */
+    private function save_single_field_entry($object_id, $object_type, $clean_key, array $field, $value)
+    {
+        $field_type = $field['type'] ?? 'text';
+
+        // Protect existing Pro field data in database if MetaForge Pro extension is inactive
+        if ($this->is_pro_field_type_inactive($field_type)) {
+            return;
+        }
+
+        $value = $this->normalize_submitted_field_value($field, $value);
+
+        if ($value === null) {
+            if ($field_type === 'repeater' || $field_type === 'flexible_content') {
                 $value = array();
+            } else {
+                $this->delete_object_meta_value($object_id, $object_type, $clean_key);
+                return;
+            }
+        }
+
+        $clean = $this->sanitize_single_field_value($field, $value);
+        $this->persist_sanitized_field_meta($object_id, $object_type, $clean_key, $field, $clean);
+    }
+
+    /**
+     * Resolve multiple active groups on the same screen that share one top-level meta key
+     * so empty or non-matching colliding groups do not overwrite saved sub-fields.
+     *
+     * @param int    $object_id             Target object ID.
+     * @param string $object_type           Target object type.
+     * @param string $clean_key             Shared sanitized meta key.
+     * @param array  $entries               List of ['field' => array, 'group_token' => string].
+     * @param array  $groups_json_data      Per-group serialized form inputs.
+     * @param array  $submitted_post_fields Flat submitted inputs map.
+     */
+    private function save_colliding_field_entries($object_id, $object_type, $clean_key, array $entries, array $groups_json_data, array $submitted_post_fields)
+    {
+        $populated = array();
+        $present = array();
+
+        foreach ($entries as $entry) {
+            $field = $entry['field'];
+            $field_key = $field['name'];
+            $token = $entry['group_token'];
+
+            if ($token !== '' && isset($groups_json_data[$token]) && is_array($groups_json_data[$token])) {
+                $group_slice = $groups_json_data[$token];
+                $has_key = array_key_exists($field_key, $group_slice) || array_key_exists($clean_key, $group_slice);
+                $raw_val = array_key_exists($field_key, $group_slice)
+                    ? $group_slice[$field_key]
+                    : ($group_slice[$clean_key] ?? null);
+            } else {
+                $has_key = array_key_exists($field_key, $submitted_post_fields) || array_key_exists($clean_key, $submitted_post_fields);
+                $raw_val = array_key_exists($field_key, $submitted_post_fields)
+                    ? $submitted_post_fields[$field_key]
+                    : ($submitted_post_fields[$clean_key] ?? null);
             }
 
-            if ($value === null && $field_type === 'true_false') {
-                $value = '0';
+            if ($has_key) {
+                $score = $this->score_field_schema_match($field, $raw_val);
+                $item = array('field' => $field, 'raw' => $raw_val, 'score' => $score);
+                $present[] = $item;
+                if ($this->has_submitted_non_empty_value($raw_val)) {
+                    $populated[] = $item;
+                }
             }
+        }
 
-            if (in_array($field_type, array('group', 'accordion'), true) && !empty($field['sub_fields'])) {
-                $raw_group = is_array($value) ? $value : array();
+        // If no colliding group submitted this key at all, clear or keep protected cleanly.
+        if (empty($present)) {
+            $this->save_single_field_entry($object_id, $object_type, $clean_key, $entries[0]['field'], null);
+            return;
+        }
+
+        $candidates = !empty($populated) ? $populated : $present;
+        usort(
+            $candidates,
+            function ($a, $b) {
+                return $b['score'] <=> $a['score'];
+            }
+        );
+
+        $winner = $candidates[0];
+        $winner_type = $winner['field']['type'] ?? 'text';
+
+        if ($this->is_pro_field_type_inactive($winner_type)) {
+            return;
+        }
+
+        // If per-group JSON isolated multiple populated groups sharing a container key,
+        // sanitize each with its own schema and merge without losing sibling sub-fields.
+        if (!empty($groups_json_data) && count($populated) > 1 && in_array($winner_type, array('group', 'accordion'), true)) {
+            $merged_clean = array();
+            $reversed = array_reverse($candidates);
+            foreach ($reversed as $item) {
+                $item_type = $item['field']['type'] ?? 'text';
+                if (!in_array($item_type, array('group', 'accordion'), true) || $this->is_pro_field_type_inactive($item_type)) {
+                    continue;
+                }
+                $norm = $this->normalize_submitted_field_value($item['field'], $item['raw']);
+                $san = $this->sanitize_single_field_value($item['field'], $norm);
+                if (is_array($san)) {
+                    $merged_clean = $this->merge_colliding_group_values($merged_clean, $san);
+                }
+            }
+            $this->persist_sanitized_field_meta($object_id, $object_type, $clean_key, $winner['field'], $merged_clean);
+            return;
+        }
+
+        $this->save_single_field_entry($object_id, $object_type, $clean_key, $winner['field'], $winner['raw']);
+    }
+
+    /**
+     * Check whether a Pro field type currently lacks a loaded handler class.
+     *
+     * @param string $field_type Field type slug.
+     * @return bool
+     */
+    private function is_pro_field_type_inactive($field_type)
+    {
+        $is_pro_type = in_array($field_type, array('flexible_content', 'repeater', 'gallery', 'relationship', 'icon_picker', 'code_editor', 'accordion', 'oembed'), true);
+        if (!$is_pro_type) {
+            return false;
+        }
+        $pro_class = 'MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field';
+        return !MetaForge_Field_Registry::get_field_type($field_type) && !class_exists($pro_class);
+    }
+
+    /**
+     * Normalize missing checkboxes/true_false toggles inside submitted field values.
+     *
+     * @param array $field Field schema config.
+     * @param mixed $value Raw unslashed input value.
+     * @return mixed
+     */
+    private function normalize_submitted_field_value(array $field, $value)
+    {
+        $field_type = $field['type'] ?? 'text';
+
+        if ($value === null && $field_type === 'checkbox') {
+            return array();
+        }
+        if ($value === null && $field_type === 'true_false') {
+            return '0';
+        }
+
+        if (in_array($field_type, array('group', 'accordion'), true) && !empty($field['sub_fields'])) {
+            $raw_group = is_array($value) ? $value : array();
+            foreach ($field['sub_fields'] as $sub_field) {
+                $sub_key = $sub_field['name'] ?? '';
+                $sub_type = $sub_field['type'] ?? 'text';
+                if (!$sub_key) {
+                    continue;
+                }
+                if ($sub_type === 'checkbox' && !array_key_exists($sub_key, $raw_group)) {
+                    $raw_group[$sub_key] = array();
+                } elseif ($sub_type === 'true_false' && !array_key_exists($sub_key, $raw_group)) {
+                    $raw_group[$sub_key] = '0';
+                }
+            }
+            return $raw_group;
+        }
+
+        if ($field_type === 'repeater' && !empty($field['sub_fields']) && is_array($value)) {
+            foreach ($value as $row_index => $row_data) {
+                if (!is_array($row_data)) {
+                    continue;
+                }
                 foreach ($field['sub_fields'] as $sub_field) {
                     $sub_key = $sub_field['name'] ?? '';
                     $sub_type = $sub_field['type'] ?? 'text';
                     if (!$sub_key) {
                         continue;
                     }
-
-                    if ($sub_type === 'checkbox') {
-                        if (!array_key_exists($sub_key, $raw_group)) {
-                            $raw_group[$sub_key] = array();
-                        }
-                    } elseif ($sub_type === 'true_false') {
-                        if (!array_key_exists($sub_key, $raw_group)) {
-                            $raw_group[$sub_key] = '0';
-                        }
-                    }
-                }
-                $value = $raw_group;
-            }
-
-            if ($field_type === 'repeater' && !empty($field['sub_fields']) && is_array($value)) {
-                foreach ($value as $row_index => $row_data) {
-                    if (!is_array($row_data)) {
-                        continue;
-                    }
-                    foreach ($field['sub_fields'] as $sub_field) {
-                        $sub_key = $sub_field['name'] ?? '';
-                        $sub_type = $sub_field['type'] ?? 'text';
-                        if (!$sub_key) {
-                            continue;
-                        }
-                        if ($sub_type === 'checkbox' && !array_key_exists($sub_key, $row_data)) {
-                            $value[$row_index][$sub_key] = array();
-                        } elseif ($sub_type === 'true_false' && !array_key_exists($sub_key, $row_data)) {
-                            $value[$row_index][$sub_key] = '0';
-                        }
-                    }
-                }
-            }
-
-            if ($value === null) {
-                if ($field_type === 'repeater' || $field_type === 'flexible_content') {
-                    $value = array();
-                } else {
-                    if ($object_type === 'post') {
-                        delete_post_meta($object_id, sanitize_key($field_key));
-                    } elseif ($object_type === 'term') {
-                        delete_term_meta($object_id, sanitize_key($field_key));
-                    } elseif ($object_type === 'user') {
-                        delete_user_meta($object_id, sanitize_key($field_key));
-                    } elseif ($object_type === 'comment') {
-                        delete_comment_meta($object_id, sanitize_key($field_key));
-                    }
-                    continue;
-                }
-            }
-
-            $registry_instance = MetaForge_Field_Registry::get_field_type($field_type);
-            if (!$registry_instance) {
-                $class_name = 'MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field';
-                if (class_exists($class_name)) {
-                    $registry_instance = new $class_name();
-                }
-            }
-            if ($registry_instance) {
-                $clean = $registry_instance->sanitize($value, $field);
-                if (is_array($clean) && in_array($field_type, array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
-                    $clean = $this->strip_template_rows($clean);
-                    if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
-                        $clean = array_values($clean);
-                    }
-                }
-            } else {
-                $clean = $this->sanitize_recursive($value);
-                if (is_array($clean)) {
-                    $clean = $this->strip_template_rows($clean);
-                    if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
-                        $clean = array_values($clean);
-                    }
-                }
-            }
-            if ($object_type === 'post') {
-                update_post_meta($object_id, sanitize_key($field_key), $clean);
-            } elseif ($object_type === 'term') {
-                update_term_meta($object_id, sanitize_key($field_key), $clean);
-            } elseif ($object_type === 'user') {
-                update_user_meta($object_id, sanitize_key($field_key), $clean);
-            } elseif ($object_type === 'comment') {
-                update_comment_meta($object_id, sanitize_key($field_key), $clean);
-            }
-
-            if ($field_type === 'tab' && !empty($field['sub_fields']) && is_array($clean)) {
-                foreach ($clean as $sub_k => $sub_v) {
-                    if ($object_type === 'post') {
-                        update_post_meta($object_id, sanitize_key($sub_k), $sub_v);
-                    } elseif ($object_type === 'term') {
-                        update_term_meta($object_id, sanitize_key($sub_k), $sub_v);
-                    } elseif ($object_type === 'user') {
-                        update_user_meta($object_id, sanitize_key($sub_k), $sub_v);
-                    } elseif ($object_type === 'comment') {
-                        update_comment_meta($object_id, sanitize_key($sub_k), $sub_v);
+                    if ($sub_type === 'checkbox' && !array_key_exists($sub_key, $row_data)) {
+                        $value[$row_index][$sub_key] = array();
+                    } elseif ($sub_type === 'true_false' && !array_key_exists($sub_key, $row_data)) {
+                        $value[$row_index][$sub_key] = '0';
                     }
                 }
             }
         }
+
+        return $value;
+    }
+
+    /**
+     * Sanitize a normalized field value using its registered field type or recursive fallback.
+     *
+     * @param array $field Field schema config.
+     * @param mixed $value Normalized value.
+     * @return mixed
+     */
+    private function sanitize_single_field_value(array $field, $value)
+    {
+        $field_type = $field['type'] ?? 'text';
+        $registry_instance = MetaForge_Field_Registry::get_field_type($field_type);
+        if (!$registry_instance) {
+            $class_name = 'MetaForge_' . str_replace(' ', '', ucwords(str_replace('_', ' ', $field_type))) . 'Field';
+            if (class_exists($class_name)) {
+                $registry_instance = new $class_name();
+            }
+        }
+        if ($registry_instance) {
+            $clean = $registry_instance->sanitize($value, $field);
+            if (is_array($clean) && in_array($field_type, array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
+                $clean = $this->strip_template_rows($clean);
+                if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
+                    $clean = array_values($clean);
+                }
+            }
+            return $clean;
+        }
+
+        $clean = $this->sanitize_recursive($value);
+        if (is_array($clean)) {
+            $clean = $this->strip_template_rows($clean);
+            if (in_array($field_type, array('repeater', 'flexible_content'), true)) {
+                $clean = array_values($clean);
+            }
+        }
+        return $clean;
+    }
+
+    /**
+     * Delete metadata across post, term, user, or comment stores.
+     *
+     * @param int    $object_id   Object ID.
+     * @param string $object_type Object type.
+     * @param string $clean_key   Sanitized meta key.
+     */
+    private function delete_object_meta_value($object_id, $object_type, $clean_key)
+    {
+        if ($object_type === 'post') {
+            delete_post_meta($object_id, $clean_key);
+        } elseif ($object_type === 'term') {
+            delete_term_meta($object_id, $clean_key);
+        } elseif ($object_type === 'user') {
+            delete_user_meta($object_id, $clean_key);
+        } elseif ($object_type === 'comment') {
+            delete_comment_meta($object_id, $clean_key);
+        }
+    }
+
+    /**
+     * Persist sanitized metadata value (and flat tab sub-fields) to target store.
+     *
+     * @param int    $object_id   Object ID.
+     * @param string $object_type Object type.
+     * @param string $clean_key   Sanitized meta key.
+     * @param array  $field       Field schema config.
+     * @param mixed  $clean       Sanitized value.
+     */
+    private function persist_sanitized_field_meta($object_id, $object_type, $clean_key, array $field, $clean)
+    {
+        $field_type = $field['type'] ?? 'text';
+        $save_meta = function ($meta_key, $meta_val) use ($object_id, $object_type) {
+            if ($object_type === 'post') {
+                update_post_meta($object_id, $meta_key, $meta_val);
+            } elseif ($object_type === 'term') {
+                update_term_meta($object_id, $meta_key, $meta_val);
+            } elseif ($object_type === 'user') {
+                update_user_meta($object_id, $meta_key, $meta_val);
+            } elseif ($object_type === 'comment') {
+                update_comment_meta($object_id, $meta_key, $meta_val);
+            }
+        };
+
+        $save_meta($clean_key, $clean);
+
+        if ($field_type === 'tab' && !empty($field['sub_fields']) && is_array($clean)) {
+            foreach ($clean as $sub_k => $sub_v) {
+                $save_meta(sanitize_key($sub_k), $sub_v);
+            }
+        }
+    }
+
+    /**
+     * Determine whether a submitted field payload contains any non-empty scalar value.
+     *
+     * @param mixed $value Raw submitted value.
+     * @return bool
+     */
+    private function has_submitted_non_empty_value($value)
+    {
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                if (in_array((string) $k, array('metaforge_collapsed', 'metaforge_layout'), true)) {
+                    continue;
+                }
+                if ($this->has_submitted_non_empty_value($v)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        return null !== $value && '' !== trim((string) $value);
+    }
+
+    /**
+     * Score how well a field schema matches a submitted value shape.
+     *
+     * @param array $field Field schema config.
+     * @param mixed $value Submitted raw value.
+     * @return int
+     */
+    private function score_field_schema_match(array $field, $value)
+    {
+        $type = $field['type'] ?? 'text';
+        $score = 0;
+
+        if (in_array($type, array('group', 'accordion'), true)) {
+            if (!is_array($value)) {
+                return -10;
+            }
+            $sub_map = array();
+            foreach ($field['sub_fields'] ?? array() as $sub) {
+                if (!empty($sub['name'])) {
+                    $sub_map[$sub['name']] = $sub;
+                }
+            }
+            foreach ($value as $k => $v) {
+                if (!isset($sub_map[$k])) {
+                    $score -= 8;
+                    continue;
+                }
+                $sub = $sub_map[$k];
+                $sub_type = $sub['type'] ?? 'text';
+                $score += 5;
+                if ($this->has_submitted_non_empty_value($v)) {
+                    $score += 6;
+                }
+                if ($sub_type === 'checkbox') {
+                    $score += is_array($v) ? 4 : -6;
+                } elseif (in_array($sub_type, array('group', 'accordion', 'repeater', 'flexible_content'), true)) {
+                    $score += is_array($v) ? (6 + $this->score_field_schema_match($sub, $v)) : -6;
+                } elseif ($v !== null && $v !== '') {
+                    $score += is_scalar($v) ? 4 : -4;
+                }
+            }
+            return $score;
+        }
+
+        if ($type === 'repeater') {
+            if (!is_array($value)) {
+                return -10;
+            }
+            $sub_map = array();
+            foreach ($field['sub_fields'] ?? array() as $sub) {
+                if (!empty($sub['name'])) {
+                    $sub_map[$sub['name']] = $sub;
+                }
+            }
+            foreach ($value as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                foreach ($row as $rk => $rv) {
+                    $score += isset($sub_map[$rk]) ? 5 : -5;
+                }
+            }
+            return $score;
+        }
+
+        if ($type === 'flexible_content') {
+            if (!is_array($value)) {
+                return -10;
+            }
+            $layout_names = array();
+            foreach ($field['layouts'] ?? array() as $layout) {
+                if (!empty($layout['name'])) {
+                    $layout_names[$layout['name']] = true;
+                }
+            }
+            foreach ($value as $row) {
+                if (is_array($row) && !empty($row['metaforge_layout'])) {
+                    $score += isset($layout_names[$row['metaforge_layout']]) ? 10 : -5;
+                }
+            }
+            return $score;
+        }
+
+        if (in_array($type, array('checkbox'), true)) {
+            return is_array($value) ? 4 : -4;
+        }
+        return is_scalar($value) ? 4 : -2;
+    }
+
+    /**
+     * Merge sanitized arrays from colliding groups, preserving non-empty sub-fields.
+     *
+     * @param array $base     Base group array.
+     * @param array $incoming Higher-priority group array.
+     * @return array
+     */
+    private function merge_colliding_group_values(array $base, array $incoming)
+    {
+        foreach ($incoming as $key => $val) {
+            if (!array_key_exists($key, $base)) {
+                $base[$key] = $val;
+                continue;
+            }
+            if (is_array($base[$key]) && is_array($val) && $this->has_submitted_non_empty_value($val)) {
+                $is_assoc = array_keys($val) !== range(0, count($val) - 1);
+                if ($is_assoc) {
+                    $base[$key] = $this->merge_colliding_group_values($base[$key], $val);
+                    continue;
+                }
+            }
+            if ($this->has_submitted_non_empty_value($val) || !$this->has_submitted_non_empty_value($base[$key])) {
+                $base[$key] = $val;
+            }
+        }
+        return $base;
     }
 
     public function register_taxonomy_hooks()
