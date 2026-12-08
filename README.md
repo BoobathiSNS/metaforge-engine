@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.4-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.5-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,13 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.5 (2026-12-08)
+* **Field Group Settings**: Wired `Active`, `Position` (`Normal`/`Side`), and `Style` (`Default`/`Seamless`) controls in the builder (`admin/views/builder.php`), meta box registration (`core/Loader.php`), context queries (`core/FieldManager.php`), Options Pages, and Block Bridge, and added an **Inactive** status badge in `admin/FieldGroupListTable.php`.
+* **Local PHP Registration**: Updated `metaforge_add_local_field_group()` in `api/functions.php` to normalize `title`, `key`, `location`, `choices`, and `return_format`.
+* **Smart Shortcode**: Upgraded `[metaforge_field]` in `api/functions.php` to render `image`, `file`, `link`, `button`, `true_false`, `range` (`format="unit"`), and list/relational values cleanly.
+* **Range & Number Builder UI**: Exposed `Min`, `Max`, `Step`, and `Unit` settings dynamically for Range fields in `admin/views/builder-field.php` and `assets/js/admin.js`.
+* **Hygiene & Compliance**: Removed stray IDE workspace file from `fields/` and replaced static inline styles in touched templates with CSS classes.
 
 ### Version 2.1.4 (2026-12-04)
 * **Core**: Synchronized MetaForge Engine plugin version and database migration version (`DB_VERSION`) to `2.1.4` for parity with MetaForge Pro `2.1.4`.

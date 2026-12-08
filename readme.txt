@@ -5,7 +5,7 @@ Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.4
+Stable tag: 2.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
+= 2.1.5 =
+Version 2.1.5 activates Field Group Active, Position (Normal/Side), and Seamless Style settings, adds Inactive status badges, fixes local PHP group registration, upgrades [metaforge_field] shortcode rendering, and exposes Range slider settings.
+
 = 2.1.4 =
 Version 2.1.4 aligns MetaForge Engine core version parity with MetaForge Pro 2.1.4, supporting White-Label sidebar branding updates, logo uploads, and suite-wide v2.1.4 synchronization.
 
@@ -332,6 +335,15 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 2.1.5 — 2026-12-08 =
+* Fixed: Field Group **Style** (`Default` / `Seamless`), **Position** (`Normal` / `Side`), and **Active** toggle settings now persist with proper values and control meta box registration, rendering, Options Pages, and Block Bridge visibility (`admin/views/builder.php`, `core/Loader.php`, `core/FieldManager.php`, `admin/OptionsPageManager.php`, `blocks/BlockBridge.php`, `assets/css/field.css`).
+* Added: Displayed an **Inactive** status badge in the Field Groups list table when a group is disabled (`admin/FieldGroupListTable.php`, `assets/css/admin.css`).
+* Fixed: Normalized `'title'`, `'key'`, `'location'`, `'choices'`, and `'return_format'` inside `metaforge_add_local_field_group()` so programmatic local PHP field groups match and render cleanly (`api/functions.php`).
+* Improved: Upgraded `[metaforge_field]` shortcode output to cleanly render `image`, `file`, `link`, `button`, `true_false`, `range` (with `format="unit"`), and list/relational values instead of raw JSON (`api/functions.php`).
+* Improved: Exposed **Range Settings** (`Min`, `Max`, `Step`, `Unit`) alongside **Number Constraints** dynamically in the Field Builder (`admin/views/builder-field.php`, `assets/js/admin.js`).
+* Cleanup: Removed leftover IDE workspace file from `fields/` and migrated remaining static inline presentation styles in builder/header/file templates into `admin.css`.
+* Core: Bumped plugin version and database migration schema (`DB_VERSION`) to 2.1.5.
 
 = 2.1.4 — 2026-12-04 =
 * Core: Synchronized MetaForge Engine plugin version and database migration schema (`DB_VERSION`) to 2.1.4 for full suite parity with MetaForge Pro 2.1.4.

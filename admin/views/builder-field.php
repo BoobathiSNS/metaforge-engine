@@ -90,7 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</div>
 
-	<div class="mfe-field-body"<?php echo $is_template ? ' style="display:block;"' : ''; ?>>
+	<div class="mfe-field-body">
 
 		<ul class="mfe-field-tabs">
 			<li class="active" data-tab="general">General</li>
@@ -261,7 +261,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="mfe-setting-row mfe-user-multiple-row<?php echo ( $type === 'user' ) ? '' : ' mfe-hidden'; ?>">
 				<div class="mfe-setting-label">Select Multiple <small>Allow selecting multiple users</small></div>
 				<div class="mfe-setting-input">
-					<label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+					<label class="mfe-inline-check-label">
 						<input type="checkbox" class="mfe-user-multiple-toggle" name="<?php echo esc_attr( $name_prefix . '[multiple]' ); ?>" value="1" <?php checked( $user_multiple ); ?>>
 						<span>Allow selecting multiple users</span>
 					</label>
@@ -452,29 +452,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
-			<!-- Number Field Settings (Min, Max, Step, Placeholder) -->
-			<div class="mfe-setting-row mfe-number-settings-row<?php echo ( $type === 'number' ) ? '' : ' mfe-hidden'; ?>">
-				<div class="mfe-setting-label">Number Constraints <small>Min, Max, Step, Placeholder</small></div>
+			<!-- Number & Range Field Settings (Min, Max, Step, Placeholder / Unit) -->
+			<?php
+			$is_numeric_or_range = in_array( $type, array( 'number', 'range' ), true );
+			$is_range_type       = ( $type === 'range' );
+			$range_unit_val      = isset( $field['unit'] ) ? $field['unit'] : 'px';
+			?>
+			<div class="mfe-setting-row mfe-number-settings-row<?php echo $is_numeric_or_range ? '' : ' mfe-hidden'; ?>">
+				<div class="mfe-setting-label">
+					<span class="mfe-constraints-title"><?php echo esc_html( $is_range_type ? __( 'Range Settings', 'metaforge-engine' ) : __( 'Number Constraints', 'metaforge-engine' ) ); ?></span>
+					<small class="mfe-constraints-desc"><?php echo esc_html( $is_range_type ? __( 'Min, Max, Step, Unit', 'metaforge-engine' ) : __( 'Min, Max, Step, Placeholder', 'metaforge-engine' ) ); ?></small>
+				</div>
 				<div class="mfe-setting-input mfe-number-settings-grid">
 					<div>
 						<span class="mfe-mini-label">Min</span>
-						<input type="number" name="<?php echo esc_attr( $name_prefix . '[min]' ); ?>"
-							value="<?php echo esc_attr( $field['min'] ?? '' ); ?>" placeholder="-1" class="mfe-input-sm">
+						<input type="number" step="any" name="<?php echo esc_attr( $name_prefix . '[min]' ); ?>"
+							value="<?php echo esc_attr( $field['min'] ?? '' ); ?>" placeholder="<?php echo esc_attr( $is_range_type ? '0' : '-1' ); ?>" class="mfe-input-sm">
 					</div>
 					<div>
 						<span class="mfe-mini-label">Max</span>
-						<input type="number" name="<?php echo esc_attr( $name_prefix . '[max]' ); ?>"
-							value="<?php echo esc_attr( $field['max'] ?? '' ); ?>" placeholder="Any" class="mfe-input-sm">
+						<input type="number" step="any" name="<?php echo esc_attr( $name_prefix . '[max]' ); ?>"
+							value="<?php echo esc_attr( $field['max'] ?? '' ); ?>" placeholder="<?php echo esc_attr( $is_range_type ? '100' : 'Any' ); ?>" class="mfe-input-sm">
 					</div>
 					<div>
 						<span class="mfe-mini-label">Step</span>
 						<input type="text" name="<?php echo esc_attr( $name_prefix . '[step]' ); ?>"
 							value="<?php echo esc_attr( $field['step'] ?? '' ); ?>" placeholder="1 or 0.01" class="mfe-input-sm">
 					</div>
-					<div>
+					<div class="mfe-number-placeholder-col<?php echo ( $type === 'number' ) ? '' : ' mfe-hidden'; ?>">
 						<span class="mfe-mini-label">Placeholder</span>
 						<input type="text" name="<?php echo esc_attr( $name_prefix . '[placeholder]' ); ?>"
 							value="<?php echo esc_attr( $field['placeholder'] ?? '' ); ?>" placeholder="e.g. 100" class="mfe-input-md">
+					</div>
+					<div class="mfe-range-unit-col<?php echo $is_range_type ? '' : ' mfe-hidden'; ?>">
+						<span class="mfe-mini-label">Unit</span>
+						<input type="text" name="<?php echo esc_attr( $name_prefix . '[unit]' ); ?>"
+							value="<?php echo esc_attr( $range_unit_val ); ?>" placeholder="px, %, rem" class="mfe-input-sm">
 					</div>
 				</div>
 			</div>
@@ -592,7 +605,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<span>Enable Conditional Logic</span>
 					</label>
 
-					<div class="mfe-condition-rules-wrap" style="<?php echo empty( $conditional_logic ) ? 'display:none;' : ''; ?>">
+					<div class="mfe-condition-rules-wrap<?php echo empty( $conditional_logic ) ? ' mfe-is-collapsed' : ''; ?>">
 						<div class="mfe-condition-rules">
 							<?php
 							if ( ! empty( $conditions ) && is_array( $conditions ) ) {

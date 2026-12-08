@@ -133,8 +133,7 @@ class MetaForge_AdminHeader
 					<?php if ($is_pro): ?>
 						<?php if (empty($wl_settings['hide_pro_badge'])): ?>
 							<div class="mfe-pro-active-badge">
-								<span class="mfe-pro-check"
-									style="color:#10b981;font-weight:700;font-size:12px;margin-right:2px;">✔</span>
+								<span class="mfe-pro-check">✔</span>
 								<span>MetaForge PRO Active</span>
 							</div>
 						<?php endif; ?>
@@ -410,7 +409,7 @@ class MetaForge_AdminHeader
 		return '<a href="' . esc_url($docs_url) . '" target="_blank" rel="noopener noreferrer">Documentation</a> &middot; ' .
 			'<a href="' . esc_url($support_url) . '" target="_blank" rel="noopener noreferrer">Support</a> &middot; ' .
 			'<a href="https://wordpress.org/support/plugin/metaforge-engine/reviews/#new-post" target="_blank" rel="noopener noreferrer">Rating</a> &middot; ' .
-			'<span class="mfe-version" style="font-weight:600;color:#50575e;">' . esc_html($version_str) . '</span>';
+			'<span class="mfe-version">' . esc_html($version_str) . '</span>';
 	}
 
 	/**

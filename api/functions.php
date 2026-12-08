@@ -848,6 +848,64 @@ if ( ! function_exists( 'metaforge_prime_post_cache' ) ) {
 	}
 }
 
+if ( ! function_exists( 'metaforge_normalize_local_field_config' ) ) {
+	/**
+	 * Normalize a single field config passed to metaforge_add_local_field_group().
+	 *
+	 * Maps documentation/ACF-style shorthand keys (`choices`, `return_format`) to
+	 * MetaForge's native internal schema while preserving existing keys.
+	 *
+	 * @param array $field Field configuration array.
+	 * @return array
+	 */
+	function metaforge_normalize_local_field_config( array $field ) {
+		if ( empty( $field['options'] ) && ! empty( $field['choices'] ) && is_array( $field['choices'] ) ) {
+			$field['options'] = $field['choices'];
+			if ( empty( $field['options_raw'] ) ) {
+				$lines = array();
+				foreach ( $field['choices'] as $opt_key => $opt_label ) {
+					$lines[] = $opt_key . ' : ' . $opt_label;
+				}
+				$field['options_raw'] = implode( "\n", $lines );
+			}
+		}
+
+		$field_type = $field['type'] ?? 'text';
+		if ( empty( $field['image_return_format'] ) && ! empty( $field['return_format'] ) && in_array( $field_type, array( 'image', 'gallery' ), true ) ) {
+			$field['image_return_format'] = sanitize_key( $field['return_format'] );
+		}
+		if ( empty( $field['user_return_format'] ) && ! empty( $field['return_format'] ) && 'user' === $field_type ) {
+			$field['user_return_format'] = sanitize_key( $field['return_format'] );
+		}
+
+		if ( ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+			$normalized_subs = array();
+			foreach ( $field['sub_fields'] as $sub ) {
+				if ( is_array( $sub ) ) {
+					$normalized_subs[] = metaforge_normalize_local_field_config( $sub );
+				}
+			}
+			$field['sub_fields'] = $normalized_subs;
+		}
+
+		if ( ! empty( $field['layouts'] ) && is_array( $field['layouts'] ) ) {
+			foreach ( $field['layouts'] as $li => $layout ) {
+				if ( is_array( $layout ) && ! empty( $layout['sub_fields'] ) && is_array( $layout['sub_fields'] ) ) {
+					$layout_subs = array();
+					foreach ( $layout['sub_fields'] as $lsf ) {
+						if ( is_array( $lsf ) ) {
+							$layout_subs[] = metaforge_normalize_local_field_config( $lsf );
+						}
+					}
+					$field['layouts'][ $li ]['sub_fields'] = $layout_subs;
+				}
+			}
+		}
+
+		return $field;
+	}
+}
+
 if ( ! function_exists( 'metaforge_add_local_field_group' ) ) {
 	/**
 	 * Register a local PHP-based field group.
@@ -860,11 +918,43 @@ if ( ! function_exists( 'metaforge_add_local_field_group' ) ) {
 		if ( ! is_array( $metaforge_local_field_groups ) ) {
 			$metaforge_local_field_groups = array();
 		}
-		// Set a default key if none is provided
-		if ( empty( $group_config['key'] ) ) {
-			$group_config['key'] = 'group_' . md5( (string) wp_json_encode( $group_config ) );
+
+		if ( empty( $group_config['group_name'] ) && ! empty( $group_config['title'] ) ) {
+			$group_config['group_name'] = sanitize_text_field( (string) $group_config['title'] );
 		}
-		$metaforge_local_field_groups[ $group_config['key'] ] = $group_config;
+
+		if ( empty( $group_config['location_rules'] ) && ! empty( $group_config['location'] ) && is_array( $group_config['location'] ) ) {
+			$group_config['location_rules'] = $group_config['location'];
+		}
+
+		$resolved_key = ! empty( $group_config['group_key'] )
+			? sanitize_key( (string) $group_config['group_key'] )
+			: ( ! empty( $group_config['key'] )
+				? sanitize_key( (string) $group_config['key'] )
+				: 'group_' . md5( (string) wp_json_encode( $group_config ) ) );
+
+		$group_config['key']       = $resolved_key;
+		$group_config['group_key'] = $resolved_key;
+		$group_config['active']    = isset( $group_config['active'] ) ? ( ! empty( $group_config['active'] ) ? 1 : 0 ) : 1;
+
+		$raw_style              = strtolower( sanitize_text_field( (string) ( $group_config['style'] ?? 'default' ) ) );
+		$group_config['style']  = ( strpos( $raw_style, 'seamless' ) !== false ) ? 'seamless' : 'default';
+		$raw_pos                = strtolower( sanitize_text_field( (string) ( $group_config['position'] ?? 'normal' ) ) );
+		$group_config['position'] = ( 'side' === $raw_pos ) ? 'side' : 'normal';
+
+		if ( ! empty( $group_config['fields'] ) && is_array( $group_config['fields'] ) ) {
+			$normalized_fields = array();
+			foreach ( $group_config['fields'] as $field ) {
+				if ( is_array( $field ) ) {
+					$normalized_fields[] = metaforge_normalize_local_field_config( $field );
+				}
+			}
+			$group_config['fields'] = $normalized_fields;
+		} else {
+			$group_config['fields'] = array();
+		}
+
+		$metaforge_local_field_groups[ $resolved_key ] = $group_config;
 	}
 }
 
@@ -970,15 +1060,212 @@ if ( ! function_exists( 'metaforge_get_row_layout' ) ) {
 // ┌─────────────────────────────────────────────────────────────────────────┐
 // │  FRONT-END SHORTCODE: [metaforge_field name="field_name" post_id="123"]       │
 // └─────────────────────────────────────────────────────────────────────────┘
+if ( ! function_exists( 'metaforge_stringify_shortcode_item' ) ) {
+	/**
+	 * Convert a single object/array/scalar field item into a readable string for shortcode output.
+	 *
+	 * @param mixed      $item  Item value.
+	 * @param array|null $field Field configuration.
+	 * @return string|null String value or null if item is a nested complex array.
+	 */
+	function metaforge_stringify_shortcode_item( $item, $field = null ) {
+		if ( $item instanceof WP_Post ) {
+			return get_the_title( $item );
+		}
+		if ( $item instanceof WP_Term ) {
+			return $item->name;
+		}
+		if ( $item instanceof WP_User ) {
+			return $item->display_name;
+		}
+		if ( is_array( $item ) ) {
+			if ( ! empty( $item['display_name'] ) ) {
+				return (string) $item['display_name'];
+			}
+			if ( ! empty( $item['post_title'] ) ) {
+				return (string) $item['post_title'];
+			}
+			if ( ! empty( $item['name'] ) ) {
+				return (string) $item['name'];
+			}
+			return null;
+		}
+		if ( is_scalar( $item ) ) {
+			$str = (string) $item;
+			if ( is_array( $field ) && ! empty( $field['options'][ $str ] ) ) {
+				return (string) $field['options'][ $str ];
+			}
+			return $str;
+		}
+		return null;
+	}
+}
+
+if ( ! function_exists( 'metaforge_format_shortcode_output' ) ) {
+	/**
+	 * Format a resolved MetaForge field value for safe HTML output in [metaforge_field].
+	 *
+	 * @param mixed      $val   Resolved field value.
+	 * @param array|null $field Field config array or null.
+	 * @param array      $atts  Normalized shortcode attributes.
+	 * @return string Escaped HTML string.
+	 */
+	function metaforge_format_shortcode_output( $val, $field, array $atts ) {
+		$type   = is_array( $field ) ? ( $field['type'] ?? '' ) : '';
+		$format = sanitize_key( $atts['format'] ?? '' );
+		$size   = ! empty( $atts['size'] ) ? sanitize_key( $atts['size'] ) : 'large';
+
+		if ( 'true_false' === $type ) {
+			if ( $val ) {
+				return esc_html__( 'Yes', 'metaforge-engine' );
+			}
+			return ( 'yes_no' === $format ) ? esc_html__( 'No', 'metaforge-engine' ) : '';
+		}
+
+		if ( null === $val || false === $val || '' === $val || ( is_array( $val ) && empty( $val ) ) ) {
+			return '';
+		}
+
+		if ( 'image' === $type ) {
+			$img_id  = 0;
+			$img_url = '';
+			$img_alt = '';
+			if ( is_array( $val ) ) {
+				$img_id  = absint( $val['ID'] ?? $val['id'] ?? 0 );
+				$img_url = (string) ( $val['url'] ?? '' );
+				$img_alt = (string) ( $val['alt'] ?? '' );
+			} elseif ( is_numeric( $val ) ) {
+				$img_id  = absint( $val );
+				$img_url = $img_id ? (string) wp_get_attachment_url( $img_id ) : '';
+			} elseif ( is_string( $val ) ) {
+				$img_url = $val;
+			}
+
+			$return_fmt = (string) ( $field['image_return_format'] ?? 'array' );
+			if ( 'url' === $format || ( 'url' === $return_fmt && 'img' !== $format ) ) {
+				if ( $img_id && ( ! $img_url || ! empty( $atts['_explicit_size'] ) ) ) {
+					$sized_url = (string) wp_get_attachment_image_url( $img_id, $size );
+					if ( $sized_url ) {
+						$img_url = $sized_url;
+					}
+				}
+				return $img_url ? esc_url( $img_url ) : '';
+			}
+
+			if ( $img_id ) {
+				$img_html = wp_get_attachment_image( $img_id, $size, false, array( 'class' => 'metaforge-shortcode-image' ) );
+				if ( $img_html ) {
+					return $img_html;
+				}
+			}
+
+			if ( $img_url ) {
+				return '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( $img_alt ) . '" class="metaforge-shortcode-image" />';
+			}
+			return '';
+		}
+
+		if ( 'file' === $type ) {
+			$file_url   = '';
+			$file_label = '';
+			if ( is_array( $val ) ) {
+				$file_url   = (string) ( $val['url'] ?? '' );
+				$file_label = (string) ( $val['title'] ?? $val['filename'] ?? '' );
+			} elseif ( is_numeric( $val ) ) {
+				$file_id  = absint( $val );
+				$file_url = $file_id ? (string) wp_get_attachment_url( $file_id ) : '';
+			} elseif ( is_string( $val ) ) {
+				$file_url = $val;
+			}
+			if ( ! $file_url ) {
+				return '';
+			}
+			if ( 'url' === $format ) {
+				return esc_url( $file_url );
+			}
+			if ( '' === $file_label ) {
+				$file_label = wp_basename( (string) wp_parse_url( $file_url, PHP_URL_PATH ) ) ?: __( 'Download File', 'metaforge-engine' );
+			}
+			return '<a href="' . esc_url( $file_url ) . '" class="metaforge-shortcode-file" target="_blank" rel="noopener noreferrer">' . esc_html( $file_label ) . '</a>';
+		}
+
+		if ( 'link' === $type || 'button' === $type ) {
+			$url    = is_array( $val ) ? (string) ( $val['url'] ?? '' ) : ( is_string( $val ) ? $val : '' );
+			$text   = is_array( $val ) ? (string) ( $val['text'] ?? $val['title'] ?? '' ) : '';
+			$target = is_array( $val ) ? (string) ( $val['target'] ?? '_self' ) : '_self';
+			$style  = is_array( $val ) ? sanitize_html_class( (string) ( $val['style'] ?? 'primary' ) ) : 'primary';
+
+			if ( '' === $url ) {
+				return '';
+			}
+			if ( 'url' === $format ) {
+				return esc_url( $url );
+			}
+			if ( '' === $text ) {
+				$text = $url;
+			}
+			$classes     = ( 'button' === $type )
+				? 'metaforge-shortcode-button metaforge-shortcode-button--' . $style
+				: 'metaforge-shortcode-link';
+			$target_attr = ( '_blank' === $target ) ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+			return '<a href="' . esc_url( $url ) . '" class="' . esc_attr( $classes ) . '"' . $target_attr . '>' . esc_html( $text ) . '</a>';
+		}
+
+		if ( 'range' === $type && is_scalar( $val ) && 'unit' === $format && ! empty( $field['unit'] ) ) {
+			return esc_html( (string) $val . (string) $field['unit'] );
+		}
+
+		if ( $val instanceof WP_Post || $val instanceof WP_Term || $val instanceof WP_User ) {
+			return esc_html( (string) metaforge_stringify_shortcode_item( $val, $field ) );
+		}
+
+		if ( is_array( $val ) ) {
+			// Single formatted user array
+			if ( isset( $val['display_name'] ) ) {
+				return esc_html( (string) $val['display_name'] );
+			}
+			// Indexed list of scalar/post/term/user items
+			if ( array_keys( $val ) === range( 0, count( $val ) - 1 ) ) {
+				$parts   = array();
+				$all_str = true;
+				foreach ( $val as $item ) {
+					$str = metaforge_stringify_shortcode_item( $item, $field );
+					if ( null === $str ) {
+						$all_str = false;
+						break;
+					}
+					if ( '' !== $str ) {
+						$parts[] = $str;
+					}
+				}
+				if ( $all_str ) {
+					return esc_html( implode( ', ', $parts ) );
+				}
+			}
+			return esc_html( (string) wp_json_encode( $val ) );
+		}
+
+		if ( is_object( $val ) ) {
+			return esc_html( (string) wp_json_encode( $val ) );
+		}
+
+		return wp_kses_post( (string) $val );
+	}
+}
+
 add_shortcode(
 	'metaforge_field',
 	function ( $atts ) {
-		$atts = shortcode_atts(
+		$raw_atts = is_array( $atts ) ? $atts : array();
+		$atts     = shortcode_atts(
 			array(
 				'name'    => '',
 				'post_id' => null,
+				'size'    => 'large',
+				'format'  => '',
 			),
-			$atts,
+			$raw_atts,
 			'metaforge_field'
 		);
 
@@ -986,16 +1273,11 @@ add_shortcode(
 			return '';
 		}
 
-		$val = metaforge_get_field( $atts['name'], $atts['post_id'] );
-		if ( null === $val || false === $val || '' === $val ) {
-			return '';
-		}
+		$atts['_explicit_size'] = ! empty( $raw_atts['size'] );
+		$field                  = metaforge_find_field_config( $atts['name'] );
+		$val                    = metaforge_get_field( $atts['name'], $atts['post_id'] );
 
-		if ( is_array( $val ) || is_object( $val ) ) {
-			return esc_html( (string) wp_json_encode( $val ) );
-		}
-
-		return wp_kses_post( (string) $val );
+		return metaforge_format_shortcode_output( $val, $field, $atts );
 	}
 );
 

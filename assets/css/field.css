@@ -52,10 +52,49 @@
 }
 
 #metaforge_meta_box,
-#metaforge_meta_box .inside {
+#metaforge_meta_box .inside,
+.mfe-postbox,
+.mfe-postbox .inside {
     max-width: 100% !important;
     box-sizing: border-box !important;
     overflow: visible !important;
+}
+
+.mfe-postbox-seamless {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.mfe-postbox-seamless > .postbox-header,
+.mfe-postbox-seamless > .hndle,
+.mfe-postbox-seamless > .handlediv {
+    display: none !important;
+}
+
+.mfe-postbox-seamless > .inside {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.mfe-postbox .mfe-post-edit-group,
+.mfe-postbox-seamless .mfe-post-edit-group {
+    margin-bottom: 0 !important;
+}
+
+.mfe-postbox-seamless .mfe-post-edit-group > .mfe-condition-watcher:not(.mfe-condition-hidden) {
+    background: transparent !important;
+}
+
+#side-sortables .mfe-postbox .mfe-post-edit-group > .mfe-condition-watcher:not(.mfe-condition-hidden),
+.edit-post-meta-boxes-area.is-side .mfe-postbox .mfe-post-edit-group > .mfe-condition-watcher:not(.mfe-condition-hidden) {
+    width: 100% !important;
+    border-right: none !important;
+}
+
+#side-sortables .mfe-postbox .mfe-post-edit-group > .mfe-condition-watcher > .mfe-field,
+.edit-post-meta-boxes-area.is-side .mfe-postbox .mfe-post-edit-group > .mfe-condition-watcher > .mfe-field {
+    padding: 12px !important;
 }
 
 /* ── 1. Meta box group wrapper (Clean frameless container) ── */

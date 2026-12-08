@@ -312,7 +312,10 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 
 			$status_badge = '';
 			if ( ( $item['post_status'] ?? '' ) === 'draft' ) {
-				$status_badge = ' — <span class="post-state mfe-post-state-draft">' . esc_html__( 'Draft', 'metaforge-engine' ) . '</span>';
+				$status_badge .= ' — <span class="post-state mfe-post-state-draft">' . esc_html__( 'Draft', 'metaforge-engine' ) . '</span>';
+			}
+			if ( isset( $item['active'] ) && (int) $item['active'] === 0 ) {
+				$status_badge .= ' <span class="post-state mfe-post-state-inactive">' . esc_html__( 'Inactive', 'metaforge-engine' ) . '</span>';
 			}
 
 			return sprintf(

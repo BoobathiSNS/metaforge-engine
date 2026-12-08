@@ -34,19 +34,16 @@ class MetaForge_FileField extends MetaForge_Field_Type {
 		echo '<input type="hidden" name="' . esc_attr( $name ) . '" class="mfe-file-id" value="' . esc_attr( $value ) . '">';
 
 		$preview_hidden = $has_file ? '' : ' mfe-hidden';
-		$preview_style  = $has_file ? '' : ' style="display:none;"';
-		echo '<div class="mfe-file-preview' . esc_attr( $preview_hidden ) . '"' . $preview_style . '>';
+		echo '<div class="mfe-file-preview' . esc_attr( $preview_hidden ) . '">';
 		echo '<span class="dashicons dashicons-media-default mfe-file-icon"></span>';
 		echo '<a href="' . esc_url( $file_url ) . '" target="_blank" class="mfe-filename" rel="noopener noreferrer">' . esc_html( $filename ) . '</a>';
 		echo '</div>';
 
 		$select_hidden = $has_file ? ' mfe-hidden' : '';
-		$select_style  = $has_file ? ' style="display:none;"' : '';
-		echo '<button type="button" class="button mfe-select-media' . esc_attr( $select_hidden ) . '"' . $select_style . ' data-title="Select File" data-button="Use File" data-type=""><span class="dashicons dashicons-upload"></span> ' . esc_html__( 'Select File', 'metaforge-engine' ) . '</button>';
+		echo '<button type="button" class="button mfe-select-media' . esc_attr( $select_hidden ) . '" data-title="Select File" data-button="Use File" data-type=""><span class="dashicons dashicons-upload"></span> ' . esc_html__( 'Select File', 'metaforge-engine' ) . '</button>';
 
 		$remove_hidden = $has_file ? '' : ' mfe-hidden';
-		$remove_style  = $has_file ? '' : ' style="display:none;"';
-		echo '<button type="button" class="button mfe-remove-media' . esc_attr( $remove_hidden ) . '"' . $remove_style . '><span class="dashicons dashicons-no-alt"></span> ' . esc_html__( 'Remove', 'metaforge-engine' ) . '</button>';
+		echo '<button type="button" class="button mfe-remove-media' . esc_attr( $remove_hidden ) . '"><span class="dashicons dashicons-no-alt"></span> ' . esc_html__( 'Remove', 'metaforge-engine' ) . '</button>';
 
 		echo '</div>'; // close wrap
 		echo '</div>'; // close field

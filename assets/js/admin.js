@@ -259,6 +259,19 @@ jQuery(document).ready(function ($) {
         // Show FC layouts panel only for flexible_content
         mfeToggleRow(tabGeneral.children('.mfe-fc-layouts-row'), type === 'flexible_content');
 
+        // Show Number / Range constraints settings
+        var isNumericOrRange = ['number', 'range'].indexOf(type) !== -1;
+        var numRow = tabGeneral.children('.mfe-number-settings-row');
+        mfeToggleRow(numRow, isNumericOrRange);
+        if (isNumericOrRange) {
+            numRow.find('.mfe-number-placeholder-col').toggleClass('mfe-hidden', type !== 'number');
+            numRow.find('.mfe-range-unit-col').toggleClass('mfe-hidden', type !== 'range');
+            numRow.find('.mfe-constraints-title').text(type === 'range' ? 'Range Settings' : 'Number Constraints');
+            numRow.find('.mfe-constraints-desc').text(type === 'range' ? 'Min, Max, Step, Unit' : 'Min, Max, Step, Placeholder');
+            numRow.find('input[name$="[min]"]').attr('placeholder', type === 'range' ? '0' : '-1');
+            numRow.find('input[name$="[max]"]').attr('placeholder', type === 'range' ? '100' : 'Any');
+        }
+
         // Show Textarea rows & newlines options only for textarea
         mfeToggleRow(tabPresentation.children('.mfe-textarea-rows-row'), type === 'textarea');
         mfeToggleRow(tabPresentation.children('.mfe-textarea-newlines-row'), type === 'textarea');
@@ -1450,7 +1463,7 @@ jQuery(document).ready(function ($) {
     $(document).on('change', '.mfe-condition-toggle', function () {
         var wrap = $(this).closest('.mfe-setting-input').find('.mfe-condition-rules-wrap');
         if ($(this).is(':checked')) {
-            wrap.removeClass('mfe-hidden').slideDown(200);
+            wrap.removeClass('mfe-hidden mfe-is-collapsed').slideDown(200);
             if (wrap.find('.mfe-condition-rules').children().length === 0) {
                 $(this).closest('.mfe-setting-input').find('.mfe-add-rule').trigger('click');
             }
@@ -1686,7 +1699,7 @@ jQuery(document).ready(function ($) {
         var $toggle = $body.find('.mfe-condition-toggle');
         var $rulesWrap = $body.find('.mfe-condition-rules-wrap');
         if ($toggle.is(':checked')) {
-            $rulesWrap.removeClass('mfe-hidden').show();
+            $rulesWrap.removeClass('mfe-hidden mfe-is-collapsed').show();
             if ($rulesWrap.find('.mfe-condition-rules').children().length === 0) {
                 $rulesWrap.find('.mfe-add-rule').trigger('click');
             }
@@ -1978,7 +1991,7 @@ jQuery(document).ready(function ($) {
 
                     allow_empty: $body.find('.mfe-allow-empty-toggle').is(':checked') ? 1 : 0,
                     endpoint: $tabGeneral.find('.mfe-tab-endpoint-checkbox').is(':checked') ? 1 : 0,
-                    unit: $tabGeneral.find('input[name$="[unit]"]').val() || 'px',
+                    unit: ($tabGeneral.find('input[name$="[unit]"]').length ? $tabGeneral.find('input[name$="[unit]"]').val() : 'px'),
                     min: $tabGeneral.find('input[name$="[min]"]').val() || '',
                     max: $tabGeneral.find('input[name$="[max]"]').val() || '',
                     step: $tabGeneral.find('input[name$="[step]"]').val() || '',
@@ -2395,7 +2408,7 @@ jQuery(document).ready(function ($) {
                     min: $tabGeneral.find('input[name$="[min]"]').val() || '',
                     max: $tabGeneral.find('input[name$="[max]"]').val() || '',
                     step: $tabGeneral.find('input[name$="[step]"]').val() || '',
-                    unit: $tabGeneral.find('input[name$="[unit]"]').val() || 'px',
+                    unit: ($tabGeneral.find('input[name$="[unit]"]').length ? $tabGeneral.find('input[name$="[unit]"]').val() : 'px'),
                     rows: $tabPresentation.find('input[name$="[rows]"]').val() || '4',
                     new_lines: $tabPresentation.find('select[name$="[new_lines]"]').length ? $tabPresentation.find('select[name$="[new_lines]"]').val() : 'br',
                     layout: $tabPresentation.find('select[name$="[layout]"]').val(),
@@ -3223,7 +3236,7 @@ jQuery(document).ready(function ($) {
             new_lines: $tabPresentation.find('select[name$="[new_lines]"]').length ? $tabPresentation.find('select[name$="[new_lines]"]').val() : 'br',
             allow_empty: $body.find('.mfe-allow-empty-toggle').is(':checked') ? 1 : 0,
             endpoint: $tabGeneral.find('.mfe-tab-endpoint-checkbox').is(':checked') ? 1 : 0,
-            unit: $tabGeneral.find('input[name$="[unit]"]').val() || 'px',
+            unit: ($tabGeneral.find('input[name$="[unit]"]').length ? $tabGeneral.find('input[name$="[unit]"]').val() : 'px'),
             min: $tabGeneral.find('input[name$="[min]"]').val() || '',
             max: $tabGeneral.find('input[name$="[max]"]').val() || '',
             step: $tabGeneral.find('input[name$="[step]"]').val() || '',

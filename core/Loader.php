@@ -21,7 +21,7 @@ class MetaForge_Loader
         add_action('init', array($this, 'init'));
         add_action('admin_menu', array($this, 'admin_menu'));
         add_filter('parent_file', array($this, 'filter_parent_file'));
-        add_action('add_meta_boxes', array($this, 'register_meta_box'));
+        add_action('add_meta_boxes', array($this, 'register_meta_box'), 10, 2);
         add_action('save_post', array($this, 'save_meta_box'));
         add_action('wp_ajax_metaforge_update_group_order', array($this, 'ajax_update_group_order'));
         add_action('wp_ajax_metaforge_delete_group', array($this, 'ajax_delete_group'));
@@ -130,7 +130,7 @@ class MetaForge_Loader
         }
 
         foreach ($all_groups as $config) {
-            if (!is_array($config) || empty($config['fields'])) {
+            if (!is_array($config) || empty($config['fields']) || (isset($config['active']) && (int) $config['active'] === 0)) {
                 continue;
             }
 
@@ -892,9 +892,9 @@ class MetaForge_Loader
             'post_type' => sanitize_text_field($group['post_type'] ?? 'post'),
             'location_rules' => $sanitized_rules,
             'fields' => $sanitized_fields,
-            'style' => sanitize_text_field($group['style'] ?? 'default'),
-            'position' => sanitize_text_field($group['position'] ?? 'normal'),
-            'active' => !empty($group['active']) ? 1 : 0,
+            'style' => self::normalize_group_style($group['style'] ?? 'default'),
+            'position' => self::normalize_group_position($group['position'] ?? 'normal'),
+            'active' => isset($group['active']) ? (!empty($group['active']) ? 1 : 0) : 1,
             'schema_version' => isset($group['schema_version']) ? intval($group['schema_version']) : 1,
             'register_as_block' => !empty($group['register_as_block']) ? 1 : 0,
             'block_title' => !empty($group['block_title']) ? sanitize_text_field($group['block_title']) : sanitize_text_field($group['group_name'] ?? 'Block'),
@@ -1272,8 +1272,8 @@ class MetaForge_Loader
                 'post_type' => $primary_post_type,
                 'location_rules' => $location_rules,
                 'fields' => $fields,
-                'style' => sanitize_text_field(wp_unslash($_POST['style'] ?? 'default')),
-                'position' => sanitize_text_field(wp_unslash($_POST['position'] ?? 'normal')),
+                'style' => self::normalize_group_style(wp_unslash($_POST['style'] ?? 'default')),
+                'position' => self::normalize_group_position(wp_unslash($_POST['position'] ?? 'normal')),
                 'active' => !empty($_POST['active']) ? 1 : 0,
                 'active_settings_tab' => $active_stab,
                 'schema_version' => 1,
@@ -1557,107 +1557,151 @@ class MetaForge_Loader
 
     // ── Meta box ──────────────────────────────────────────────────────────────
 
-    public function register_meta_box()
+    /**
+     * Normalize group presentation style to 'default' or 'seamless'.
+     *
+     * @param mixed $style Raw style value.
+     * @return string
+     */
+    private static function normalize_group_style($style)
     {
-        // P-6: Only register the meta box on post types that actually have at least
-        // one active MetaForge group assigned. Avoids a blank "No groups" box
-        // on every unrelated post type. Uses the same transient as FieldManager.
-        $all_groups = get_transient('metaforge_all_field_groups_cache');
-        $public_pts = array_values(get_post_types(array('public' => true), 'names'));
-
-        if (false === $all_groups) {
-            // Cache not yet built — register on all types as a safe fallback.
-            // The box will self-filter inside render_meta_box() if no groups match.
-            $post_types = $public_pts;
-        } else {
-            // Collect the set of post types that have at least one group.
-            $post_types_with_groups = array();
-            foreach ($all_groups as $group) {
-                // Groups registered as Gutenberg blocks are edited via blocks and excluded from bottom meta boxes
-                if (!empty($group['register_as_block'])) {
-                    continue;
-                }
-                if (empty($group['location_rules']) || !is_array($group['location_rules'])) {
-                    // Legacy fallback: use the top-level post_type key.
-                    $pt = $group['post_type'] ?? '';
-                    if ($pt) {
-                        $post_types_with_groups[$pt] = true;
-                    }
-                    continue;
-                }
-                foreach ($group['location_rules'] as $rule_group) {
-                    foreach ((array) $rule_group as $rule) {
-                        $param = $rule['param'] ?? '';
-                        $val = $rule['value'] ?? '';
-
-                        if ($param === 'post_type' && !empty($val)) {
-                            if ($val === 'all') {
-                                foreach ($public_pts as $pt) {
-                                    $post_types_with_groups[$pt] = true;
-                                }
-                            } else {
-                                $post_types_with_groups[$val] = true;
-                            }
-                        } elseif (in_array($param, array('page_template', 'page_type', 'page_parent', 'page'), true)) {
-                            $post_types_with_groups['page'] = true;
-                        } elseif (in_array($param, array('post', 'post_format', 'post_category'), true)) {
-                            $post_types_with_groups['post'] = true;
-                        } elseif (in_array($param, array('post_status', 'taxonomy'), true)) {
-                            $post_types_with_groups['post'] = true;
-                            $post_types_with_groups['page'] = true;
-                        }
-                    }
-                }
-            }
-
-            // Fallback: If groups exist but could not be mapped to specific post types,
-            // register across public post types so no valid assignments are missed.
-            $non_block_groups = array_filter($all_groups, fn($g) => empty($g['register_as_block']));
-            if (empty($post_types_with_groups) && !empty($non_block_groups)) {
-                $post_types = $public_pts;
-            } else {
-                $post_types = array_keys($post_types_with_groups);
-            }
-        }
-
-        if (empty($post_types)) {
-            return;
-        }
-
-        add_meta_box(
-            'metaforge_meta_box',
-            'MetaForge Fields',
-            array($this, 'render_meta_box'),
-            $post_types,
-            'normal',
-            'default'
-        );
+        $clean = strtolower(sanitize_text_field((string) $style));
+        return (strpos($clean, 'seamless') !== false) ? 'seamless' : 'default';
     }
 
-    public function render_meta_box($post)
+    /**
+     * Normalize group meta box position to 'normal' or 'side'.
+     *
+     * @param mixed $position Raw position value.
+     * @return string
+     */
+    private static function normalize_group_position($position)
     {
-        wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
-        $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
-        // Exclude field groups that are registered as Gutenberg blocks
-        $groups = array_filter(
-            $groups,
-            function ($g) {
-                return empty($g['register_as_block']);
-            }
-        );
-        if (empty($groups)) {
-            wp_add_inline_style('metaforge-field-css', '#metaforge_meta_box { display: none !important; }');
-            echo '<p class="mfe-no-groups-notice">' . esc_html__('No field groups assigned to this post.', 'metaforge-engine') . '</p>';
+        $clean = strtolower(sanitize_text_field((string) $position));
+        return ($clean === 'side') ? 'side' : 'normal';
+    }
+
+    /**
+     * Build a stable sanitized identifier for a field group config.
+     *
+     * @param array  $group    Field group config.
+     * @param string $fallback Fallback string if no key or name is present.
+     * @return string
+     */
+    private static function get_group_identifier(array $group, $fallback = '')
+    {
+        $raw = !empty($group['group_key'])
+            ? $group['group_key']
+            : (!empty($group['key'])
+                ? $group['key']
+                : (!empty($group['group_name']) ? $group['group_name'] : $fallback));
+        return sanitize_key((string) $raw);
+    }
+
+    public function register_meta_box($post_type = '', $post = null)
+    {
+        $current_post = ($post instanceof WP_Post) ? $post : (($GLOBALS['post'] ?? null) instanceof WP_Post ? $GLOBALS['post'] : null);
+        $current_post_id = $current_post ? (int) $current_post->ID : 0;
+        $resolved_post_type = $post_type ?: ($current_post ? $current_post->post_type : '');
+
+        if (!$resolved_post_type || in_array($resolved_post_type, array('metaforge_group', 'metaforge_options'), true)) {
             return;
         }
+
+        $groups = $this->field_manager->get_groups_by_post_type($resolved_post_type, $current_post_id);
+        $groups = array_values(
+            array_filter(
+                $groups,
+                function ($g) {
+                    return empty($g['register_as_block']);
+                }
+            )
+        );
+
+        if (empty($groups)) {
+            return;
+        }
+
+        $used_box_ids = array();
+        foreach ($groups as $idx => $group) {
+            $raw_id = self::get_group_identifier($group, 'group_' . $idx);
+            $box_id = 'metaforge_box_' . ($raw_id ?: ('group_' . $idx));
+            if (isset($used_box_ids[$box_id])) {
+                $box_id .= '_' . $idx;
+            }
+            $used_box_ids[$box_id] = true;
+
+            $box_title = esc_html(!empty($group['group_name']) ? $group['group_name'] : __('MetaForge Fields', 'metaforge-engine'));
+            $box_context = self::normalize_group_position($group['position'] ?? 'normal');
+            $is_seamless = (self::normalize_group_style($group['style'] ?? 'default') === 'seamless');
+
+            add_filter(
+                "postbox_classes_{$resolved_post_type}_{$box_id}",
+                function ($classes) use ($is_seamless) {
+                    if (!is_array($classes)) {
+                        $classes = array();
+                    }
+                    $classes[] = 'mfe-postbox';
+                    if ($is_seamless) {
+                        $classes[] = 'mfe-postbox-seamless';
+                    }
+                    return array_values(array_unique($classes));
+                }
+            );
+
+            add_meta_box(
+                $box_id,
+                $box_title,
+                array($this, 'render_meta_box'),
+                $resolved_post_type,
+                $box_context,
+                'default',
+                array('group' => $group)
+            );
+        }
+    }
+
+    public function render_meta_box($post, $metabox = array())
+    {
+        static $nonce_rendered = false;
+        if (!$nonce_rendered) {
+            wp_nonce_field('metaforge_meta_box_nonce', 'metaforge_meta_box_nonce_field');
+            $nonce_rendered = true;
+        } else {
+            echo '<input type="hidden" name="metaforge_meta_box_nonce_field" value="' . esc_attr(wp_create_nonce('metaforge_meta_box_nonce')) . '">';
+        }
+
+        if (!empty($metabox['args']['group']) && is_array($metabox['args']['group'])) {
+            $groups = array($metabox['args']['group']);
+        } else {
+            $groups = $this->field_manager->get_groups_by_post_type(get_post_type($post), $post->ID);
+            $groups = array_filter(
+                $groups,
+                function ($g) {
+                    return empty($g['register_as_block']);
+                }
+            );
+        }
+
+        if (empty($groups)) {
+            return;
+        }
+
         foreach ($groups as $group) {
+            if (empty($group['fields']) || !is_array($group['fields'])) {
+                continue;
+            }
             echo '<div class="mfe-post-edit-group">';
+            $group_id_token = self::get_group_identifier($group);
+            if ($group_id_token !== '') {
+                echo '<input type="hidden" name="metaforge_rendered_groups[]" value="' . esc_attr($group_id_token) . '">';
+            }
             foreach ($group['fields'] as $field) {
                 if (!is_array($field) || empty($field['name'])) {
                     continue;
                 }
                 $value = get_post_meta($post->ID, $field['name'], true);
-                if (in_array($field['type'], array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
+                if (in_array($field['type'] ?? '', array('repeater', 'group', 'flexible_content', 'accordion'), true)) {
                     if (!is_array($value)) {
                         $value = array();
                     } else {
@@ -1704,6 +1748,23 @@ class MetaForge_Loader
                 return empty($g['register_as_block']);
             }
         );
+
+        // When metaboxes render per-group, only save/delete groups present in this submission
+        // so separate location forms (e.g. normal vs side) cannot overwrite each other.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at top of save_meta_box().
+        if (isset($_POST['metaforge_rendered_groups']) && is_array($_POST['metaforge_rendered_groups'])) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified at top of save_meta_box().
+            $rendered_keys = array_filter(array_map('sanitize_key', wp_unslash($_POST['metaforge_rendered_groups'])));
+            if (!empty($rendered_keys)) {
+                $groups = array_filter(
+                    $groups,
+                    function ($g) use ($rendered_keys) {
+                        $token = self::get_group_identifier($g);
+                        return $token === '' || in_array($token, $rendered_keys, true);
+                    }
+                );
+            }
+        }
         $this->save_fields($post_id, 'post', $groups);
     }
 

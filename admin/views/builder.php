@@ -153,8 +153,7 @@ if (!defined('ABSPATH')) {
 					</ul>
 
 					<!-- Location Rules -->
-					<div class="mfe-stab-content mfe-stab-location<?php echo $active_stab === 'location' ? ' is-active' : ''; ?>"
-						<?php echo $active_stab === 'location' ? '' : ' style="display:none;"'; ?>>
+					<div class="mfe-stab-content mfe-stab-location<?php echo $active_stab === 'location' ? ' is-active' : ''; ?>">
 						<div class="mfe-location-rules">
 							<div class="mfe-rules-label">Rules</div>
 							<div class="mfe-rules-sublabel">Show this field group if</div>
@@ -430,15 +429,21 @@ if (!defined('ABSPATH')) {
 						</div>
 					</div>
 
+					<?php
+					$raw_group_style    = strtolower( (string) ( $group['style'] ?? 'default' ) );
+					$group_style        = ( strpos( $raw_group_style, 'seamless' ) !== false ) ? 'seamless' : 'default';
+					$raw_group_position = strtolower( (string) ( $group['position'] ?? 'normal' ) );
+					$group_position     = ( $raw_group_position === 'side' ) ? 'side' : 'normal';
+					$group_active       = isset( $group['active'] ) ? (int) $group['active'] : 1;
+					?>
 					<!-- Presentation -->
-					<div class="mfe-stab-content mfe-stab-presentation<?php echo $active_stab === 'presentation' ? ' is-active' : ''; ?>"
-						<?php echo $active_stab === 'presentation' ? '' : ' style="display:none;"'; ?>>
+					<div class="mfe-stab-content mfe-stab-presentation<?php echo $active_stab === 'presentation' ? ' is-active' : ''; ?>">
 						<div class="mfe-presentation-row">
 							<div class="mfe-presentation-label">Style</div>
 							<div class="mfe-presentation-input">
 								<select name="style">
-									<option>Default (WP Metabox)</option>
-									<option>Seamless (no metabox)</option>
+									<option value="default" <?php selected($group_style, 'default'); ?>>Default (WP Metabox)</option>
+									<option value="seamless" <?php selected($group_style, 'seamless'); ?>>Seamless (no metabox)</option>
 								</select>
 							</div>
 						</div>
@@ -446,21 +451,20 @@ if (!defined('ABSPATH')) {
 							<div class="mfe-presentation-label">Position</div>
 							<div class="mfe-presentation-input">
 								<select name="position">
-									<option>Normal</option>
-									<option>Side</option>
+									<option value="normal" <?php selected($group_position, 'normal'); ?>>Normal</option>
+									<option value="side" <?php selected($group_position, 'side'); ?>>Side</option>
 								</select>
 							</div>
 						</div>
 					</div>
 
 					<!-- Group Settings -->
-					<div class="mfe-stab-content mfe-stab-group-settings<?php echo $active_stab === 'group-settings' ? ' is-active' : ''; ?>"
-						<?php echo $active_stab === 'group-settings' ? '' : ' style="display:none;"'; ?>>
+					<div class="mfe-stab-content mfe-stab-group-settings<?php echo $active_stab === 'group-settings' ? ' is-active' : ''; ?>">
 						<div class="mfe-presentation-row">
 							<div class="mfe-presentation-label">Active</div>
 							<div class="mfe-presentation-input">
 								<label class="mfe-switch">
-									<input type="checkbox" name="active" value="1" checked>
+									<input type="checkbox" name="active" value="1" <?php checked($group_active, 1); ?>>
 									<span>Enable this field group</span>
 								</label>
 							</div>
@@ -477,8 +481,7 @@ if (!defined('ABSPATH')) {
 					$block_category = !empty($group['block_category']) && $group['block_category'] !== 'common' ? $group['block_category'] : 'metaforge';
 					$block_icon = esc_attr(!empty($group['block_icon']) ? $group['block_icon'] : 'admin-generic');
 					?>
-					<div class="mfe-stab-content mfe-stab-block-settings<?php echo $active_stab === 'block-settings' ? ' is-active' : ''; ?>"
-						<?php echo $active_stab === 'block-settings' ? '' : ' style="display:none;"'; ?>>
+					<div class="mfe-stab-content mfe-stab-block-settings<?php echo $active_stab === 'block-settings' ? ' is-active' : ''; ?>">
 						<div class="mfe-presentation-row">
 							<div class="mfe-presentation-label">Register as Block
 								<small class="mfe-helper-text">Exposes this
@@ -492,8 +495,7 @@ if (!defined('ABSPATH')) {
 								</label>
 							</div>
 						</div>
-						<div class="mfe-block-settings-fields"
-							style="<?php echo $register_as_block ? '' : 'display:none;'; ?>">
+						<div class="mfe-block-settings-fields<?php echo $register_as_block ? '' : ' mfe-hidden'; ?>">
 							<div class="mfe-presentation-row">
 								<div class="mfe-presentation-label">Block Title</div>
 								<div class="mfe-presentation-input">

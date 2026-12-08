@@ -208,7 +208,15 @@ class MetaForge_FieldManager {
 		global $metaforge_local_field_groups;
 		$local_groups = is_array( $metaforge_local_field_groups ) ? array_values( $metaforge_local_field_groups ) : array();
 
-		return array_merge( is_array( $db_groups ) ? $db_groups : array(), $local_groups );
+		$all_groups = array_merge( is_array( $db_groups ) ? $db_groups : array(), $local_groups );
+		return array_values(
+			array_filter(
+				$all_groups,
+				function ( $group ) {
+					return is_array( $group ) && ( ! isset( $group['active'] ) || (int) $group['active'] !== 0 );
+				}
+			)
+		);
 	}
 
 	public function get_groups_by_context( array $context ) {
@@ -241,6 +249,9 @@ class MetaForge_FieldManager {
 		return array_filter(
 			$groups,
 			function ( $group ) use ( $context ) {
+				if ( ! is_array( $group ) || ( isset( $group['active'] ) && (int) $group['active'] === 0 ) ) {
+					return false;
+				}
 				if ( ! empty( $group['location_rules'] ) && is_array( $group['location_rules'] ) ) {
 					$group_match = false;
 

@@ -943,7 +943,7 @@ class MetaForge_OptionsPageManager {
 
 		$result = array();
 		foreach ( $all_groups as $config ) {
-			if ( ! is_array( $config ) ) {
+			if ( ! is_array( $config ) || ( isset( $config['active'] ) && (int) $config['active'] === 0 ) ) {
 				continue;
 			}
 			foreach ( $config['location_rules'] ?? array() as $rule_group ) {

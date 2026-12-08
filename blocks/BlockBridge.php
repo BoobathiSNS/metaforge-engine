@@ -79,7 +79,7 @@ class MetaForge_BlockBridge {
 
 		$blocks_data = array();
 		foreach ( $configs as $config ) {
-			if ( empty( $config['register_as_block'] ) ) {
+			if ( ! is_array( $config ) || ( isset( $config['active'] ) && (int) $config['active'] === 0 ) || empty( $config['register_as_block'] ) ) {
 				continue;
 			}
 
@@ -235,7 +235,7 @@ class MetaForge_BlockBridge {
 		}
 
 		foreach ( $configs as $i => $config ) {
-			if ( empty( $config['register_as_block'] ) ) {
+			if ( ! is_array( $config ) || ( isset( $config['active'] ) && (int) $config['active'] === 0 ) || empty( $config['register_as_block'] ) ) {
 				continue;
 			}
 
