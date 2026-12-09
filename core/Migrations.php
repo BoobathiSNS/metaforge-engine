@@ -9,7 +9,7 @@ class MetaForge_Migrations {
 	// The current active database schema version for the plugin.
 	// Increment this whenever you add/change DB tables or option structures.
 	// Keep this in sync with the plugin version defined in METAFORGE_VERSION.
-	const DB_VERSION = '2.1.5';
+	const DB_VERSION = '2.1.6';
 
 	public function __construct() {
 		add_action( 'init', array( $this, 'check_migrations' ), 11 );

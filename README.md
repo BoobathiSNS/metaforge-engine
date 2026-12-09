@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.5-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.6-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,12 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.6 (2026-12-09)
+* **Post Save & Collision Resolution**: Fixed `save_colliding_field_entries()`, `score_field_schema_match()`, and `has_submitted_non_empty_value()` in `core/Loader.php` so untouched groups with default sentinel values (`0`, `dashicons-admin-generic`) cannot outscore edited groups or drop valid sub-fields (`select`, `checkbox`, `group`, `gallery`), and improved read-side schema matching in `api/functions.php`.
+* **Tab/Accordion Sub-Fields & JSON Unslashing**: Stopped registering nested `tab`/`accordion` sub-fields at top level in `save_fields()`, added revision/autosave guards in `save_meta_box()`, and eliminated double `wp_unslash()` on `metaforge_post_json` and `metaforge_group_json`.
+* **Select Field & Code Generator**: Guarded empty `options` and used strict key comparisons in `fields/SelectField.php`, added scalar `format_value()` fallback, and guarded array outputs in `assets/js/admin.js`.
+* **Core**: Bumped plugin version and database migration schema (`DB_VERSION`) to `2.1.6`.
 
 ### Version 2.1.5 (2026-12-08)
 * **Field Group Settings**: Wired `Active`, `Position` (`Normal`/`Side`), and `Style` (`Default`/`Seamless`) controls in the builder (`admin/views/builder.php`), meta box registration (`core/Loader.php`), context queries (`core/FieldManager.php`), Options Pages, and Block Bridge, and added an **Inactive** status badge in `admin/FieldGroupListTable.php`.

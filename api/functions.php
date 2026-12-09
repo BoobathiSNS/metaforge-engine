@@ -138,16 +138,29 @@ function metaforge_score_field_config_for_value(array $field, $value)
 			}
 			$sub = $sub_map[$k];
 			$sub_type = $sub['type'] ?? 'text';
-			$score += 5;
-			if ($v !== null && $v !== '' && $v !== array()) {
-				$score += 6;
+			$is_non_empty = ($v !== null && $v !== '' && $v !== array());
+			if ($sub_type === 'true_false' && (string) $v === '0') {
+				$is_non_empty = false;
+			} elseif ($sub_type === 'icon_picker' && (string) $v === 'dashicons-admin-generic') {
+				$is_non_empty = false;
 			}
-			if ($sub_type === 'checkbox') {
-				$score += is_array($v) ? 4 : -6;
+			$score += $is_non_empty ? 8 : 1;
+
+			$is_multi_choice = in_array($sub_type, array('select', 'user', 'taxonomy', 'post_type_selector'), true)
+				&& (in_array($sub['appearance'] ?? 'select', array('checkbox', 'multi_select'), true) || !empty($sub['multiple']));
+			if ($sub_type === 'checkbox' || $is_multi_choice) {
+				$score += is_array($v) ? 6 : -12;
 			} elseif (in_array($sub_type, array('group', 'accordion', 'repeater', 'flexible_content'), true)) {
-				$score += is_array($v) ? (6 + metaforge_score_field_config_for_value($sub, $v)) : -6;
-			} elseif ($v !== null && $v !== '') {
-				$score += is_scalar($v) ? 4 : -4;
+				$score += is_array($v) ? (6 + metaforge_score_field_config_for_value($sub, $v)) : -12;
+			} elseif ($is_non_empty) {
+				if (is_scalar($v)) {
+					$score += 6;
+					if (!empty($sub['options']) && is_array($sub['options'])) {
+						$score += array_key_exists((string) $v, $sub['options']) ? 8 : -4;
+					}
+				} else {
+					$score -= 12;
+				}
 			}
 		}
 		return $score;

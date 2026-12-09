@@ -5,7 +5,7 @@ Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.5
+Stable tag: 2.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
+= 2.1.6 =
+Version 2.1.6 fixes cross-group field name collisions where untouched default values or mismatched field schemas could overwrite or drop saved fields (such as Select, Checkbox, Group, Gallery, and Tab sub-fields), adds revision/autosave guards, preserves backslashes on JSON-submitted saves, and hardens Select field rendering and formatting.
+
 = 2.1.5 =
 Version 2.1.5 activates Field Group Active, Position (Normal/Side), and Seamless Style settings, adds Inactive status badges, fixes local PHP group registration, upgrades [metaforge_field] shortcode rendering, and exposes Range slider settings.
 
@@ -335,6 +338,13 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 2.1.6 — 2026-12-09 =
+* Fixed: Resolved cross-group field name collision bugs in `MetaForge_Loader::save_colliding_field_entries()`, `score_field_schema_match()`, and `has_submitted_non_empty_value()` where untouched groups with default sentinel values (`0` on `true_false`/`range`, `dashicons-admin-generic` on `icon_picker`) could outscore edited groups and discard valid scalar/array sub-fields (e.g. `select` vs `checkbox`) (`core/Loader.php`).
+* Fixed: Removed bogus top-level `$entries_by_key` registration for nested `tab` and `accordion` sub-fields in `save_fields()`, preventing empty flat lookups from deleting or overwriting unrelated post meta (`core/Loader.php`).
+* Fixed: Added `wp_is_post_revision()` / `wp_is_post_autosave()` guard in `save_meta_box()`, prevented double `wp_unslash()` stripping valid backslashes when decoding JSON payloads (`metaforge_post_json` / `metaforge_group_json`), and updated `metaforge_score_field_config_for_value()` to match saved option keys and array/scalar shapes accurately on read (`core/Loader.php`, `api/functions.php`).
+* Fixed: Added array/type checks, strict option comparison, and scalar `format_value()` normalization in `MetaForge_SelectField`, plus defensive array formatting in the PHP Code Generator (`fields/SelectField.php`, `assets/js/admin.js`).
+* Core: Bumped plugin version and database migration schema (`DB_VERSION`) to 2.1.6.
 
 = 2.1.5 — 2026-12-08 =
 * Fixed: Field Group **Style** (`Default` / `Seamless`), **Position** (`Normal` / `Side`), and **Active** toggle settings now persist with proper values and control meta box registration, rendering, Options Pages, and Block Bridge visibility (`admin/views/builder.php`, `core/Loader.php`, `core/FieldManager.php`, `admin/OptionsPageManager.php`, `blocks/BlockBridge.php`, `assets/css/field.css`).

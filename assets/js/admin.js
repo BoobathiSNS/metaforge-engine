@@ -4918,7 +4918,7 @@ jQuery(document).ready(function ($) {
                         innerPad + "<?php } ?>\n";
                 } else {
                     htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
-                        innerPad + "    <span class=\"mfe-value\"><?php echo esc_html($" + varName + "); ?></span>\n" +
+                        innerPad + "    <span class=\"mfe-value\"><?php echo esc_html(is_array($" + varName + ") ? implode(', ', array_map('strval', array_filter($" + varName + ", 'is_scalar'))) : $" + varName + "); ?></span>\n" +
                         innerPad + "<?php } ?>\n";
                 }
 
