@@ -1957,6 +1957,10 @@ class MetaForge_Loader
                     $winner_sub_map[$w_sub['name']] = $w_sub;
                 }
             }
+            $winner_clean = $this->sanitize_single_field_value(
+                $winner['field'],
+                $this->normalize_submitted_field_value($winner['field'], $winner['raw'])
+            );
             $merged_clean = array();
             $reversed = array_reverse($candidates);
             foreach ($reversed as $item) {
@@ -1969,7 +1973,7 @@ class MetaForge_Loader
                 $san = $this->sanitize_single_field_value($item['field'], $norm);
                 if (is_array($san)) {
                     if (!$is_winner_item && !empty($winner_sub_map)) {
-                        $san = $this->filter_compatible_colliding_subfields($san, $winner_sub_map);
+                        $san = $this->filter_compatible_colliding_subfields($san, $winner_sub_map, is_array($winner_clean) ? $winner_clean : array());
                     }
                     $merged_clean = $this->merge_colliding_group_values($merged_clean, $san, $item['field']);
                 }
@@ -2156,6 +2160,11 @@ class MetaForge_Loader
     private function has_submitted_non_empty_value($value, ?array $field = null)
     {
         $field_type = $field['type'] ?? '';
+        if ($field_type === 'button' && is_array($value)) {
+            $btn_url  = trim((string) ($value['url'] ?? ''));
+            $btn_text = trim((string) ($value['text'] ?? ''));
+            return ($btn_url !== '' || $btn_text !== '');
+        }
         if (is_array($value)) {
             $sub_map = array();
             if ($field && !empty($field['sub_fields']) && is_array($field['sub_fields'])) {
@@ -2166,7 +2175,7 @@ class MetaForge_Loader
                 }
             }
             foreach ($value as $k => $v) {
-                if (in_array((string) $k, array('metaforge_collapsed', 'metaforge_layout'), true)) {
+                if (in_array((string) $k, array('metaforge_collapsed', 'metaforge_layout', '_mfe_open'), true)) {
                     continue;
                 }
                 $sub_field = $sub_map[$k] ?? null;
@@ -2306,14 +2315,15 @@ class MetaForge_Loader
     }
 
     /**
-     * Filter out secondary colliding group values whose types conflict with the primary
-     * winning group's sub-field schema (e.g. checkbox array into a single select field).
+     * Filter out secondary colliding group values whose types conflict with a populated
+     * sub-field on the primary winning group (e.g. checkbox array into a single select field).
      *
      * @param array $sanitized      Sanitized array from a secondary group.
      * @param array $winner_sub_map Winning group's sub-field configs keyed by name.
+     * @param array $winner_clean   Sanitized values from the winning group.
      * @return array
      */
-    private function filter_compatible_colliding_subfields(array $sanitized, array $winner_sub_map)
+    private function filter_compatible_colliding_subfields(array $sanitized, array $winner_sub_map, array $winner_clean = array())
     {
         $filtered = array();
         foreach ($sanitized as $sub_key => $sub_val) {
@@ -2322,6 +2332,10 @@ class MetaForge_Loader
                 continue;
             }
             $w_sub = $winner_sub_map[$sub_key];
+            if (!array_key_exists($sub_key, $winner_clean) || !$this->has_submitted_non_empty_value($winner_clean[$sub_key], $w_sub)) {
+                $filtered[$sub_key] = $sub_val;
+                continue;
+            }
             $w_type = $w_sub['type'] ?? 'text';
             $is_multi_choice = in_array($w_type, array('select', 'user', 'taxonomy', 'post_type_selector'), true)
                 && (in_array($w_sub['appearance'] ?? 'select', array('checkbox', 'multi_select'), true) || !empty($w_sub['multiple']));
