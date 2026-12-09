@@ -2161,7 +2161,7 @@ class MetaForge_Loader
     {
         $field_type = $field['type'] ?? '';
         if ($field_type === 'button' && is_array($value)) {
-            $btn_url  = trim((string) ($value['url'] ?? ''));
+            $btn_url = trim((string) ($value['url'] ?? ''));
             $btn_text = trim((string) ($value['text'] ?? ''));
             return ($btn_url !== '' || $btn_text !== '');
         }
