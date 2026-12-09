@@ -2261,14 +2261,16 @@ jQuery(document).ready(function ($) {
     }
 
     function initMfePostJson() {
-        syncAllMfeFormsPostJson();
+        $('form').each(function () {
+            ensureFormJsonFields($(this));
+        });
     }
 
-    // Auto-inject and serialize on load
+    // Inject hidden JSON fields on load without pre-seeding a stale empty snapshot
     setTimeout(initMfePostJson, 200);
 
-    // Watch for row changes and row added
-    $(document).on('change input', 'input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["], input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]', function () {
+    // Watch for row changes and row added (including Select2 events)
+    $(document).on('change input select2:select select2:unselect select2:clear', 'input[name^="metaforge["], select[name^="metaforge["], textarea[name^="metaforge["], input[name^="mfe["], select[name^="mfe["], textarea[name^="mfe["], input[name^="metaforge_option["], select[name^="metaforge_option["], textarea[name^="metaforge_option["]', function () {
         var $form = $(this).closest('form');
         if ($form.length) {
             ensureFormJsonFields($form);
@@ -2289,9 +2291,21 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    // Sync synchronously before Classic Editor submit or Gutenberg Block Editor save
+    // Sync synchronously before Classic Editor submit or Gutenberg Block Editor save (both native capture & jQuery)
+    document.addEventListener('submit', function (e) {
+        if (e && e.target && e.target.tagName === 'FORM') {
+            var $f = $(e.target);
+            if (ensureFormJsonFields($f)) {
+                syncMfePostJson($f);
+            }
+        }
+    }, true);
+
     $(document).on('submit', 'form', function () {
-        syncMfePostJson($(this));
+        var $f = $(this);
+        if (ensureFormJsonFields($f)) {
+            syncMfePostJson($f);
+        }
     });
 
     $(document).on('mousedown pointerdown', '.editor-post-publish-button, .editor-post-publish-panel__toggle, .editor-post-save-draft, input#publish, input#save-post', function () {
