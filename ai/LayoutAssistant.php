@@ -229,7 +229,7 @@ If the user requests settings for 'Theme Options', 'Theme Settings', 'Header/Foo
    - Styling: Primary Color (text/colorpicker), Secondary Color, custom branding options.
 2. Structure repeaters and groups carefully with clear and developer-friendly field slugs.";
 
-			$allowed_types = 'text|textarea|image|wysiwyg|select|checkbox|radio|true_false|repeater|group|post_type_selector|taxonomy|relationship|date_time|oembed';
+			$allowed_types = 'text|email|url|textarea|image|wysiwyg|select|checkbox|radio|true_false|repeater|group|post_type_selector|taxonomy|relationship|date_time|oembed';
 			$pro_rule      = '';
 		} else {
 			$layout_directives = "CRITICAL DIRECTIVES FOR LAYOUT BUILDER & FLEXIBLE CONTENT ARCHITECTURE (FREE VERSION):
@@ -257,7 +257,7 @@ If the user requests settings for 'Theme Options', 'Theme Settings', 'Header/Foo
    - Styling: Primary Color (text/colorpicker), Secondary Color, custom branding options.
 2. Structure groups carefully with clear and developer-friendly field slugs.";
 
-			$allowed_types = 'text|textarea|image|wysiwyg|select|checkbox|radio|true_false|group|post_type_selector|taxonomy|relationship|date_time|oembed';
+			$allowed_types = 'text|email|url|textarea|image|wysiwyg|select|checkbox|radio|true_false|group|post_type_selector|taxonomy|relationship|date_time|oembed';
 			$pro_rule      = "\n- PRO vs FREE RESTRICTION: The 'repeater' field is disabled in the Free version. You MUST use 'group' instead of 'repeater'. Never output 'type': 'repeater'.";
 		}
 

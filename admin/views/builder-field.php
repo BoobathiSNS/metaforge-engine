@@ -117,6 +117,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<select name="<?php echo esc_attr( $name_prefix . '[type]' ); ?>" class="mfe-type-input" data-original-type="<?php echo esc_attr( $type ); ?>" data-pro-inactive="<?php echo ( $is_pro_type && $is_pro_inactive ) ? '1' : '0'; ?>">
 						<optgroup label="Basic">
 							<option value="text" <?php selected( $type, 'text' ); ?>>Text</option>
+							<option value="email" <?php selected( $type, 'email' ); ?>>Email</option>
+							<option value="url" <?php selected( $type, 'url' ); ?>>URL</option>
 							<option value="textarea" <?php selected( $type, 'textarea' ); ?>>Textarea</option>
 							<option value="number" <?php selected( $type, 'number' ); ?>>Number</option>
 							<option value="range" <?php selected( $type, 'range' ); ?>>Range / Slider</option>

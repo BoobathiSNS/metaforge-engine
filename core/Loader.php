@@ -165,7 +165,7 @@ class MetaForge_Loader
                 }
 
                 // Only register simple scalar fields to prevent WordPress from intercepting and breaking complex serialized arrays
-                $allowed_types = array('text', 'textarea', 'number', 'color_picker', 'date_time', 'true_false', 'select', 'oembed');
+                $allowed_types = array('text', 'email', 'url', 'textarea', 'number', 'color_picker', 'date_time', 'true_false', 'select', 'oembed');
                 $is_simple = in_array($type, $allowed_types, true);
                 if ($type === 'select' && !empty($field['multiple'])) {
                     $is_simple = false;
@@ -628,6 +628,8 @@ class MetaForge_Loader
     // ── Allowed field types whitelist ─────────────────────────────────────────
     private static $allowed_field_types = array(
         'text',
+        'email',
+        'url',
         'textarea',
         'number',
         'image',
@@ -1525,6 +1527,8 @@ class MetaForge_Loader
 
         $type_icons = array(
             'text' => 'dashicons-editor-textcolor',
+            'email' => 'dashicons-email',
+            'url' => 'dashicons-admin-links',
             'textarea' => 'dashicons-editor-paragraph',
             'number' => 'dashicons-editor-ol',
             'image' => 'dashicons-format-image',

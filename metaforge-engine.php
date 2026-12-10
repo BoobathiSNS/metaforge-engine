@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MetaForge Engine – Custom Fields
  * Description: WordPress custom field builder & Advanced Custom Fields alternative. Create custom fields, post types, meta boxes, options pages & dynamic meta with zero lock-in.
- * Version: 2.1.6
+ * Version: 2.1.7
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: SearchnScore Solutions Pvt Ltd
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 define('METAFORGE_PATH', plugin_dir_path(__FILE__));
 define('METAFORGE_URL', plugin_dir_url(__FILE__));
-define('METAFORGE_VERSION', '2.1.6');
+define('METAFORGE_VERSION', '2.1.7');
 
 // Add "Settings" action link on plugins.php page (WordPress Developer Guidelines)
 add_filter(

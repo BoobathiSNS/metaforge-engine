@@ -46,11 +46,13 @@ class MetaForge_Field_Registry {
 	}
 
 	/**
-	 * Register default core field types (20 Free Fields) and trigger Pro fields hook.
+	 * Register default core field types (22 Free Fields) and trigger Pro fields hook.
 	 */
 	public static function register_core_field_types() {
-		// 20 Core (Free) Field Types
+		// 22 Core (Free) Field Types
 		self::register_field_type( new MetaForge_TextField() );
+		self::register_field_type( new MetaForge_EmailField() );
+		self::register_field_type( new MetaForge_UrlField() );
 		self::register_field_type( new MetaForge_TextareaField() );
 		self::register_field_type( new MetaForge_NumberField() );
 		self::register_field_type( new MetaForge_SelectField() );

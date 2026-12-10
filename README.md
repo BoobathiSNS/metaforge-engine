@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.6-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.7-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -8,14 +8,14 @@
 
 **MetaForge Engine** is a high-performance **WordPress custom field builder**, dynamic layout engine, and modern **Advanced Custom Fields engine** built for WordPress developers, agency engineers, and technical teams.
 
-It delivers a visual field builder with 20 core free field types, nested groups, custom post type management, and an enterprise multi-provider AI core—engineered to eliminate database bloat, avoid N+1 query loops, and guarantee complete data ownership with **Zero Lock-In**. Advanced matrix fields (Repeaters, Flexible Content, Gallery, Relationship) are available via the companion plugin **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**.
+It delivers a visual field builder with 22 core free field types, nested groups, custom post type management, and an enterprise multi-provider AI core—engineered to eliminate database bloat, avoid N+1 query loops, and guarantee complete data ownership with **Zero Lock-In**. Advanced matrix fields (Repeaters, Flexible Content, Gallery, Relationship) are available via the companion plugin **[MetaForge Pro](https://github.com/BoobathiSNS/metaforge-pro)**.
 
 ---
 
 ## Table of Contents
 
 - [Core Capabilities](#core-capabilities)
-  - [WordPress Custom Field Builder (20 Core Free Fields + 8 Pro Fields)](#wordpress-custom-field-builder-20-core-free-fields--8-pro-fields)
+  - [WordPress Custom Field Builder (22 Core Free Fields + 8 Pro Fields)](#wordpress-custom-field-builder-22-core-free-fields--8-pro-fields)
   - [Trash & Restore Lifecycle Management](#trash--restore-lifecycle-management)
   - [WordPress Repeater Fields (MetaForge Pro)](#wordpress-repeater-fields-metaforge-pro)
   - [WordPress Nested Fields & Multi-Dimensional Hierarchies](#wordpress-nested-fields--multi-dimensional-hierarchies)
@@ -43,7 +43,7 @@ It delivers a visual field builder with 20 core free field types, nested groups,
 
 ## Core Capabilities
 
-### WordPress Custom Field Builder (20 Core Free Fields + 8 Pro Fields)
+### WordPress Custom Field Builder (22 Core Free Fields + 8 Pro Fields)
 
 MetaForge Engine provides an intuitive drag-and-drop visual builder to construct custom field groups across:
 * **Custom Post Types & Core Posts/Pages**
@@ -51,7 +51,7 @@ MetaForge Engine provides an intuitive drag-and-drop visual builder to construct
 * **User Profile & Account Screens** (`wp_usermeta`)
 * **Global Options Pages** (`metaforge_options`)
 
-All field settings support custom default values, placeholder text, character limits, prepends/appends, and granular location rules. The field type selector displays all **28 field types** across 5 organized categories (Basic, Content & Media, Relational, Layout & Structure, Advanced). Companion Pro fields are clearly marked with `(PRO)` badges and automatically become selectable when MetaForge Pro is activated.
+All field settings support custom default values, placeholder text, character limits, prepends/appends, and granular location rules. The field type selector displays all **30 field types** across 5 organized categories (Basic, Content & Media, Relational, Layout & Structure, Advanced). Companion Pro fields are clearly marked with `(PRO)` badges and automatically become selectable when MetaForge Pro is activated.
 
 ### Trash & Restore Lifecycle Management
 
@@ -357,10 +357,10 @@ MetaForge Engine registers custom endpoints under the `metaforge/v1` namespace:
 
 ## Supported Field Types
 
-The field builder dropdown permanently renders all **28 field types** organized across 5 distinct categories. Core free field types are immediately available, while companion PRO fields are marked with `(PRO)` badges and automatically unlocked upon activating MetaForge Pro.
+The field builder dropdown permanently renders all **30 field types** organized across 5 distinct categories. Core free field types are immediately available, while companion PRO fields are marked with `(PRO)` badges and automatically unlocked upon activating MetaForge Pro.
 
-### 20 Core Free Field Types
-* **Basic**: Text, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA.
+### 22 Core Free Field Types
+* **Basic**: Text, Email, URL, Textarea, Number, Range / Slider, Checkbox, Radio, True/False, Link, Button / CTA.
 * **Content & Media**: Image, File, WYSIWYG Editor.
 * **Relational**: Post Type Selector, Taxonomy Selector, User Selector.
 * **Layout & Structure**: Group (Nested subfield containers), Tab.
@@ -373,6 +373,12 @@ The field builder dropdown permanently renders all **28 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.7 (2026-12-10)
+* **Email & URL Fields**: Added dedicated Email and URL scalar field types with native input validation, type-aware server-side sanitization, and availability in generated layouts and the REST API.
+* **Post Save Collision Resolution**: Ignore untouched Button defaults and Accordion UI state when resolving duplicate field names, and preserve compatible values from colliding groups when the winning group has an empty sub-field (`core/Loader.php`).
+* **JSON Field Save Synchronization**: Avoid seeding forms with stale empty JSON snapshots, synchronize data during native form submissions, and capture Select2 select, unselect, and clear events (`assets/js/field.js`).
+* **Core**: Bumped plugin and database migration version markers to `2.1.7`; no database schema migration was required.
 
 ### Version 2.1.6 (2026-12-09)
 * **Post Save & Collision Resolution**: Fixed `save_colliding_field_entries()`, `score_field_schema_match()`, and `has_submitted_non_empty_value()` in `core/Loader.php` so untouched groups with default sentinel values (`0`, `dashicons-admin-generic`) cannot outscore edited groups or drop valid sub-fields (`select`, `checkbox`, `group`, `gallery`), and improved read-side schema matching in `api/functions.php`.

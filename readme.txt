@@ -5,7 +5,7 @@ Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.6
+Stable tag: 2.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Whether you are building complex enterprise content models, structured UI compon
 ### Why WordPress Developers Choose MetaForge Engine
 
 *   **WordPress Custom Field Builder with Clean Database Architecture**: Create structured custom meta boxes across posts, pages, custom post types, taxonomy terms, user profiles, and global options pages. All metadata is stored in standard WordPress core tables (`wp_postmeta`, `wp_termmeta`, `wp_options`) without cryptic serialization or proprietary locks.
-*   **20 Core Free Field Types Included**: Access 20 essential field types right out of the box—including nested Group containers, User Selectors, Post Type Selectors, dynamic Taxonomies, Date/Time pickers, Color pickers, Range sliders, and Buttons with zero artificial limits.
+*   **22 Core Free Field Types Included**: Access 22 essential field types right out of the box—including Email and URL fields, nested Group containers, User Selectors, Post Type Selectors, dynamic Taxonomies, Date/Time pickers, Color pickers, Range sliders, and Buttons with zero artificial limits.
 *   **Structured Nested Groups & Hierarchies**: Build multi-level data models with unlimited nesting depth, memory-safe iteration, and clean PHP template syntax.
 *   **Seamless 1-Click Migration for Advanced Custom Fields**: Seamlessly migrate existing Advanced Custom Fields field groups in a single click via **MetaForge → Tools → Switch to MetaForge**. The importer automatically converts existing field groups into native MetaForge schemas, allowing developers to query fields using familiar, zero-lock-in `metaforge_*` template helpers (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`).
 *   **WordPress Dynamic Fields & Relational Bindings**: Connect custom post types with dynamic AJAX dependencies, taxonomy terms, bidirectional user selectors, and custom query sorting hooks (`metaforge_post_order`, `metaforge_term_order`).
@@ -32,7 +32,7 @@ Whether you are building complex enterprise content models, structured UI compon
 *   **Enterprise Multi-Provider AI Core**: Integrate OpenAI (ChatGPT & Responses API), Anthropic Claude, Google Gemini, Groq (Llama), DeepSeek, or OpenRouter to generate field groups, schemas, and realistic mock data from natural language prompts.
 *   **Guaranteed Zero Lock-In**: Built-in template functions (`metaforge_get_field()`, `metaforge_have_rows()`, etc.) are defensively wrapped with `function_exists()`. If MetaForge Engine is ever deactivated, your templates remain safe from fatal PHP errors, and all custom meta remains 100% accessible via native WordPress `get_post_meta()` calls.
 *   **Trash & Restore Lifecycle Module**: Full soft-delete and restore capabilities across Field Groups, Custom Post Types, Taxonomies, and Options Pages. Restored items enter Draft status with automatic duplicate slug and key conflict resolution.
-*   **Complete 28 Field Type Selector**: View and explore all 28 available field types organized cleanly across 5 categories in the field builder dropdown with companion PRO badges.
+*   **Complete 30 Field Type Selector**: View and explore all 30 available field types organized cleanly across 5 categories in the field builder dropdown with companion PRO badges.
 *   **Extend with MetaForge Pro**: Unlock 8 advanced field types including Repeaters with drag-and-drop ordering, Flexible Content modular layout builder, Gallery multi-image uploader, Relationship bidirectional selector, oEmbed, Icon Picker, Code Snippet container, and Accordion panels.
 
 ---
@@ -130,30 +130,32 @@ MetaForge Engine provides a developer-friendly PHP template API designed for fas
 
 ---
 
-### 20 Core Free Field Types
+### 22 Core Free Field Types
 
-MetaForge Engine includes 20 production-ready field types in the free core version:
+MetaForge Engine includes 22 production-ready field types in the free core version:
 
 1. **Text**: Single-line text with character counters, prepends/appends, and HTML5 validation.
-2. **Textarea**: Multi-line text with customizable row height and `<br>` or `<p>` auto-formatting.
-3. **Number**: Integer or floating decimal with min, max, and step boundaries.
-4. **Range / Slider**: Interactive slider UI for numeric values.
-5. **Checkbox**: Multi-value checkbox group with dynamic layout direction.
-6. **Radio**: Single-selection radio button list.
-7. **True / False**: Binary toggle switch with custom affirmative/negative labels.
-8. **Link**: Comprehensive URL picker supporting internal post selection, target, and link text.
-9. **Button / CTA**: Action button configurator with URL, label, styling, and target attributes.
-10. **Color Picker**: Iris-based color selector with hex and rgba support.
-11. **Date & Time Picker**: Customizable date, time, and datetime inputs with format presets.
-12. **Image**: Media modal selector returning structured array, image URL, or attachment ID.
-13. **File**: Secure media uploader supporting document and asset file types.
-14. **WYSIWYG Editor**: Full WordPress TinyMCE / visual rich-text editor.
-15. **Select**: Dropdown menu supporting single or multi-select with search filtering.
-16. **Post Type Selector**: Dynamic post picker with post type filtering and object return formats.
-17. **Taxonomy**: Term selector with dynamic AJAX bindings connected to post type selectors.
-18. **User Selector**: User profile picker filtered by user role and capabilities.
-19. **Group**: Nested associative subfield containers for structured object grouping.
-20. **Tab**: Visual section dividers for organizing large meta boxes into clean tabs.
+2. **Email**: Email input with browser validation and WordPress email sanitization.
+3. **URL**: URL input with browser validation, WordPress URL escaping, and server-side validation.
+4. **Textarea**: Multi-line text with customizable row height and `<br>` or `<p>` auto-formatting.
+5. **Number**: Integer or floating decimal with min, max, and step boundaries.
+6. **Range / Slider**: Interactive slider UI for numeric values.
+7. **Checkbox**: Multi-value checkbox group with dynamic layout direction.
+8. **Radio**: Single-selection radio button list.
+9. **True / False**: Binary toggle switch with custom affirmative/negative labels.
+10. **Link**: Comprehensive URL picker supporting internal post selection, target, and link text.
+11. **Button / CTA**: Action button configurator with URL, label, styling, and target attributes.
+12. **Color Picker**: Iris-based color selector with hex and rgba support.
+13. **Date & Time Picker**: Customizable date, time, and datetime inputs with format presets.
+14. **Image**: Media modal selector returning structured array, image URL, or attachment ID.
+15. **File**: Secure media uploader supporting document and asset file types.
+16. **WYSIWYG Editor**: Full WordPress TinyMCE / visual rich-text editor.
+17. **Select**: Dropdown menu supporting single or multi-select with search filtering.
+18. **Post Type Selector**: Dynamic post picker with post type filtering and object return formats.
+19. **Taxonomy**: Term selector with dynamic AJAX bindings connected to post type selectors.
+20. **User Selector**: User profile picker filtered by user role and capabilities.
+21. **Group**: Nested associative subfield containers for structured object grouping.
+22. **Tab**: Visual section dividers for organizing large meta boxes into clean tabs.
 
 ---
 
@@ -161,14 +163,14 @@ MetaForge Engine includes 20 production-ready field types in the free core versi
 
 Upgrade to MetaForge Pro to unlock 8 additional enterprise-grade field types:
 
-21. **Repeater**: High-performance repeatable subfield matrix with drag-and-drop sorting.
-22. **Flexible Content**: Multi-layout modular block builder for dynamic page composition.
-23. **Gallery**: Multi-image batch uploader with drag-and-drop ordering.
-24. **Relationship**: Bidirectional post relational selector with live search filtering.
-25. **oEmbed**: Embed video, audio, and rich media with responsive aspect wrappers.
-26. **Icon Picker**: Visual vector icon selector.
-27. **Code Snippet**: Syntax-formatted read-only code display container for documentation and code block presentation.
-28. **Accordion**: Collapsible interface panels for complex admin forms.
+23. **Repeater**: High-performance repeatable subfield matrix with drag-and-drop sorting.
+24. **Flexible Content**: Multi-layout modular block builder for dynamic page composition.
+25. **Gallery**: Multi-image batch uploader with drag-and-drop ordering.
+26. **Relationship**: Bidirectional post relational selector with live search filtering.
+27. **oEmbed**: Embed video, audio, and rich media with responsive aspect wrappers.
+28. **Icon Picker**: Visual vector icon selector.
+29. **Code Snippet**: Syntax-formatted read-only code display container for documentation and code block presentation.
+30. **Accordion**: Collapsible interface panels for complex admin forms.
 
 👉 [Upgrade to MetaForge Pro](https://metaforgeengine.com/checkout) to unlock all 8 advanced field types, repeater matrices, and modular layout builders.
 
@@ -225,7 +227,7 @@ MetaForge Engine bundles the following open-source third-party libraries:
 Yes. MetaForge Engine is engineered as a modern, high-performance Advanced Custom Fields alternative with zero data lock-in. You can migrate existing custom field groups in a single click under MetaForge → Tools → Switch to MetaForge. Your field definitions are cleanly converted, and your templates can query data using familiar developer helper functions (`metaforge_get_field()`, `metaforge_have_rows()`, `metaforge_the_row()`). Built-in defensive function wrappers ensure your website never crashes with fatal PHP errors even if the plugin is deactivated.
 
 = Is MetaForge Engine free to use for WordPress custom fields? =
-Yes! MetaForge Engine is 100% GPL-licensed open source software. All 20 core field types (including Group, Post Type Selector, Taxonomy, User Selector, Date/Time, Color Picker, Range, and Button), visual custom post type builders, taxonomy managers, global options pages, and developer PHP helper functions are completely free.
+Yes! MetaForge Engine is 100% GPL-licensed open source software. All 22 core field types (including Email, URL, Group, Post Type Selector, Taxonomy, User Selector, Date/Time, Color Picker, Range, and Button), visual custom post type builders, taxonomy managers, global options pages, and developer PHP helper functions are completely free.
 
 = What advanced fields are included in MetaForge Pro? =
 MetaForge Pro unlocks 8 advanced enterprise field types: Repeater fields with drag-and-drop reordering, Flexible Content modular layout builder, Gallery multi-image uploader, Relationship bidirectional selector, oEmbed, Icon Picker, Code Snippet container, and Accordion panels, along with advanced layout workflows.
@@ -283,6 +285,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
+= 2.1.7 =
+Version 2.1.7 adds Email and URL fields and improves saves for field groups with duplicate names. It also prevents untouched Button and Accordion defaults from overriding entered values and synchronizes JSON field data on form submissions and Select2 changes.
+
 = 2.1.6 =
 Version 2.1.6 fixes cross-group field name collisions where untouched default values or mismatched field schemas could overwrite or drop saved fields (such as Select, Checkbox, Group, Gallery, and Tab sub-fields), adds revision/autosave guards, preserves backslashes on JSON-submitted saves, and hardens Select field rendering and formatting.
 
@@ -338,6 +343,12 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+
+= 2.1.7 — 2026-12-10 =
+* Added: Dedicated Email and URL fields with HTML input validation, server-side sanitization and validation, and scalar REST API registration. The ACF importer maps its Email and URL fields to these native types (`fields/EmailField.php`, `fields/UrlField.php`, `admin/ImportExport.php`).
+* Fixed: Improved collision handling for groups with duplicate field names so untouched Button defaults and Accordion UI state do not override entered values, and compatible values can be preserved when the winning group has empty sub-fields (`core/Loader.php`).
+* Fixed: Avoided initializing stale empty JSON snapshots and synchronized field data during native form submissions; added Select2 select, unselect, and clear event handling (`assets/js/field.js`).
+* Core: Bumped plugin and database migration version markers to 2.1.7; no database schema migration was required.
 
 = 2.1.6 — 2026-12-09 =
 * Fixed: Resolved cross-group field name collision bugs in `MetaForge_Loader::save_colliding_field_entries()`, `score_field_schema_match()`, and `has_submitted_non_empty_value()` where untouched groups with default sentinel values (`0` on `true_false`/`range`, `dashicons-admin-generic` on `icon_picker`) could outscore edited groups and discard valid scalar/array sub-fields (e.g. `select` vs `checkbox`) (`core/Loader.php`).

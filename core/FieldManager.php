@@ -437,6 +437,8 @@ class MetaForge_FieldManager {
 		} else {
 			$default_types = array(
 				'text'               => 'MetaForge_TextField',
+				'email'              => 'MetaForge_EmailField',
+				'url'                => 'MetaForge_UrlField',
 				'textarea'           => 'MetaForge_TextareaField',
 				'number'             => 'MetaForge_NumberField',
 				'select'             => 'MetaForge_SelectField',

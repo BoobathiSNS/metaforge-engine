@@ -302,6 +302,19 @@
             });
         }
 
+        // 5a. Email and URL scalar fields
+        if (type === 'email' || type === 'url') {
+            return el(components.TextControl, {
+                key: key,
+                type: type,
+                label: label,
+                help: help,
+                placeholder: field.placeholder || (type === 'email' ? 'name@example.com' : 'https://example.com'),
+                value: val !== undefined && val !== null ? String(val) : '',
+                onChange: onChange
+            });
+        }
+
         // 6. WYSIWYG
         if (type === 'wysiwyg') {
             return el(components.TextareaControl, {

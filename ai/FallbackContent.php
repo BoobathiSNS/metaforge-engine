@@ -51,7 +51,7 @@ class MetaForge_FallbackContent {
 
 		$fields_to_fill  = array();
 		$existing_data   = array();
-		$supported_types = array( 'text', 'textarea', 'wysiwyg', 'image', 'color_picker', 'true_false', 'select', 'checkbox', 'number' );
+		$supported_types = array( 'text', 'email', 'url', 'textarea', 'wysiwyg', 'image', 'color_picker', 'true_false', 'select', 'checkbox', 'number' );
 
 		foreach ( $groups as $group ) {
 			foreach ( $group['fields'] as $field ) {
@@ -76,12 +76,14 @@ Generate appropriate fallback content for the explicitly requested empty fields,
 Return a JSON object containing key-value pairs matching the field names.
 Requirements by field type:
 1. text / textarea / wysiwyg: Return a string representing relevant content.
-2. image: Return a keyword or description of a relevant image (e.g. \"modern office building\", \"fresh salad\", etc.).
-3. color_picker: Return a 6-digit hex color code matching the post topic (e.g. \"#4f46e5\").
-4. true_false: Return 1 or 0 (as an integer).
-5. select: Return one of the keys from the provided 'available_choices' (keys are the part before the colon in each choice line, or the value itself if no colon).
-6. checkbox: Return an array of keys from the provided 'available_choices'.
-7. number: Return a realistic numeric value (integer or float).
+2. email: Return a syntactically valid email address.
+3. url: Return a complete, valid URL beginning with https:// when possible.
+4. image: Return a keyword or description of a relevant image (e.g. \"modern office building\", \"fresh salad\", etc.).
+5. color_picker: Return a 6-digit hex color code matching the post topic (e.g. \"#4f46e5\").
+6. true_false: Return 1 or 0 (as an integer).
+7. select: Return one of the keys from the provided 'available_choices' (keys are the part before the colon in each choice line, or the value itself if no colon).
+8. checkbox: Return an array of keys from the provided 'available_choices'.
+9. number: Return a realistic numeric value (integer or float).
 
 Example output:
 {

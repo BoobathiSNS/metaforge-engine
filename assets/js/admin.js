@@ -297,6 +297,7 @@ jQuery(document).ready(function ($) {
         var text = $(selectElem).find('option:selected').text();
         var icons = {
             text: 'dashicons-editor-textcolor', textarea: 'dashicons-editor-paragraph',
+            email: 'dashicons-email', url: 'dashicons-admin-links',
             number: 'dashicons-editor-ol', range: 'dashicons-leftright',
             color_picker: 'dashicons-art', date_time: 'dashicons-calendar-alt',
             image: 'dashicons-format-image', gallery: 'dashicons-format-gallery',
@@ -761,7 +762,7 @@ jQuery(document).ready(function ($) {
             if (typeof window.mfeConfirm === 'function') {
                 window.mfeConfirm(
                     'MetaForge PRO Feature',
-                    proName + ' is available exclusively in MetaForge PRO.\n\nPlease activate your MetaForge PRO license key to unlock and use all 28 field types.',
+                    proName + ' is available exclusively in MetaForge PRO.\n\nPlease activate your MetaForge PRO license key to unlock and use all 30 field types.',
                     'Upgrade to PRO',
                     false,
                     function () {
