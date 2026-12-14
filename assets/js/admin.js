@@ -4323,7 +4323,7 @@ jQuery(document).ready(function ($) {
                 var innerPad = ifBlock ? pad + "    " : pad;
                 var htmlOut = innerPad + "<?php if (!empty($" + varName + ")) { ?>\n" +
                     innerPad + "    <div class=\"mfe-wysiwyg-content\">\n" +
-                    innerPad + "        <?php echo class_exists('MetaForge_WysiwygField') ? wp_kses($" + varName + ", MetaForge_WysiwygField::get_allowed_html()) : wp_kses_post($" + varName + "); ?>\n" +
+                    innerPad + "        <?php echo is_string($" + varName + ") ? $" + varName + " : ''; ?>\n" +
                     innerPad + "    </div>\n" +
                     innerPad + "<?php } ?>\n";
 

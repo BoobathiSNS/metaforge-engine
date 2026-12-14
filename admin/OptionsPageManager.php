@@ -824,10 +824,13 @@ class MetaForge_OptionsPageManager {
 							break;
 						case 'wysiwyg':
 							if ( current_user_can( 'unfiltered_html' ) ) {
-								$clean = (string) $raw;
+								$clean = class_exists( 'MetaForge_WysiwygField' )
+									? MetaForge_WysiwygField::filter_iframe_sources( (string) $raw )
+									: (string) $raw;
 							} else {
-								$allowed = class_exists( 'MetaForge_WysiwygField' ) ? MetaForge_WysiwygField::get_allowed_html() : wp_kses_allowed_html( 'post' );
-								$clean   = wp_kses( (string) $raw, $allowed );
+								$clean = class_exists( 'MetaForge_WysiwygField' )
+									? MetaForge_WysiwygField::sanitize_html( (string) $raw )
+									: wp_kses_post( (string) $raw );
 							}
 							break;
 						case 'color_picker':
@@ -999,10 +1002,12 @@ class MetaForge_OptionsPageManager {
 		// Values from save_options_values() are already unslashed via wp_unslash().
 		$raw_val = (string) $value;
 		if ( current_user_can( 'unfiltered_html' ) ) {
-			return $raw_val;
+			return class_exists( 'MetaForge_WysiwygField' )
+				? MetaForge_WysiwygField::filter_iframe_sources( $raw_val )
+				: $raw_val;
 		}
 		return class_exists( 'MetaForge_WysiwygField' )
-			? wp_kses( $raw_val, MetaForge_WysiwygField::get_allowed_html() )
+			? MetaForge_WysiwygField::sanitize_html( $raw_val )
 			: wp_kses_post( $raw_val );
 	}
 

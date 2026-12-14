@@ -42,7 +42,41 @@ class MetaForge_WysiwygField extends MetaForge_Field_Type
 		if (!is_string($value) || $value === '') {
 			return is_scalar($value) ? (string) $value : '';
 		}
-		return wpautop($value);
+		return self::format_content($value);
+	}
+
+	/**
+	 * Apply paragraph formatting and execute registered shortcodes in WYSIWYG content.
+	 *
+	 * Sanitize untrusted input before calling this method. Shortcode output is trusted plugin
+	 * output and must not be passed through WYSIWYG KSES after execution.
+	 *
+	 * @param string $value Sanitized WYSIWYG HTML.
+	 * @return string
+	 */
+	public static function format_content( $value )
+	{
+		if ( ! is_string( $value ) || '' === $value ) {
+			return '';
+		}
+
+		// Pasted heading text often turns every word separator into a nonbreaking space,
+		// which prevents the heading from wrapping in narrow columns.
+		$value = preg_replace_callback(
+			'#(<h[1-6]\b[^>]*>)(.*?)(</h[1-6]\s*>)#is',
+			static function ( $matches ) {
+				$heading_content = preg_replace( '/(?:&nbsp;|&#0*160;|&#x0*a0;|\xC2\xA0)/i', ' ', $matches[2] );
+				return $matches[1] . $heading_content . $matches[3];
+			},
+			$value
+		);
+
+		$html = function_exists( 'wpautop' ) ? wpautop( $value ) : $value;
+		if ( function_exists( 'shortcode_unautop' ) ) {
+			$html = shortcode_unautop( $html );
+		}
+
+		return function_exists( 'do_shortcode' ) ? do_shortcode( $html ) : $html;
 	}
 
 	/**
@@ -76,6 +110,121 @@ class MetaForge_WysiwygField extends MetaForge_Field_Type
 		return $allowed_html;
 	}
 
+	/**
+	 * Sanitize WYSIWYG HTML and keep iframe embeds only for trusted map URLs.
+	 *
+	 * @param string $value Raw editor HTML.
+	 * @return string
+	 */
+	public static function sanitize_html( $value )
+	{
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		$allowed_html = self::get_allowed_html();
+		$allowed_html['iframe'] = array(
+			'src'             => true,
+			'height'          => true,
+			'width'           => true,
+			'frameborder'     => true,
+			'allowfullscreen' => true,
+			'style'           => true,
+			'loading'         => true,
+			'referrerpolicy'  => true,
+			'title'           => true,
+			'allow'           => true,
+			'name'            => true,
+			'class'           => true,
+			'id'              => true,
+			'sandbox'         => true,
+		);
+		$sanitized = wp_kses( $value, $allowed_html );
+		return self::filter_iframe_sources( $sanitized );
+	}
+
+	/**
+	 * Remove iframe embeds that do not use an allowed Google Maps URL.
+	 *
+	 * @param string $value WYSIWYG HTML.
+	 * @return string
+	 */
+	public static function filter_iframe_sources( $value )
+	{
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		// Temporarily protect trusted iframe pairs while removing all other iframe tags.
+		$token_prefix = 'MFE_TRUSTED_MAP_IFRAME_';
+		while ( false !== strpos( $value, $token_prefix ) ) {
+			$token_prefix .= 'X';
+		}
+		$trusted_iframes = array();
+		$value = preg_replace_callback(
+			'#<iframe\b([^>]*)>(.*?)</iframe\s*>#is',
+			static function ( $matches ) use ( &$trusted_iframes, $token_prefix ) {
+				if ( ! self::is_allowed_map_iframe_src( self::get_iframe_src( $matches[1] ) ) ) {
+					return $matches[2];
+				}
+
+				$token                     = $token_prefix . count( $trusted_iframes ) . '_';
+				$iframe_content            = preg_replace( '#</?iframe\b[^>]*>#i', '', $matches[2] );
+				$trusted_iframes[ $token ] = '<iframe' . $matches[1] . '>' . $iframe_content . '</iframe>';
+				return $token;
+			},
+			$value
+		);
+		$value = preg_replace( '#</?iframe\b[^>]*>#i', '', $value );
+
+		return str_replace( array_keys( $trusted_iframes ), array_values( $trusted_iframes ), $value );
+	}
+
+	/**
+	 * Read the iframe src value from KSES-normalized attributes.
+	 *
+	 * @param string $attributes Iframe attributes.
+	 * @return string
+	 */
+	private static function get_iframe_src( $attributes )
+	{
+		if ( preg_match( '/(?:^|\s)src\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attributes, $matches ) ) {
+			foreach ( array_slice( $matches, 1 ) as $src ) {
+				if ( '' !== $src ) {
+					return html_entity_decode( $src, ENT_QUOTES, 'UTF-8' );
+				}
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Allow only HTTPS Google Maps embed URLs in WYSIWYG iframes.
+	 *
+	 * @param string $src Iframe src URL.
+	 * @return bool
+	 */
+	private static function is_allowed_map_iframe_src( $src )
+	{
+		$parts = wp_parse_url( $src );
+		if (
+			! is_array( $parts )
+			|| 'https' !== strtolower( $parts['scheme'] ?? '' )
+			|| ! empty( $parts['user'] )
+			|| ! empty( $parts['pass'] )
+			|| ( isset( $parts['port'] ) && 443 !== (int) $parts['port'] )
+		) {
+			return false;
+		}
+
+		$host = strtolower( rtrim( $parts['host'] ?? '', '.' ) );
+		$path = strtolower( $parts['path'] ?? '' );
+
+		return in_array( $host, array( 'google.com', 'www.google.com', 'maps.google.com' ), true )
+			&& preg_match( '#^/maps(?:/|$)#', $path );
+	}
+
 	public function sanitize($value, $field)
 	{
 		if (is_array($value)) {
@@ -83,8 +232,8 @@ class MetaForge_WysiwygField extends MetaForge_Field_Type
 		}
 		$value = (string) $value;
 		if (current_user_can('unfiltered_html')) {
-			return $value;
+			return self::filter_iframe_sources($value);
 		}
-		return wp_kses($value, self::get_allowed_html());
+		return self::sanitize_html($value);
 	}
 }

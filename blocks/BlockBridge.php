@@ -401,7 +401,15 @@ class MetaForge_BlockBridge {
 
 			// Prefer block editor attributes; fallback to post meta
 			$raw                     = $block_attrs[ $name ] ?? ( $post_id ? get_post_meta( $post_id, $name, true ) : '' );
-			$context_fields[ $name ] = metaforge_format_value( $raw, $field );
+			if ( 'wysiwyg' === ( $field['type'] ?? '' ) && class_exists( 'MetaForge_WysiwygField' ) ) {
+				$raw_html               = is_scalar( $raw ) ? (string) $raw : '';
+				$safe_html              = current_user_can( 'unfiltered_html' )
+					? MetaForge_WysiwygField::filter_iframe_sources( $raw_html )
+					: MetaForge_WysiwygField::sanitize_html( $raw_html );
+				$context_fields[ $name ] = MetaForge_WysiwygField::format_content( $safe_html );
+			} else {
+				$context_fields[ $name ] = metaforge_format_value( $raw, $field );
+			}
 		}
 
 		// Search for template overrides in theme / child theme
@@ -471,12 +479,7 @@ class MetaForge_BlockBridge {
 
 			case 'wysiwyg':
 				$raw_html = is_scalar( $value ) ? (string) $value : '';
-				if ( class_exists( 'MetaForge_WysiwygField' ) ) {
-					$safe_html = current_user_can( 'unfiltered_html' ) ? $raw_html : wp_kses( $raw_html, MetaForge_WysiwygField::get_allowed_html() );
-					echo '<div class="mfe-block__text">' . $safe_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered with MetaForge_WysiwygField::get_allowed_html() unless unfiltered_html capability is present.
-				} else {
-					echo '<div class="mfe-block__text">' . wp_kses_post( $raw_html ) . '</div>';
-				}
+				echo '<div class="mfe-block__text">' . $raw_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Value was sanitized and formatted before rendering.
 				break;
 
 			case 'textarea':

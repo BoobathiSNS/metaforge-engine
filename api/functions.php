@@ -479,7 +479,13 @@ function metaforge_format_value($value, array $field)
 			return metaforge_format_repeater_rows($value, $field['sub_fields'] ?? array());
 
 		case 'wysiwyg':
-			return wpautop($value);
+			if ( class_exists( 'MetaForge_WysiwygField' ) ) {
+				return MetaForge_WysiwygField::format_content( is_string( $value ) ? $value : '' );
+			}
+			$html = is_scalar( $value ) ? (string) $value : '';
+			$html = function_exists( 'wpautop' ) ? wpautop( $html ) : $html;
+			$html = function_exists( 'shortcode_unautop' ) ? shortcode_unautop( $html ) : $html;
+			return function_exists( 'do_shortcode' ) ? do_shortcode( $html ) : $html;
 
 		default:
 			return $value;
@@ -818,6 +824,12 @@ if (!function_exists('metaforge_the_field')) {
 		if (is_array($value) || is_object($value)) {
 			echo esc_html((string) wp_json_encode($value));
 		} else {
+			$field = metaforge_find_field_config_for_value($field_name, $value, $post_id);
+			if (is_array($field) && 'wysiwyg' === ( $field['type'] ?? '' )) {
+				echo (string) $value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WYSIWYG content is sanitized before trusted shortcodes are rendered.
+				return;
+			}
+
 			if (strpos((string) $value, '<iframe') !== false && function_exists('metaforge_render_oembed')) {
 				echo metaforge_render_oembed($value);
 			} else {
@@ -1341,6 +1353,12 @@ if (!function_exists('metaforge_format_shortcode_output')) {
 			return '';
 		}
 
+		// WYSIWYG values are already sanitized and formatted; shortcodes have also run.
+		// Keep shortcode-generated markup intact instead of passing it through post KSES.
+		if ('wysiwyg' === $type) {
+			return is_scalar($val) ? (string) $val : '';
+		}
+
 		if ('image' === $type) {
 			$img_id = 0;
 			$img_url = '';
@@ -1489,8 +1507,8 @@ add_shortcode(
 		}
 
 		$atts['_explicit_size'] = !empty($raw_atts['size']);
-		$field = metaforge_find_field_config($atts['name']);
 		$val = metaforge_get_field($atts['name'], $atts['post_id']);
+		$field = metaforge_find_field_config_for_value($atts['name'], $val, $atts['post_id']);
 
 		return metaforge_format_shortcode_output($val, $field, $atts);
 	}
