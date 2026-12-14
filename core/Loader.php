@@ -129,6 +129,8 @@ class MetaForge_Loader
             return;
         }
 
+        $meta_fields_to_register = array();
+
         foreach ($all_groups as $config) {
             if (!is_array($config) || empty($config['fields']) || (isset($config['active']) && (int) $config['active'] === 0)) {
                 continue;
@@ -171,7 +173,12 @@ class MetaForge_Loader
                     $is_simple = false;
                 }
 
-                if ($is_simple) {
+                // Older field configurations have always been exposed through the
+                // REST API. Keep that behavior when the setting is absent, while
+                // allowing newly saved fields to opt out explicitly.
+                $show_in_rest = ! array_key_exists( 'show_in_rest', $field ) || ! empty( $field['show_in_rest'] );
+
+                if ( $is_simple ) {
                     $rest_type = 'string';
                     if ($type === 'true_false') {
                         $rest_type = 'boolean';
@@ -179,14 +186,19 @@ class MetaForge_Loader
                         $rest_type = 'number';
                     }
 
-                    $args = array(
-                        'show_in_rest' => true,
-                        'single' => true,
-                        'type' => $rest_type,
-                    );
-
                     foreach ($target_post_types as $post_type) {
-                        register_post_meta($post_type, $name, $args);
+                        if ( ! isset( $meta_fields_to_register[ $post_type ][ $name ] ) ) {
+                            $meta_fields_to_register[ $post_type ][ $name ] = array(
+                                'show_in_rest' => $show_in_rest,
+                                'type'         => $rest_type,
+                            );
+                        } else {
+                            // A private duplicate definition must not be re-exposed by another group.
+                            $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] = $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] && $show_in_rest;
+                            if ( $meta_fields_to_register[ $post_type ][ $name ]['type'] !== $rest_type ) {
+                                $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] = false;
+                            }
+                        }
                     }
                 }
 
@@ -204,6 +216,23 @@ class MetaForge_Loader
                     },
                     10,
                     4
+                );
+            }
+        }
+
+        foreach ( $meta_fields_to_register as $post_type => $fields ) {
+            foreach ( $fields as $name => $definition ) {
+                if ( empty( $definition['show_in_rest'] ) ) {
+                    continue;
+                }
+                register_post_meta(
+                    $post_type,
+                    $name,
+                    array(
+                        'show_in_rest' => true,
+                        'single'       => true,
+                        'type'         => $definition['type'],
+                    )
                 );
             }
         }
@@ -847,6 +876,9 @@ class MetaForge_Loader
             'step' => isset($raw_field['step']) ? sanitize_text_field($raw_field['step']) : '',
             'placeholder' => isset($raw_field['placeholder']) ? sanitize_text_field(wp_unslash($raw_field['placeholder'])) : '',
             'default_value' => isset($raw_field['default_value']) ? sanitize_text_field(wp_unslash($raw_field['default_value'])) : '',
+            // Missing means a legacy schema and preserves its previous REST behavior.
+            // New builder fields submit an explicit 0 until an administrator opts in.
+            'show_in_rest' => array_key_exists( 'show_in_rest', $raw_field ) ? ( ! empty( $raw_field['show_in_rest'] ) ? 1 : 0 ) : 1,
         );
     }
 

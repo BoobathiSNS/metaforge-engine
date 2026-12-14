@@ -403,10 +403,7 @@ class MetaForge_BlockBridge {
 			$raw                     = $block_attrs[ $name ] ?? ( $post_id ? get_post_meta( $post_id, $name, true ) : '' );
 			if ( 'wysiwyg' === ( $field['type'] ?? '' ) && class_exists( 'MetaForge_WysiwygField' ) ) {
 				$raw_html               = is_scalar( $raw ) ? (string) $raw : '';
-				$safe_html              = current_user_can( 'unfiltered_html' )
-					? MetaForge_WysiwygField::filter_iframe_sources( $raw_html )
-					: MetaForge_WysiwygField::sanitize_html( $raw_html );
-				$context_fields[ $name ] = MetaForge_WysiwygField::format_content( $safe_html );
+				$context_fields[ $name ] = MetaForge_WysiwygField::render_content( $raw_html );
 			} else {
 				$context_fields[ $name ] = metaforge_format_value( $raw, $field );
 			}

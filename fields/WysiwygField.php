@@ -42,7 +42,7 @@ class MetaForge_WysiwygField extends MetaForge_Field_Type
 		if (!is_string($value) || $value === '') {
 			return is_scalar($value) ? (string) $value : '';
 		}
-		return self::format_content($value);
+		return self::render_content($value);
 	}
 
 	/**
@@ -77,6 +77,20 @@ class MetaForge_WysiwygField extends MetaForge_Field_Type
 		}
 
 		return function_exists( 'do_shortcode' ) ? do_shortcode( $html ) : $html;
+	}
+
+	/**
+	 * Sanitize stored/editor HTML, then format it and render registered shortcodes.
+	 *
+	 * Sanitization happens before shortcode execution so generated forms and
+	 * galleries keep their plugin-provided markup.
+	 *
+	 * @param string $value Raw WYSIWYG HTML.
+	 * @return string
+	 */
+	public static function render_content( $value )
+	{
+		return self::format_content( self::sanitize_html( $value ) );
 	}
 
 	/**

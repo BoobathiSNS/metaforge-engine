@@ -181,6 +181,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
+			<?php if ( ! $is_sub ) : ?>
+				<?php $show_in_rest = array_key_exists( 'show_in_rest', $field ) ? ! empty( $field['show_in_rest'] ) : ! $is_template; ?>
+				<div class="mfe-setting-row mfe-rest-exposure-row">
+					<div class="mfe-setting-label">REST API <small>Control public REST responses</small></div>
+					<div class="mfe-setting-input">
+						<input type="hidden" name="<?php echo esc_attr( $name_prefix . '[show_in_rest]' ); ?>" value="0">
+						<label class="mfe-checkbox-label">
+							<input type="checkbox" class="mfe-show-in-rest-toggle" name="<?php echo esc_attr( $name_prefix . '[show_in_rest]' ); ?>" value="1" <?php checked( $show_in_rest ); ?>>
+							<span>Expose this field in the REST API, including its nested values</span>
+						</label>
+						<p class="description">Existing fields keep their current REST visibility. New fields stay private until enabled.</p>
+					</div>
+				</div>
+			<?php endif; ?>
+
 			<!-- Tab Endpoint Setting (tab type only) -->
 			<?php $is_tab_endpoint = ! empty( $field['endpoint'] ); ?>
 			<div class="mfe-setting-row mfe-tab-endpoint-row<?php echo ( $type === 'tab' ) ? '' : ' mfe-hidden'; ?>">

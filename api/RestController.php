@@ -85,6 +85,13 @@ class MetaForge_RestController {
 
 		$all_meta = get_post_meta( $post_id );
 		$result   = array();
+		$rest_visibility = array();
+
+		foreach ( $groups as $group ) {
+			if ( ! empty( $group['fields'] ) && is_array( $group['fields'] ) ) {
+				$this->collect_rest_visibility( $group['fields'], $rest_visibility );
+			}
+		}
 
 		foreach ( $groups as $group ) {
 			if ( empty( $group['fields'] ) || ! is_array( $group['fields'] ) ) {
@@ -96,7 +103,7 @@ class MetaForge_RestController {
 				continue;
 			}
 
-			$this->collect_fields_recursive( $group['fields'], $all_meta, $result );
+			$this->collect_fields_recursive( $group['fields'], $all_meta, $result, $rest_visibility );
 		}
 
 		return $result;
@@ -110,13 +117,26 @@ class MetaForge_RestController {
 	 * @param  array  $all_meta  Prefetched array of all post meta keys/values.
 	 * @param  array  &$output   Output array to populate.
 	 */
-	private function collect_fields_recursive( array $fields, array $all_meta, array &$output ) {
+	private function collect_fields_recursive( array $fields, array $all_meta, array &$output, array $rest_visibility ) {
 		foreach ( $fields as $field ) {
 			if ( empty( $field['name'] ) ) {
 				continue;
 			}
 
 			$field_name = $field['name'];
+			if ( empty( $rest_visibility[ sanitize_key( $field_name ) ] ) ) {
+				continue;
+			}
+
+			// Tabs and accordions are structural containers; expose their child
+			// values using the same per-field visibility rules.
+			if ( in_array( $field['type'] ?? '', array( 'tab', 'accordion' ), true ) ) {
+				if ( ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+					$this->collect_fields_recursive( $field['sub_fields'], $all_meta, $output, $rest_visibility );
+				}
+				continue;
+			}
+
 			$raw_value  = isset( $all_meta[ $field_name ][0] ) ? maybe_unserialize( $all_meta[ $field_name ][0] ) : '';
 
 			// Use the existing metaforge_format_value pipeline (images, repeaters, groups, etc.)
@@ -124,9 +144,28 @@ class MetaForge_RestController {
 
 			$output[ $field_name ] = $formatted;
 
-			// If this is a Tab field with sub-fields, also expose its sub-fields directly
-			if ( ( $field['type'] ?? '' ) === 'tab' && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
-				$this->collect_fields_recursive( $field['sub_fields'], $all_meta, $output );
+		}
+	}
+
+	/**
+	 * Build a field-name visibility map. If duplicate field names disagree,
+	 * the field stays private so another group cannot re-expose it accidentally.
+	 *
+	 * @param array $fields Field definitions.
+	 * @param array $visibility Visibility map to populate.
+	 */
+	private function collect_rest_visibility( array $fields, array &$visibility, $parents_visible = true ) {
+		foreach ( $fields as $field ) {
+			if ( ! is_array( $field ) || empty( $field['name'] ) ) {
+				continue;
+			}
+
+			$name    = sanitize_key( $field['name'] );
+			$enabled = $parents_visible && ( ! array_key_exists( 'show_in_rest', $field ) || ! empty( $field['show_in_rest'] ) );
+			$visibility[ $name ] = isset( $visibility[ $name ] ) ? ( $visibility[ $name ] && $enabled ) : $enabled;
+
+			if ( in_array( $field['type'] ?? '', array( 'tab', 'accordion' ), true ) && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+				$this->collect_rest_visibility( $field['sub_fields'], $visibility, $enabled );
 			}
 		}
 	}
@@ -156,13 +195,93 @@ class MetaForge_RestController {
 			return true;
 		}
 
+		$rest_visibility = array();
+		foreach ( $groups as $group ) {
+			if ( is_array( $group ) && ! empty( $group['fields'] ) && is_array( $group['fields'] ) ) {
+				$this->collect_rest_visibility( $group['fields'], $rest_visibility );
+			}
+		}
+
+		$accepted_value = array();
+		foreach ( $value as $key => $field_value ) {
+			$clean_key = sanitize_key( $key );
+			if ( ! empty( $rest_visibility[ $clean_key ] ) ) {
+				$accepted_value[ $clean_key ] = $field_value;
+			}
+		}
+		if ( empty( $accepted_value ) ) {
+			return true;
+		}
+
+		$groups_to_save = array();
+		foreach ( $groups as $group ) {
+			if ( ! is_array( $group ) || empty( $group['fields'] ) || ! is_array( $group['fields'] ) ) {
+				continue;
+			}
+			$matching_fields = $this->get_rest_fields_to_save( $group['fields'], $accepted_value, $rest_visibility );
+			if ( ! empty( $matching_fields ) ) {
+				$group['fields'] = $matching_fields;
+				$groups_to_save[] = $group;
+			}
+		}
+		if ( empty( $groups_to_save ) ) {
+			return true;
+		}
+
 		global $metaforge_loader;
 		if ( empty( $metaforge_loader ) ) {
 			$metaforge_loader = new MetaForge_Loader();
 		}
 
-		$_POST['metaforge'] = $value;
-		$metaforge_loader->save_fields( $post_id, 'post', $groups );
+		$had_previous_value = array_key_exists( 'metaforge', $_POST );
+		$previous_value     = $had_previous_value ? $_POST['metaforge'] : null;
+		// save_fields() unslashes normal form submissions, so preserve REST input
+		// by slashing it before reusing the established field sanitization pipeline.
+		$_POST['metaforge'] = wp_slash( $accepted_value );
+		try {
+			$metaforge_loader->save_fields( $post_id, 'post', $groups_to_save );
+		} finally {
+			if ( $had_previous_value ) {
+				$_POST['metaforge'] = $previous_value;
+			} else {
+				unset( $_POST['metaforge'] );
+			}
+		}
 		return true;
+	}
+
+	/**
+	 * Flatten structural containers and retain only the exposed fields included in this request.
+	 *
+	 * @param array $fields Field definitions.
+	 * @param array $submitted Submitted field values keyed by field name.
+	 * @param array $visibility Combined REST visibility map.
+	 * @return array
+	 */
+	private function get_rest_fields_to_save( array $fields, array $submitted, array $visibility ) {
+		$matching_fields = array();
+		foreach ( $fields as $field ) {
+			if ( ! is_array( $field ) || empty( $field['name'] ) ) {
+				continue;
+			}
+
+			$type       = $field['type'] ?? '';
+			$field_name = sanitize_key( $field['name'] );
+			if ( in_array( $type, array( 'tab', 'accordion' ), true ) ) {
+				if ( ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+					$matching_fields = array_merge(
+						$matching_fields,
+						$this->get_rest_fields_to_save( $field['sub_fields'], $submitted, $visibility )
+					);
+				}
+				continue;
+			}
+
+			if ( ! empty( $visibility[ $field_name ] ) && array_key_exists( $field_name, $submitted ) ) {
+				$matching_fields[] = $field;
+			}
+		}
+
+		return $matching_fields;
 	}
 }

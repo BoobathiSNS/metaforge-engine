@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.8-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.9-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,13 @@ The field builder dropdown permanently renders all **30 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.9 (2026-12-14)
+* **REST API Privacy**: Added a per-field REST visibility toggle and applied it to both registered WordPress meta and MetaForge `meta_fields` output, preserving legacy field exposure unless explicitly disabled.
+* **REST Update Permissions**: Allow only exposed fields in REST writes, including nested Tab and Accordion fields, and retain omitted field values on partial updates.
+* **WYSIWYG Shortcodes & Maps**: Sanitize editor HTML before executing registered shortcodes, while preserving trusted Google Maps embeds and shortcode-generated markup.
+* **WordPress 7.2 Compatibility Review**: No incompatible API usage was identified by static review; runtime validation is required before updating the Tested up to value.
+* **Core**: Bumped plugin and database version markers to `2.1.9`; no database schema migration was required.
 
 ### Version 2.1.8 (2026-12-14)
 * **WYSIWYG Embeds**: Preserve HTTPS Google Maps iframe embeds using a trusted host/path allowlist.

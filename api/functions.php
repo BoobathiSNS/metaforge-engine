@@ -480,7 +480,7 @@ function metaforge_format_value($value, array $field)
 
 		case 'wysiwyg':
 			if ( class_exists( 'MetaForge_WysiwygField' ) ) {
-				return MetaForge_WysiwygField::format_content( is_string( $value ) ? $value : '' );
+				return MetaForge_WysiwygField::render_content( is_string( $value ) ? $value : '' );
 			}
 			$html = is_scalar( $value ) ? (string) $value : '';
 			$html = function_exists( 'wpautop' ) ? wpautop( $html ) : $html;

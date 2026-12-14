@@ -921,6 +921,11 @@ jQuery(document).ready(function ($) {
             }
         });
 
+        var restPrefix = row.children('.mfe-field-body').find('.mfe-rest-exposure-row').first();
+        if (restPrefix.length) {
+            restPrefix.find('input[name]').attr('name', prefix + '[show_in_rest]');
+        }
+
         var type = row.find('.mfe-type-input').first().val();
         if (type === 'flexible_content') {
             row.children('.mfe-field-body').find('.mfe-fc-layouts-builder').first().children('.mfe-fc-layout-block').each(function (layoutIndex) {
@@ -2007,6 +2012,11 @@ jQuery(document).ready(function ($) {
                     conditional_logic: $tabConditional.find('.mfe-condition-toggle').is(':checked') ? 1 : 0,
                     conditions: []
                 };
+
+                var $restExposureToggle = $tabGeneral.find('.mfe-show-in-rest-toggle').first();
+                if ($restExposureToggle.length) {
+                    field.show_in_rest = $restExposureToggle.is(':checked') ? 1 : 0;
+                }
 
                 // Conditional Rules
                 if (field.conditional_logic) {
