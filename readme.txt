@@ -5,7 +5,7 @@ Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.7
+Stable tag: 2.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -285,6 +285,9 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 6. Power Your WordPress with AI Intelligence! — Enterprise Multi-Provider AI Core settings (OpenAI, Gemini, Claude, Groq, DeepSeek, OpenRouter).
 
 == Upgrade Notice ==
+= 2.1.8 =
+Version 2.1.8 fixes WYSIWYG Google Maps embeds and shortcode rendering, prevents generated templates from formatting WYSIWYG output twice, and fixes headings that overflow because of nonbreaking spaces.
+
 = 2.1.7 =
 Version 2.1.7 adds Email and URL fields and improves saves for field groups with duplicate names. It also prevents untouched Button and Accordion defaults from overriding entered values and synchronizes JSON field data on form submissions and Select2 changes.
 
@@ -343,6 +346,11 @@ Version 1.0.1 introduces field builder UI handling for companion Pro fields, a c
 First stable public release on WordPress.org. Includes 20 core field types, AI Layout Assistant, visual builders for Custom Post Types & Taxonomies, and zero lock-in architecture.
 
 == Changelog ==
+= 2.1.8 — 2026-12-14 =
+* Fixed: Preserved HTTPS Google Maps iframe embeds in WYSIWYG fields using a trusted host/path allowlist (`fields/WysiwygField.php`).
+* Improved: Executed registered shortcodes in WYSIWYG output and preserved shortcode-generated markup in field helpers and block rendering (`fields/WysiwygField.php`, `api/functions.php`, `blocks/BlockBridge.php`).
+* Fixed: Prevented generated templates from formatting already-formatted WYSIWYG values a second time, and normalized nonbreaking spaces in headings so they can wrap in narrow columns (`assets/js/admin.js`, `fields/WysiwygField.php`).
+* Core: Bumped plugin and database version markers to 2.1.8; no database schema migration was required.
 
 = 2.1.7 — 2026-12-10 =
 * Added: Dedicated Email and URL fields with HTML input validation, server-side sanitization and validation, and scalar REST API registration. The ACF importer maps its Email and URL fields to these native types (`fields/EmailField.php`, `fields/UrlField.php`, `admin/ImportExport.php`).

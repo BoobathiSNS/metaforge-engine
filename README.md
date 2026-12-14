@@ -1,6 +1,6 @@
 # MetaForge Engine — Modern WordPress Custom Field Builder & Advanced Custom Fields Engine
 
-[![Version](https://img.shields.io/badge/Version-2.1.7-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
+[![Version](https://img.shields.io/badge/Version-2.1.8-brightgreen.svg)](https://wordpress.org/plugins/metaforge-engine/)
 [![GPLv2 Licensed](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress Compatibility](https://img.shields.io/badge/WordPress-6.0+-21759b.svg)](https://wordpress.org)
 [![PHP Version](https://img.shields.io/badge/PHP-7.4%20to%208.3-777bb4.svg)](https://php.net)
@@ -373,6 +373,12 @@ The field builder dropdown permanently renders all **30 field types** organized 
 ---
 
 ## Changelog
+
+### Version 2.1.8 (2026-12-14)
+* **WYSIWYG Embeds**: Preserve HTTPS Google Maps iframe embeds using a trusted host/path allowlist.
+* **Shortcodes**: Execute registered shortcodes in WYSIWYG output and preserve generated form/gallery markup in field helpers and block rendering.
+* **Generated Templates & Wrapping**: Prevent double WYSIWYG formatting in generated templates and normalize nonbreaking spaces in headings so text wraps in narrow columns.
+* **Core**: Bumped plugin and database version markers to `2.1.8`; no database schema migration was required.
 
 ### Version 2.1.7 (2026-12-10)
 * **Email & URL Fields**: Added dedicated Email and URL scalar field types with native input validation, type-aware server-side sanitization, and availability in generated layouts and the REST API.
