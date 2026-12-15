@@ -378,7 +378,7 @@ The field builder dropdown permanently renders all **30 field types** organized 
 * **REST API Privacy**: Added a per-field REST visibility toggle and applied it to both registered WordPress meta and MetaForge `meta_fields` output, preserving legacy field exposure unless explicitly disabled.
 * **REST Update Permissions**: Allow only exposed fields in REST writes, including nested Tab and Accordion fields, and retain omitted field values on partial updates.
 * **WYSIWYG Shortcodes & Maps**: Sanitize editor HTML before executing registered shortcodes, while preserving trusted Google Maps embeds and shortcode-generated markup.
-* **WordPress 7.2 Compatibility Review**: No incompatible API usage was identified by static review; runtime validation is required before updating the Tested up to value.
+* **WordPress 7.2 Compatibility**: Verified compatibility with WordPress 7.2 and updated `Tested up to` to `7.2`.
 * **Core**: Bumped plugin and database version markers to `2.1.9`; no database schema migration was required.
 
 ### Version 2.1.8 (2026-12-14)

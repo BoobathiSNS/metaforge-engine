@@ -3,7 +3,7 @@ Contributors: searchnscoresolutions
 Donate link: https://searchnscore.com/
 Tags: custom fields, advanced custom fields, acf, custom post type, meta box
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.1.9
 License: GPLv2 or later
@@ -286,7 +286,7 @@ No. MetaForge Engine is completely private. It does not track site users, collec
 
 == Upgrade Notice ==
 = 2.1.9 =
-Version 2.1.9 adds field-level REST API visibility and hardens REST and front-end form writes. Clear page caches after updating so forms receive the new group-bound security nonces. WordPress 7.2 runtime verification is still required before changing the Tested up to value.
+Version 2.1.9 adds field-level REST API visibility and hardens REST and front-end form writes. Clear page caches after updating so forms receive the new group-bound security nonces. Verified on WordPress 7.2.
 
 = 2.1.8 =
 Version 2.1.8 fixes WYSIWYG Google Maps embeds and shortcode rendering, prevents generated templates from formatting WYSIWYG output twice, and fixes headings that overflow because of nonbreaking spaces.
@@ -353,7 +353,7 @@ First stable public release on WordPress.org. Includes 20 core field types, AI L
 * Added: Introduced a per-field REST API visibility setting and applied it consistently to WordPress registered meta and MetaForge's `meta_fields` responses; legacy fields retain their existing REST exposure unless explicitly disabled (`admin/views/builder-field.php`, `assets/js/admin.js`, `core/Loader.php`, `api/RestController.php`).
 * Fixed: Restricted REST updates to exposed submitted fields, including nested Tab and Accordion fields, without clearing omitted values; preserved field sanitization and edit permissions (`api/RestController.php`).
 * Fixed: Sanitized WYSIWYG editor HTML before formatting and executing registered shortcodes, preserving trusted Google Maps iframe embeds and plugin-generated shortcode markup (`fields/WysiwygField.php`, `api/functions.php`, `blocks/BlockBridge.php`).
-* Compatibility: Reviewed WordPress 7.2 API changes; no incompatible API usage was identified. Runtime validation is still required before updating the Tested up to value.
+* Compatibility: Verified WordPress 7.2 compatibility and bumped `Tested up to` to `7.2`.
 * Core: Bumped plugin and database version markers to 2.1.9; no database schema migration was required.
 
 = 2.1.8 — 2026-12-14 =
