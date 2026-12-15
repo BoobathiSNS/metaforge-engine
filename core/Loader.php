@@ -159,65 +159,7 @@ class MetaForge_Loader
                 $target_post_types = array('post', 'page');
             }
 
-            foreach ($config['fields'] as $field) {
-                $name = $field['name'] ?? '';
-                $type = $field['type'] ?? 'text';
-                if (!$name) {
-                    continue;
-                }
-
-                // Only register simple scalar fields to prevent WordPress from intercepting and breaking complex serialized arrays
-                $allowed_types = array('text', 'email', 'url', 'textarea', 'number', 'color_picker', 'date_time', 'true_false', 'select', 'oembed');
-                $is_simple = in_array($type, $allowed_types, true);
-                if ($type === 'select' && !empty($field['multiple'])) {
-                    $is_simple = false;
-                }
-
-                // Older field configurations have always been exposed through the
-                // REST API. Keep that behavior when the setting is absent, while
-                // allowing newly saved fields to opt out explicitly.
-                $show_in_rest = ! array_key_exists( 'show_in_rest', $field ) || ! empty( $field['show_in_rest'] );
-
-                if ( $is_simple ) {
-                    $rest_type = 'string';
-                    if ($type === 'true_false') {
-                        $rest_type = 'boolean';
-                    } elseif ($type === 'number') {
-                        $rest_type = 'number';
-                    }
-
-                    foreach ($target_post_types as $post_type) {
-                        if ( ! isset( $meta_fields_to_register[ $post_type ][ $name ] ) ) {
-                            $meta_fields_to_register[ $post_type ][ $name ] = array(
-                                'show_in_rest' => $show_in_rest,
-                                'type'         => $rest_type,
-                            );
-                        } else {
-                            // A private duplicate definition must not be re-exposed by another group.
-                            $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] = $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] && $show_in_rest;
-                            if ( $meta_fields_to_register[ $post_type ][ $name ]['type'] !== $rest_type ) {
-                                $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] = false;
-                            }
-                        }
-                    }
-                }
-
-                add_filter(
-                    "_wp_post_revision_field_metaforge_field_{$name}",
-                    function ($value, $field_key, $post, $direction) use ($name) {
-                        $post_id = $post->ID;
-                        $val = wp_is_post_revision($post_id)
-                            ? get_post_meta($post_id, '_metaforge_rev_' . $name, true)
-                            : get_post_meta($post_id, $name, true);
-                        if (is_array($val)) {
-                            return wp_json_encode($val, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-                        }
-                        return (string) $val;
-                    },
-                    10,
-                    4
-                );
-            }
+            $this->collect_rest_meta_fields( $config['fields'], $target_post_types, $meta_fields_to_register );
         }
 
         foreach ( $meta_fields_to_register as $post_type => $fields ) {
@@ -235,6 +177,86 @@ class MetaForge_Loader
                     )
                 );
             }
+        }
+    }
+
+    /**
+     * Collect REST-eligible simple fields and revision filters, recursing into Tab and Accordion containers.
+     *
+     * @param array $fields                  Field definitions.
+     * @param array $target_post_types       Post types this group applies to.
+     * @param array $meta_fields_to_register Collected meta definitions keyed by post type and field name.
+     * @param bool  $parents_visible         Whether ancestor containers allow REST exposure.
+     */
+    private function collect_rest_meta_fields( array $fields, array $target_post_types, array &$meta_fields_to_register, $parents_visible = true )
+    {
+        $allowed_types = array('text', 'email', 'url', 'textarea', 'number', 'color_picker', 'date_time', 'true_false', 'select', 'oembed');
+
+        foreach ($fields as $field) {
+            if (!is_array($field)) {
+                continue;
+            }
+
+            $type         = $field['type'] ?? 'text';
+            $show_in_rest = $parents_visible && ( ! array_key_exists( 'show_in_rest', $field ) || ! empty( $field['show_in_rest'] ) );
+
+            if ( in_array( $type, array( 'tab', 'accordion' ), true ) ) {
+                if ( ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+                    $this->collect_rest_meta_fields( $field['sub_fields'], $target_post_types, $meta_fields_to_register, $show_in_rest );
+                }
+                continue;
+            }
+
+            $name = $field['name'] ?? '';
+            if (!$name) {
+                continue;
+            }
+
+            // Only register simple scalar fields to prevent WordPress from intercepting and breaking complex serialized arrays
+            $is_simple = in_array($type, $allowed_types, true);
+            if ($type === 'select' && !empty($field['multiple'])) {
+                $is_simple = false;
+            }
+
+            if ( $is_simple ) {
+                $rest_type = 'string';
+                if ($type === 'true_false') {
+                    $rest_type = 'boolean';
+                } elseif ($type === 'number') {
+                    $rest_type = 'number';
+                }
+
+                foreach ($target_post_types as $post_type) {
+                    if ( ! isset( $meta_fields_to_register[ $post_type ][ $name ] ) ) {
+                        $meta_fields_to_register[ $post_type ][ $name ] = array(
+                            'show_in_rest' => $show_in_rest,
+                            'type'         => $rest_type,
+                        );
+                    } else {
+                        // A private duplicate definition must not be re-exposed by another group.
+                        $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] = $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] && $show_in_rest;
+                        if ( $meta_fields_to_register[ $post_type ][ $name ]['type'] !== $rest_type ) {
+                            $meta_fields_to_register[ $post_type ][ $name ]['show_in_rest'] = false;
+                        }
+                    }
+                }
+            }
+
+            add_filter(
+                "_wp_post_revision_field_metaforge_field_{$name}",
+                function ($value, $field_key, $post, $direction) use ($name) {
+                    $post_id = $post->ID;
+                    $val = wp_is_post_revision($post_id)
+                        ? get_post_meta($post_id, '_metaforge_rev_' . $name, true)
+                        : get_post_meta($post_id, $name, true);
+                    if (is_array($val)) {
+                        return wp_json_encode($val, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                    }
+                    return (string) $val;
+                },
+                10,
+                4
+            );
         }
     }
 
