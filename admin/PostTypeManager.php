@@ -161,9 +161,10 @@ class MetaForge_PostTypeManager
 			?>
 
 			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
 			if (isset($_GET['trashed'])):
 				$trashed_count = intval(wp_unslash($_GET['trashed']));
+				// phpcs:enable WordPress.Security.NonceVerification.Recommended
 				?>
 				<div class="mfe-notice-success">
 					<span class="dashicons dashicons-trash mfe-notice-icon"></span>
@@ -178,11 +179,12 @@ class MetaForge_PostTypeManager
 				</div>
 			<?php endif; ?>
 			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
 			if (isset($_GET['restored'])):
 				$restored_count = intval(wp_unslash($_GET['restored']));
 				$conflict_slug = isset($_GET['conflict_slug']) ? sanitize_key(wp_unslash($_GET['conflict_slug'])) : '';
 				$conflicts_num = isset($_GET['conflicts']) ? intval(wp_unslash($_GET['conflicts'])) : 0;
+				// phpcs:enable WordPress.Security.NonceVerification.Recommended
 				?>
 				<div class="mfe-notice-success">
 					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
@@ -191,8 +193,10 @@ class MetaForge_PostTypeManager
 						/* translators: %d: Number of post types restored to draft. */
 						echo esc_html(sprintf(_n('%d post type restored to Draft. You can now edit and save it to activate.', '%d post types restored to Draft. You can now edit and save them to activate.', $restored_count, 'metaforge-engine'), $restored_count));
 						if ($conflict_slug) {
+							/* translators: %s: Adjusted post type slug. */
 							echo '<br><em>' . esc_html(sprintf(__('Note: Slug was adjusted to "%s" because the original slug is already in use by an active post type.', 'metaforge-engine'), $conflict_slug)) . '</em>';
 						} elseif ($conflicts_num > 0) {
+							/* translators: %d: Number of post types with adjusted slugs. */
 							echo '<br><em>' . esc_html(sprintf(_n('Note: %d post type had its slug adjusted to prevent collision.', 'Note: %d post types had their slugs adjusted to prevent collision.', $conflicts_num, 'metaforge-engine'), $conflicts_num)) . '</em>';
 						}
 						?>
@@ -202,9 +206,10 @@ class MetaForge_PostTypeManager
 				</div>
 			<?php endif; ?>
 			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
 			if (isset($_GET['deleted_permanently'])):
 				$deleted_perm_count = intval(wp_unslash($_GET['deleted_permanently']));
+				// phpcs:enable WordPress.Security.NonceVerification.Recommended
 				?>
 				<div class="mfe-notice-success">
 					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
@@ -659,9 +664,11 @@ Use a valid dashicons class for menu_icon. In supports, choose from: title, edit
 			}
 		}
 
-		if ($found) {
-			update_option('metaforge_post_types', array_values($cpts));
+		if (!$found) {
+			return false;
 		}
+
+		update_option('metaforge_post_types', array_values($cpts));
 
 		// 2. Unregister post type if active in WP runtime
 		if (post_type_exists($slug)) {

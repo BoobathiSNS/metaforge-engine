@@ -809,6 +809,38 @@ if (!function_exists('metaforge_get_field')) {
 	}
 }
 
+if (!function_exists('metaforge_get_wysiwyg_allowed_html')) {
+	/**
+	 * Return allowed HTML tags for WYSIWYG and trusted iframe embed output.
+	 *
+	 * @return array
+	 */
+	function metaforge_get_wysiwyg_allowed_html()
+	{
+		return array_merge(
+			wp_kses_allowed_html('post'),
+			array(
+				'iframe' => array(
+					'src'             => true,
+					'height'          => true,
+					'width'           => true,
+					'frameborder'     => true,
+					'allowfullscreen' => true,
+					'style'           => true,
+					'loading'         => true,
+					'referrerpolicy'  => true,
+					'title'           => true,
+					'allow'           => true,
+					'name'            => true,
+					'class'           => true,
+					'id'              => true,
+					'sandbox'         => true,
+				),
+			)
+		);
+	}
+}
+
 if (!function_exists('metaforge_the_field')) {
 	/**
 	 * metaforge_the_field( $field_name, $post_id )
@@ -826,12 +858,12 @@ if (!function_exists('metaforge_the_field')) {
 		} else {
 			$field = metaforge_find_field_config_for_value($field_name, $value, $post_id);
 			if (is_array($field) && 'wysiwyg' === ( $field['type'] ?? '' )) {
-				echo (string) $value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WYSIWYG content is sanitized before trusted shortcodes are rendered.
+				echo wp_kses((string) $value, metaforge_get_wysiwyg_allowed_html());
 				return;
 			}
 
 			if (strpos((string) $value, '<iframe') !== false && function_exists('metaforge_render_oembed')) {
-				echo metaforge_render_oembed($value);
+				echo wp_kses(metaforge_render_oembed($value), metaforge_get_wysiwyg_allowed_html());
 			} else {
 				echo wp_kses_post((string) $value);
 			}

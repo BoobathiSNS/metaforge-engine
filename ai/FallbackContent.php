@@ -9,7 +9,7 @@ class MetaForge_FallbackContent {
 
 	public function __construct() {
 		$settings      = get_option( 'metaforge_ai_settings', array() );
-		$this->enabled = ! empty( $settings['fallback_ai'] );
+		$this->enabled = ! empty( $settings['fallback_ai'] ) && ! empty( $settings['post_save_ai_consent'] );
 
 		if ( $this->enabled ) {
 			add_action( 'save_post', array( $this, 'schedule_fallback_generation' ), 99, 3 );
@@ -19,6 +19,10 @@ class MetaForge_FallbackContent {
 
 	public function schedule_fallback_generation( $post_id, $post, $update ) {
 		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+			return;
+		}
+
+		if ( ! $post || in_array( $post->post_type, array( 'metaforge_group', 'metaforge_options' ), true ) ) {
 			return;
 		}
 

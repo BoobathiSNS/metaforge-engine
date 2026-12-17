@@ -15,14 +15,13 @@ class MetaForge_EmailField extends MetaForge_Field_Type {
 		$name        = $name ?: "metaforge[{$field['name']}]";
 		$value       = is_scalar( $value ) ? (string) $value : '';
 		$placeholder = ! empty( $field['placeholder'] ) ? $field['placeholder'] : 'name@example.com';
-		$required    = ! empty( $field['required'] ) ? ' required="required"' : '';
 
 		echo '<div class="mfe-field mfe-field-email">';
 		if ( ! empty( $field['label'] ) ) {
 			echo '<label class="mfe-field-label">' . esc_html( $field['label'] ) . '</label>';
 		}
 		echo '<div class="mfe-input">';
-		echo '<input type="email" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="regular-text mfe-email-input" autocomplete="email" placeholder="' . esc_attr( $placeholder ) . '"' . $required . '>';
+		echo '<input type="email" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="regular-text mfe-email-input" autocomplete="email" placeholder="' . esc_attr( $placeholder ) . '"' . ( ! empty( $field['required'] ) ? ' required="required"' : '' ) . '>';
 		echo '</div>';
 		echo '</div>';
 	}

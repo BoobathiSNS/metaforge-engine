@@ -109,52 +109,73 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="mfe-setting-input">
 					<?php
 					$is_license_active = function_exists( 'metaforge_is_pro_active' ) ? metaforge_is_pro_active() : false;
-					$is_pro_type       = in_array( $type, array( 'repeater', 'flexible_content', 'gallery', 'relationship', 'oembed', 'icon_picker', 'code_editor', 'accordion' ), true );
+					$pro_type_labels   = array(
+						'gallery'          => array( 'group' => 'Content & Media', 'label' => 'Gallery' ),
+						'icon_picker'      => array( 'group' => 'Content & Media', 'label' => 'Icon Picker' ),
+						'code_editor'      => array( 'group' => 'Content & Media', 'label' => 'Code Editor' ),
+						'oembed'           => array( 'group' => 'Content & Media', 'label' => 'oEmbed Field' ),
+						'relationship'     => array( 'group' => 'Relational', 'label' => 'Relationship Field' ),
+						'repeater'         => array( 'group' => 'Layout', 'label' => 'Repeater' ),
+						'flexible_content' => array( 'group' => 'Layout', 'label' => 'Flexible Content' ),
+						'accordion'        => array( 'group' => 'Layout', 'label' => 'Accordion' ),
+					);
+					$is_pro_type       = array_key_exists( $type, $pro_type_labels );
 					$is_pro_inactive   = ! $is_license_active;
-					$pro_suffix        = ! $is_license_active ? ' (PRO)' : '';
-					$is_pro_disabled   = ! $is_license_active;
+
+					$builder_field_groups = array(
+						'Basic'           => array(
+							'text'         => 'Text',
+							'email'        => 'Email',
+							'url'          => 'URL',
+							'textarea'     => 'Textarea',
+							'number'       => 'Number',
+							'range'        => 'Range / Slider',
+							'color_picker' => 'Color Picker',
+							'date_time'    => 'Date / Time Picker',
+						),
+						'Content & Media' => array(
+							'image'   => 'Image',
+							'file'    => 'File',
+							'wysiwyg' => 'Wysiwyg Editor',
+						),
+						'Choice'          => array(
+							'select'     => 'Select',
+							'checkbox'   => 'Checkbox',
+							'radio'      => 'Radio Button',
+							'true_false' => 'True / False',
+						),
+						'Relational'      => array(
+							'link'               => 'Link',
+							'button'             => 'Button / CTA',
+							'post_type_selector' => 'Post Type Selector',
+							'taxonomy'           => 'Taxonomy',
+							'user'               => 'User Selector',
+						),
+						'Layout'          => array(
+							'group' => 'Group',
+							'tab'   => 'Tab',
+						),
+					);
+
+					// Allow MetaForge Pro to register its field types when active.
+					$builder_field_groups = apply_filters( 'metaforge/builder_field_types', $builder_field_groups, $type, $is_template );
+
+					// Preserve existing saved Pro field type in edit mode if Pro is temporarily inactive.
+					if ( $is_pro_type && $is_pro_inactive && ! $is_template ) {
+						$pro_meta = $pro_type_labels[ $type ];
+						if ( isset( $builder_field_groups[ $pro_meta['group'] ] ) && ! isset( $builder_field_groups[ $pro_meta['group'] ][ $type ] ) ) {
+							$builder_field_groups[ $pro_meta['group'] ][ $type ] = $pro_meta['label'] . ' (Pro Inactive)';
+						}
+					}
 					?>
 					<select name="<?php echo esc_attr( $name_prefix . '[type]' ); ?>" class="mfe-type-input" data-original-type="<?php echo esc_attr( $type ); ?>" data-pro-inactive="<?php echo ( $is_pro_type && $is_pro_inactive ) ? '1' : '0'; ?>">
-						<optgroup label="Basic">
-							<option value="text" <?php selected( $type, 'text' ); ?>>Text</option>
-							<option value="email" <?php selected( $type, 'email' ); ?>>Email</option>
-							<option value="url" <?php selected( $type, 'url' ); ?>>URL</option>
-							<option value="textarea" <?php selected( $type, 'textarea' ); ?>>Textarea</option>
-							<option value="number" <?php selected( $type, 'number' ); ?>>Number</option>
-							<option value="range" <?php selected( $type, 'range' ); ?>>Range / Slider</option>
-							<option value="color_picker" <?php selected( $type, 'color_picker' ); ?>>Color Picker</option>
-							<option value="date_time" <?php selected( $type, 'date_time' ); ?>>Date / Time Picker</option>
-						</optgroup>
-						<optgroup label="Content & Media">
-							<option value="image" <?php selected( $type, 'image' ); ?>>Image</option>
-							<option value="gallery" <?php selected( $type, 'gallery' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'gallery' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Gallery<?php echo esc_html( $pro_suffix ); ?></option>
-							<option value="file" <?php selected( $type, 'file' ); ?>>File</option>
-							<option value="wysiwyg" <?php selected( $type, 'wysiwyg' ); ?>>Wysiwyg Editor</option>
-							<option value="icon_picker" <?php selected( $type, 'icon_picker' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'icon_picker' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Icon Picker<?php echo esc_html( $pro_suffix ); ?></option>
-							<option value="code_editor" <?php selected( $type, 'code_editor' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'code_editor' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Code Editor<?php echo esc_html( $pro_suffix ); ?></option>
-							<option value="oembed" <?php selected( $type, 'oembed' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'oembed' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">oEmbed Field<?php echo esc_html( $pro_suffix ); ?></option>
-						</optgroup>
-						<optgroup label="Choice">
-							<option value="select" <?php selected( $type, 'select' ); ?>>Select</option>
-							<option value="checkbox" <?php selected( $type, 'checkbox' ); ?>>Checkbox</option>
-							<option value="radio" <?php selected( $type, 'radio' ); ?>>Radio Button</option>
-							<option value="true_false" <?php selected( $type, 'true_false' ); ?>>True / False</option>
-						</optgroup>
-						<optgroup label="Relational">
-							<option value="link" <?php selected( $type, 'link' ); ?>>Link</option>
-							<option value="button" <?php selected( $type, 'button' ); ?>>Button / CTA</option>
-							<option value="post_type_selector" <?php selected( $type, 'post_type_selector' ); ?>>Post Type Selector</option>
-							<option value="taxonomy" <?php selected( $type, 'taxonomy' ); ?>>Taxonomy</option>
-							<option value="relationship" <?php selected( $type, 'relationship' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'relationship' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Relationship Field<?php echo esc_html( $pro_suffix ); ?></option>
-							<option value="user" <?php selected( $type, 'user' ); ?>>User Selector</option>
-						</optgroup>
-						<optgroup label="Layout">
-							<option value="group" <?php selected( $type, 'group' ); ?>>Group</option>
-							<option value="repeater" <?php selected( $type, 'repeater' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'repeater' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Repeater<?php echo esc_html( $pro_suffix ); ?></option>
-							<option value="flexible_content" <?php selected( $type, 'flexible_content' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'flexible_content' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Flexible Content<?php echo esc_html( $pro_suffix ); ?></option>
-							<option value="tab" <?php selected( $type, 'tab' ); ?>>Tab</option>
-							<option value="accordion" <?php selected( $type, 'accordion' ); ?><?php disabled( $is_pro_disabled && ( $is_template || $type !== 'accordion' ) ); ?> class="<?php echo $is_pro_disabled ? 'mfe-pro-option' : ''; ?>">Accordion<?php echo esc_html( $pro_suffix ); ?></option>
-						</optgroup>
+						<?php foreach ( $builder_field_groups as $group_label => $group_fields ) : ?>
+							<optgroup label="<?php echo esc_attr( $group_label ); ?>">
+								<?php foreach ( $group_fields as $field_slug => $field_label ) : ?>
+									<option value="<?php echo esc_attr( $field_slug ); ?>" <?php selected( $type, $field_slug ); ?>><?php echo esc_html( $field_label ); ?></option>
+								<?php endforeach; ?>
+							</optgroup>
+						<?php endforeach; ?>
 					</select>
 					<?php if ( $is_pro_type && $is_pro_inactive && ! $is_template ) : ?>
 						<div class="mfe-pro-field-warning">

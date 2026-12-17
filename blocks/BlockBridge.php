@@ -476,7 +476,8 @@ class MetaForge_BlockBridge {
 
 			case 'wysiwyg':
 				$raw_html = is_scalar( $value ) ? (string) $value : '';
-				echo '<div class="mfe-block__text">' . $raw_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Value was sanitized and formatted before rendering.
+				$allowed  = function_exists( 'metaforge_get_wysiwyg_allowed_html' ) ? metaforge_get_wysiwyg_allowed_html() : wp_kses_allowed_html( 'post' );
+				echo '<div class="mfe-block__text">' . wp_kses( $raw_html, $allowed ) . '</div>';
 				break;
 
 			case 'textarea':
@@ -526,10 +527,9 @@ class MetaForge_BlockBridge {
 
 			case 'button':
 				if ( is_array( $value ) && ! empty( $value['url'] ) ) {
-					$btn_class  = 'mfe-btn mfe-btn-' . esc_attr( $value['style'] ?? 'primary' );
-					$btn_target = ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '" rel="noopener noreferrer"' : '';
-					$btn_label  = ! empty( $value['title'] ) ? $value['title'] : ( ! empty( $value['text'] ) ? $value['text'] : $value['url'] );
-					echo '<a href="' . esc_url( $value['url'] ) . '"' . $btn_target . ' class="' . esc_attr( $btn_class ) . '">'
+					$btn_class = 'mfe-btn mfe-btn-' . esc_attr( $value['style'] ?? 'primary' );
+					$btn_label = ! empty( $value['title'] ) ? $value['title'] : ( ! empty( $value['text'] ) ? $value['text'] : $value['url'] );
+					echo '<a href="' . esc_url( $value['url'] ) . '"' . ( ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '" rel="noopener noreferrer"' : '' ) . ' class="' . esc_attr( $btn_class ) . '">'
 						. esc_html( $btn_label )
 						. '</a>';
 				} elseif ( is_string( $value ) && ! empty( $value ) ) {
@@ -539,9 +539,8 @@ class MetaForge_BlockBridge {
 
 			case 'link':
 				if ( is_array( $value ) && ! empty( $value['url'] ) ) {
-					$link_target = ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '" rel="noopener noreferrer"' : '';
-					$link_label  = ! empty( $value['title'] ) ? $value['title'] : ( ! empty( $value['text'] ) ? $value['text'] : $value['url'] );
-					echo '<a href="' . esc_url( $value['url'] ) . '"' . $link_target . ' class="mfe-block__link">'
+					$link_label = ! empty( $value['title'] ) ? $value['title'] : ( ! empty( $value['text'] ) ? $value['text'] : $value['url'] );
+					echo '<a href="' . esc_url( $value['url'] ) . '"' . ( ! empty( $value['target'] ) ? ' target="' . esc_attr( $value['target'] ) . '" rel="noopener noreferrer"' : '' ) . ' class="mfe-block__link">'
 						. esc_html( $link_label )
 						. '</a>';
 				} elseif ( is_string( $value ) && ! empty( $value ) ) {

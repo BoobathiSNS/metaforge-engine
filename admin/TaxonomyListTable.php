@@ -126,10 +126,13 @@ class MetaForge_TaxonomyListTable extends WP_List_Table
 			if (!empty($delete_slugs)) {
 				require_once METAFORGE_PATH . 'admin/TaxonomyManager.php';
 				$manager = new MetaForge_TaxonomyManager();
+				$trashed_count = 0;
 				foreach ($delete_slugs as $slug) {
-					$manager->trash_taxonomy($slug);
+					if ($manager->trash_taxonomy($slug)) {
+						$trashed_count++;
+					}
 				}
-				self::safe_redirect(admin_url('admin.php?page=metaforge_taxonomies&trashed=' . count($delete_slugs)));
+				self::safe_redirect(admin_url('admin.php?page=metaforge_taxonomies&trashed=' . $trashed_count));
 			} else {
 				self::safe_redirect(admin_url('admin.php?page=metaforge_taxonomies'));
 			}
@@ -143,13 +146,17 @@ class MetaForge_TaxonomyListTable extends WP_List_Table
 				require_once METAFORGE_PATH . 'admin/TaxonomyManager.php';
 				$manager = new MetaForge_TaxonomyManager();
 				$conflicts = 0;
+				$restored_count = 0;
 				foreach ($restore_slugs as $slug) {
 					$res = $manager->restore_taxonomy($slug);
+					if (!empty($res['success'])) {
+						$restored_count++;
+					}
 					if (!empty($res['slug_changed'])) {
 						$conflicts++;
 					}
 				}
-				$redirect_url = admin_url('admin.php?page=metaforge_taxonomies&status=trash&restored=' . count($restore_slugs));
+				$redirect_url = admin_url('admin.php?page=metaforge_taxonomies&status=trash&restored=' . $restored_count);
 				if ($conflicts > 0) {
 					$redirect_url = add_query_arg('conflicts', $conflicts, $redirect_url);
 				}
@@ -166,10 +173,13 @@ class MetaForge_TaxonomyListTable extends WP_List_Table
 			if (!empty($delete_slugs)) {
 				require_once METAFORGE_PATH . 'admin/TaxonomyManager.php';
 				$manager = new MetaForge_TaxonomyManager();
+				$deleted_count = 0;
 				foreach ($delete_slugs as $slug) {
-					$manager->delete_taxonomy_completely($slug);
+					if ($manager->delete_taxonomy_completely($slug)) {
+						$deleted_count++;
+					}
 				}
-				self::safe_redirect(admin_url('admin.php?page=metaforge_taxonomies&status=trash&deleted_permanently=' . count($delete_slugs)));
+				self::safe_redirect(admin_url('admin.php?page=metaforge_taxonomies&status=trash&deleted_permanently=' . $deleted_count));
 			} else {
 				self::safe_redirect(admin_url('admin.php?page=metaforge_taxonomies&status=trash'));
 			}

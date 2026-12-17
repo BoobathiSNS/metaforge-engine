@@ -233,6 +233,7 @@ class MetaForge_RestController {
 			$metaforge_loader = new MetaForge_Loader();
 		}
 
+		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REST API endpoint authenticated via permissions_callback; temporarily preserves and restores $_POST['metaforge'] to reuse the established field sanitization pipeline.
 		$had_previous_value = array_key_exists( 'metaforge', $_POST );
 		$previous_value     = $had_previous_value ? $_POST['metaforge'] : null;
 		// save_fields() unslashes normal form submissions, so preserve REST input
@@ -247,6 +248,7 @@ class MetaForge_RestController {
 				unset( $_POST['metaforge'] );
 			}
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		return true;
 	}
 

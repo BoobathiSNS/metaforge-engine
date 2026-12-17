@@ -131,7 +131,7 @@ class MetaForge_CLI_Command {
 	 * ## OPTIONS
 	 *
 	 * [--output=<file>]
-	 * : Target file path to write export JSON. If omitted, prints JSON to stdout.
+	 * : Filename for the export JSON inside the protected uploads/metaforge-engine/exports/ directory. If omitted, prints JSON to stdout.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -158,7 +158,7 @@ class MetaForge_CLI_Command {
 		}
 
 		$data = array(
-			'metaforge_version' => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '2.1.9',
+			'metaforge_version' => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '2.2.0',
 			'exported_at'       => gmdate( 'Y-m-d\TH:i:s\Z' ),
 			'groups'            => $groups,
 			'post_types'        => get_option( 'metaforge_post_types', array() ),
@@ -169,10 +169,57 @@ class MetaForge_CLI_Command {
 		$json = wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 
 		if ( ! empty( $assoc_args['output'] ) ) {
-			$file = sanitize_text_field( $assoc_args['output'] );
-			// phpcs:ignore WordPress.WP.AlternativeFileSystem.file_system_read_file_put_contents
-			file_put_contents( $file, $json );
-			WP_CLI::success( sprintf( 'Exported MetaForge configurations to %s', $file ) );
+			$raw_name  = sanitize_file_name( wp_basename( (string) $assoc_args['output'] ) );
+			$file_name = pathinfo( $raw_name, PATHINFO_FILENAME );
+			if ( empty( $file_name ) ) {
+				$file_name = 'metaforge-export-' . gmdate( 'Y-m-d-His' );
+			}
+			$file_name = $file_name . '.json';
+
+			$upload_dir = wp_upload_dir();
+			if ( ! empty( $upload_dir['error'] ) || empty( $upload_dir['basedir'] ) ) {
+				WP_CLI::error( 'Unable to resolve WordPress uploads directory.' );
+				return;
+			}
+
+			$base_dir   = trailingslashit( $upload_dir['basedir'] ) . 'metaforge-engine';
+			$export_dir = trailingslashit( $base_dir ) . 'exports';
+			if ( ! wp_mkdir_p( $export_dir ) ) {
+				WP_CLI::error( 'Unable to create protected MetaForge exports directory.' );
+				return;
+			}
+
+			if ( ! function_exists( 'WP_Filesystem' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			WP_Filesystem();
+			global $wp_filesystem;
+			if ( ! $wp_filesystem ) {
+				WP_CLI::error( 'Unable to initialize WordPress filesystem.' );
+				return;
+			}
+
+			// Protect the plugin uploads directory and exports subdirectory from direct public access.
+			$htaccess_rules = "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tDeny from all\n</IfModule>\n";
+			$index_stub     = "<?php\n// Silence is golden.\n";
+			foreach ( array( $base_dir, $export_dir ) as $protected_dir ) {
+				$htaccess_path = trailingslashit( $protected_dir ) . '.htaccess';
+				if ( ! $wp_filesystem->exists( $htaccess_path ) ) {
+					$wp_filesystem->put_contents( $htaccess_path, $htaccess_rules, FS_CHMOD_FILE );
+				}
+				$index_path = trailingslashit( $protected_dir ) . 'index.php';
+				if ( ! $wp_filesystem->exists( $index_path ) ) {
+					$wp_filesystem->put_contents( $index_path, $index_stub, FS_CHMOD_FILE );
+				}
+			}
+
+			$target_file = trailingslashit( $export_dir ) . $file_name;
+			if ( ! $wp_filesystem->put_contents( $target_file, $json, FS_CHMOD_FILE ) ) {
+				WP_CLI::error( sprintf( 'Failed to write export file to %s', $target_file ) );
+				return;
+			}
+
+			WP_CLI::success( sprintf( 'Exported MetaForge configurations to %s', $target_file ) );
 		} else {
 			WP_CLI::line( $json );
 		}

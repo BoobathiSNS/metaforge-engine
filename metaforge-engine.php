@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MetaForge Engine – Custom Fields
  * Description: WordPress custom field builder & Advanced Custom Fields alternative. Create custom fields, post types, meta boxes, options pages & dynamic meta with zero lock-in.
- * Version: 2.1.9
+ * Version: 2.2.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: SearchnScore Solutions Pvt Ltd
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 define('METAFORGE_PATH', plugin_dir_path(__FILE__));
 define('METAFORGE_URL', plugin_dir_url(__FILE__));
-define('METAFORGE_VERSION', '2.1.9');
+define('METAFORGE_VERSION', '2.2.0');
 
 // Add "Settings" action link on plugins.php page (WordPress Developer Guidelines)
 add_filter(
@@ -39,7 +39,7 @@ add_action(
 	function () {
 		if (function_exists('wp_add_privacy_policy_content')) {
 			$content = __(
-				'MetaForge Engine does not collect or transmit personal visitor data. Any custom field data created or submitted through the administration panel is stored locally within your site database. When using optional AI generation features, prompts are securely sent directly to the configured AI API provider (e.g., OpenAI, Anthropic, or Google) according to your configured API keys and settings.',
+				'MetaForge Engine stores all custom field definitions and values locally in your site database and does not collect telemetry or tracking data. When optional AI features are used—either manually via the AI Layout Assistant or automatically on post save after an administrator explicitly enables Schema Generation or Fallback AI Generation and grants data-transmission consent—prompts, post titles, post content, and custom-field values (which may contain personal data if entered into those fields) are transmitted directly to the configured third-party AI provider (e.g., OpenAI, Anthropic, Google Gemini, Groq, DeepSeek, or OpenRouter).',
 				'metaforge-engine'
 			);
 			wp_add_privacy_policy_content('MetaForge Engine', wp_kses_post(wpautop($content, false)));

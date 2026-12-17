@@ -540,9 +540,10 @@ class MetaForge_Loader
             ?>
 
             <?php
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['trashed'])):
                 $trashed_count = intval(wp_unslash($_GET['trashed']));
+                // phpcs:enable WordPress.Security.NonceVerification.Recommended
                 ?>
                 <div class="mfe-notice-success">
                     <span class="dashicons dashicons-trash mfe-notice-icon"></span>
@@ -557,11 +558,12 @@ class MetaForge_Loader
                 </div>
             <?php endif; ?>
             <?php
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['restored'])):
                 $restored_count = intval(wp_unslash($_GET['restored']));
                 $conflict_title = isset($_GET['conflict']) ? sanitize_text_field(wp_unslash($_GET['conflict'])) : '';
                 $conflicts_num = isset($_GET['conflicts']) ? intval(wp_unslash($_GET['conflicts'])) : 0;
+                // phpcs:enable WordPress.Security.NonceVerification.Recommended
                 ?>
                 <div class="mfe-notice-success">
                     <span class="dashicons dashicons-yes mfe-notice-icon"></span>
@@ -570,8 +572,10 @@ class MetaForge_Loader
                         /* translators: %d: Number of field groups restored to draft. */
                         echo esc_html(sprintf(_n('%d field group restored to Draft. You can now edit and save the layout to publish and make it visible.', '%d field groups restored to Draft. You can now edit and save the layouts to publish and make them visible.', $restored_count, 'metaforge-engine'), $restored_count));
                         if ($conflict_title) {
+                            /* translators: %s: Adjusted field group title. */
                             echo '<br><em>' . esc_html(sprintf(__('Note: Name was adjusted to "%s" to prevent duplicate collision with an existing active layout.', 'metaforge-engine'), $conflict_title)) . '</em>';
                         } elseif ($conflicts_num > 0) {
+                            /* translators: %d: Number of field groups with adjusted titles. */
                             echo '<br><em>' . esc_html(sprintf(_n('Note: %d layout had its name adjusted to prevent duplicate collision.', 'Note: %d layouts had their names adjusted to prevent duplicate collision.', $conflicts_num, 'metaforge-engine'), $conflicts_num)) . '</em>';
                         }
                         ?>
@@ -581,9 +585,10 @@ class MetaForge_Loader
                 </div>
             <?php endif; ?>
             <?php
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
             if (isset($_GET['deleted_permanently'])):
                 $deleted_perm_count = intval(wp_unslash($_GET['deleted_permanently']));
+                // phpcs:enable WordPress.Security.NonceVerification.Recommended
                 ?>
                 <div class="mfe-notice-success">
                     <span class="dashicons dashicons-yes mfe-notice-icon"></span>
@@ -1076,7 +1081,7 @@ class MetaForge_Loader
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
-            if ($index > 0) {
+            if ($index > 0 && get_post_type($index) === 'metaforge_group') {
                 MetaForge_JSONSyncManager::delete_group($index);
                 wp_trash_post($index);
                 self::clear_cache();
@@ -1092,7 +1097,7 @@ class MetaForge_Loader
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
-            if ($index > 0) {
+            if ($index > 0 && get_post_type($index) === 'metaforge_group') {
                 $res = self::restore_group($index);
                 $redirect_url = admin_url('admin.php?page=metaforge&status=trash&restored=1');
                 if (!empty($res['title_changed'])) {
@@ -1112,7 +1117,7 @@ class MetaForge_Loader
             if (!current_user_can('manage_metaforge')) {
                 wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'metaforge-engine'));
             }
-            if ($index > 0) {
+            if ($index > 0 && get_post_type($index) === 'metaforge_group') {
                 MetaForge_JSONSyncManager::delete_group($index);
                 wp_delete_post($index, true);
                 self::clear_cache();
@@ -1152,13 +1157,13 @@ class MetaForge_Loader
             $index = isset($_GET['index']) ? absint(wp_unslash($_GET['index'])) : 0;
             if ($index > 0) {
                 $post = get_post($index);
-                if ($post && $post->post_status === 'trash') {
+                if ($post && $post->post_type === 'metaforge_group' && $post->post_status === 'trash') {
                     MetaForge_JSONSyncManager::delete_group($index);
                     wp_delete_post($index, true);
                     self::clear_cache();
                     wp_safe_redirect(admin_url('admin.php?page=metaforge&status=trash&deleted_permanently=1'));
                     exit;
-                } else {
+                } elseif ($post && $post->post_type === 'metaforge_group') {
                     MetaForge_JSONSyncManager::delete_group($index);
                     wp_trash_post($index);
                     self::clear_cache();
@@ -1244,7 +1249,7 @@ class MetaForge_Loader
                 }
             }
 
-            // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Field and location rule arrays unslashed and sanitized item-by-item below.
+            // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Field and location rule arrays unslashed and sanitized item-by-item below.
             $raw_fields_input = (!empty($_POST['fields']) && is_array($_POST['fields']))
                 ? ($from_group_json ? $_POST['fields'] : wp_unslash($_POST['fields'])) : array();
 
@@ -1280,7 +1285,7 @@ class MetaForge_Loader
                     }
                 }
             }
-            // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+            // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 
             $primary_post_type = 'post';
             if (!empty($location_rules)) {
@@ -1331,8 +1336,8 @@ class MetaForge_Loader
                 'post_type' => $primary_post_type,
                 'location_rules' => $location_rules,
                 'fields' => $fields,
-                'style' => self::normalize_group_style(wp_unslash($_POST['style'] ?? 'default')),
-                'position' => self::normalize_group_position(wp_unslash($_POST['position'] ?? 'normal')),
+                'style' => self::normalize_group_style(sanitize_key(wp_unslash($_POST['style'] ?? 'default'))),
+                'position' => self::normalize_group_position(sanitize_key(wp_unslash($_POST['position'] ?? 'normal'))),
                 'active' => !empty($_POST['active']) ? 1 : 0,
                 'active_settings_tab' => $active_stab,
                 'schema_version' => 1,
@@ -3053,10 +3058,7 @@ class MetaForge_Loader
         $mimes = array(
             // Spreadsheets & tabular data
             'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'xlsm' => 'application/vnd.ms-excel.sheet.macroEnabled.12',
-            'xlsb' => 'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
             'xltx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
-            'xltm' => 'application/vnd.ms-excel.template.macroEnabled.12',
             'xls' => 'application/vnd.ms-excel',
             'xlt' => 'application/vnd.ms-excel',
             'xla' => 'application/vnd.ms-excel',
@@ -3065,9 +3067,7 @@ class MetaForge_Loader
             'tsv' => 'text/tab-separated-values',
             // Documents & e-books
             'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'docm' => 'application/vnd.ms-word.document.macroEnabled.12',
             'dotx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
-            'dotm' => 'application/vnd.ms-word.template.macroEnabled.12',
             'doc' => 'application/msword',
             'odt' => 'application/vnd.oasis.opendocument.text',
             'rtf' => 'application/rtf',
@@ -3076,7 +3076,6 @@ class MetaForge_Loader
             'mobi' => 'application/x-mobipocket-ebook',
             // Presentations
             'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-            'pptm' => 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
             'ppsx' => 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
             'potx' => 'application/vnd.openxmlformats-officedocument.presentationml.template',
             'ppt|pps' => 'application/vnd.ms-powerpoint',
@@ -3178,7 +3177,7 @@ class MetaForge_Loader
             return $data;
         }
 
-        $blocked_extensions = array('php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phar', 'exe', 'sh', 'bat', 'cmd', 'com', 'msi', 'js', 'mjs', 'vbs', 'pl', 'py', 'rb', 'cgi', 'htaccess', 'html', 'htm');
+        $blocked_extensions = array('php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phar', 'exe', 'sh', 'bat', 'cmd', 'com', 'msi', 'js', 'mjs', 'vbs', 'pl', 'py', 'rb', 'cgi', 'htaccess', 'html', 'htm', 'xlsm', 'xltm', 'xlsb', 'docm', 'dotm', 'pptm');
         if (in_array($ext, $blocked_extensions, true)) {
             return $data;
         }

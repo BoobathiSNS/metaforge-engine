@@ -139,12 +139,18 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 				}
 				$delete_ids = isset( $_REQUEST['bulk-delete'] ) ? array_map( 'intval', wp_unslash( (array) $_REQUEST['bulk-delete'] ) ) : array();
 				if ( ! empty( $delete_ids ) ) {
+					$trashed_count = 0;
 					foreach ( $delete_ids as $id ) {
-						MetaForge_JSONSyncManager::delete_group( intval( $id ) );
-						wp_trash_post( intval( $id ) );
+						$post_id = intval( $id );
+						if ( get_post_type( $post_id ) !== 'metaforge_group' ) {
+							continue;
+						}
+						MetaForge_JSONSyncManager::delete_group( $post_id );
+						wp_trash_post( $post_id );
+						++$trashed_count;
 					}
 					MetaForge_Loader::clear_cache();
-					self::safe_redirect( admin_url( 'admin.php?page=metaforge&trashed=' . count( $delete_ids ) ) );
+					self::safe_redirect( admin_url( 'admin.php?page=metaforge&trashed=' . $trashed_count ) );
 				} else {
 					self::safe_redirect( admin_url( 'admin.php?page=metaforge' ) );
 				}
@@ -155,15 +161,21 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 				}
 				$restore_ids = isset( $_REQUEST['bulk-delete'] ) ? array_map( 'intval', wp_unslash( (array) $_REQUEST['bulk-delete'] ) ) : array();
 				if ( ! empty( $restore_ids ) ) {
-					$conflicts = 0;
+					$conflicts      = 0;
+					$restored_count = 0;
 					foreach ( $restore_ids as $id ) {
-						$res = MetaForge_Loader::restore_group( intval( $id ) );
+						$post_id = intval( $id );
+						if ( get_post_type( $post_id ) !== 'metaforge_group' ) {
+							continue;
+						}
+						$res = MetaForge_Loader::restore_group( $post_id );
+						++$restored_count;
 						if ( ! empty( $res['title_changed'] ) ) {
 							$conflicts++;
 						}
 					}
 					MetaForge_Loader::clear_cache();
-					$redirect_url = admin_url( 'admin.php?page=metaforge&status=trash&restored=' . count( $restore_ids ) );
+					$redirect_url = admin_url( 'admin.php?page=metaforge&status=trash&restored=' . $restored_count );
 					if ( $conflicts > 0 ) {
 						$redirect_url = add_query_arg( 'conflicts', $conflicts, $redirect_url );
 					}
@@ -178,12 +190,18 @@ if ( ! class_exists( 'MetaForge_FieldGroupListTable' ) ) {
 				}
 				$delete_ids = isset( $_REQUEST['bulk-delete'] ) ? array_map( 'intval', wp_unslash( (array) $_REQUEST['bulk-delete'] ) ) : array();
 				if ( ! empty( $delete_ids ) ) {
+					$deleted_count = 0;
 					foreach ( $delete_ids as $id ) {
-						MetaForge_JSONSyncManager::delete_group( intval( $id ) );
-						wp_delete_post( intval( $id ), true );
+						$post_id = intval( $id );
+						if ( get_post_type( $post_id ) !== 'metaforge_group' ) {
+							continue;
+						}
+						MetaForge_JSONSyncManager::delete_group( $post_id );
+						wp_delete_post( $post_id, true );
+						++$deleted_count;
 					}
 					MetaForge_Loader::clear_cache();
-					self::safe_redirect( admin_url( 'admin.php?page=metaforge&status=trash&deleted_permanently=' . count( $delete_ids ) ) );
+					self::safe_redirect( admin_url( 'admin.php?page=metaforge&status=trash&deleted_permanently=' . $deleted_count ) );
 				} else {
 					self::safe_redirect( admin_url( 'admin.php?page=metaforge&status=trash' ) );
 				}

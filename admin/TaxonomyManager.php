@@ -146,9 +146,10 @@ class MetaForge_TaxonomyManager {
 			?>
 
 			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
 			if ( isset( $_GET['trashed'] ) ) :
 				$trashed_count = intval( wp_unslash( $_GET['trashed'] ) );
+				// phpcs:enable WordPress.Security.NonceVerification.Recommended
 				?>
 				<div class="mfe-notice-success">
 					<span class="dashicons dashicons-trash mfe-notice-icon"></span>
@@ -162,11 +163,12 @@ class MetaForge_TaxonomyManager {
 				</div>
 			<?php endif; ?>
 			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
 			if ( isset( $_GET['restored'] ) ) :
 				$restored_count = intval( wp_unslash( $_GET['restored'] ) );
 				$conflict_slug  = isset( $_GET['conflict_slug'] ) ? sanitize_key( wp_unslash( $_GET['conflict_slug'] ) ) : '';
 				$conflicts_num  = isset( $_GET['conflicts'] ) ? intval( wp_unslash( $_GET['conflicts'] ) ) : 0;
+				// phpcs:enable WordPress.Security.NonceVerification.Recommended
 				?>
 				<div class="mfe-notice-success">
 					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
@@ -175,8 +177,10 @@ class MetaForge_TaxonomyManager {
 						/* translators: %d: Number of taxonomies restored to draft. */
 						echo esc_html( sprintf( _n( '%d taxonomy restored to Draft. You can now edit and save it to activate.', '%d taxonomies restored to Draft. You can now edit and save them to activate.', $restored_count, 'metaforge-engine' ), $restored_count ) );
 						if ( $conflict_slug ) {
+							/* translators: %s: Adjusted taxonomy slug. */
 							echo '<br><em>' . esc_html( sprintf( __( 'Note: Slug was adjusted to "%s" because the original slug is already in use by an active taxonomy.', 'metaforge-engine' ), $conflict_slug ) ) . '</em>';
 						} elseif ( $conflicts_num > 0 ) {
+							/* translators: %d: Number of taxonomies with adjusted slugs. */
 							echo '<br><em>' . esc_html( sprintf( _n( 'Note: %d taxonomy had its slug adjusted to prevent collision.', 'Note: %d taxonomies had their slugs adjusted to prevent collision.', $conflicts_num, 'metaforge-engine' ), $conflicts_num ) ) . '</em>';
 						}
 						?>
@@ -185,9 +189,10 @@ class MetaForge_TaxonomyManager {
 				</div>
 			<?php endif; ?>
 			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice query parameters.
 			if ( isset( $_GET['deleted_permanently'] ) ) :
 				$deleted_perm_count = intval( wp_unslash( $_GET['deleted_permanently'] ) );
+				// phpcs:enable WordPress.Security.NonceVerification.Recommended
 				?>
 				<div class="mfe-notice-success">
 					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
@@ -611,9 +616,11 @@ In post_types, select relevant values from: " . implode( ', ', $pt_list );
 			}
 		}
 
-		if ( $found ) {
-			update_option( 'metaforge_taxonomies', array_values( $taxs ) );
+		if ( ! $found ) {
+			return false;
 		}
+
+		update_option( 'metaforge_taxonomies', array_values( $taxs ) );
 
 		// 2. Unregister taxonomy from WP runtime
 		if ( taxonomy_exists( $slug ) ) {

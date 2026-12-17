@@ -117,9 +117,11 @@ if (!defined('ABSPATH')) {
 				</div>
 				<div class="mfe-card-body">
 					<?php
+					// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only URL query parameter for block settings display.
 					$register_as_block = !empty($group['register_as_block'])
 						|| (!empty($index) && is_numeric($index) && (get_post_meta(intval($index), '_metaforge_is_gutenberg_block', true) === '1' || get_post_meta(intval($index), '_mfe_is_gutenberg_block', true) === '1'))
 						|| !empty($_GET['is_block']);
+					// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 					$allowed_stabs = array('location', 'presentation', 'group-settings', 'block-settings');
 					$active_stab = $register_as_block ? 'block-settings' : 'location';

@@ -9,7 +9,7 @@ class MetaForge_SchemaGenerator {
 
 	public function __construct() {
 		$settings      = get_option( 'metaforge_ai_settings', array() );
-		$this->enabled = ! empty( $settings['generate_schema'] );
+		$this->enabled = ! empty( $settings['generate_schema'] ) && ! empty( $settings['post_save_ai_consent'] );
 
 		if ( $this->enabled ) {
 			add_action( 'wp_head', array( $this, 'inject_schema' ), 99 );
@@ -51,6 +51,10 @@ class MetaForge_SchemaGenerator {
 		}
 
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+
+		if ( ! $post || in_array( $post->post_type, array( 'metaforge_group', 'metaforge_options' ), true ) ) {
 			return;
 		}
 

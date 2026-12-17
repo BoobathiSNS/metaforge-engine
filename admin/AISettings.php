@@ -148,6 +148,7 @@ class MetaForge_AISettings {
 		}
 
 		if ( $provider === 'gemini' ) {
+			// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Direct integration required for live Gemini model discovery with user-supplied API keys and WP < 7.0 compatibility.
 			$url      = add_query_arg( 'key', rawurlencode( $clean_key ), 'https://generativelanguage.googleapis.com/v1beta/models' );
 			$response = wp_remote_get(
 				$url,
@@ -213,6 +214,7 @@ class MetaForge_AISettings {
 					'provider'    => 'gemini',
 					'models'      => $models,
 					'recommended' => 'gemini-2.0-flash',
+					/* translators: %d: Number of active Gemini models found. */
 					'message'     => sprintf( __( 'Found %d live active models from Google Gemini API.', 'metaforge-engine' ), count( $models ) ),
 				)
 			);
@@ -273,9 +275,10 @@ class MetaForge_AISettings {
 		} else {
 			$sanitized['api_key'] = '';
 		}
-		$sanitized['detect_layout']   = isset( $input['detect_layout'] ) ? '1' : '0';
-		$sanitized['generate_schema'] = isset( $input['generate_schema'] ) ? '1' : '0';
-		$sanitized['fallback_ai']     = isset( $input['fallback_ai'] ) ? '1' : '0';
+		$sanitized['detect_layout']        = isset( $input['detect_layout'] ) ? '1' : '0';
+		$sanitized['generate_schema']      = isset( $input['generate_schema'] ) ? '1' : '0';
+		$sanitized['fallback_ai']          = isset( $input['fallback_ai'] ) ? '1' : '0';
+		$sanitized['post_save_ai_consent'] = isset( $input['post_save_ai_consent'] ) ? '1' : '0';
 
 		return $sanitized;
 	}
@@ -295,9 +298,10 @@ class MetaForge_AISettings {
 			array(
 				'api_key'         => '',
 				'model'           => 'gemini-2.0-flash',
-				'detect_layout'   => '0',
-				'generate_schema' => '0',
-				'fallback_ai'     => '0',
+				'detect_layout'        => '0',
+				'generate_schema'      => '0',
+				'fallback_ai'          => '0',
+				'post_save_ai_consent' => '0',
 			)
 		);
 
@@ -461,7 +465,7 @@ class MetaForge_AISettings {
 								<tr valign="top">
 									<th scope="row">AI Model Selection</th>
 									<td>
-										<div class="mfe-ai-model-select-wrap" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+										<div class="mfe-ai-model-select-wrap">
 											<select name="metaforge_ai_settings[model]" class="mfe-ai-model-select"
 												id="mfe-ai-model-select">
 												<?php if ( function_exists( 'wp_ai_client_prompt' ) ) : ?>
@@ -512,7 +516,7 @@ class MetaForge_AISettings {
 												<span class="dashicons dashicons-update"></span> <?php esc_html_e( 'Sync Live Models', 'metaforge-engine' ); ?>
 											</button>
 										</div>
-										<div id="mfe-ai-sync-models-result" style="margin-top: 6px; font-size: 13px; display: none;"></div>
+										<div id="mfe-ai-sync-models-result" class="mfe-ai-sync-models-result"></div>
 										<p class="description">Select the target AI model. Ensure your API Key corresponds to
 											your chosen provider key. Click <strong>Sync Live Models</strong> to auto-refresh available models directly from your provider account.</p>
 									</td>
@@ -543,8 +547,9 @@ class MetaForge_AISettings {
 									<td>
 										<label>
 											<input type="checkbox" name="metaforge_ai_settings[generate_schema]" value="1" <?php checked( $options['generate_schema'], '1' ); ?> />
-											Automatically generate structured schema (JSON-LD) for SEO
+											Automatically generate structured schema (JSON-LD) for SEO on post save
 										</label>
+										<p class="description"><?php esc_html_e( 'Disabled by default. When enabled with consent below, saving a post transmits the post title, post content, and custom-field values to your configured AI provider.', 'metaforge-engine' ); ?></p>
 									</td>
 								</tr>
 								<tr valign="top">
@@ -552,8 +557,19 @@ class MetaForge_AISettings {
 									<td>
 										<label>
 											<input type="checkbox" name="metaforge_ai_settings[fallback_ai]" value="1" <?php checked( $options['fallback_ai'], '1' ); ?> />
-											Allow AI to generate placeholder content when fields are left blank
+											Allow AI to generate placeholder content when fields are left blank on post save
 										</label>
+										<p class="description"><?php esc_html_e( 'Disabled by default. When enabled with consent below, saving a post transmits the post title, post content, and non-empty custom-field values to your configured AI provider.', 'metaforge-engine' ); ?></p>
+									</td>
+								</tr>
+								<tr valign="top">
+									<th scope="row"><?php esc_html_e( 'Post-Save AI Data Consent', 'metaforge-engine' ); ?></th>
+									<td>
+										<label>
+											<input type="checkbox" name="metaforge_ai_settings[post_save_ai_consent]" value="1" <?php checked( $options['post_save_ai_consent'] ?? '0', '1' ); ?> />
+											<?php esc_html_e( 'I consent to automatically transmitting post titles, post content, and custom-field values (which may include personal data if entered) to the selected third-party AI provider whenever posts are saved.', 'metaforge-engine' ); ?>
+										</label>
+										<p class="description"><?php esc_html_e( 'Required before Schema Generation or Fallback AI Generation will send post data on save. Do not enable this if your posts or custom fields contain sensitive or personal data that should not leave your site.', 'metaforge-engine' ); ?></p>
 									</td>
 								</tr>
 							</table>

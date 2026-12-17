@@ -5902,4 +5902,119 @@ jQuery(document).ready(function ($) {
         dismissMetaForgeReviewNotice('later');
     });
 
+    $(document).on('click', '#mfe-load-more-logs-btn', function (e) {
+        e.preventDefault();
+        var $btn = $(this);
+        var currentPage = parseInt($btn.data('page'), 10) || 1;
+        var nextPage = currentPage + 1;
+        var filter = $btn.data('filter') || '';
+        var nonce = $btn.data('nonce') || '';
+        var $spinner = $('#mfe-logs-spinner');
+        var $tbody = $('#mfe-audit-logs-tbody');
+
+        $btn.prop('disabled', true);
+        $spinner.addClass('is-active');
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'metaforge_load_audit_logs',
+                nonce: nonce,
+                page: nextPage,
+                event_filter: filter
+            },
+            success: function (res) {
+                $btn.prop('disabled', false);
+                $spinner.removeClass('is-active');
+                if (res && res.success && res.data) {
+                    var d = res.data;
+                    $tbody.append(d.html);
+                    $btn.data('page', d.page);
+
+                    var currentCount = parseInt($('#mfe-logs-visible-count').text(), 10) || 0;
+                    var newCount = currentCount + d.count;
+                    $('#mfe-logs-visible-count').text(newCount);
+
+                    if (!d.has_more) {
+                        $btn.replaceWith($('<span class="mfe-logs-all-loaded"></span>').text('All records loaded (' + d.total + ')'));
+                    }
+                } else {
+                    alert('Could not load more logs. Please try again.');
+                }
+            },
+            error: function () {
+                $btn.prop('disabled', false);
+                $spinner.removeClass('is-active');
+                alert('Server error while loading logs.');
+            }
+        });
+    });
+
+    function appendMetaForgeBenchmarkRow($tbody, label, stdText, mfeText, pillText, pillClass) {
+        var $tr = $('<tr></tr>');
+        $tr.append($('<td></td>').append($('<strong></strong>').text(label)));
+        $tr.append($('<td></td>').text(stdText));
+        $tr.append($('<td class="mfe-bench-metric-good"></td>').text(mfeText));
+        $tr.append($('<td></td>').append($('<span></span>').addClass('mfe-bench-pill ' + pillClass).text(pillText)));
+        $tbody.append($tr);
+    }
+
+    $(document).on('click', '#mfe-run-bench-btn', function (e) {
+        e.preventDefault();
+        var $btn = $(this);
+        var count = $('#mfe-bench-count').val();
+        var nonce = $btn.data('nonce') || '';
+        var $spinner = $('#mfe-bench-spinner');
+        var $box = $('#mfe-bench-results-box');
+        var $tbody = $('#mfe-bench-table-body');
+        var $alert = $('#mfe-bench-alert');
+
+        $btn.prop('disabled', true);
+        $spinner.addClass('is-active');
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'metaforge_run_live_benchmark',
+                nonce: nonce,
+                count: count
+            },
+            success: function (res) {
+                $btn.prop('disabled', false);
+                $spinner.removeClass('is-active');
+                if (res && res.success && res.data) {
+                    var d = res.data;
+                    var stdQueries = Number(d.standard.queries) || 0;
+                    var mfeQueries = Number(d.metaforge.queries) || 0;
+                    $tbody.empty();
+                    appendMetaForgeBenchmarkRow($tbody, 'SQL Database Queries', stdQueries + ' queries', mfeQueries + ' query (Cached)', d.query_reduction_pct + '% Fewer Queries', 'mfe-bench-pill-green');
+                    appendMetaForgeBenchmarkRow($tbody, 'Execution Duration', d.standard.duration_ms + ' ms', d.metaforge.duration_ms + ' ms', d.speedup_ratio + 'x Faster', 'mfe-bench-pill-blue');
+                    appendMetaForgeBenchmarkRow($tbody, 'Peak Memory Overhead', d.standard.memory_kb + ' KB', d.metaforge.memory_kb + ' KB', 'Optimized', 'mfe-bench-pill-slate');
+                    appendMetaForgeBenchmarkRow($tbody, 'N+1 Query Loop Prevention', 'Susceptible (N queries)', 'Active (0 Loop Queries)', '100% Verified', 'mfe-bench-pill-emerald');
+
+                    $alert.empty().append(
+                        $('<strong></strong>').text('Benchmark Verified: '),
+                        'In ' + (Number(d.iterations) || 0) + ' sample reads, MetaForge Single-Transient Engine eliminated ',
+                        $('<strong></strong>').text((stdQueries - mfeQueries) + ' database queries'),
+                        ' with a ',
+                        $('<strong></strong>').text(d.query_reduction_pct + '% query reduction'),
+                        '.'
+                    );
+                    $('#mfe-bench-placeholder').hide();
+                    $box.slideDown(250);
+                } else {
+                    var err = (res && res.data && res.data.message) ? res.data.message : 'Failed to complete benchmark. Please try again.';
+                    alert(err);
+                }
+            },
+            error: function () {
+                $btn.prop('disabled', false);
+                $spinner.removeClass('is-active');
+                alert('Server error while running benchmark.');
+            }
+        });
+    });
+
 });

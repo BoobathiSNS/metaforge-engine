@@ -45,7 +45,7 @@ class MetaForge_Benchmark {
 			'memory_limit'       => $memory_limit,
 			'php_version'        => PHP_VERSION,
 			'wp_version'         => $wp_version,
-			'metaforge_version'  => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '2.1.9',
+			'metaforge_version'  => defined( 'METAFORGE_VERSION' ) ? METAFORGE_VERSION : '2.2.0',
 		);
 	}
 
@@ -90,6 +90,7 @@ class MetaForge_Benchmark {
 		);
 		$post_id = ! empty( $sample_post[0] ) ? (int) $sample_post[0]->ID : 0;
 		if ( ! $post_id ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fallback lookup for a single sample post ID during on-demand benchmarking.
 			$found_id = $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} LIMIT 1" );
 			$post_id  = $found_id ? (int) $found_id : 1;
 		}
@@ -108,6 +109,7 @@ class MetaForge_Benchmark {
 
 		for ( $i = 0; $i < $iterations; $i++ ) {
 			// Simulates traditional un-cached / multi-key lookups
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentionally benchmarks uncached direct postmeta queries against MetaForge's transient cache.
 			$val = $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s LIMIT 1",

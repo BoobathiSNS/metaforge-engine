@@ -51,9 +51,8 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 					$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 					$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
 					$cond_style = ( $has_cond && ! $is_tab ) ? 'display:none!important;' : '';
-					$cond_attr  = $has_cond ? ' data-has-conditions="1"' : '';
 					$full_style = trim( $col_style . ' ' . $cond_style );
-					echo '<div class="' . esc_attr( $col_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_field['name'] ) . '"' . $cond_attr . ( $full_style ? ' style="' . esc_attr( $full_style ) . '"' : '' ) . '>'
+					echo '<div class="' . esc_attr( $col_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_field['name'] ) . '"' . ( $has_cond ? ' data-has-conditions="1"' : '' ) . ( $full_style ? ' style="' . esc_attr( $full_style ) . '"' : '' ) . '>'
 						. esc_html( $sub_field['label'] ?? $sub_field['name'] )
 						. '</div>';
 				}
@@ -73,10 +72,12 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
 				$cond_style = ( $has_cond && ! $is_tab ) ? 'display:none!important;' : '';
-				$cond_attr  = $has_cond ? ' data-has-conditions="1"' : '';
 				$full_style = trim( $cell_style . ' ' . $cond_style );
-				$tab_attrs  = $is_tab ? ' data-type="tab" data-endpoint="' . ( $is_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $sub_field['label'] ?? '' ) . '"' : '';
-				echo '<div class="' . esc_attr( $cell_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '"' . $cond_attr . $tab_attrs . ( $full_style ? ' style="' . esc_attr( $full_style ) . '"' : '' ) . '>';
+				echo '<div class="' . esc_attr( $cell_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '"' . ( $has_cond ? ' data-has-conditions="1"' : '' );
+				if ( $is_tab ) {
+					echo ' data-type="tab" data-endpoint="' . ( $is_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $sub_field['label'] ?? '' ) . '"';
+				}
+				echo ( $full_style ? ' style="' . esc_attr( $full_style ) . '"' : '' ) . '>';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
 				echo '</div>';
 			}
@@ -95,9 +96,14 @@ class MetaForge_GroupField extends MetaForge_Field_Type {
 				$row_class  = 'mfe-row-cell-field' . ( $is_nested ? ' mfe-row-cell-nested' : '' ) . ( $is_tab ? ( ' mfe-tab-hidden-divider' . ( $is_tab_end ? ' mfe-tab-endpoint' : '' ) ) : '' );
 				$has_cond   = ( ! empty( $sub_field['conditional_logic'] ) && ! empty( $sub_field['conditions'] ) );
 				$cond_class = $has_cond ? ' mfe-condition-hidden' : '';
-				$cond_style = ( $has_cond || $is_tab ) ? ' style="display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;"' : '';
-				$tab_attrs  = $is_tab ? ' data-type="tab" data-endpoint="' . ( $is_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $sub_field['label'] ?? '' ) . '"' : '';
-				echo '<div class="' . esc_attr( $row_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '"' . $tab_attrs . $cond_style . '>';
+				echo '<div class="' . esc_attr( $row_class . $cond_class ) . '" data-field-name="' . esc_attr( $sub_name ) . '"';
+				if ( $is_tab ) {
+					echo ' data-type="tab" data-endpoint="' . ( $is_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $sub_field['label'] ?? '' ) . '"';
+				}
+				if ( $has_cond || $is_tab ) {
+					echo ' style="' . esc_attr( 'display:none!important;border:none!important;min-height:0!important;height:0!important;padding:0!important;margin:0!important;' ) . '"';
+				}
+				echo '>';
 				MetaForge_FieldManager::render_field( $sub_field, $sub_value, "{$name}[{$sub_name}]" );
 				echo '</div>';
 			}

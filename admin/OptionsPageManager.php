@@ -212,8 +212,10 @@ class MetaForge_OptionsPageManager {
 						/* translators: %d: Number of options pages restored to draft. */
 						echo esc_html( sprintf( _n( '%d options page restored to Draft. You can now edit and save it to activate.', '%d options pages restored to Draft. You can now edit and save them to activate.', $restored_count, 'metaforge-engine' ), $restored_count ) );
 						if ( $conflict_slug ) {
+							/* translators: %s: Adjusted options page slug. */
 							echo '<br><em>' . esc_html( sprintf( __( 'Note: Slug was adjusted to "%s" because the original slug is already in use by an active options page.', 'metaforge-engine' ), $conflict_slug ) ) . '</em>';
 						} elseif ( $conflicts_num > 0 ) {
+							/* translators: %d: Number of options pages with adjusted slugs. */
 							echo '<br><em>' . esc_html( sprintf( _n( 'Note: %d options page had its slug adjusted to prevent collision.', 'Note: %d options pages had their slugs adjusted to prevent collision.', $conflicts_num, 'metaforge-engine' ), $conflicts_num ) ) . '</em>';
 						}
 						?>

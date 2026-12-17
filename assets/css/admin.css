@@ -6898,3 +6898,62 @@ select.mfe-type-input optgroup {
     margin-left: 6px !important;
 }
 
+.mfe-ai-model-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mfe-ai-sync-models-result {
+    margin-top: 6px;
+    font-size: 13px;
+    display: none;
+}
+
+.mfe-logs-pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    border-radius: 0 0 8px 8px;
+}
+
+.mfe-logs-counter {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.mfe-logs-pagination-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mfe-logs-spinner {
+    float: none;
+    margin: 0;
+}
+
+.mfe-load-more-logs-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.mfe-logs-btn-icon {
+    font-size: 15px;
+    line-height: 18px;
+}
+
+.mfe-logs-all-loaded {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+
+

@@ -726,6 +726,7 @@ class MetaForge_APIClient {
 			// immediately fallback to the stable active model: gemini-2.0-flash
 			$is_not_found = ( $code === 404 || stripos( $message, 'not found' ) !== false || stripos( $message, 'no longer available' ) !== false );
 			if ( $is_not_found && $model_name !== 'gemini-2.0-flash' ) {
+				// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration -- Direct integration required for user-supplied Gemini keys and WP < 7.0 compatibility.
 				$fallback_url = add_query_arg( 'key', rawurlencode( $decrypted_key ), 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent' );
 				$fallback_res = wp_remote_post( $fallback_url, $args );
 				if ( ! is_wp_error( $fallback_res ) ) {

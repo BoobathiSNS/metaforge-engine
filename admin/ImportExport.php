@@ -674,7 +674,7 @@ class MetaForge_ImportExport {
 					<?php
 					if ( $conv_count > 0 ) :
 						?>
-						Note: <?php echo esc_html( $conv_count ); ?> Repeater <?php echo $conv_count === 1 ? 'field was' : 'fields were'; ?> automatically converted to Group because MetaForge Pro is deactivated.<?php endif; ?></p></div>
+						Note: <?php echo esc_html( $conv_count ); ?> Repeater <?php echo $conv_count === 1 ? 'field was' : 'fields were'; ?> automatically converted to Group.<?php endif; ?></p></div>
 				<?php endif; ?>
 
 				<div class="mfe-tools-grid">
@@ -917,7 +917,7 @@ class MetaForge_ImportExport {
 								<?php if ( function_exists( 'metaforge_is_pro_active' ) && ! metaforge_is_pro_active() ) : ?>
 									<div class="mfe-pro-field-warning mfe-mt-10">
 										<span class="dashicons dashicons-warning"></span>
-										<span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
+										<span>Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
 									</div>
 								<?php endif; ?>
 							</div>
@@ -930,7 +930,7 @@ class MetaForge_ImportExport {
 								<?php if ( function_exists( 'metaforge_is_pro_active' ) && ! metaforge_is_pro_active() ) : ?>
 									<div class="mfe-pro-field-warning mfe-mt-10">
 										<span class="dashicons dashicons-warning"></span>
-										<span><strong>MetaForge Pro is deactivated.</strong> Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
+										<span>Existing layout and sub-fields are preserved. Any Repeater fields in imported JSON will automatically be converted to Group fields.</span>
 									</div>
 								<?php endif; ?>
 							</details>
@@ -1091,15 +1091,15 @@ class MetaForge_ImportExport {
 							<?php $this->render_log_rows( $logs ); ?>
 						</tbody>
 					</table>
-					<div class="mfe-logs-pagination-bar" style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;border-radius:0 0 8px 8px;">
-						<div style="font-size:13px;color:#64748b;" id="mfe-logs-counter">
+					<div class="mfe-logs-pagination-bar">
+						<div class="mfe-logs-counter" id="mfe-logs-counter">
 							Showing <span id="mfe-logs-visible-count"><?php echo count( $logs ); ?></span> of <strong><?php echo intval( $page_data['total'] ); ?></strong> audit records
 						</div>
-						<div style="display:flex;align-items:center;gap:10px;">
-							<span id="mfe-logs-spinner" class="spinner" style="float:none;margin:0;"></span>
+						<div class="mfe-logs-pagination-actions">
+							<span id="mfe-logs-spinner" class="spinner mfe-logs-spinner"></span>
 							<?php if ( $page_data['has_more'] ) : ?>
-								<button type="button" id="mfe-load-more-logs-btn" class="mfe-btn-secondary mfe-btn-sm" data-page="1" data-filter="<?php echo esc_attr( $filter ); ?>" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-									<span class="dashicons dashicons-arrow-down-alt2" style="font-size:15px;line-height:18px;"></span>
+								<button type="button" id="mfe-load-more-logs-btn" class="mfe-btn-secondary mfe-btn-sm mfe-load-more-logs-btn" data-page="1" data-filter="<?php echo esc_attr( $filter ); ?>" data-nonce="<?php echo esc_attr( $logs_nonce ); ?>">
+									<span class="dashicons dashicons-arrow-down-alt2 mfe-logs-btn-icon"></span>
 									Load More (Next 10)
 								</button>
 							<?php endif; ?>
@@ -1109,58 +1109,6 @@ class MetaForge_ImportExport {
 			</div>
 		</div>
 		</div><!-- /.mfe-tools-content-wrap -->
-
-		<script type="text/javascript">
-		jQuery(document).ready(function($) {
-			$('#mfe-load-more-logs-btn').on('click', function(e) {
-				e.preventDefault();
-				var $btn = $(this);
-				var currentPage = parseInt($btn.data('page'), 10) || 1;
-				var nextPage = currentPage + 1;
-				var filter = $btn.data('filter') || '';
-				var $spinner = $('#mfe-logs-spinner');
-				var $tbody = $('#mfe-audit-logs-tbody');
-
-				$btn.prop('disabled', true);
-				$spinner.addClass('is-active');
-
-				$.ajax({
-					url: ajaxurl,
-					type: 'POST',
-					data: {
-						action: 'metaforge_load_audit_logs',
-						nonce: '<?php echo esc_js( $logs_nonce ); ?>',
-						page: nextPage,
-						event_filter: filter
-					},
-					success: function(res) {
-						$btn.prop('disabled', false);
-						$spinner.removeClass('is-active');
-						if (res && res.success && res.data) {
-							var d = res.data;
-							$tbody.append(d.html);
-							$btn.data('page', d.page);
-
-							var currentCount = parseInt($('#mfe-logs-visible-count').text(), 10) || 0;
-							var newCount = currentCount + d.count;
-							$('#mfe-logs-visible-count').text(newCount);
-
-							if (!d.has_more) {
-								$btn.replaceWith('<span style="font-size:12px;color:#94a3b8;font-weight:600;">All records loaded (' + d.total + ')</span>');
-							}
-						} else {
-							alert('Could not load more logs. Please try again.');
-						}
-					},
-					error: function() {
-						$btn.prop('disabled', false);
-						$spinner.removeClass('is-active');
-						alert('Server error while loading logs.');
-					}
-				});
-			});
-		});
-		</script>
 		<?php
 	}
 
@@ -1238,6 +1186,7 @@ class MetaForge_ImportExport {
 		?>
 		<div class="mfe-tools-content-wrap">
 			<?php if ( $migrated_status !== null ) : ?>
+				<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only migration notice counter. ?>
 				<?php $conv_repeaters = isset( $_GET['converted_repeaters'] ) ? absint( $_GET['converted_repeaters'] ) : 0; ?>
 				<div class="mfe-notice-success">
 					<span class="dashicons dashicons-yes mfe-notice-icon"></span>
@@ -1246,7 +1195,7 @@ class MetaForge_ImportExport {
 						<?php if ( $conv_repeaters > 0 ) : ?>
 							<div class="mfe-notice-note">
 								<span class="dashicons dashicons-info"></span>
-								<span><strong>Note:</strong> <?php echo esc_html( $conv_repeaters ); ?> Repeater <?php echo $conv_repeaters === 1 ? 'field was' : 'fields were'; ?> automatically converted to Group fields because MetaForge Pro is deactivated.</span>
+								<span><strong>Note:</strong> <?php echo esc_html( $conv_repeaters ); ?> Repeater <?php echo $conv_repeaters === 1 ? 'field was' : 'fields were'; ?> automatically converted to Group fields.</span>
 							</div>
 						<?php endif; ?>
 					</div>
@@ -1864,7 +1813,7 @@ wp metaforge benchmark --json</code></pre>
 							<option value="100">100 Reads</option>
 							<option value="250">250 Reads</option>
 						</select>
-						<button type="button" id="mfe-run-bench-btn" class="mfe-btn-primary">
+						<button type="button" id="mfe-run-bench-btn" class="mfe-btn-primary" data-nonce="<?php echo esc_attr( $nonce ); ?>">
 							<span class="dashicons dashicons-controls-play"></span>
 							Run Live Benchmark
 						</button>
@@ -1895,75 +1844,6 @@ wp metaforge benchmark --json</code></pre>
 				</div>
 			</div>
 		</div>
-
-		<script type="text/javascript">
-		jQuery(document).ready(function($) {
-			function appendBenchmarkRow($tbody, label, stdText, mfeText, pillText, pillClass) {
-				var $tr = $('<tr></tr>');
-				$tr.append($('<td></td>').append($('<strong></strong>').text(label)));
-				$tr.append($('<td></td>').text(stdText));
-				$tr.append($('<td class="mfe-bench-metric-good"></td>').text(mfeText));
-				$tr.append($('<td></td>').append($('<span></span>').addClass('mfe-bench-pill ' + pillClass).text(pillText)));
-				$tbody.append($tr);
-			}
-
-			$('#mfe-run-bench-btn').on('click', function(e) {
-				e.preventDefault();
-				var $btn = $(this);
-				var count = $('#mfe-bench-count').val();
-				var $spinner = $('#mfe-bench-spinner');
-				var $box = $('#mfe-bench-results-box');
-				var $tbody = $('#mfe-bench-table-body');
-				var $alert = $('#mfe-bench-alert');
-
-				$btn.prop('disabled', true);
-				$spinner.addClass('is-active');
-
-				$.ajax({
-					url: ajaxurl,
-					type: 'POST',
-					data: {
-						action: 'metaforge_run_live_benchmark',
-						nonce: '<?php echo esc_js( $nonce ); ?>',
-						count: count
-					},
-					success: function(res) {
-						$btn.prop('disabled', false);
-						$spinner.removeClass('is-active');
-						if (res && res.success && res.data) {
-							var d = res.data;
-							var stdQueries = Number(d.standard.queries) || 0;
-							var mfeQueries = Number(d.metaforge.queries) || 0;
-							$tbody.empty();
-							appendBenchmarkRow($tbody, 'SQL Database Queries', stdQueries + ' queries', mfeQueries + ' query (Cached)', d.query_reduction_pct + '% Fewer Queries', 'mfe-bench-pill-green');
-							appendBenchmarkRow($tbody, 'Execution Duration', d.standard.duration_ms + ' ms', d.metaforge.duration_ms + ' ms', d.speedup_ratio + 'x Faster', 'mfe-bench-pill-blue');
-							appendBenchmarkRow($tbody, 'Peak Memory Overhead', d.standard.memory_kb + ' KB', d.metaforge.memory_kb + ' KB', 'Optimized', 'mfe-bench-pill-slate');
-							appendBenchmarkRow($tbody, 'N+1 Query Loop Prevention', 'Susceptible (N queries)', 'Active (0 Loop Queries)', '100% Verified', 'mfe-bench-pill-emerald');
-
-							$alert.empty().append(
-								$('<strong></strong>').text('Benchmark Verified: '),
-								'In ' + (Number(d.iterations) || 0) + ' sample reads, MetaForge Single-Transient Engine eliminated ',
-								$('<strong></strong>').text((stdQueries - mfeQueries) + ' database queries'),
-								' with a ',
-								$('<strong></strong>').text(d.query_reduction_pct + '% query reduction'),
-								'.'
-							);
-							$('#mfe-bench-placeholder').hide();
-							$box.slideDown(250);
-						} else {
-							var err = (res && res.data && res.data.message) ? res.data.message : 'Failed to complete benchmark. Please try again.';
-							alert(err);
-						}
-					},
-					error: function() {
-						$btn.prop('disabled', false);
-						$spinner.removeClass('is-active');
-						alert('Server error while running benchmark.');
-					}
-				});
-			});
-		});
-		</script>
 		<?php
 	}
 }

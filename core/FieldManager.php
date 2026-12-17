@@ -19,7 +19,22 @@ class MetaForge_FieldManager {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_send_json_error();
 		}
-		$raw_input = trim( wp_unslash( $_POST['url'] ?? '' ) );
+		$allowed_oembed_input = array(
+			'iframe' => array(
+				'src'             => true,
+				'height'          => true,
+				'width'           => true,
+				'frameborder'     => true,
+				'allowfullscreen' => true,
+				'style'           => true,
+				'loading'         => true,
+				'referrerpolicy'  => true,
+				'title'           => true,
+				'allow'           => true,
+				'name'            => true,
+			),
+		);
+		$raw_input = trim( wp_kses( wp_unslash( $_POST['url'] ?? '' ), $allowed_oembed_input ) );
 		if ( empty( $raw_input ) ) {
 			wp_send_json_error();
 		}
@@ -420,10 +435,11 @@ class MetaForge_FieldManager {
 		$has_tab_subfields = ( $is_tab && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) );
 		$is_pure_tab_end   = ( $is_tab && ! empty( $field['endpoint'] ) && ! $has_tab_subfields );
 		$tab_class         = $is_tab ? ( ' mfe-tab-hidden-divider' . ( $is_pure_tab_end ? ' mfe-tab-endpoint' : '' ) ) : '';
-		$tab_style         = $is_tab ? ' style="display:none!important;border:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;"' : '';
-		$tab_attr          = $is_tab ? ( ' data-type="tab" data-endpoint="' . ( $is_pure_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $field['label'] ?? '' ) . '"' ) : '';
 
-		echo '<div class="' . esc_attr( 'mfe-condition-watcher' . $width_class . $cond_class . $tab_class ) . '" data-field-name="' . esc_attr( $field['name'] ) . '"' . $tab_attr . $tab_style;
+		echo '<div class="' . esc_attr( 'mfe-condition-watcher' . $width_class . $cond_class . $tab_class ) . '" data-field-name="' . esc_attr( $field['name'] ) . '"';
+		if ( $is_tab ) {
+			echo ' data-type="tab" data-endpoint="' . ( $is_pure_tab_end ? '1' : '0' ) . '" data-tab-label="' . esc_attr( $field['label'] ?? '' ) . '" style="' . esc_attr( 'display:none!important;border:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;' ) . '"';
+		}
 		if ( ! empty( $conditions ) ) {
 			echo ' data-conditions="' . esc_attr( wp_json_encode( $conditions ) ) . '"';
 		}
